@@ -126,7 +126,7 @@ def on_page(b, t):
             if got != [s['id'], s['key']]: wrong.append(f"{s['id']} {s['key']} → {got}")
             # the parts on screen carry their names
             res = pg.evaluate("""s=>{const r=[document.getElementById('app'),document.getElementById('bar'),document.getElementById('dock')];
-              return s.parts.concat(SCREENS.shared).map(p=>{const els=r.flatMap(x=>[...x.querySelectorAll(p.sel)]);
+              return s.parts.concat(SCREENS.shared).filter(p=>(p.status||'Live')==='Live').map(p=>{const els=r.flatMap(x=>[...x.querySelectorAll(p.sel)]);
               return [p.name,els.length,els.every(e=>e.dataset.name===p.name)]})}""", s)
             for n, cnt, named in res:
                 if cnt: seen[s['id'] + ' › ' + n] = 1
@@ -137,7 +137,8 @@ def on_page(b, t):
         ok(not unnamed, f'{sc}: every named part on screen carries its data-name ({unnamed})')
         ok(not labels, f'{sc}: with Show screen IDs on, the label shows the right ID on every one ({labels})')
         if sc == 'light':
-            want = ['VS-001 › start-session-button', 'VS-001 › week-goal', 'VS-001 › rotation-row', 'VS-001 › song-practice-card',
+            want = ['VS-001 › start-session-button', 'VS-001 › week-minutes-button', 'VS-001 › rotation-pill', 'VS-001 › songs-card',
+                    'VS-001 › day-dot', 'VS-001 › back-up-button',
                     'VS-008 › song-row', 'VS-008 › new-song-button', 'VS-018 › settings-row', 'VS-019 › export-row', 'VS-019 › import-row',
                     'VS-025 › screen-ids-switch', 'VS-002 › step-button', 'VS-003 › finish-here-button']
             ok(all(w in seen for w in want), f'the main parts are named on their screens ({[w for w in want if w not in seen]})')

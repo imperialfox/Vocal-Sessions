@@ -216,7 +216,7 @@ const DET = (() => {
   }
 
   /* ----- Today ----- */
-  // the arch fills to this week's minutes and the week row ripples, after the launch ripple
+  // the week line's dots ripple in after the launch ripple (Q62: Today has no arch now; the code below finds none)
   function todayIn() {
     if (!on() || U.view || U.tab !== 'today') return;
     const arc = document.querySelector('.arch svg path[pathLength]');
@@ -227,7 +227,7 @@ const DET = (() => {
     weekWave();
   }
   function weekWave() {
-    const days = document.querySelectorAll('.week span');
+    const days = document.querySelectorAll('#app .tddot'); // Q62 the week line's dots
     days.forEach((d, i) =>
       MOTION.animate(d, [{ transform: 'scale(0.6)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
         spring: 'ripple',

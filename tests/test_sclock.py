@@ -153,7 +153,7 @@ def steady(b, t):
     f = pg.evaluate("['#timer','.sckbig','#sckC small','.sckrow.cur .sckt','.sckt.fixable'].map(s=>getComputedStyle(document.querySelector(s)).fontVariantNumeric)")
     ok(all('tabular-nums' in x for x in f), f'steady digits: tabular numbers on every clock figure ({f})')
     pg.click('.sck .circ[data-a=clockClose]'); until(pg, SHUT)
-    pg.evaluate("go(()=>{U.tab='today';U.view=null})")
+    pg.evaluate("go(()=>{U.tab='history';U.view=null})")
     until(pg, "FW.shown==='session'")
     ok('tabular-nums' in pg.evaluate("getComputedStyle(document.querySelector('#fw .fwt')).fontVariantNumeric"), 'and in the floating window')
     pg.context.close()
@@ -389,7 +389,7 @@ def window(b, t):
     ok = t.ok
     pg = t.page(b)
     pg.evaluate(MID)
-    pg.evaluate("go(()=>{U.tab='today';U.view=null})")
+    pg.evaluate("go(()=>{U.tab='history';U.view=null})")
     ok(until(pg, "FW.shown==='session'"), 'leaving the session shows the floating window')
     ok(pg.locator('#fw .fwring svg .sl').count() == 3 and pg.locator('#fw .fwring .sf').count() == 2, 'with the same ring, small')
     ok(pg.inner_text('#fw .fwkn') == 'Rotation' and pg.inner_text('#fw .fwt').startswith('15:0'), 'beside “Rotation” and its time below (Q26)')
@@ -540,7 +540,7 @@ def screens(b, t):
             ok(pg.evaluate(WIDE) and pg.evaluate("(()=>{const e=document.querySelector('#layer .sck');return e.scrollHeight<=e.clientHeight+1||getComputedStyle(e).overflowY==='auto'})()"),
                f'{tag}: with a time open, it still fits (or scrolls inside itself)')
             pg.click('.sck .circ[data-a=clockClose]'); until(pg, SHUT)
-            pg.evaluate("go(()=>{U.tab='today';U.view=null})"); until(pg, "FW.shown==='session'")
+            pg.evaluate("go(()=>{U.tab='history';U.view=null})"); until(pg, "FW.shown==='session'")
             f = box(pg, '#fw')
             ok(f['l'] >= 0 and f['r'] <= w and pg.evaluate(WIDE), f'{tag}: the floating window fits')
             t.shot(pg, f'{w}-{sc}-window')

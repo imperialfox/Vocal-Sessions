@@ -441,11 +441,10 @@ def one_list(b, t):
     pg = t.page(b, data=d, ctx_args={'permissions': ['microphone']})
     pg.evaluate(wav_take(), ['old', 'g_1', None, 3000]); pg.wait_for_timeout(200)
     before = pg.evaluate("[D.songSessions.length,TAKES.length]")
-    pg.click('[data-a=songStart]'); pg.wait_for_timeout(400)
-    ok(pg.evaluate("U.tab") == 'songs' and pg.evaluate("U.view") is None and pg.locator('.zm').count() == 0,
-       'Today’s Song practice card switches to the Songs tab (no zoom)')
-    ok(pg.locator('#dock .pk-tab.on[data-v=songs]').count() == 1, 'with Songs highlighted in the tab bar')
+    pg.click('[data-a=tdSong]'); pg.wait_for_timeout(400)
+    ok(pg.evaluate("[U.view,X&&X.song]") == ['song', 'g_1'], 'Q62: Today’s Songs card opens Song practice on the last practised song')
     ok(pg.evaluate("[D.songSessions.length,TAKES.length]") == before, 'practice records and takes are untouched')
+    pg.evaluate("X=null;saveDraft();go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(300)
     # recent first
     order = pg.evaluate("[...document.querySelectorAll('#app .srow')].map(r=>r.dataset.fk)")
     ok(order[0] == 'sg:g_1', f'recent first: the practised song is on top ({order})')
@@ -472,8 +471,8 @@ def one_list(b, t):
     ok(not pg.evaluate(SHOWN), 'on its own song page, the session window doesn’t cover it')
     pg.evaluate(LEAVE); pg.wait_for_timeout(300)
     ok(pg.evaluate("FW.shown") == 'session', 'elsewhere, song practice has its window')
-    pg.click('[data-a=songStart]'); pg.wait_for_timeout(300)
-    ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate("U.songId") == sid, 'in progress, Today’s card carries on from that song’s page')
+    pg.click('[data-a=tdSong]'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("[U.view,X&&X.song]") == ['song', sid], 'in progress, Today’s Songs card carries on with that song’s practice')
     pg.context.close()
 
 

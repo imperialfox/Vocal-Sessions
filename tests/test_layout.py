@@ -27,12 +27,13 @@ TAKES = """(async()=>{const s=songById(U.songId),o=s.order[1].o,b=new Blob([new 
 TOUCH = """(a)=>{const [type,y]=a;const t=new Touch({identifier:1,target:document.body,clientX:200,clientY:y});
   const e=new TouchEvent(type,{touches:type==='touchend'?[]:[t],changedTouches:[t],bubbles:true,cancelable:true});document.body.dispatchEvent(e);return e.defaultPrevented}"""
 
-# Q45 Today's header (the parts kit's part 3): where the title and the date are, the chevron's size, gap and colour
+# Q45 Today's header (the parts kit's part 3): where the title and the date are; Q62 the calendar button's size and colour
 HEAD = """()=>{const h=document.querySelector('#app h1'),o={top:h.getBoundingClientRect().top+scrollY};
   const d=document.querySelector('#app .dateline');if(d){const r=d.getBoundingClientRect(),s=getComputedStyle(d);o.dTop=r.top+scrollY;o.dBottom=r.bottom+scrollY;o.dSize=s.fontSize;o.dWeight=s.fontWeight;o.dLeft=r.left;o.hLeft=h.getBoundingClientRect().left}
   const w=document.querySelector('#app .tbtn'),c=document.querySelector('#app .calbtn'),v=c&&c.querySelector('svg');
   if(v){const r=v.getBoundingClientRect(),hr=h.getBoundingClientRect();o.chevW=r.width;o.gap=r.left-w.getBoundingClientRect().right;o.chevMid=(r.top+r.bottom)/2-(hr.top+hr.bottom)/2;
-   o.chevColor=getComputedStyle(c).color;const p=document.createElement('i');p.style.color='var(--fg3)';document.body.appendChild(p);o.fg3=getComputedStyle(p).color;p.remove()}
+   const cr=c.getBoundingClientRect();o.btnW=cr.width;o.btnH=cr.height;
+   o.chevColor=getComputedStyle(c).color;const p=document.createElement('i');p.style.color='var(--fg2)';document.body.appendChild(p);o.fg2=getComputedStyle(p).color;p.remove()}
   const s=getComputedStyle(h);o.size=s.fontSize;o.weight=s.fontWeight;o.lh=parseFloat(s.lineHeight)/parseFloat(s.fontSize);return o}"""
 
 
@@ -47,8 +48,8 @@ def titles(t, pg, name):
     ok(td['size'] == '34px' and td['weight'] == '700' and abs(td['lh'] - 1.2) < 0.01, f'{name}: “Today” is the kit’s large title, 34 pt bold, line height 1.2 ({td})')
     ok(td['dBottom'] <= td['top'] + 0.5 and td['dSize'] == '13px' and td['dWeight'] == '400' and abs(td['dLeft'] - td['hLeft']) < 1,
        f'{name}: the date is on its own line above the title, 13 pt regular, lined up with it ({td})')
-    ok(abs(td['chevW'] - 22) < 0.5 and abs(td['gap'] - 6) < 1 and abs(td['chevMid']) <= 1.5 and td['chevColor'] == td['fg3'],
-       f'{name}: the chevron is grey, 22 pt, 6 pt from the word, centred on its line ({td})')
+    ok(abs(td['chevW'] - 24) < 0.5 and td['btnW'] >= 44 and td['btnH'] >= 44 and abs(td['chevMid']) <= 1.5 and td['chevColor'] == td['fg2'],
+       f'{name}: Q62 the calendar button is 44 pt, its 24 pt icon grey and centred on the title line ({td})')
     pg.evaluate("U.tab='today';U.view=null;render()"); pg.wait_for_timeout(150)
 
 

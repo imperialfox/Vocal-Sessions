@@ -176,7 +176,7 @@ const SAVED = (() => {
   }
   const inView = (b) => b && b.height > 0 && b.top >= 0 && b.bottom <= window.innerHeight;
 
-  // Done: the screen becomes Today
+  // Done: the screen becomes Today. Q62: Today has no arch now, so morph() finds nothing to land on and Today fades in
   function done() {
     const was = snap();
     go(() => {

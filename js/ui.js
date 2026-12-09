@@ -75,6 +75,15 @@ function renderBar1() {
       $('barT').classList.add('tabs');
       $('barT').innerHTML = topTabs();
     } else $('barT').textContent = 'All sessions';
+  } else if (U.view === 'takes') {
+    // Q62 All takes (VS-109), pushed from Today
+    if (tabsMode) {
+      bar.classList.add('tabsmode');
+      $('barT').classList.add('tabs');
+      $('barT').innerHTML = topTabs();
+    } else $('barT').textContent = 'All takes';
+    $('barL').innerHTML = '<button class="circ glass" data-a="takesBack" aria-label="Back">' + ICON.back + '</button>';
+    $('barR').innerHTML = '';
   } else if (U.view === 'log') {
     if (tabsMode) {
       bar.classList.add('tabsmode');
@@ -800,6 +809,16 @@ function renderSheet() {
   else if (s === 'importing')
     h = sheetWrap('Restoring backup', '<p class="note">Restoring your sessions and recordings…</p>');
   else if (s === 'calendar') h = calendarSheet();
+  else if (s === 'tdDay') h = tdDaySheet(U.sd.d);
+  else if (s === 'tdMore' && X)
+    // Q62 Today's ••• beside Resume session (D07 an action sheet), holding Discard (VS-037, D08)
+    h = choiceSheet(
+      isSong() ? 'Song practice' : 'Session',
+      '<div class="grp"><button class="row" data-a="sheet" data-v="discard"><span class="lbl dng">' +
+        (isSong() ? 'Discard song practice' : 'Discard session') +
+        '</span></button></div>',
+      'Session options'
+    );
   else if (s === 'session' || s === 'done') {
     const ss = D.sessions.find((x) => x.id === k);
     if (ss) h = sessionSheet(ss, s === 'done');
@@ -850,6 +869,64 @@ function renderSheet() {
       const i = $('songIn');
       if (i) i.focus();
     }, 250);
+}
+// a day's sessions as rows (the calendar's day, and Q62 Today's day sheet): focused sessions, then song practice
+function dayRows(ss, sp) {
+  return (
+    (ss || [])
+      .map((s) => {
+        const r = Object.keys(s.rot || {}).map(
+          (id) => (exById(id) || { name: (s.rotNames || {})[id] || 'Exercise' }).name
+        );
+        return (
+          '<button class="row" data-a="calSession" data-k="' +
+          s.id +
+          '"><span class="lbl">' +
+          timeOf(s.date) +
+          '<small>' +
+          esc(r.length ? r.join(', ') : 'Foundation only') +
+          '</small></span><span class="mut">' +
+          hm(s.mins) +
+          '</span>' +
+          chev +
+          '</button>'
+        );
+      })
+      .join('') +
+    (sp || [])
+      .map(
+        (s) =>
+          '<button class="row" data-a="calSession" data-k="' +
+          s.id +
+          '"><span class="lbl">' +
+          timeOf(s.date) +
+          ' · Song practice<small class="co">' +
+          esc(s.songName || '') +
+          '</small></span><span class="mut">' +
+          hm(s.mins) +
+          '</span>' +
+          chev +
+          '</button>'
+      )
+      .join('')
+  );
+}
+// Q62 a day from Today's week line (VS-111): its sessions, as the calendar shows a day
+function tdDaySheet(t) {
+  const d = new Date(+t);
+  if (isNaN(d)) return '';
+  const on = (s) => startOfDay(s.date).getTime() === startOfDay(d).getTime(),
+    bySort = (a, b) => new Date(a.date) - new Date(b.date),
+    ss = D.sessions.filter(on).sort(bySort),
+    sp = D.songSessions.filter(on).sort(bySort),
+    today = startOfDay(d).getTime() === startOfDay(new Date()).getTime();
+  return sheetWrap(
+    fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' }),
+    ss.length || sp.length
+      ? '<div class="grp">' + dayRows(ss, sp) + '</div>'
+      : '<div class="grp"><div class="empty">' + (today ? 'Nothing yet today.' : 'No practice this day.') + '</div></div>',
+    'Day'
+  );
 }
 function calendarSheet() {
   const m = U.calMonth || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -920,42 +997,7 @@ function calendarSheet() {
       '<div class="calday" data-zday><div class="hdr">' +
       fmtDate(new Date(y, mo, U.calDay), { weekday: 'long', day: 'numeric', month: 'long' }) +
       '</div><div class="grp">' +
-      (byDay[U.calDay] || [])
-        .map((s) => {
-          const r = Object.keys(s.rot || {}).map(
-            (id) => (exById(id) || { name: (s.rotNames || {})[id] || 'Exercise' }).name
-          );
-          return (
-            '<button class="row" data-a="calSession" data-k="' +
-            s.id +
-            '"><span class="lbl">' +
-            timeOf(s.date) +
-            '<small>' +
-            esc(r.length ? r.join(', ') : 'Foundation only') +
-            '</small></span><span class="mut">' +
-            hm(s.mins) +
-            '</span>' +
-            chev +
-            '</button>'
-          );
-        })
-        .join('') +
-      (songDay[U.calDay] || [])
-        .map(
-          (s) =>
-            '<button class="row" data-a="calSession" data-k="' +
-            s.id +
-            '"><span class="lbl">' +
-            timeOf(s.date) +
-            ' · Song practice<small class="co">' +
-            esc(s.songName || '') +
-            '</small></span><span class="mut">' +
-            hm(s.mins) +
-            '</span>' +
-            chev +
-            '</button>'
-        )
-        .join('') +
+      dayRows(byDay[U.calDay], songDay[U.calDay]) +
       '</div></div>';
   } else
     b +=
@@ -1238,6 +1280,8 @@ function render(keepScroll) {
         ? SONGKEY.page() // Q39 Practise in <key> (key.js)
         : v === 'all'
           ? scrAll()
+        : v === 'takes'
+          ? scrTakes() // Q62 All takes
           : v === 'lyr'
             ? scrSongView()
             : v === 'ckCheck'

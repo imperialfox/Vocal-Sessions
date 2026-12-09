@@ -153,8 +153,9 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'calSession':
+      // Q62 from Today's day sheet, back to it
+      U.sd = { k, ret: U.sheet === 'tdDay' ? { sheet: 'tdDay', sd: U.sd } : 'calendar' };
       U.sheet = D.songSessions.some((x) => x.id === k) ? 'songSession' : 'session';
-      U.sd = { k, ret: 'calendar' };
       rerender();
       break;
     case 'start':
@@ -165,18 +166,49 @@ document.addEventListener('click', (e) => {
         U.view = 'found';
       });
       break;
-    case 'songStart':
-      // 3.20 one song list: Today's Song practice card switches to the Songs tab itself (a tab switch, no zoom).
-      // Song practice in progress carries on from its song's page
+    case 'tdSong': {
+      // Q62 Today's Songs card: Song practice (VS-012) on the song it shows; no songs yet opens New song (VS-051)
       if (isSong() && X.start && songById(X.song)) {
-        openSong(X.song);
+        go(() => {
+          U.view = 'song';
+        });
         break;
       }
+      const p = tdSongPick();
+      if (!p) {
+        SG_ACT.sgNew();
+        break;
+      }
+      SG_ACT.sgPractise(el, null, p.sg.id);
+      break;
+    }
+    case 'tdDay':
+      // Q62 a day on Today's week line: that day's sessions (VS-111), as the calendar's day shows them
+      U.sheet = 'tdDay';
+      U.sd = { d: +v };
+      rerender();
+      break;
+    case 'tdTakes':
+      // Q62 Today's All takes row pushes the All takes page (VS-109)
       go(() => {
-        U.tab = 'songs';
-        U.view = null;
+        U.view = 'takes';
       });
       break;
+    case 'takesBack':
+      go(() => {
+        U.view = null;
+        U.tab = 'today';
+      });
+      break;
+    case 'tdTakeSong': {
+      // Q62 the Latest take's song: the takes sheet on its song's page with the take open, as Search opens it
+      const tk = TAKES.find((t) => t.id === k);
+      if (!tk || !songById(tk.songId)) break;
+      if (rec) return toast('Stop recording first');
+      openSong(tk.songId);
+      TAKE.openAt(k);
+      break;
+    }
     case 'resume':
       go(() => {
         U.view = isSong() ? 'song' : X.fEnd ? (X.rEnd ? 'app' : 'rot') : 'found';

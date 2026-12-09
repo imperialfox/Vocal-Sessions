@@ -332,9 +332,9 @@ def window_clear(b, t):
     ok = t.ok
     for w, h in ((375, 667), (390, 844), (852, 393)):
         pg = t.page(b, w=w, h=h, touch=True, data=data())
-        pg.evaluate("newSession();X.start=Date.now()-6e4;saveDraft();go(()=>{U.view=null;U.tab='today'})"); pg.wait_for_timeout(400)
+        pg.evaluate("newSession();X.start=Date.now()-6e4;saveDraft();go(()=>{U.view=null;U.tab='history'})"); pg.wait_for_timeout(400)
         bad = []
-        for tab in ('today', 'find'):
+        for tab in ('history', 'find'):  # Q62: no session window on Today
             pg.evaluate("v=>go(()=>{U.tab=v;U.view=null})", tab); pg.wait_for_timeout(300)
             pg.evaluate("document.activeElement&&document.activeElement.blur&&document.activeElement.blur()"); pg.wait_for_timeout(150)
             for c in ('br', 'bl', 'tr', 'tl'):

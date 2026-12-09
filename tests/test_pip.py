@@ -186,7 +186,7 @@ def room(b, t):
     ok = t.ok
     pg = t.page(b, touch=True)
     pg.evaluate(RUNNING)
-    for name, tab in [('Today', 'today'), ('Songs', 'songs'), ('Exercises', 'exercises'), ('Progress', 'history')]:
+    for name, tab in [('Settings', 'settings'), ('Songs', 'songs'), ('Exercises', 'exercises'), ('Progress', 'history')]:  # Q62: none on Today
         pg.evaluate("t=>go(()=>{U.view=null;U.tab=t})", tab)
         ok(until(pg, "FW.shown==='session'", 4000), f'{name}: the session’s window shows')
         r = pg.evaluate(LAST)

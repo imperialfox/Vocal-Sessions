@@ -193,12 +193,12 @@ def press(b, t, seed, sid):
     pg.evaluate(GO, "U.tab='today'"); pg.locator('#app [data-a="openCal"]').first.click(); pg.wait_for_timeout(250)
     check(pg, '.sheet .xbtn', 'grow')
     pg.evaluate("closeSheet()"); pg.wait_for_timeout(100)
-    # a session: the clock pill (a new press) and the glass main button; on Today, the floating window's play/pause
+    # a session: the clock pill (a new press) and the glass main button; on Progress, the floating window's play/pause
     pg.evaluate("()=>{newSession();go(()=>{U.view='found'})}"); pg.wait_for_timeout(250)
     check(pg, '#timer[data-a=clock]', 'grow')
     pg.evaluate("window.scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(100)
     check(pg, '.cta.glass', 'grow')
-    pg.evaluate(GO, "U.tab='today'"); pg.wait_for_timeout(300)
+    pg.evaluate(GO, "U.tab='history'"); pg.wait_for_timeout(300)  # Q62: the window shows off Today
     check(pg, '.fw .fwbtn', 'bar')
     pg.context.close()
 
@@ -239,6 +239,7 @@ def solid(b, t):
     ok(o and o['kind'] == 'pk-press-solid' and o['has'] and abs(o['scale'] - 0.93) < 0.005 and o['layer'] == 'none',
        f'Start session (solid) shrinks to 0.93 through the kit, with no light-up ({o and o["scale"]})')
     ok(o and o['after'] in ('1', 'none'), f'and comes back when let go ({o and o["after"]})')
+    pg.evaluate(GO, "U.tab='settings'"); pg.wait_for_timeout(150)  # Q62: Today has no list rows without takes
     ok(pg.evaluate("KITPRESS.kind(document.querySelector('#app .row'))") is None and
        not pg.evaluate("document.querySelector('#app .row').matches('.pk-press, .pk-press-bar, .pk-press-solid')"),
        'list rows aren’t pressed buttons: they highlight (D06)')

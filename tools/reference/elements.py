@@ -74,6 +74,7 @@ REASONS = [
     ('.tkplay, .tkpp, .tkhead, .tkas, .tkad, .lbl.tk, .ibtn', 'A take\'s own controls, drawn with its row in the takes list'),
     ('.mkchip', 'The Marks layer chips, the app\'s own, not kit part 18'),
     ('.sgsec', 'A lyric section: a tap focuses it on the song page, so it isn\'t a list row'),
+    ('.tdwk, .tdsong', 'Today\'s own text on the week line and the Latest take card (Q62); the kit has no text link'),
 ]
 
 

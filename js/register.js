@@ -25,7 +25,7 @@ const SCREENS = {
     { name: 'exercises-tab', sel: '[data-a="tab"][data-v="exercises"]' },
     { name: 'search-button', sel: '[data-a="findOpen"]' },
     { name: 'settings-button', sel: '[data-a="openSettings"]' },
-    { name: 'back-button', sel: '#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="mpBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]' },
+    { name: 'back-button', sel: '#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="mpBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]' },
     { name: 'close-button', sel: '.shbtn[data-a="close"], .pk-sheet-close' },
     // Q48 standard roles: the parts kit's own buttons (by their pk- class) and the app's text Close buttons
     { name: 'done-button', sel: '[data-a="close"][data-v="done"]' },
@@ -183,7 +183,7 @@ const SCREENS = {
     { name: 'recordings-row', sel: '[data-a="sheet"][data-v="storage"]' },
     { name: 'skip-button', sel: '[data-a="skipHow"]' },
     { name: 'song-row', sel: '[data-a="song"]' },
-    { name: 'song-practice-card', sel: '[data-a="songStart"]' },
+    { name: 'song-practice-card', sel: '[data-a="songStart"]', status: 'Retired in 3.73' }, // Q62 Today's Songs card
     { name: 'start-session-button', sel: '[data-a="start"]' },
     { name: 'takes-button', sel: '[data-a="tkOpenAll"]' },
     { name: 'review-takes-row', sel: '[data-a="tkReview"]' },
@@ -463,13 +463,21 @@ const SCREENS = {
       status: 'Live',
       parts: [
         { name: 'date-line', sel: '[data-a="openCal"]' },
-        { name: 'backup-nudge', sel: '[data-a="exportPrep"]' },
-        { name: 'week-goal', sel: '[data-a="goalOpen"]' },
+        { name: 'backup-nudge', sel: '[data-a="exportPrep"]', status: 'Retired in 3.73' }, // Q62 the backup line's button
+        // Q62 the practice room: the week line, the Session and Songs cards, the latest take, the backup line
+        { name: 'day-dot', sel: '[data-a="tdDay"]' },
+        { name: 'week-minutes-button', sel: '[data-a="goalOpen"]', was: ['week-goal'] },
+        { name: 'rotation-pill', sel: '[data-a="openEx"]', was: ['rotation-row'] },
+        { name: 'songs-card', sel: '[data-a="tdSong"]' },
         { name: 'start-session-button', sel: '[data-a="start"]' },
         { name: 'resume-session-button', sel: '[data-a="resume"]' },
-        { name: 'discard-session-button', sel: '[data-a="sheet"][data-v="discard"]' },
-        { name: 'rotation-row', sel: '[data-a="openEx"]' },
-        { name: 'song-practice-card', sel: '[data-a="songStart"]' },
+        { name: 'session-more-button', sel: '[data-a="sheet"][data-v="tdMore"]' },
+        { name: 'discard-session-button', sel: '[data-a="sheet"][data-v="discard"]', status: 'Retired in 3.73' }, // Q62 in VS-110
+        { name: 'song-practice-card', sel: '[data-a="songStart"]', status: 'Retired in 3.73' }, // Q62 songs-card
+        { name: 'take-song-button', sel: '[data-a="tdTakeSong"]' },
+        { name: 'play-take-button', sel: '.tdtake [data-a="playTake"]' },
+        { name: 'all-takes-row', sel: '[data-a="tdTakes"]' },
+        { name: 'back-up-button', sel: '[data-a="exportPrep"]' },
       ],
     },
     {
@@ -1893,6 +1901,43 @@ const SCREENS = {
         { name: 'loop-button', sel: '[data-a="mpLoop"]' },
       ],
     },
+    {
+      id: 'VS-109',
+      name: 'All takes',
+      area: 'Today',
+      kind: 'Screen',
+      key: 'view:takes',
+      aliases: ['Screen:takes'],
+      docs: 'MAINTAINING.md#today-373-q62',
+      status: 'Live',
+      parts: [
+        { name: 'play-take-button', sel: '[data-a="playTake"]' },
+        { name: 'take-note-button', sel: '[data-a="takeNote"]' },
+        { name: 'star-button', sel: '[data-a="star"]' },
+      ],
+    },
+    {
+      id: 'VS-110',
+      name: 'Session options',
+      area: 'Today',
+      kind: 'Action sheet',
+      key: 'sheet:tdMore',
+      aliases: ['Sheet:tdMore'],
+      docs: 'MAINTAINING.md#today-373-q62',
+      status: 'Live',
+      parts: [{ name: 'discard-session-button', sel: '[data-a="sheet"][data-v="discard"]' }],
+    },
+    {
+      id: 'VS-111',
+      name: 'Day',
+      area: 'Today',
+      kind: 'Sheet',
+      key: 'sheet:tdDay',
+      aliases: ['Sheet:tdDay'],
+      docs: 'MAINTAINING.md#today-373-q62',
+      status: 'Live',
+      parts: [{ name: 'session-row', sel: '[data-a="calSession"]' }],
+    },
   ],
   flows: [
     {
@@ -1916,9 +1961,7 @@ const SCREENS = {
       name: 'Song practice',
       status: 'Live',
       steps: [
-        { screen: 'VS-001', part: 'song-practice-card' },
-        { screen: 'VS-008', part: 'song-row' },
-        { screen: 'VS-009', part: 'song-practice-row' },
+        { screen: 'VS-001', part: 'songs-card' }, // Q62 Today's Songs card opens Song practice on its song
         { screen: 'VS-012', part: 'record-button' },
         { screen: 'VS-012', part: 'save-button', state: 'a take recorded' },
         { screen: 'VS-031', part: 'save-button' },

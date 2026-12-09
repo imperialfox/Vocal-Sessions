@@ -1308,7 +1308,7 @@ html.motion-reduced .tl-item.now .tl-node::after {
 }
 /* Q45 Today's title is the parts kit's large title (part 3): the date (.pk-date-line, 13 pt regular) on its own line,
    then "Today" (.pk-large-title, 34 pt bold, line height 1.2), so "Today" sits 17 pt lower than the other tabs'
-   titles. The chevron is grey, 22 pt and 6 pt from the word, centred on the title's line, pointing down: it opens the
+   titles. Q62: a 44 pt grey calendar button beside the word (it was a chevron) opens the
    calendar, as the date and the word do */
 .titlerow {
   margin: 0 4px;
@@ -1319,24 +1319,23 @@ html.motion-reduced .tl-item.now .tl-node::after {
 .titlerow h1 {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
 }
 .calbtn {
-  display: inline-block;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0;
   position: relative;
   font: inherit;
   line-height: 0;
-  color: var(--fg3);
-}
-.calbtn::after {
-  content: '';
-  position: absolute;
-  inset: -11px; /* a 44 px target around the 22 px chevron */
+  color: var(--fg2);
+  border-radius: 50%;
 }
 .calbtn svg.i {
-  width: 22px;
-  height: 22px;
-  stroke-width: 2.6;
+  width: 24px;
+  height: 24px;
 }
 .calhead {
   display: flex;
@@ -1772,26 +1771,6 @@ main::after {
   color: inherit;
   letter-spacing: inherit;
 }
-.nudge {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  background: var(--warnbg);
-  color: var(--warnfg);
-  border-radius: var(--r-medium);
-  padding: 12px 14px;
-  font-size: var(--t-subhead);
-  margin: 12px 0 0;
-  text-align: left;
-}
-.nudge b {
-  font-weight: 600;
-}
-.nudge svg {
-  width: 20px;
-  height: 20px;
-}
 .lbl small.co {
   color: var(--coral);
 }
@@ -2210,18 +2189,320 @@ main.ptr-snap {
 .sw .fg > .row.sel {
   background: var(--hl);
 }
+/* Q62 Today as a practice room (screens.js › scrToday): a week line, Session and Songs as two cards, the main button,
+   the Latest take card, then pinned songs and the quiet backup line. The cards are the screen's own parts (the kit has
+   none), built from the named values: corners --r-card and --r-small, the kit's solid press, white text on a deep
+   gradient of each card's colour (--h) so every line passes 4.5:1 */
+.tdy {
+  margin-top: 14px;
+}
+.tdweek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tddots {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+.tddot {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--sep);
+  display: grid;
+  place-items: center;
+  font-size: var(--t-footnote);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--fg2);
+}
+button.tddot::after {
+  content: '';
+  position: absolute;
+  inset: -8px -2px; /* a 44 pt target around the 28 pt dot */
+}
+.tddot.done {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.tddot.today {
+  border: 1.5px solid var(--fg);
+  color: var(--fg);
+}
+.tddot.today.done {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg);
+}
+.tddot.future {
+  opacity: 0.55;
+}
+.tdwk {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  text-align: right;
+  font: inherit;
+  font-size: var(--t-subhead);
+  line-height: 20px;
+  color: var(--fg);
+}
+.tdwk small {
+  display: block;
+  font-size: var(--t-footnote);
+  line-height: 18px;
+  color: var(--fg2);
+}
+.tdduo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.tdy .tdcard {
+  position: relative;
+  width: 100%;
+  min-height: 162px;
+  border: 0;
+  border-radius: var(--r-card);
+  padding: 14px 14px 12px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--h) 85%, black),
+    color-mix(in srgb, var(--h) 70%, black)
+  );
+  color: var(--on-accent);
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.tdic {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-small);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--on-accent) 22%, transparent);
+  color: var(--on-accent);
+}
+.tdic svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tdct {
+  display: block;
+  font-size: var(--t-body);
+  font-weight: 600;
+  margin-top: 10px;
+}
+.tdsub {
+  display: block;
+  font-size: var(--t-footnote);
+  line-height: 18px;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--on-accent) 82%, transparent);
+}
+.tdsub.tdfg {
+  color: var(--on-accent);
+}
+.tdname {
+  font-size: var(--t-subhead);
+  line-height: 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tdlive {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.tdlive::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--on-accent);
+}
+.tdpush {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.tdrot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% + 4px);
+  min-height: 32px;
+  margin: 8px 0 0 -4px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-accent) 18%, transparent);
+  color: var(--on-accent);
+  font-size: var(--t-footnote);
+  line-height: 17px;
+  text-align: left;
+}
+.tdrot .tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--on-accent) 22%, transparent) !important;
+}
+.tdrot .tile svg {
+  width: 15px;
+  height: 15px;
+}
+.tdrot span:last-child {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tdcta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tdcta .cta {
+  flex: 1;
+  margin: 0;
+}
+.tdy .tdtake {
+  min-height: 0;
+  margin-top: 14px;
+  padding: 14px;
+}
+.tdlbl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-footnote);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--on-accent) 85%, transparent);
+}
+.tdlbl .tdic {
+  width: 26px;
+  height: 26px;
+}
+.tdlbl .tdic svg {
+  width: 16px;
+  height: 16px;
+}
+.tdsong {
+  display: block;
+  max-width: 100%;
+  margin-top: 10px;
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tdnone {
+  margin: 10px 0 0;
+  font-size: var(--t-subhead);
+  line-height: 20px;
+  color: color-mix(in srgb, var(--on-accent) 85%, transparent);
+}
+.tdprow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+}
+.tdy .tdtake .tkplay {
+  width: 44px;
+  height: 44px;
+  background: var(--on-accent);
+  color: var(--h);
+  box-shadow: none;
+}
+.tdy .tdtake .tkplay svg.i {
+  width: 20px;
+  height: 20px;
+}
+.tdy .tdtake .tkwv {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+.tdy .tdtake .tkwv i,
+.tdy .tdtake.playing .tkwv i {
+  background: var(--on-accent);
+  opacity: 0.5;
+}
+.tdy .tdtake .tkpg {
+  border-right-color: var(--on-accent);
+}
+.tdy .tdcard.tkrow.playing {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--h) 85%, black),
+    color-mix(in srgb, var(--h) 70%, black)
+  );
+}
+.tdall {
+  margin-top: 10px;
+}
+.tdbk {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 16px 0;
+  font-size: var(--t-footnote);
+  color: var(--fg2);
+}
+.tdbk svg.i {
+  width: 16px;
+  height: 16px;
+}
+.tdbk span {
+  flex: 1;
+}
+.tdbkb {
+  min-height: 44px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: var(--t-footnote);
+  font-weight: 600;
+  color: var(--accent);
+}
+/* iPhone on its side, iPad and Mac: the same parts in the same order, in two columns within the app's width */
+body.land .tdy,
+body.reg .tdy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 28px;
+  align-items: start;
+}
+body.land .tdside > .tdtake:first-child,
+body.reg .tdside > .tdtake:first-child {
+  margin-top: 0;
+}
 /* iPhone landscape */
 body.land .wrap {
   max-width: 860px;
-}
-body.land .dash {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 28px;
-  align-items: start;
-}
-body.land .d-side .week {
-  margin-top: 8px;
 }
 body.land.sheet-open .wrap {
   transform: none;
@@ -2267,28 +2548,6 @@ body.reg main.narrow {
 }
 body.reg #ptr {
   top: calc(env(safe-area-inset-top, 0px) + 60px);
-}
-body.reg .dash {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  margin-top: 8px;
-}
-body.reg .d-hero,
-body.reg .d-week {
-  background: var(--surface);
-  border-radius: var(--r-large);
-  padding: 22px 22px 24px;
-}
-body.reg .d-hero .arch {
-  margin-top: 0;
-}
-body.reg .d-week .week {
-  margin-top: 4px;
-}
-body.reg .d-side .grp:first-of-type {
-  margin-top: 20px !important;
 }
 .split {
   display: grid;

@@ -603,6 +603,7 @@ def rests(b, t):
     DURING = "y=>new Promise(r=>{addEventListener('scroll',()=>r(" + STATE + "),{once:true});scrollTo(0,y)})"
     ok(pg.evaluate(DURING, 40) == PAUSED, 'while the page scrolls they hold still')
     ok(until(pg, f"{STATE}==='{RUN}'", 3000), 'and drift again once it stops, still in view')
+    pg.evaluate("document.getElementById('app').style.paddingBottom='900px'")  # Q62: Today is shorter; room to scroll the shapes away
     pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)")
     away = until(pg, "document.body.classList.contains('tg-away')&&!document.body.classList.contains('scrolling')", 3000)
     ok(away and pg.evaluate(STATE) == PAUSED, f'scrolled out of view, they stay still (scrolled {pg.evaluate("scrollY")} of {pg.evaluate("document.documentElement.scrollHeight")})')

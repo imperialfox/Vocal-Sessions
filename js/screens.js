@@ -3,22 +3,21 @@
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 /* ===== Screens ===== */
-function backupNudge() {
+// Q62 the backup prompt is a quiet line near the bottom of Today, with a Back up button (it was a banner at the top)
+function backupLine() {
   if (!D.sessions.length && !D.songSessions.length) return '';
   const lb = D.lastBackup,
     age = lb ? Math.floor((Date.now() - new Date(lb)) / 864e5) : null;
   if (lb && age <= 14) return '';
   return (
-    '<button class="nudge" data-rise data-a="exportPrep">' +
+    '<div class="tdbk" data-rise>' +
     ICON.save +
-    '<span style="flex:1"><b>' +
-    (lb ? 'Last backup ' + age + ' days ago.' : 'Not backed up yet.') +
-    '</b> Back up now</span>' +
-    ICON.fwd +
-    '</button>'
+    '<span>' +
+    (lb ? 'Last backup ' + age + ' days ago' : 'Not backed up yet') +
+    '</span><button class="tdbkb" data-a="exportPrep">Back up</button></div>'
   );
 }
-// Today's week arch (also drawn by the Session saved screen, Q21, so the two line up exactly)
+// the week arch, drawn by the Session saved screen (Q21; Today's own arch was retired in Q62)
 const ARC_D = 'M24 150 A126 126 0 0 1 276 150';
 // the week's seven circles: practised days filled, today outlined. now (Q21, the Session saved screen) is the day just
 // practised, whose circle turns green
@@ -43,108 +42,215 @@ function weekSpans(w, now) {
     })
     .join('');
 }
+/* Q62 Today as a practice room: the header, a week line, Session and Songs as two cards, the main button, the latest
+   take, then pinned songs and the quiet backup line. See MAINTAINING › Today (Q62) */
+// the week's seven dots: a past day or today opens that day's sessions (VS-111); days to come are faded and do nothing
+function tdDots(w) {
+  const today = startOfDay(new Date()).getTime();
+  return ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+    .map((l, i) => {
+      const d = new Date(w.ws);
+      d.setDate(d.getDate() + i);
+      const t = d.getTime(),
+        done = w.days.has(t),
+        cls = 'tddot' + (done ? ' done' : '') + (t === today ? ' today' : ''),
+        lbl = fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (done ? ', practised' : '');
+      if (t > today) return '<span class="tddot future" role="listitem" aria-label="' + lbl + '">' + l + '</span>';
+      return (
+        '<span role="listitem"><button class="' +
+        cls +
+        '" data-a="tdDay" data-v="' +
+        t +
+        '" aria-label="' +
+        lbl +
+        '">' +
+        l +
+        '</button></span>'
+      );
+    })
+    .join('');
+}
+// the step a session in progress is on
+const tdStep = () => (!X || isSong() ? '' : X.fEnd ? (X.rEnd ? 'Application' : 'Rotation') : 'Foundation');
+const tdLiveText = () => tdStep() + ' · ' + (X && X.paused ? 'Paused' : clk(elapsedSec()));
+// the song Today's Songs card carries on with: the one in song practice now, else the last practised, else the
+// first pinned or newest song
+function tdSongPick() {
+  if (isSong() && X.song && songById(X.song)) return { sg: songById(X.song), live: !!X.start };
+  const last = D.songSessions
+    .slice()
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .find((s) => songById(s.songId));
+  if (last) return { sg: songById(last.songId), practised: true };
+  const p = typeof pinnedSongs === 'function' ? pinnedSongs() : [];
+  const sg = p[0] || D.songs[D.songs.length - 1];
+  return sg ? { sg } : null;
+}
+// the song's own week: "This week · 1 session · 12 min", or when it was last practised
+function tdSongWeek(sg) {
+  const ws = weekStart(new Date()),
+    all = D.songSessions.filter((s) => s.songId === sg.id),
+    wk = all.filter((s) => new Date(s.date) >= ws);
+  if (wk.length)
+    return (
+      'This week · ' +
+      wk.length +
+      ' session' +
+      (wk.length > 1 ? 's' : '') +
+      ' · ' +
+      Math.round(wk.reduce((a, s) => a + s.mins, 0)) +
+      ' min'
+    );
+  if (!all.length) return 'Not practised yet';
+  const last = all.reduce((a, s) => (new Date(s.date) > new Date(a.date) ? s : a));
+  return 'Last practised ' + relDay(last.date);
+}
+const tdCap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// the newest take of any kind (TAKES is oldest first)
+const tdLatest = () => (TAKES.length ? TAKES[TAKES.length - 1] : null);
+function tdTakeCard() {
+  const t = tdLatest(),
+    head =
+      '<div class="tdlbl"><span class="tdic" aria-hidden="true">' + ICON.mic + '</span>Latest take</div>';
+  if (!t)
+    return (
+      '<div class="tdcard tdtake" data-rise style="--h:var(--sys-blue)">' +
+      head +
+      '<p class="tdnone">Takes you record in a session or on a song show here.</p></div>'
+    );
+  const sg = songById(t.songId),
+    on = takePlaying(t.id),
+    nm = sg ? songTitle(sg) : 'Take',
+    n = noteStr(t.note),
+    info = [tdCap(relDay(t.created)), mmss(t.len)].concat(n ? [n] : []).join(' · ');
+  return (
+    '<div class="tdcard tdtake tkrow' +
+    (on ? ' playing' : '') +
+    '" data-tk="' +
+    t.id +
+    '" data-rise style="--h:var(--sys-blue)">' +
+    head +
+    (sg
+      ? '<button class="tdsong" data-a="tdTakeSong" data-k="' + t.id + '">' + esc(nm) + '</button>'
+      : '<div class="tdsong">' + esc(nm) + '</div>') +
+    '<div class="tdsub">' +
+    esc(info) +
+    '</div><div class="tdprow"><button class="tkplay" data-a="playTake" data-k="' +
+    t.id +
+    '" aria-label="' +
+    (on ? 'Pause ' : 'Play ') +
+    esc(nm) +
+    '">' +
+    (on ? ICON.pause : ICON.play) +
+    '</button>' +
+    APPL.wave(t.id) +
+    '</div></div><div class="grp tdall" data-rise><button class="row" data-zk="takes" data-push data-a="tdTakes"><span class="lbl">All takes</span><span class="mut">' +
+    TAKES.length +
+    '</span>' +
+    chev +
+    '</button></div>'
+  );
+}
 function scrToday() {
   const w = weekInfo(),
-    p = Math.min(100, Math.round((w.mins / WEEK_TARGET) * 100)),
-    mm = monthMins(),
-    mp = Math.min(100, Math.round((mm / TARGET) * 100)),
-    s = suggested();
-  const days = weekSpans(w);
-  const left = Math.max(0, WEEK_TARGET - Math.round(w.mins));
-  let st, sub;
-  if (w.mins >= WEEK_TARGET) {
-    st = w.streak + '-week streak';
-    sub = 'This week done';
-  } else if (w.streak > 0) {
-    st = w.streak + '-week streak';
-    sub = left + ' min to go this week';
-  } else {
-    st = 'Start a new streak';
-    sub = left + ' min this week starts one';
-  }
+    s = suggested(),
+    mins = Math.round(w.mins),
+    met = w.mins >= WEEK_TARGET;
   const dl = fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' });
-  const sw2 = songWeek(),
-    songLive = isSong() && !!X.start;
+  const songLive = isSong() && !!X.start,
+    live = !!X && !songLive && !isSong(),
+    going = !!X && !songLive; // a session (or a song practice not yet started) to resume or discard
+  const last = D.sessions.length
+    ? D.sessions.reduce((a, x) => (new Date(x.date) > new Date(a.date) ? x : a))
+    : null;
+  const sess =
+    '<div class="tdcard tdsess" style="--h:var(--sys-indigo)"><span class="tdic" aria-hidden="true">' +
+    TD_WAVES +
+    '</span><div class="tdct">Session</div>' +
+    (live
+      ? '<div class="tdsub tdfg tdlive" id="tdLive">' + tdLiveText() + '</div>'
+      : '<div class="tdsub">Foundation, Rotation, Application</div>') +
+    '<button class="tdrot" data-zk="ex:' +
+    s.id +
+    '" data-push data-a="openEx" data-k="' + // Q50 it pushes the exercise page, as from the Exercises list
+    s.id +
+    '" aria-label="Suggested rotation, ' +
+    esc(s.name) +
+    '">' +
+    tile(s) +
+    '<span>' +
+    esc(s.name) +
+    '</span></button><div class="tdsub tdpush">' +
+    (live ? 'In progress' : last ? 'Last time ' + Math.round(last.mins) + ' min' : 'Your first session') +
+    '</div></div>';
+  const pick = tdSongPick();
+  const song = pick
+    ? '<button class="tdcard tdsongs" data-zk="songStart" data-a="tdSong" style="--h:var(--sys-red)"><span class="tdic" aria-hidden="true">' +
+      ICON.music +
+      '</span><span class="tdct">Songs</span><span class="tdsub">' +
+      (pick.live || pick.practised ? 'Carry on with' : 'Start with') +
+      '</span><span class="tdsub tdfg tdname">' +
+      esc(songTitle(pick.sg)) +
+      '</span><span class="tdsub tdpush">' +
+      (pick.live ? 'In progress' : tdSongWeek(pick.sg)) +
+      '</span></button>'
+    : '<button class="tdcard tdsongs" data-zk="songStart" data-a="tdSong" style="--h:var(--sys-red)"><span class="tdic" aria-hidden="true">' +
+      ICON.music +
+      '</span><span class="tdct">Songs</span><span class="tdsub">Add a song to practise it here</span><span class="tdsub tdfg tdpush">Add a song</span></button>';
+  const cta = going
+    ? '<div class="tdcta" data-rise><button class="cta ink" data-zk="start" data-a="resume">Resume session</button><button class="circ glass tdmore" data-a="sheet" data-v="tdMore" aria-label="More">' +
+      SGI.more +
+      '</button></div>'
+    : '<div class="tdcta" data-rise><button class="cta ink" data-zk="start" data-a="start">Start session</button></div>';
   return (
-    // Q45 the parts kit's large title (part 3): the date on its own line above "Today", which sits 17 pt lower than
-    // the other tabs' titles (replaces 3.17's shared row); the chevron grey, 6 pt from the word, opening the calendar
+    // Q45 the parts kit's large title (part 3): the date on its own line above "Today"; Q62 a 44 pt calendar button
+    // in place of the chevron. The date, the title and the button open the calendar
     SET.wash() + // 3.23 (Q08): the soft gradient behind the date and title (Settings › Appearance)
     '<div class="titlerow"><button class="dateline pk-date-line" data-rise data-a="openCal">' +
     dl +
     '</button><h1 class="pk-large-title" data-rise><button class="tbtn" data-a="openCal">Today</button><button class="calbtn" data-a="openCal" aria-label="Open practice calendar">' +
-    ICON.down +
+    ICON.cal +
     '</button></h1></div>' +
-    backupNudge() +
-    '<div class="dash"><div class="d-hero"><button class="arch" data-rise data-zk="goal" data-a="goalOpen" aria-label="This week, ' +
-    Math.round(w.mins) +
+    '<div class="dash tdy"><div class="tdmain">' +
+    '<div class="tdweek" data-rise><div class="tddots" role="list" aria-label="This week">' +
+    tdDots(w) +
+    '</div><button class="tdwk" data-zk="goal" data-a="goalOpen" aria-label="This week, ' +
+    mins +
     ' of your ' +
     WEEK_TARGET +
-    '-minute goal. Open Progress"><svg viewBox="0 0 300 165" aria-hidden="true"><path d="' +
-    ARC_D +
-    '" fill="none" stroke="var(--fill)" stroke-width="16" stroke-linecap="round"/>' +
-    (p > 0
-      ? '<path d="' +
-        ARC_D +
-        '" pathLength="100" stroke-dasharray="' +
-        p +
-        ' 100" fill="none" stroke="' +
-        (p >= 100 ? 'var(--good)' : 'var(--accent)') +
-        '" stroke-width="16" stroke-linecap="round"/>'
-      : '') +
-    '</svg><div class="c" aria-hidden="true"><small>This week</small><b>' +
-    Math.round(w.mins) +
-    '</b><small>of your ' +
-    WEEK_TARGET +
-    '-minute goal</small></div></button>' +
-    '<div data-rise style="margin-top:20px">' +
-    (X && !songLive
-      ? '<button class="cta ink" data-zk="start" data-a="resume">Resume session</button><button class="ghost" data-a="sheet" data-v="discard">Discard session</button>'
-      : '<button class="cta ink" data-zk="start" data-a="start">Start session</button>') +
-    '</div></div><div class="d-side"><div class="d-week">' +
-    '<div class="week" data-rise role="list" aria-label="This week">' +
-    days +
+    '-minute goal' +
+    (w.streak > 0 ? ', ' + w.streak + '-week streak' : '') +
+    '. Open Progress">' +
+    (met ? mins + ' min · goal met' : mins + ' of ' + WEEK_TARGET + ' min') +
+    (w.streak > 0 ? '<small>' + w.streak + '-week streak</small>' : '') +
+    '</button></div>' +
+    '<div class="tdduo" data-rise>' +
+    sess +
+    song +
     '</div>' +
-    '<div class="streak" data-rise>' +
-    st +
-    '<small>' +
-    sub +
-    '</small></div></div>' +
-    '<div class="grp" data-rise style="margin-top:22px"><div class="row" style="display:block;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:8px"><span>This month</span><span class="mut">' +
-    Math.round(mm) +
-    ' of ' +
-    TARGET +
-    ' min</span></div><div class="track"><i class="' +
-    (mp >= 100 ? 'full' : '') +
-    '" style="width:' +
-    mp +
-    '%"></i></div></div>' +
-    '<button class="row" data-zk="ex:' +
-    s.id +
-    '" data-push data-a="openEx" data-k="' + // Q50 a row pushes, as from the Exercises list
-    s.id +
-    '">' +
-    tile(s) +
-    '<span class="lbl">Suggested rotation<small>' +
-    esc(s.name) +
-    ' · ' +
-    lastDone(s.id) +
-    '</small></span>' +
-    chev +
-    '</button></div>' +
-    '<div class="hdr" data-rise>Just singing</div><div class="grp tiled" data-rise><button class="row" data-a="songStart">' +
-    songTile +
-    '<span class="lbl">Song practice<small>' +
-    (songLive ? 'In progress · tap to carry on' : 'Pick a song and record a take') +
-    '</small>' +
-    (sw2.n && !songLive
-      ? '<small class="co">This week · ' + sw2.n + ' session' + (sw2.n > 1 ? 's' : '') + ' · ' + hm(sw2.m) + '</small>'
-      : '') +
-    '</span>' +
-    chev +
-    '</button></div>' +
-    '<p class="foot" data-rise>Song practice has its own stats. It never counts towards your weekly goal, streak or monthly minutes.</p>' +
+    cta +
+    '</div><div class="tdside">' +
+    tdTakeCard() +
     pinnedCard() +
+    backupLine() +
     '</div></div>'
+  );
+}
+// the Session card's icon: the app icon's sound-wave bars
+const TD_WAVES = GL('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>');
+// Q62 All takes (VS-109): every take, newest first, each named by its song and its own name
+function scrTakes() {
+  const list = TAKES.slice().reverse();
+  if (!list.length)
+    return '<h1>All takes</h1><div class="grp"><div class="empty">No takes yet. Takes you record in a session or on a song show here.</div></div>';
+  const nm = (t) => {
+    const sg = songById(t.songId);
+    return (sg ? songTitle(sg) + ' · ' : '') + (TAKE.nameOf(t.id) || 'Take');
+  };
+  return (
+    '<h1>All takes</h1><div class="apcard tkcard tdtakes"><div class="grp tkgrp tkolder">' +
+    list.map((t) => takeRow(t, { name: nm(t), date: true })).join('') +
+    '</div></div><p class="foot">Tap a take’s name for its notes. Swipe left to delete.</p>'
   );
 }
 function histSel(songs) {

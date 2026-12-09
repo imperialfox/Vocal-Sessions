@@ -218,8 +218,8 @@ NO_STATE = STATES.NO_STATE
 
 
 CAPTIONS = {
-    'VS-001': 'Home tab: weekly goal, streak, start a session', 'VS-001~first-launch': 'The very first open, before any practice',
-    'VS-001~session-running': 'A session in progress: Resume or Discard', 'VS-001~dark-mode': 'Today in dark mode',
+    'VS-001': 'Practice room: the week, Session and Songs, the latest take', 'VS-001~first-launch': 'The very first open, before any practice',
+    'VS-001~session-running': 'A session in progress: Resume, or ••• to discard', 'VS-001~dark-mode': 'Today in dark mode',
     'VS-002': 'Foundation: tap a row’s level (1, 2, 3, Skip)', 'VS-003': 'Rotation: the suggested exercise and the rest',
     'VS-004': 'Application: pick a song, sing it, keep the best take', 'VS-004~recording': 'The card records; the page stays still',
     'VS-004~takes': 'A take saved: play, star, Again or Done', 'VS-004~compare': 'Two takes: switch between them to compare',
@@ -263,7 +263,8 @@ CAPTIONS = {
     'VS-099': 'A song’s sheet music: key, bars, range, tempo, to check', 'VS-100': 'A print just read: check it, set the octave and tempo, save',
     'VS-101': 'This print is on another song: open it, or add it here', 'VS-102': 'A print with another title: this song, a new one, or cancel',
     'VS-103': 'Replace the sheet music? The old score is kept 30 days', 'VS-104': 'A big or long PDF: read it anyway?',
-    'VS-108': 'Notes as dots or the print, played with loop and speed', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
+    'VS-108': 'Notes as dots or the print, played with loop and speed', 'VS-109': 'Every take, newest first, by its song',
+    'VS-110': 'Today’s ••• beside Resume: Discard session', 'VS-111': 'A day from Today’s week line: its sessions', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
     'VS-107': 'Delete sheet music whose song has gone?',
 }
 
@@ -333,10 +334,8 @@ FLOWS = [
                 dict(tap='VS-004 › step-button', moment='Session saved'),
                 dict(tap='VS-005 › done-button', moment='back on Today')]),
     dict(id='F-02', title='Song practice', start='today', setup=['mic'], start_moment='Today',
-         caption='Pick a song, record a take, say how it went, saved',
-         steps=[dict(tap='VS-001 › song-practice-card', moment='pick a song'),
-                dict(tap='VS-008 › song-row:has-text("River Song")', moment='the song'),
-                dict(tap='VS-009 › song-practice-row', moment='Song practice'),
+         caption='The Songs card, record a take, say how it went, saved',
+         steps=[dict(tap='VS-001 › songs-card', moment='Song practice'),  # Q62 the Songs card opens it on its song
                 dict(tap='VS-012 › record-button', capture=False),
                 dict(js=_wait('!!rec', 'the recording didn’t start'), wait=1200, label='Record', moment='recording'),
                 dict(tap='VS-012 › record-button', capture=False),

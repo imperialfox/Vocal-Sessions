@@ -57,7 +57,7 @@ def ripple(b, t):
     rise = pg.evaluate(ANIMS, '#app [data-rise]')
     order = pg.evaluate(ORDER)
     delays = [rise[i][0]['d'] if rise[i] else None for i in order]
-    ok(len(order) >= 8 and all(d is not None for d in delays), f"Today's blocks rise in ({len(order)} on screen)")
+    ok(len(order) >= 7 and all(d is not None for d in delays), f"Today's blocks rise in ({len(order)} on screen)")
     ok(delays == sorted(delays) and len(set(delays)) == len(delays) and delays[1] - delays[0] == 45 * SLOW,
        'top to bottom, 45 ms apart')
     ok(all(rise[i][0]['k'] == 'opacity,transform|opacity,transform' for i in order), 'each one rises and fades in')
@@ -90,7 +90,7 @@ def ripple(b, t):
     ok(True, 'and the bars pulse again')
     ok(pg.locator('.pk-toast').count() == 0, 'the "Backup restored" message waits for the ripple')
     pg.wait_for_function("document.getElementById('splash')&&document.getElementById('splash').dataset.going", timeout=15000)
-    ok(len([a for a in pg.evaluate(ANIMS, '#app [data-rise]') if a]) >= 8, "Today's blocks rise in again")
+    ok(len([a for a in pg.evaluate(ANIMS, '#app [data-rise]') if a]) >= 7, "Today's blocks rise in again")
     ok(pg.locator('.pk-toast').count() == 1 and 'Backup restored' in pg.locator('.pk-toast').inner_text(), 'and the message shows as the screen goes')
     pg.wait_for_function("!LAUNCH.busy()", timeout=15000)
     # 3.17: under a heavily loaded machine the last rise can be a frame or two behind LAUNCH ending, so allow 1.5 s
@@ -108,8 +108,9 @@ def window_waits(b, t):
     seen = pg.evaluate("""new Promise(r=>{const out=[];const tick=()=>{out.push([LAUNCH.busy(),!!FW.shown]);
       if(LAUNCH.busy()||out.length<5)requestAnimationFrame(tick);else r(out)};tick()})""")
     ok(any(s[0] for s in seen) and not any(s[0] and s[1] for s in seen), 'a running session\'s floating window stays away during the launch')
-    pg.wait_for_timeout(300)
-    ok(pg.evaluate("FW.shown") == 'session', 'and appears once Today has risen in')
+    pg.wait_for_function("!LAUNCH.busy()", timeout=15000)
+    pg.evaluate("go(()=>{U.tab='history';U.view=null})"); pg.wait_for_timeout(300)  # Q62: Today itself shows no window
+    ok(pg.evaluate("FW.shown") == 'session', 'and appears once Today has risen in (on Progress)')
     pg.context.close()
 
 

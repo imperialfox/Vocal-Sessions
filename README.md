@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.72](https://img.shields.io/badge/version-3.72-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 3.73](https://img.shields.io/badge/version-3.73-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.72 · 11 Nov 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 3.73 · 9 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -49,17 +49,18 @@ And **Songs**, for learning a song: paste the lyrics, and they're split into lab
 ## Tabs
 
 **Today**
-- Today's date, tucked just above the title (which sits at the same height as every other tab's title). Tap the date, the title or the arrow to open a practice calendar:
+
+Today is a practice room: what to sing next, and how your last take sounded.
+- Today's date, tucked just above the title, and a calendar button beside it. Tap the date, the title or the button to open a practice calendar:
   - Focused sessions are highlighted, and song practice shows as a coral dot.
   - Tap a day to see and open what you did.
-- A reminder to back up if you never have, or if it's been more than two weeks
-- A progress arch showing this week's minutes against a 70-minute goal. Tap it to open Progress on this week's sessions.
-- A Monday-to-Sunday row that fills in each day you practised
-- A weekly streak: weeks in a row where you hit 70 minutes. The current week never breaks it while it's still in progress.
-- This month's minutes against 280, and the suggested rotation exercise (the one that's gone longest since you last did it)
-- Start, resume or discard a session. A session you've left also shows in the **floating window** (below).
-- A Song practice card with its own weekly stats. It opens the Songs tab, where every song's page is the place to practise it (song practice already going carries on from its song).
+- **This week:** a Monday-to-Sunday line of dots, filled blue on each day you practised, with today outlined. Tap a day so far to see that day's sessions. Beside it, this week's minutes against the 70-minute goal ("30 of 70 min", or "goal met") and your weekly streak: weeks in a row where you hit 70 minutes (the current week never breaks it while it's still going). Tap them to open Progress on this week's sessions.
+- **Session** (indigo): the three steps, the suggested rotation exercise (the one that's gone longest since you last did it; tap it to open it) and how long your last session was. While a session is going, it shows the step you're on and its time.
+- **Songs** (red): the song to carry on with, the one you last practised, and its minutes this week. Tap it to go straight into song practice on that song. With no songs yet, it adds one.
+- **Start session** under the cards. A session you've left shows **Resume session** and a ••• button, where you can discard it.
+- **Latest take** (blue): your newest recording, its song, when, how long, and your words about it. Play it right there. **All takes** under it lists every take, newest first.
 - **Pinned songs:** up to 3 songs you're working on, each with a play button for its track, and **Show all songs**
+- A quiet reminder near the bottom to back up, if you never have or it's been more than two weeks, with a **Back up** button
 - **Settings** is the gear at the top right
 - A soft moving wash of colour behind the date and title (Settings › Appearance can switch it off)
 - Pull down to refresh. This also checks for a newer version of the app and loads it.
@@ -220,12 +221,12 @@ The layout follows the device, like a native Apple app:
 |---|---|
 | iPhone | A floating tab bar at the bottom, placed as in Apple's own apps, with the search circle beside it. Scrolling down a long page shrinks it to a small pill at the left; scrolling up, or tapping the pill, brings it back |
 | iPhone on its side | A compact tab bar, with Today in two columns |
-| iPad, or a narrower Mac window | Tabs at the top, a dashboard on Today, and split views for History, Exercises and Songs |
+| iPad, or a narrower Mac window | Tabs at the top, Today in two columns, and split views for History, Exercises and Songs |
 | Mac, or iPad in landscape | A sidebar |
 
 Opening the app shows a short launch screen with the app icon, in light or dark to match your phone. On a fresh open, the icon's sound-wave bars pulse one after another (the launch ripple), then the screen fades with a slight zoom and Today's blocks rise in from top to bottom. It plays again after an update loads or a backup is imported, but not when switching tabs or coming back to the app. With Reduce Motion on, the launch screen just fades. The launch images iOS shows before the app starts are in the `splash` folder.
 
-Lists push their pages in from the right, as on iPhone: a song from Songs, Today's pinned songs, Show all songs, Search's songs, lyrics and exercises, the Exercises list, Check timing and the track player's Retime from a song, and Settings' rows and Changelog. The page underneath slides a little to the left and dims. Other cards that open a page zoom into it: the suggested rotation, Song practice and the track on a song's page, the coach video, Show all sessions, the weekly goal arc, and the Start session button, which expands into the session. Back reverses either, with the list where you left it, and finishing song practice shrinks it back into its card (a focused session lands on Session saved instead). You can swipe back from anywhere on a page with a Back button, not just the edge: the page follows your finger and goes back past about a fifth of the screen or with a quick flick, otherwise it settles back. Scrolled down, a soft fade of the page colour comes in behind the top bar's buttons, from under the status bar. A row's own swipe (pin or delete), sliders and charts you slide across always come first. Tapping a day in the practice calendar grows its sessions out of the day, and a new song's paste sheet shrinks into its row before the song opens.
+Lists push their pages in from the right, as on iPhone: Today's suggested rotation and All takes, a song from Songs, Today's pinned songs, Show all songs, Search's songs, lyrics and exercises, the Exercises list, Check timing and the track player's Retime from a song, and Settings' rows and Changelog. The page underneath slides a little to the left and dims. Other cards that open a page zoom into it: Today's Songs card, Song practice and the track on a song's page, the coach video, Show all sessions, Today's week minutes, and the Start session button, which expands into the session. Back reverses either, with the list where you left it, and finishing song practice shrinks it back into its card (a focused session lands on Session saved instead). You can swipe back from anywhere on a page with a Back button, not just the edge: the page follows your finger and goes back past about a fifth of the screen or with a quick flick, otherwise it settles back. Scrolled down, a soft fade of the page colour comes in behind the top bar's buttons, from under the status bar. A row's own swipe (pin or delete), sliders and charts you slide across always come first. Tapping a day in the practice calendar grows its sessions out of the day, and a new song's paste sheet shrinks into its row before the song opens.
 
 Small movements show what changed: deleted rows shrink away and the gap closes, a pinned song travels into Pinned, the Progress bars ripple to new heights in the direction of time, the weekly goal arc fills after launch, and Recall hides lyrics word by word. Anything you drag or scrub follows your finger instantly, and nothing moves while you record or perform. With Reduce Motion on, changes fade instead of moving (zooms become a short fade, and a swipe back moves sideways only).
 

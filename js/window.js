@@ -132,7 +132,11 @@ const FW_KINDS = [
     id: 'session',
     active: () => !!(X && X.start),
     // 3.20: song practice's own screen includes the song's page, where its takes are recorded
-    own: () => isFlow(U.view) || !!(isSong() && songShown() && songShown().id === X.song),
+    // Q62 Today's Session card shows the step and its live time, so Today is the session's own screen too
+    own: () =>
+      isFlow(U.view) ||
+      (!U.view && U.tab === 'today' && !isSong()) ||
+      !!(isSong() && songShown() && songShown().id === X.song),
     // Q22: the session clock's ring, small, beside the step and its time. Q26: the step's name first, in the text
     // colour after a dot in the step's colour (the ring keeps its colours), and its time below; no "Paused ·"
     info() {

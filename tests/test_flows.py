@@ -5,7 +5,7 @@ from harness import now, OLD_DRAFT, ready, SP, until
 def run(b, t):
     pg = t.page(b)
     ok = t.ok
-    t.ok(pg.locator('.nudge').count() == 1, 'backup reminder shows after 20 days')
+    t.ok(pg.locator('#app .tdbk').count() == 1, 'backup line shows after 20 days')
 
     # suggested rotation: never done first, then done before dates were kept, then the one done longest ago
     pg.evaluate("allRot().forEach(e=>D.ex[e.id]={n:1,last:new Date(Date.now()-864e5).toISOString()});D.ex.vertical={n:1,last:new Date(Date.now()-8*864e5).toISOString()};delete D.ex.upperlower")
@@ -152,7 +152,7 @@ def run(b, t):
     ok(pg.evaluate("X.kind") == 'focused' and pg.evaluate("Array.isArray(X.how)"), 'an unfinished session from 3.1 is upgraded')
     pg.click('[data-a=resume]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.view") == 'found' and int(pg.inner_text('#timer').split('· ')[-1].split(':')[0]) >= 12, 'resuming keeps the original start time')
-    pg.click('[data-a=exit]'); pg.click('[data-a=songStart]'); ok(pg.evaluate("U.view") != 'song', 'song practice is blocked while a session is open')
+    pg.click('[data-a=exit]'); pg.click('[data-a=tdSong]'); ok(pg.evaluate("U.view") != 'song', 'song practice is blocked while a session is open')
 
     # delete song practice
     pg.evaluate("U.sheet=null;U.prevTab='history';U.tab='history';U.view='all';U.histTab='songs';render()")

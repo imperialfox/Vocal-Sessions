@@ -379,10 +379,10 @@ def capsules(b, t):
     pg.click('[data-a=savedDone]')
     quiet(pg)
     ok(pg.evaluate(CLEAN) and not pg.evaluate("U.sheet") and where(pg) == 'today|', 'Done turns it into Today, nothing left over')
-    # 3.20: the Song practice card switches to the Songs tab (a tab switch, no zoom; its capsule-expand is retired)
-    pg.click('[data-a=songStart]')
+    # Q62: the Songs card opens Song practice on its song, zooming in
+    pg.click('[data-a=tdSong]')
     quiet(pg)
-    ok(where(pg) == 'songs|' and pg.evaluate(CLEAN), 'the Song practice card switches to Songs, with no zoom left over')
+    ok(where(pg) == 'today|song' and pg.evaluate(CLEAN), 'the Songs card opens Song practice, with no zoom left over')
     pg.evaluate("newSong();X.song='g_1';X.start=Date.now()-6e5;X.takes=['t1'];saveDraft();go(()=>{U.tab='today';U.view='song'})")
     quiet(pg)
     pg.click('#dock .cta')

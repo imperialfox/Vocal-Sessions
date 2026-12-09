@@ -27,7 +27,7 @@ CLEAR = """(()=>{const f=document.getElementById('fw').getBoundingClientRect(),h
 
 
 # leaving a step the way the sidebar, top tabs or a keyboard shortcut do (iPhone goes back through Foundation)
-LEAVE = "go(()=>{U.view=null;U.tab='today'})"
+LEAVE = "go(()=>{U.view=null;U.tab='history'})"  # Q62: Today shows no session clock, so leave to Progress
 
 
 def drag(pg, x0, y0, x1, y1, steps=12, ms=16, stamp=None):
@@ -67,7 +67,7 @@ def session(b, t):
     pg.evaluate("document.getElementById('app').style.paddingBottom='1400px'")  # room to scroll Rotation
     pg.evaluate("scrollTo(0,320)"); pg.wait_for_timeout(250)
     pg.evaluate(LEAVE); pg.wait_for_timeout(300)
-    ok(pg.evaluate("U.tab") == 'today' and pg.evaluate(SHOWN), 'leaving the session shows the window on Today')
+    ok(pg.evaluate("U.tab") == 'history' and pg.evaluate(SHOWN), 'leaving the session shows the window on Progress')
     ok(pg.evaluate("FW.shown") == 'session' and __import__('re').match(r'^Rotation \| \d+:\d\d$', pg.evaluate(TEXT)),
        f'Q26: the step first, its own time below, beside its ring ({pg.evaluate(TEXT)})')
     ok(pg.locator('#fw .fwring svg .sl').count() == 3, 'Q22: the clock’s ring, small, in three slices')
@@ -75,7 +75,9 @@ def session(b, t):
     ok(pg.evaluate(TEXT) != t1, 'its time ticks')
     ok(pg.evaluate(CLEAR) == [], 'it sits clear of the tab bar and the top bar')
     ok(at_corner(pg, 'br'), 'it starts in the bottom right corner')
-    t.shot(pg, 'today')
+    t.shot(pg, 'progress')
+    pg.evaluate("go(()=>{U.tab='today';U.view=null})"); pg.wait_for_timeout(250)
+    ok(not pg.evaluate(SHOWN) and pg.locator('#app [data-a=resume]').count() >= 1, 'Q62: none on Today, where Resume and its live line stand in')
     for name, js in [('Songs', "go(()=>{U.tab='songs';U.view=null})"), ('Settings', "go(()=>{U.tab='settings';U.view=null})"),
                      ('Progress', "go(()=>{U.tab='history';U.view=null})")]:
         pg.evaluate(js); pg.wait_for_timeout(250)
@@ -95,8 +97,8 @@ def session(b, t):
     ok(not pg.evaluate("X.paused") and not pg.evaluate(PAUSED_BTN), 'tapping it again carries on')
 
     # a sheet hides it
-    pg.evaluate("go(()=>{U.tab='today';U.view=null})"); pg.wait_for_timeout(200)
-    pg.click('.titlerow [data-a=openCal]'); pg.wait_for_timeout(400)
+    pg.evaluate("go(()=>{U.tab='history';U.view=null})"); pg.wait_for_timeout(200)
+    pg.evaluate("U.sd={};U.sheet='calendar';rerender()"); pg.wait_for_timeout(400)
     ok(pg.evaluate("U.sheet") == 'calendar' and not pg.evaluate(SHOWN), 'it hides while a sheet is open')
     pg.click('#layer .sheet .ghost'); pg.wait_for_timeout(300)
     ok(pg.evaluate(SHOWN), 'and comes back when it closes')
@@ -107,8 +109,9 @@ def session(b, t):
     ok(until(pg, "Math.abs(scrollY-320)<2", 3000), 'at the same scroll')  # a wait, not a fixed time (GitHub, 3.54)
     ok(not pg.evaluate(SHOWN), 'and it’s gone on its own screen')
     pg.evaluate("scrollTo(0,140)"); pg.wait_for_timeout(250)
-    pg.evaluate(LEAVE); pg.wait_for_timeout(250)
+    pg.evaluate("go(()=>{U.view=null;U.tab='today'})"); pg.wait_for_timeout(250)
     ok(pg.locator('[data-a=resume]').count() >= 1, 'Today’s Resume button is still another way back')
+    pg.evaluate(LEAVE); pg.wait_for_timeout(250)
     pg.click('#fw .fwopen'); pg.wait_for_timeout(300)
     ok(pg.evaluate("U.view") == 'rot' and abs(pg.evaluate("scrollY") - 140) < 2, 'it remembers the newest scroll')
     pg.evaluate(LEAVE); pg.wait_for_timeout(250)
@@ -131,7 +134,8 @@ def session(b, t):
     ok(pg.evaluate(CLEAR) == [], 'in the top corner it stays below the top bar')
     t.shot(pg, 'top-left')
     pg.reload()
-    pg.wait_for_function("!document.getElementById('splash')&&!LAUNCH.busy()", timeout=8000); pg.wait_for_timeout(300)
+    pg.wait_for_function("!document.getElementById('splash')&&!LAUNCH.busy()", timeout=8000)
+    pg.evaluate(LEAVE); pg.wait_for_timeout(300)  # a reload opens on Today, which has no window (Q62)
     ok(pg.evaluate("FW.corner") == 'tl' and pg.evaluate(SHOWN) and at_corner(pg, 'tl'), 'the corner is remembered after a reload')
     ok('vocalWindow' not in pg.evaluate("JSON.stringify(Object.keys(D))"), 'and it isn’t part of the saved data')
     pg.click('#fw .fwopen'); pg.wait_for_timeout(300)
@@ -232,7 +236,7 @@ def sizes(b, t):
     for name, w, h, touch in SIZES:
         for sc in (['light', 'dark'] if name in ('iphone', 'ipad', 'mac') else ['light']):
             pg = t.page(b, w=w, h=h, sc=sc, touch=touch)
-            pg.evaluate("newSession();go(()=>{U.view=null;U.tab='today'})"); pg.wait_for_timeout(300)
+            pg.evaluate("newSession();go(()=>{U.view=null;U.tab='history'})"); pg.wait_for_timeout(300)
             ok(pg.evaluate(SHOWN) and pg.evaluate(CLEAR) == [], f'{name} {sc}: the window sits clear of everything, in the bottom right')
             ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{name} {sc}: no sideways scroll')
             for c in ['tl', 'bl', 'tr']:

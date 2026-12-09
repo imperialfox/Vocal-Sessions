@@ -9,6 +9,35 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.73 · 9 Dec 2026
+*Today is a practice room, with your latest take (Q62)*
+<!-- area: practice -->
+
+Today now shows what to sing next and how your last take sounded, as in the Today B prototype.
+
+**The week**
+- A line of seven dots, Monday to Sunday, takes the place of the arch. Days you practised are blue, today is outlined, and days to come are faded.
+- Tap a day so far to see that day's sessions, as the calendar shows them.
+- Beside the dots: "30 of 70 min", or "120 min · goal met", and your weekly streak. Tap them to open Progress on this week.
+- A calendar button beside the title opens the practice calendar, as the date and the title do.
+
+**Session and Songs**
+- Two cards side by side. **Session** shows its three steps, the suggested rotation exercise (tap it to open it) and how long your last session was. While a session is going, it shows the step and its time instead.
+- **Songs** shows the song to carry on with and its minutes this week. Tap it to go straight into song practice on that song. With no songs yet, it adds one.
+- **Start session** sits under the cards. A session you've left shows **Resume session** and a ••• button, where Discard session now lives.
+
+**Latest take**
+- A blue card with your newest take: its song, when you sang it, how long it is and your words about it. Play it right there and watch the playhead cross its waveform. Tap the song to open the take on its song page.
+- **All takes** under it opens a new page with every take, newest first.
+
+**Also**
+- The backup reminder is a quiet line near the bottom with a Back up button, not a banner at the top.
+- Gone from Today: the arch, "min to go", This month, Just singing and its note, and the Suggested rotation row. The floating session clock no longer shows on Today, since the Session card has the time.
+- On iPhone on its side, iPad and Mac, Today has the same parts in the same order, in two columns.
+- Session saved's Done now fades into Today, because the arch it used to move onto is gone.
+
+Screens: VS-001, VS-005, VS-109, VS-110, VS-111
+
 ## 3.72 · 11 Nov 2026
 *The tab bar's Liquid Glass bubble (Q58)*
 <!-- area: look -->

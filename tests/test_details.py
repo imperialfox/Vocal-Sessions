@@ -152,28 +152,27 @@ def today(b, t):
     ok = t.ok
     pg = page(b, t, data=daily())
     pg.wait_for_function("!document.getElementById('splash')&&!LAUNCH.busy()", timeout=20000)
-    arch = pg.evaluate(ANIM, '.arch svg path[pathLength]')
-    wk = pg.evaluate(ANIM, '.week span')
-    ok(len(arch) == 1 and arch[0]['k'] == 'strokeDashoffset', 'once the launch ripple has gone, the arch fills')
-    ok(len(wk) == 7 and all(a['k'] == 'opacity,transform' for a in wk), 'and the week row ripples in')
+    # Q62 Today has no arch: the week line's dots ripple in
+    wk = pg.evaluate(ANIM, '#app .tddot')
+    ok(not pg.evaluate(ANIM, '#app .arch svg path[pathLength]'), 'once the launch ripple has gone, nothing fills: Today has no arch (Q62)')
+    ok(len(wk) == 7 and all(a['k'] == 'opacity,transform' for a in wk), 'and the week dots ripple in')
     ok([a['d'] for a in wk] == sorted(a['d'] for a in wk) and wk[1]['d'] > wk[0]['d'], 'left to right')
     quiet(pg)
     pg.evaluate("go(()=>{U.tab='songs'})"); pg.evaluate("go(()=>{U.tab='today'})"); pg.wait_for_timeout(100)
-    ok(not pg.evaluate(ANIM, '.arch svg path[pathLength]') and not pg.evaluate(ANIM, '.week span'), 'returning to Today does not replay them')
+    ok(not pg.evaluate(ANIM, '#app .tddot'), 'returning to Today does not replay them')
     # Q21: a finished session's circle turns green on the Session saved screen (test_saved.py), so Today never pops it
     pg.evaluate("U.sheet='session';U.sd={k:'s0'};rerender()"); pg.wait_for_timeout(60)
     pg.evaluate("U.sheet=null;U.sd={};rerender()"); pg.wait_for_timeout(60)
-    ok(not pg.evaluate(ANIM, '.week span.today'), "closing a session's sheet doesn't pop today's circle")
+    ok(not pg.evaluate(ANIM, '#app .tddot.today'), "closing a session's sheet doesn't pop today's dot")
     quiet(pg)
     # the backup reminder: after backing up it shrinks away and the page closes the gap
-    ok(pg.locator('.nudge').count() == 1, 'the backup reminder is showing (last backup 20 days ago)')
+    ok(pg.locator('#app .tdbk').count() == 1, 'the backup line is showing (last backup 20 days ago)')
     pg.evaluate("DET.arm();D.lastBackup=new Date().toISOString();save();rerender()")
     pg.wait_for_timeout(60)
     gh = pg.evaluate("[...document.querySelectorAll('.det-ghost')].map(g=>g.textContent.trim().slice(0,24))")
-    ok(pg.locator('#app .nudge').count() == 0 and any(g.startswith('Last backup') for g in gh),
+    ok(pg.locator('#app .tdbk').count() == 0 and any(g.startswith('Last backup') for g in gh),
        f'the reminder leaves a copy that shrinks away ({gh})')
-    blocks = pg.evaluate(ANIM, '#app [data-rise]')
-    ok(any(a['k'] == 'transform' for a in blocks), 'and the blocks below slide up')
+    # Q62 the backup line is the last thing on Today, so nothing below it has to close the gap
     quiet(pg)
     ok(pg.locator('.det-ghost').count() == 0, 'then nothing is left')
     pg.context.close()

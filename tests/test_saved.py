@@ -19,7 +19,8 @@ QUIET = "!document.getAnimations().some(a=>(a.playState==='running'||a.playState
 ANIM = """sel=>[...document.querySelectorAll(sel)].flatMap(el=>el.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity&&!(a.transitionProperty==='scale'||a.transitionProperty==='translate'))
   .map(a=>({d:a.effect.getTiming().delay,k:Object.keys(a.effect.getKeyframes()[0]).filter(x=>!['offset','easing','composite','computedOffset'].includes(x)).join()})))"""
 RECT = "sel=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height,b:r.bottom}}"
-PIECES = {'arc': '#app .arch', 'week': '#app .week', 'streak': '#app .streak', 'btn': '#app [data-zk=start]'}
+# Q62 Today's own pieces (the practice room): Done fades onto them, so they're checked to be left exactly as they are
+PIECES = {'week': '#app .tdweek', 'cards': '#app .tdduo', 'btn': '#app [data-zk=start]'}
 SAVED_PIECES = {'arc': '#app [data-sv=arc]', 'week': '#app [data-sv=week]', 'streak': '#app [data-sv=streak]', 'btn': '#app [data-sv=btn]'}
 
 
@@ -91,7 +92,7 @@ def numbers(b, t):
     pg.click('[data-a=savedDone]')
     ok(until(pg, "U.view===null&&U.tab==='today'") and pg.evaluate("U.saved") is None and pg.locator('#dock .pk-tabbar').count() == 1
        and pg.locator('#app [data-zk=start]').inner_text().strip() == 'Start session', 'Done turns it into Today, with Start session and the tab bar')
-    ok(pg.locator('#app .svd-now').count() == 0 and pg.locator('#app .week span.today.done').count() == 1, "Today shows the day as practised, in its own colour")
+    ok(pg.locator('#app .svd-now').count() == 0 and pg.locator('#app .tddot.today.done').count() == 1, "Today shows the day as practised, in its own colour")
     pg.context.close()
 
     # no streak, goal not reached
@@ -144,33 +145,14 @@ def motion(b, t):
     t.shot(pg, 'motion-saved')
     was = {k: pg.evaluate(RECT, s) for k, s in SAVED_PIECES.items()}
 
-    # Done, paused 40% of the way: each piece is between where it was and its place on Today
+    # Q62: Today has no arch to land on now, so Done fades Today in (the morph's own fallback) and nothing moves
     pg.click('[data-a=savedDone]')
-    pg.evaluate("document.getAnimations().forEach(a=>{const t=a.effect.getTiming();if(t.iterations===Infinity)return;a.pause();a.currentTime=(t.delay||0)+t.duration*0.4})")
-    mid = {k: pg.evaluate(RECT, s) for k, s in PIECES.items()}
-    stk = pg.evaluate(ANIM, '#app .streak')
-    tf = pg.evaluate("sel=>[...document.querySelectorAll(sel)].map(e=>e.getAnimations().length)", '#app .arch, #app .week, #app .streak, #app [data-zk=start]')
-    ok(pg.evaluate("U.view") is None and all(x >= 1 for x in tf), f'Done: Today is drawn at once and its pieces are moving ({tf})')
-    btn = pg.evaluate(ANIM, '#app [data-zk=start]')
-    ok(any(a['k'] == 'color' for a in btn) and any(a['k'] == 'transform' for a in btn), 'Done moves to Start session’s place and its words fade in')
-    rest = pg.evaluate(ANIM, '#app .grp[data-rise], #app .titlerow h1, #app .titlerow .dateline, #dock .dockrow')
-    ok(len(rest) >= 4 and all('opacity' in a['k'] for a in rest), 'the title, the date, the rest of Today and the tab bar rise in')
-    pg.evaluate("document.getAnimations().forEach(a=>{const t=a.effect.getTiming();if(t.iterations===Infinity)return;a.currentTime=(t.delay||0)+t.duration})")
-    end = {k: pg.evaluate(RECT, s) for k, s in PIECES.items()}
-    btw = lambda k: min(was[k]['t'], end[k]['t']) - 1 <= mid[k]['t'] <= max(was[k]['t'], end[k]['t']) + 1 and abs(was[k]['t'] - end[k]['t']) > 4
-    ok(all(btw(k) for k in ['arc', 'week', 'btn']), 'mid-way, the arch, week row and button sit between the two screens: '
-       + ', '.join(f"{k} {was[k]['t']:.0f}→{mid[k]['t']:.0f}→{end[k]['t']:.0f}" for k in ['arc', 'week', 'btn']))
-    ok(any('transform' in a['k'] for a in stk) and min(was['streak']['t'], end['streak']['t']) - 1 <= mid['streak']['t'] <= max(was['streak']['t'], end['streak']['t']) + 1,
-       f"and so does the streak line ({was['streak']['t']:.0f}→{mid['streak']['t']:.0f}→{end['streak']['t']:.0f})")
-    ok(pg.evaluate(ANIM, '#app .svd-tmp') != [] or pg.locator('#app .svd-tmp').count() >= 1, 'the week so far darkens into Today’s solid arch as it moves')
-    pg.evaluate("document.getAnimations().forEach(a=>a.play())")
+    moved = pg.evaluate(ANIM, '#app .arch, #app .week, #app .streak, #app [data-zk=start]')
+    app = pg.evaluate(ANIM, '#app')
+    ok(pg.evaluate("U.view") is None and not moved and app and all(a['k'] == 'opacity' for a in app),
+       'Done: Today is drawn at once and fades in, with nothing trying to move onto it (Q62)')
     pg.wait_for_function(QUIET, timeout=15000)
-    ok(pg.locator('.svd-tmp').count() == 0 and pg.evaluate("document.querySelector('#app .arch svg path[pathLength]').style.visibility") == '',
-       'once landed, Today’s own arch is back with nothing left over')
-    landed = {k: pg.evaluate(RECT, s) for k, s in PIECES.items()}
-    pg.evaluate("rerender()")
-    fresh = {k: pg.evaluate(RECT, s) for k, s in PIECES.items()}
-    ok(all(abs(landed[k][x] - fresh[k][x]) < 0.6 for k in PIECES for x in 'ltwh'), 'every piece lands exactly on Today’s real layout')
+    ok(pg.locator('.svd-tmp').count() == 0 and pg.locator('#app .tdweek').count() == 1, 'it lands on the practice room, nothing left over')
     t.shot(pg, 'motion-today')
     pg.context.close()
 

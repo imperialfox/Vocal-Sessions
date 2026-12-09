@@ -217,6 +217,9 @@ document.addEventListener(
    that's at the top; a flick closes it) */
 // live session clock
 setInterval(() => {
+  // Q62 Today's Session card shows the step and its live time
+  const td = X && !U.view && U.tab === 'today' && $('tdLive');
+  if (td) td.textContent = tdLiveText();
   if (!X || !isFlow(U.view)) return;
   const t = $('timer');
   if (t) t.textContent = pillText();
@@ -340,7 +343,7 @@ const KITPRESS = (() => {
   const BAR = '.toptabs button, .trkb, .trkpp, .fwbtn, .pstep button, .pvstep .pk-stepper > button';
   const SOLID =
     '.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .chip.add, .calbtn, .cal button, ' +
-    '.nudge, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt';
+    '.tddot, .tdsongs, .tdrot, .tdbkb, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt';
   const ALL = GLASS + ', ' + BAR + ', ' + SOLID;
   const KINDS = ['pk-press', 'pk-press-bar', 'pk-press-solid'];
   const ours = new WeakSet(); // the buttons this gave a class to (the kit's own markup keeps its own)
