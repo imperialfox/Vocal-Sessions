@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 9 Dec 2026 | Q62 | 3.73 | Medium | Medium to heavy | not readable here | not readable here | not readable here | 2 | Tests (moving the floating window's checks off Today) |
 | 12 Nov 2026 | Q46 | tooling | Light to medium | Medium | 197 | 119k | 72.0M | 2 | Instructions |
 | 11 Nov 2026 | Q58 | 3.72 | Light | Light to medium | 92 | 39k | 24.8M | 1 | Instructions |
 | 11 Nov 2026 | Q56 | 3.71 | Light | Light to medium | 55 | 27.2k | 12.8M | 1 | Instructions |
