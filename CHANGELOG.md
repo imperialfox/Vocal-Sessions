@@ -9,6 +9,29 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.74 · 10 Dec 2026
+*Saved data and wording get their own reference sheets, with one page to read all three (Q60)*
+<!-- area: fixes -->
+
+Behind the scenes: nothing in the app changes. The app's reference folder now has all three starter sheets, so a key, a part or a line of text can be looked up in one place before it's changed.
+
+**Saved data**
+- The list of every key, store and setting the app saves moves out of the maintaining notes into its own sheet, `reference/saved-data.md`, with a Status column and a Last checked date. The maintaining notes link to it.
+- The old pre-upgrade copy key, retired in 3.29, has its own Retired row, folded at the bottom.
+
+**Wording**
+- A new sheet, `reference/wording.md`, lists every piece of text the app shows: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the quick word lists, each with the files it's in and, where the code says, its screen.
+- It's written from the code in about a second, never by hand. Text built from a value shows where the value goes, as in "Deleted {name}". The few messages that are only a value are listed under Couldn't read rather than guessed.
+
+**The reference page**
+- `reference/index.html` shows the element sheet, saved data and wording together, in the app's look, light and dark: one search across all three, filters by screen and kind, and retired rows hidden until Show retired is on. A kit part links to its entry in the Parts gallery. It's opened from the repo's web address, not from the app.
+- The element sheet now points to the parts kit's list of what it replaced, rather than copying it.
+
+**Checks**
+- The tests fail when the wording sheet or the page is out of date, and the saved-data check now reads the new sheet. The page is opened once at iPhone size in light and dark.
+
+Screens: none
+
 ## 3.73 · 9 Dec 2026
 *Today is a practice room, with your latest take (Q62)*
 <!-- area: practice -->

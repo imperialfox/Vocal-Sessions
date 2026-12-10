@@ -107,53 +107,7 @@ The code is formatted with Prettier (`npx prettier@3.3.3 --write --single-quote 
 
 Everything stays on the device. There is no server.
 
-Every key, store and setting the app saves (the saved-data list). **Since** is the version it arrived in; **Backed up** says whether a backup carries it. A renamed or retired key stays listed, pointing to what replaced it. The tests check every storage key in the code is in this table (`tests/test_screens.py`).
-
-| Where | Key | Holds | Since | Backed up |
-|---|---|---|---|---|
-| localStorage | `vocalTracker` | All saved data (`D`): sessions, song practice, months, exercises, songs, words, last backup, and settings that travel with backups (`D.prefs`, fields below) | First version | Yes: it is the backup |
-| localStorage | `vocalDraft` | The session in progress (`X`), so it survives closing the app. Song practice only has a `start` (and a draft) once its first take starts recording. Since Q22 it also has `seen` (ms): when the app was last on screen, for "Were you away?". Since Q37 Application's card (`sing`) may have `skip`: the song ladder's skipped rungs | Before 3.0 | Yes, when a session is running |
-| localStorage | `vocalClock` | The session clock on this device (Q22): `{swap: true}` when the big number shows the step's time first | 3.42 | No |
-| localStorage | `vocalBackupLog` | Backup history for this device (the last 24) | 3.6 | No |
-| localStorage | `vocalSongPrefs` | This device's song and Song Clock choices (fields below) | 3.8 | No |
-| localStorage | `vocalWindow` | The floating window on this device: `{corner: 'br', size: 's'}` (its corner, and since Q26 the coach video's size, `s`, `m` or `l`) | 3.12 | No |
-| localStorage | `vocalLook` | This device's look (Settings › Appearance): `{grad: false}` when Today's gradient is switched off (3.23), `{ids: true}` when Show screen IDs is on (3.50, Q36), `{lanes: false}` when Scale lanes is switched off on Lines (3.54, Q39); absent means everything is on its default | 3.23 | No |
-| localStorage | `vocalMotion` | Motion speed on this device (`MOTION.setSpeed`): `'4'` with Slow motion on, `'0'` for motion off (the tests); absent is normal speed (see Motion) | 3.11 | No |
-| localStorage | `vocalReduce` | Settings › Accessibility › Reduce motion: `'on'` or `'off'`; absent follows the device | 3.21 | No |
-| localStorage | `vocalTransp` | Settings › Accessibility › Reduce transparency: `'on'`; absent follows the browser (Q33) | 3.49 | No |
-| localStorage | `vocalCoach` | The coach video's place, speed and Loop on this device, `{t, speed, loop}` | 3.16 | No |
-| localStorage | `vocalBeforeUpgrade` | **Retired in 3.29 (Q11):** the copy from before the last data upgrade. Since 3.29 it's moved into IndexedDB `vocalSafety` once at launch and cleared from here | 3.7 | No |
-| IndexedDB `vocalTakes` (version 2) | store `takes` | Recordings, with their audio as Blobs | Before 3.0 | Yes, unless Exclude recordings is on |
-| IndexedDB `vocalTakes` | store `undo` | The copy kept for 30 days after a restore | Before 3.0 | No |
-| IndexedDB `vocalTakeExtras` (version 1) | stores `peaks`, `mono` | Each take's waveform peaks, and the both-ears copy of a take with one silent side (see Recordings) | 3.20 | No: made again from the take |
-| IndexedDB `vocalCoach` (version 1) | store `video`, key `v` | The coach video: `{name, size, type, dur, added, blob}`. Reset all data leaves it | 3.16 | No |
-| IndexedDB `vocalSafety` (version 1, Q11) | store `copies`, keyed by name | The safety copies (`SAFE`): `vocalBeforeUpgrade` is `{from, to, at, data}`, the data as it was before the last data upgrade, kept for 30 days; `rescued:<ms>` is `{at, why, text, bytes, appVersion}`, saved data that couldn't be read (`why: 'unreadable'`) or that had a song that couldn't be checked (`'song'`), exactly as it was stored, kept until deleted in Settings › Backup. Restores and Reset all data leave it. Counted in Storage with Sessions and songs | 3.29 | No |
-| IndexedDB `vocalTracks` (version 1) | stores `audio` and `peaks`, key: the song's id | Song tracks (3.19): `audio` is `{name, size, type, dur, added, blob}` (the file as imported), `peaks` is `{p: Uint8Array, rate: 50, dur}`. Restores and Reset all data leave it; deleting a song or Remove track deletes its entries | 3.19 | No |
-| IndexedDB `vocalMelodies` (version 1, Q42) | store `melodies`, key: the song's id | Sheet music scores: `{v, reader, rev, at, src, tempo, time, key, octave, shift, bars, notes, rests, anchors, loop, ug, repeats}`, and since 3.66 (Q57) `fmt` (the reader that made it), `tempos` (every tempo mark with its bar), `parts` (more than one part) and `boxes` (each line's place on a score PDF), and words on notes as `syl` (see Sheet music). Reset all data and restores leave the ones they don't replace; deleting a song deletes its score | 3.56 | Yes, as the backup's `melodies` field with its own `melodiesCode` |
-| IndexedDB `vocalMelodies` | store `prints`, key: the song's id | The print as imported: `{name, size, type, pages, ug, at, blob}`, and since 3.66 (Q57) `sha` (the file's SHA-256). Deleting the song or Settings › Storage › Remove prints, keep scores deletes it | 3.56 | No, like tracks |
-| IndexedDB `vocalMelodies` | store `undo`, key `last` | The device's scores a restore replaced, `{at, list}`, for Undo last restore; cleared with the takes' undo copy | 3.56 | No |
-| IndexedDB `vocalSafety` | keys `melody:<song id>:<ms>`, `melodyBeforeUpgrade:<song id>` | Q42: a score replaced by a second print, and a score before a shape upgrade, each `{at, …, data}`, kept 30 days (tidied when scores load). A score that can't be read is rescued as `rescued:<ms>` with `why: 'melody'` | 3.56 | No |
-
-**`D.prefs`** (in `vocalTracker`, so in backups):
-
-| Field | Holds | Since |
-|---|---|---|
-| `peek` | Recall's peek length in seconds: 1, 2, 3 or 5 | 3.10.1 |
-| `pat` | The pattern player's choices (Q32), checked by `PAT.clean()`: `sound`, `drone`, `cue`, `ending`, `vowel`, `notes`, `stopTop`, `ramp`, `voice` (voice type and range; since 3.53 its optional `bridge`, `{lo, hi}`), `fav` (favourite patterns), `ex` (each exercise's pattern `p` and key `off`; since 3.53 its optional `last`, `{m, at}`: Last time) and `spd` (each exercise's speed). Since 3.53 (Q38) also `stopLast` (Stop one past last time), `bcue` (the bridge cue) and `listen` (Listen while I sing) | 3.48 |
-
-**`vocalSongPrefs`** (this device, not backed up; read by `sgp()` in songs.js, which keeps each field below as it was stored for the file that checks it):
-
-| Field | Holds | Since |
-|---|---|---|
-| `sort` | The Songs list's sort order | 3.8 |
-| `recent` | The Songs list's recent searches (up to 5) | 3.8 |
-| `marksPlaying`, `blurAhead`, `snapping`, `stayAwake`, `pins` | Song Clock: Marks while playing, Blur ahead, Snapping, Stay awake and the pinned icons (clock.js) | 3.18 |
-| `trkLevel`, `trkSpeed` | The track player's zoom level (0–3) and speed | 3.19 |
-| `findRecent` | Search's recent searches | 3.22 |
-| `trkJogPos`, `trkSongLyrics`, `trkLvV` | The track player's jog wheel side, Song lyrics, and the levels' layout version (Q02) | 3.24 |
-| `mkLayer` | The marks layer shown | 3.27 |
-| `singOver` | Application's Sing over the track; `false` when switched off | 3.40 |
-| `melView`, `melBars`, `melSpeed` | The Sheet music page (Q47): `'dots'` or `'sheet'`; bars a line in the dots view (1–8, unset is 2 on an iPhone and 4 wider); the guide's speed as an index into the pattern player's `SPEEDS` (melodyplay.js) | 3.60 |
+The saved-data list (every key, store and setting the app saves, what each holds, since when, whether backups carry it and its status) is its own reference sheet: **[reference/saved-data.md](reference/saved-data.md)** (Q60). Change it in the same push as any change to a key, a store or a setting.
 
 `cleanData()` checks anything loaded or restored and drops what's malformed, so damaged data can't stop the app starting. Each song is checked on its own: one that makes `cleanSong()` throw is dropped alone and counted in `CLEAN_DROPPED` (Q11). `migrate()` fills in defaults and then runs `upgradeData()`; `normX()` upgrades older drafts.
 
@@ -887,7 +841,7 @@ Since 3.50 (Q36) every screen, sub-page, sheet and overlay has a permanent ID, `
 - **Parts:** every button and control has a name (3.61, Q48), by the rules below. A part that moves keeps its name; change its `sel`.
 - **The changelog:** each version's `Screens:` line lists the screens it changed (see The Changelog page).
 - The register is public: screen names and code keys only, never personal data.
-- Tests: `tests/test_screens.py` (the register's shape, every screen the code can show has an entry and the right `data-screen`, part names, docs links, flows, the label, the Changelog's Screens line, and the saved-data list against every storage key in the code; and since Q48 `coverage`: every button named, the name shape, no position selectors, old names never reused, every visible control on every screen and sheet the sample data reaches named, one name one action per screen; and since Q55 `reference`: `reference/elements.md` up to date with the register and the app, every reached part with a kit part or a reason, and the check catching a part with neither, a missing part and a changed value).
+- Tests: `tests/test_screens.py` (the register's shape, every screen the code can show has an entry and the right `data-screen`, part names, docs links, flows, the label, the Changelog's Screens line, and the saved-data list against every storage key in the code; and since Q48 `coverage`: every button named, the name shape, no position selectors, old names never reused, every visible control on every screen and sheet the sample data reaches named, one name one action per screen; and since Q55 `reference`: `reference/elements.md` up to date with the register and the app, every reached part with a kit part or a reason, and the check catching a part with neither, a missing part and a changed value; and since Q60 `wording`: `reference/wording.md` up to date with the code and the check catching a changed toast, and `page`: the reference page up to date with the three sheets and opened at 375 in light and dark; `saved_data` reads `reference/saved-data.md`).
 
 ### Naming rules
 
@@ -921,6 +875,21 @@ Since 3.61 (Q48) every button and control has a part name. The rules come from w
 - **An app's own part** (no kit part) takes its reason from `REASONS` in the script: the first selector the part matches. A new app-own part needs a line there, or `test_screens.py` › `reference` fails and names it.
 - **Not reached:** parts the passes don't show keep a dash and are listed at the end of the sheet. To reach more, add a pass to `collect()`.
 - **The test** (`test_screens.py` › `reference`) builds the sheet the same way in its own browser and fails when the file differs, when a reached part has neither a kit part nor a reason, or when fewer than 200 parts are read; it also checks that it catches a part with neither, a part added to the register and a changed value.
+
+### The wording sheet
+
+`reference/wording.md` (3.74, Q60) lists every piece of text the app shows: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists in `js/content.js`. Run `python3 tools/reference/wording.py` after changing any words; don't edit the sheet by hand. It takes about a second.
+
+- **How it reads:** a small JavaScript reader in the script (no browser, no packages) goes through every file in `js/` except the parts kit, the register and the libraries. It reads the calls (`toast()`, `toastBtn()`, `confirmSheet()`, `choiceSheet()`), every chain of text joined with `+` or in a template (for `<button>…</button>`, `aria-label="…"` and `class="empty"`), `setAttribute('aria-label', …)`, and the word lists by name (`WORD_LISTS`).
+- **Slots and choices:** a value inside the text shows as `{name}`, named after the value (`esc(e.name)` gives `{name}`, `deviceName()` gives `{deviceName}`); icons and switches (`ICON…`, `…HTML`) add nothing. A choice (`a ? 'On' : 'Off'`) gives a row for each side, up to 8 together, then one row per side.
+- **Screens:** the VS ID comes from a sheet's own branch in the code that draws sheets (`if (s === 'delEx')`, `which === 'sgTakeDel'`), or from a screen's own drawing function (`SCREEN_FUNCS` in the script); otherwise it's blank. Rows with the same words and part are one row, with every file and screen they're in.
+- **Couldn't read:** a call whose text is only a value (`toast(msg)`) can't be read, so it's listed with what it passes rather than guessed. A word built in a way the reader can't follow (a button's opening and closing tags in two separate statements) is simply missing; if one matters, join it into one statement.
+- **The test** (`test_screens.py` › `wording`) builds the sheet and fails when the file differs; it also checks all six kinds are read, a few known rows, and that a toast changed in a copy of the code makes the sheet out of date.
+
+### The saved-data sheet and the reference page
+
+- **Saved data** (`reference/saved-data.md`, Q60) is hand-kept: change it in the same push as any change to a key, a store or a setting, and move its **Last checked** date. A retired key keeps its row under Retired. `test_screens.py` › `saved_data` checks every storage key, `D.prefs` field, pattern player choice, `vocalSongPrefs` field and `vocalLook` field in the code is on it, and that every row has a status.
+- **The page** (`reference/index.html`, with its rows in `reference/sheets.js`) shows the three sheets together; `python3 tools/reference/page.py` writes it from the sheets, so run it after any sheet changes. The Parts gallery address it links kit parts to is `GALLERY` in the script. `test_screens.py` › `page` fails when it's out of date, and opens it at 375 in light and dark (every tab fills, one search across all three, Retired hidden until Show retired, the screen filter, a kit part's link, no errors).
 
 
 ## Tests

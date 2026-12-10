@@ -407,6 +407,8 @@ def build(vals, reg=None):
          'tests\' sample data, motion off), so the values are what the page really uses, mapped back to their names; '
          'don\'t edit by hand. The naming rules: [MAINTAINING › Screen IDs › Naming rules](../MAINTAINING.md#naming-rules).', '',
          'A note points at a part as `VS-009 › song-row`; a shared or by-action part is named the same on every screen it shows on.', '',
+         '**Retired.** A retired part keeps its row, marked Retired · version. What the parts kit replaced when the app moved onto '
+         'it (Q41) is listed in [tools/parts-kit/REPLACED.md](../tools/parts-kit/REPLACED.md), not copied here.', '',
          '**How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it '
          'presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: '
          'the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn\'t move at '

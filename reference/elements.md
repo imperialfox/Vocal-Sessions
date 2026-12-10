@@ -4,6 +4,8 @@ Every named part in the app: its name, where it is named, how the app finds it, 
 
 A note points at a part as `VS-009 › song-row`; a shared or by-action part is named the same on every screen it shows on.
 
+**Retired.** A retired part keeps its row, marked Retired · version. What the parts kit replaced when the app moved onto it (Q41) is listed in [tools/parts-kit/REPLACED.md](../tools/parts-kit/REPLACED.md), not copied here.
+
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
 **35 shared parts, 377 names by action, 220 parts named on their screens. 249 of 627 in use read from the app.**

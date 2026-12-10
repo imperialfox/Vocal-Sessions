@@ -1,6 +1,7 @@
 """3.50 Screen IDs (Q36): the register (js/register.js) against the code, every screen's ID on the page, part names,
-flows, docs links, the Show screen IDs label, the Changelog's Screens line, and the saved-data list
-(MAINTAINING › Where data lives) against every storage key in the code."""
+flows, docs links, the Show screen IDs label, the Changelog's Screens line, the saved-data list
+(reference/saved-data.md, Q60) against every storage key in the code, and the reference sheets: the element sheet
+(Q55), the wording sheet and the visual page (Q60)."""
 import os, re, sys
 import harness
 from harness import sample, until
@@ -261,25 +262,32 @@ def changelog(b, t):
 
 def saved_data(b, t):
     ok = t.ok
+    sec = open(os.path.join(ROOT, 'reference', 'saved-data.md'), encoding='utf-8').read()
     m = open(os.path.join(ROOT, 'MAINTAINING.md'), encoding='utf-8').read()
-    sec = m[m.index('\n## Where data lives'):m.index('\n### Save safety')]
+    ok('(reference/saved-data.md)' in m[m.index('\n## Where data lives'):m.index('\n### Save safety')] and '| localStorage | `vocalTracker`' not in m,
+       'MAINTAINING › Where data lives links to the saved-data sheet, and the table is no longer copied there (Q60)')
+    ok(re.search(r'\*\*Last checked:\*\* \d{1,2} \w{3} 20\d\d', sec), 'the saved-data sheet carries a Last checked date')
     rows = [l for l in sec.splitlines() if l.startswith('| ')]
-    ok(all(len(l.strip('|').split(' | ')) == 5 for l in rows if not l.startswith('| Field') and not l.startswith('| `peek`') and ('vocal' in l or l.startswith('| Where'))),
-       'the saved-data list has Where, Key, Holds, Since and Backed up for every key')
+    store = [l for l in rows if l.startswith('| localStorage') or l.startswith('| IndexedDB') or l.startswith('| Where')]
+    ok(len(store) >= 20 and all(len(l.strip('|').split(' | ')) == 6 for l in store),
+       'the saved-data list has Where, Key, Holds, Since, Backed up and Status for every key')
+    ok(all(l.rstrip(' |').endswith(('In use', 'Status')) or re.search(r'\| Retired · [\d.]+( \(Q\d+\))? \|$', l) for l in rows),
+       'every row has a status: In use, or Retired · version')
+    ok('<summary>Retired' in sec and '`vocalBeforeUpgrade`' in sec[sec.index('<summary>Retired'):], 'vocalBeforeUpgrade has its own Retired row, folded at the bottom')
     src = src_all()
     keys = sorted(set(re.findall(r"'(vocal[A-Z]\w*)'", src)))
     miss = [k for k in keys if '`' + k + '`' not in sec]
-    ok(len(keys) >= 15 and not miss, f'every storage key and database in the code ({len(keys)}) is in MAINTAINING › Where data lives ({miss})')
+    ok(len(keys) >= 15 and not miss, f'every storage key and database in the code ({len(keys)}) is in reference/saved-data.md ({miss})')
     # D.prefs fields, and the pattern player's inside it
     pf = sorted(set(re.findall(r'D\.prefs\.([a-zA-Z]+)', src)))
     pat = set(re.findall(r'^\s{4}(\w+):', re.search(r'const DEF = \{(.*?)\};', src, re.S).group(1), re.M)) | set(re.findall(r'o\.(\w+) != null', src[src.index('function clean(p)'):src.index('function clean(p)') + 4000]))
-    tbl = sec[sec.index('**`D.prefs`**'):sec.index('**`vocalSongPrefs`**')]
+    tbl = sec[sec.index('## `D.prefs` fields'):sec.index('## `vocalSongPrefs` fields')]
     ok(pf and all('`' + f + '`' in tbl for f in pf), f'every D.prefs field is in its table ({pf})')
     ok(all('`' + f + '`' in tbl for f in pat), f'and every pattern player choice in D.prefs.pat ({sorted(f for f in pat if "`" + f + "`" not in tbl)})')
     sg = src[src.index('function sgp()'):]
     sg = sg[:sg.index('return SGP;\n}')]
     sf = set(re.findall(r"^\s+'(\w+)',", sg, re.M)) | set(re.findall(r'^\s{4}(\w+):', sg, re.M))
-    tb2 = sec[sec.index('**`vocalSongPrefs`**'):]
+    tb2 = sec[sec.index('## `vocalSongPrefs` fields'):sec.index('## Retired')]
     ok(len(sf) >= 10 and all('`' + f + '`' in tb2 for f in sf), f'every vocalSongPrefs field is in its table ({sorted(f for f in sf if "`" + f + "`" not in tb2)})')
     look = set(re.findall(r'look\(\)\.(\w+)', src)) | set(re.findall(r'\bo\.(grad|ids)\b', src))
     row = next(l for l in rows if '`vocalLook`' in l)
@@ -412,10 +420,85 @@ def reference(b, t):
     ok(EL.build(v3) != have, f'a value that changes in the app makes the sheet out of date ({k[0]} › {k[1]})')
 
 
+def wording(b, t):
+    """Q60 the wording sheet (reference/wording.md): built from js/ with no browser, so it must match the code now; it
+    reads all six kinds; and the check catches a toast changed without the sheet being rebuilt."""
+    ok = t.ok
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'reference'))
+    import wording as WD
+    text = WD.build()
+    have = open(WD.OUT, encoding='utf-8').read()
+    diff = [l for l in text.splitlines() if l not in set(have.splitlines())][:3]
+    ok(text == have, f'reference/wording.md is up to date with the code (python3 tools/reference/wording.py writes it; new or changed lines: {diff})')
+    rows, cant = WD.read()
+    n = {k: len(v) for k, v in rows.items()}
+    ok(n['toast'] >= 100 and n['alert'] >= 50 and n['empty'] >= 8 and n['button'] >= 150 and n['aria'] >= 150 and n['list'] >= 20,
+       f'it reads all six kinds: toasts, alerts and action sheets, empty states, buttons, screen reader labels, word lists ({n})')
+    ok(len(cant) <= 20, f'at most 20 calls it can\'t read, each listed ({len(cant)})')
+    ok('| Stop recording first | Toast |' in have and '| Delete exercise? | Title |' in have and '| Free · Warm ·' in have,
+       'known words are on it: a toast, an alert\'s title, a word list')
+    ok(re.search(r'\| \{name\} will be removed from your rotation\. Past sessions keep it\. \| Message \| `ui\.js` \| VS-076 \|', have),
+       'a value inside the words shows as its slot, and the alert\'s screen comes from its branch (VS-076)')
+    # the check itself, on a copy of the code: change one toast's words and the sheet is out of date
+    src = WD.sources()
+    src['backup.js'] = src['backup.js'].replace("toast('Nothing to undo')", "toast('Nothing to undo now')", 1)
+    ok("Nothing to undo now" in src['backup.js'] and WD.build(src) != have, 'a toast changed in the code without rebuilding makes the sheet out of date')
+
+
+def page(b, t):
+    """Q60 the reference page (reference/index.html and sheets.js): built from the three sheets, so it must match them;
+    opened once at 375 pt in light and dark: every tab fills, one search covers all three, Retired rows stay hidden
+    until Show retired is on."""
+    ok = t.ok
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'reference'))
+    import page as PG
+    html, js = PG.build()
+    same = [p for p, x in ((PG.OUT_HTML, html), (PG.OUT_JS, js)) if open(p, encoding='utf-8').read() != x]
+    ok(not same, f'reference/index.html and sheets.js are up to date with the sheets (python3 tools/reference/page.py writes them; out of date: {same})')
+    readme = open(os.path.join(ROOT, 'reference', 'README.md'), encoding='utf-8').read()
+    ok(all(x in readme for x in ('(saved-data.md)', '(wording.md)', '(index.html)')), 'reference/README.md lists both new sheets and the page')
+    for sc in ('light', 'dark'):
+        ctx = b.new_context(viewport={'width': 375, 'height': 812}, color_scheme=sc)
+        pg = ctx.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(harness.url(PG.OUT_HTML))
+        pg.wait_for_selector('#list .row')
+        counts = {}
+        for k in ('elements', 'saved', 'wording'):
+            pg.click(f'#tabs [data-t="{k}"]')
+            counts[k] = pg.locator('#list .row').count()
+        ok(min(counts.values()) >= 20, f'{sc}: every tab fills ({counts})')
+        ok(pg.evaluate('document.documentElement.scrollWidth') <= 375, f'{sc}: no sideways scroll at 375')
+        if sc == 'light':
+            pg.fill('#q', 'vocalTracker')
+            tabs = pg.evaluate("[...document.querySelectorAll('#tabs button small')].map(e=>+e.textContent)")
+            ok(tabs[1] >= 1 and pg.locator('#list .row').count() == tabs[2], f'one search across all three tabs, each tab with its count ({tabs})')
+            pg.fill('#q', '')
+            pg.click('#tabs [data-t="elements"]')
+            before = pg.locator('#list .tag.ret').count()
+            pg.check('#ret')
+            after = pg.locator('#list .tag.ret').count()
+            ok(before == 0 and after >= 1, f'Retired rows are hidden until Show retired is on ({before} → {after})')
+            pg.uncheck('#ret')
+            pg.select_option('#scr', 'VS-076')
+            pg.click('#tabs [data-t="wording"]')
+            ok(pg.locator('#list .row').count() >= 3 and 'Delete exercise?' in pg.inner_text('#list'), 'the screen filter keeps that screen\'s rows (VS-076)')
+            pg.select_option('#scr', '')
+            pg.click('#tabs [data-t="elements"]')
+            href = pg.get_attribute('#list .row a[href*="#p"]', 'href')
+            ok(href and href.startswith(PG.GALLERY) and re.search(r'#p\d+$', href), f'a kit part links to its Parts gallery entry ({href})')
+        t.shot(pg, f'reference_page_375_{sc}')
+        ok(not errs, f'{sc}: no errors on the page ({errs})')
+        ctx.close()
+
+
 def run(b, t):
     register(b, t)
     coverage(b, t)
     reference(b, t)
+    wording(b, t)
+    page(b, t)
     on_page(b, t)
     overlays(b, t)
     missing_entry(b, t)
