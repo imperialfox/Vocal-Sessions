@@ -104,6 +104,7 @@ const TRACK = (() => {
   let mkHold = null; // holding a chip for its menu
   let along = null; // Q02: Song Clock's play-along is driving this audio ({id}); play-along owns the sound
   let alongEnd = false; // a play-along reached the track's end (its pause came before the ended event)
+  let alongOff = false; // Q61: play-along just paused the audio; its pause event isn't yours, so it hides no window
   let mdl = null; // Q02: the song's timing (ckModel), kept until the next redraw or change
   let ctxAt = null; // the line the lyric card last showed
   let mute = false; // Q09 Backing Sound off: the track plays silently in Markers (on again whenever you leave the player)
@@ -249,6 +250,8 @@ const TRACK = (() => {
       clearTimeout(wrapT);
       wrapT = 0;
       if (cur) pos[cur.id] = el.currentTime;
+      const wasAlong = !!along || alongOff; // Q61: play-along's pause (from outside it, or play-along stopping)
+      alongOff = false;
       // Q02: stopped from outside play-along (the lock screen, another sound): play-along pauses with it. (A pause
       // event that arrives after play-along has started the audio again is an older one, from what played before.)
       if (along && el.paused) {
@@ -259,7 +262,10 @@ const TRACK = (() => {
       }
       // paused on its own screen: you meant to stop, so no window follows you out
       if (here()) woke = false;
-      if (!el.ended) fwPaused('track'); // 3.20: paused anywhere but the window: no window either
+      // 3.20: paused anywhere but the window: no window either. Q61: not a pause that belonged to play-along (a
+      // track started over it stops play-along first, and that pause arrives late), nor one that arrives after the
+      // audio is playing again: neither is you pausing the track, so the new track keeps its window
+      if (!el.ended && !wasAlong && el.paused) fwPaused('track');
       paintRows();
       changed();
     });
@@ -433,6 +439,7 @@ const TRACK = (() => {
     if (!along) return;
     along = null;
     if (el) {
+      if (!el.paused) alongOff = true; // Q61: its pause event comes later, once along is already cleared
       el.pause();
       el.muted = false;
     }

@@ -12,7 +12,9 @@ Every fixture is synthetic (tones and a made-up video). No real music, recording
 import time
 from harness import until
 from test_window import CLEAR
-from test_batch12 import setup_sounds, sounds, PLAYING, LAUNCH_ARGS as B12_ARGS
+from test_batch12 import setup_sounds, sounds, PLAYING, add_track, LAUNCH_ARGS as B12_ARGS
+from test_track import loaded
+from test_clock import ADD, LYR
 
 LAUNCH_ARGS = B12_ARGS
 LEAVE = "go(()=>{U.view=null;U.tab='today'})"
@@ -34,9 +36,6 @@ VX = """(()=>{const f=document.getElementById('fw').getBoundingClientRect(),x=do
 def show(pg, kind, js):
     """Start a sound on Today and leave for Progress, where its window shows (a take's own screen is where it started)."""
     pg.evaluate(LEAVE)
-    # 3.43 (not Q26's): the track started while play-along runs never gets its window (the along track's late pause
-    # closes it); left for its own queue item. Play-along is stopped first here
-    if kind == 'track': pg.evaluate("NOW.kind()==='clock'&&NOW.stop()")
     pg.evaluate(js)
     until(pg, PLAYING[kind], 6000)
     pg.evaluate(AWAY)
@@ -513,7 +512,55 @@ def tucking(b, t):
     pg.context.close()
 
 
-PARTS = ['clean', 'look', 'room', 'reduced', 'swap', 'touch', 'voiceover', 'pip', 'tucking']
+# ---------------------------------------------------------------- Q61 · a track started during play-along
+def along(b, t):
+    """Q61: play-along's own pause (stopping it to start a track) isn't you pausing the track, so it hides no window.
+    A track you pause yourself on its own screen still leaves no window (3.20)."""
+    ok = t.ok
+    pg, sid = setup_sounds(b, t)
+    S = sounds(pg)
+    sid2 = pg.evaluate(ADD, ['Second', 'Test', LYR]); pg.wait_for_timeout(300)
+    add_track(pg, sid2)
+    pg.evaluate(LEAVE)
+    pg.evaluate(S['clock'])
+    ok(until(pg, "TRACK.state().along&&TRACK.state().playing", 8000), 'Q61: play-along plays the song’s track')
+    pg.evaluate("go(()=>{U.view=null;U.tab='songs'})")
+    row = pg.locator(f'[data-a=sgRowPlay][data-k="{sid2}"]')
+    row.wait_for(timeout=4000)
+    row.click()
+    ok(until(pg, "id=>TRACK.state().id===id&&" + PLAYING['track'], 8000, sid2) and pg.evaluate("NOW.kind()") == 'track',
+       'Q61: with play-along running, a song row’s play button starts that song’s track')
+    pg.evaluate(AWAY)
+    ok(until(pg, "FW.shown==='track'&&!document.getElementById('fw').hidden", 4000),
+       f'Q61: away from Songs, the track’s window shows ({pg.evaluate("JSON.stringify({shown:FW.shown,dis:FW.dis,now:NOW.kind()})")})')
+    pg.wait_for_timeout(600)
+    ok(pg.evaluate(SHOWN) and pg.evaluate("FW.shown") == 'track' and pg.evaluate(PLAYING['track']),
+       'Q61: and it stays, with the track playing (play-along’s late pause doesn’t close it)')
+    # the same song's track over its own play-along (a marker tile, Replay or the lock screen's play all call play()):
+    # the one audio pauses and plays again at once, and the late pause used to hide the window. This is the check that
+    # fails on 3.74; the row's song above loads a new file first, so its pause usually lands before the track starts
+    pg.evaluate("NOW.stop()"); pg.evaluate(LEAVE)
+    pg.evaluate(S['clock'])
+    until(pg, "TRACK.state().along&&TRACK.state().playing", 8000)
+    pg.evaluate("TRACK.play()")
+    ok(until(pg, "id=>TRACK.state().id===id&&" + PLAYING['track'], 8000, sid), 'Q61: the song’s own track starts over its play-along')
+    pg.evaluate(AWAY)
+    ok(until(pg, "FW.shown==='track'&&!document.getElementById('fw').hidden", 4000) and not pg.wait_for_timeout(600) and pg.evaluate(SHOWN),
+       f'Q61: away, its window shows and stays ({pg.evaluate("JSON.stringify({shown:FW.shown,dis:FW.dis,now:NOW.kind()})")})')
+    # 3.20's rule is unchanged: a track paused on its own screen leaves no window
+    pg.evaluate("NOW.stop()")
+    pg.evaluate("id=>go(()=>{U.tab='songs';U.view='trk';U.songId=id})", sid2); loaded(pg, sid2)
+    pg.evaluate("TRACK.play()")
+    until(pg, PLAYING['track'], 6000); pg.wait_for_timeout(900)
+    pg.locator('#trkPP').click()
+    ok(until(pg, "!TRACK.state().playing", 4000), 'Q61: the track pauses from its own play button')
+    pg.wait_for_timeout(300)
+    pg.evaluate(AWAY); pg.wait_for_timeout(800)
+    ok(not (pg.evaluate(SHOWN) and pg.evaluate("FW.shown") == 'track'),
+       'Q61: a track you pause yourself on its own screen still leaves no window (3.20)')
+
+
+PARTS = ['clean', 'look', 'room', 'reduced', 'swap', 'touch', 'voiceover', 'pip', 'tucking', 'along']
 
 
 def run(b, t):

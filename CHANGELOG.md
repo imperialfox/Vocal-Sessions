@@ -9,6 +9,19 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.75 · 10 Dec 2026
+*A track started during play-along gets its floating window (Q61)*
+<!-- area: fixes -->
+
+**Floating window**
+- Start a song's track while play-along is running (a song row's play button, a marker, Replay or the lock screen's play), then leave its screen: the track's floating window now shows and plays, as it does any other time. Before, stopping play-along counted as you pausing the track, so the new track's window stayed hidden.
+- A track you pause yourself on its own screen still leaves no window behind, as before.
+
+**Checks**
+- The floating window tests now start the track over a running play-along instead of stopping play-along first, and new checks cover a song row's play and the song's own track over play-along, and a track paused on its own screen.
+
+Screens: VS-093
+
 ## 3.74 · 10 Dec 2026
 *Saved data and wording get their own reference sheets, with one page to read all three (Q60)*
 <!-- area: fixes -->
