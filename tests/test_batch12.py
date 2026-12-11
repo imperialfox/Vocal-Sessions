@@ -787,8 +787,9 @@ def markers(b, t):
     pg.evaluate("TRACK.seek(8)"); pg.wait_for_timeout(100)
     eh = pg.locator('#trkEndH')
     ok(eh.count() == 1 and 'End 2 here' in eh.inner_text() and eh.get_attribute('aria-disabled') == 'true', '“End 2 here” is greyed while the playhead is before it')
+    pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(100)  # Q64: the view switch sits above, so on a short iPhone it's further down
     eh.click(force=True); pg.wait_for_timeout(150)  # aria-disabled, so Playwright needs force
-    ok('past marker 2' in pg.inner_text('.pk-toast') and 'end' not in pg.evaluate("TRACK.markers()")[1], 'with a hint')
+    ok('past marker 2' in pg.inner_text('.pk-toast') and 'end' not in pg.evaluate("TRACK.markers()")[1], 'with a hint (%s)' % pg.inner_text('.pk-toast'))
     pg.evaluate("TRACK.seek(13.5)"); pg.wait_for_timeout(100)
     pg.click('#trkEndH'); pg.wait_for_timeout(150)
     ok(pg.evaluate("TRACK.markers()")[1].get('end') == 13.5 and '0:10.0–0:13.5' in pg.inner_text('#trkMk'), 'End 2 here sets its end at the playhead')

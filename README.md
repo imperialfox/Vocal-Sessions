@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.76](https://img.shields.io/badge/version-3.76-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 3.77](https://img.shields.io/badge/version-3.77-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.76 · 11 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 3.77 · 11 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -118,8 +118,12 @@ Today is a practice room: what to sing next, and how your last take sounded.
   - **Takes:** a switch between this section's takes and **All takes**, newest first. All takes is grouped by section: a row for each with its count, folding open to its takes (the section you came from starts open). Tap a take to expand and play it: a waveform you drag to scrub, −5 s and +5 s, and its name (tap to rename; the original details stay underneath). **Comments** are stamped with the time: the moment you start typing, the playhead's time is locked (tap it for −1 s, +1 s or Use current time). While it plays, each comment pops up as the playhead passes it; dots under the waveform jump to them. Swipe a take right to star it, left to delete it, or hold it for both. Names and comments are in every backup.
   - **Song practice** at the bottom starts song practice with that song picked.
   - **Sheet music (3.56):** add your own Ultimate Guitar print of the song (in UG, the Vocals part, notation plus tab view, printed from Safari as a PDF). It's read on your phone, line by line, with Cancel, into the song's notes, bars, rests and key. Check what was read, set the octave (Lower, As written or Higher, suggested from Your voice) and the tempo, and save; the key sheet then offers the print's key. The row shows the key, bars, range and where the song sits against your voice; tap it for what to check (bars that don't add up, repeats, notes it muted). A print that isn't right says what to do. The score is in your backups; the PDF stays on this device. New song's **Add media** takes a print too.
-  - **The Sheet music page (3.60):** tap the row to see the notes as dots or the print's own lines and hear the vocal line played back. Tap a bar to play from there, tap a dot for its note, get your starting note in one tap, loop a few bars and slow them down (0.5× to 2×). The circle at the top has the score's settings.
-  - **Track** (beside it) adds the song's audio from Files, then opens the **track player**:
+  - **The song player (3.77):** one **Track** row on the song's page opens it, and its sub-line says what the song has: the track's length and loop, the sheet music's key, bars and range, or what adding them gives. At the top, **Waveform · Notes** switches between the track and the sheet music; each song remembers its view, and switching pauses what's playing.
+    - **Notes:** the notes as dots or the print's own lines, with the vocal line played back as a guide. Tap a bar to play from there, tap a dot for its note, get your starting note in one tap, and loop a few bars. Tap the top note of a bar for **Practise in key** from there. Leave while it plays and the guide carries on in the floating window. Without sheet music, Notes offers **Add sheet music**.
+    - **One speed** for both views, 0.5× to 2×: the speed pill in the dock opens a slider. The track plays at 1.2× at most until you allow faster (it may sound choppy above that); the ⋯ has the switch.
+    - **The ⋯** holds everything for the song's music: Practise in key, Undo timing change, Keyboard shortcuts, the track's Replace, Remove and Clear all markers, and the sheet music's octave, tempo, key and to-check list.
+    - **Timing is guarded:** a change that doesn't fit (a line before the one ahead of it, past the song's end) changes nothing. Lines you placed by hand are never replaced by an estimate or a marker, and a change to many lines shows a preview first. Undo keeps the last 10 steps on this device.
+  - **Waveform** (the **track player**) adds the song's audio from Files:
     - **Views:** **Phrase** (6 s) and **Line** (16 s) are a strip moving under a red playhead, with a three-line lyric card above it: the line before, the line at the playhead (with its section) and the next. **Song** shows the whole song in rows of 24 s, the last one ending at the track's end, with the lyrics under each row (the **Lyrics** pill hides them; tap a line to go to it). **Markers** is a grid of tiles (below). Tap a row to move the playhead there (the view stays). Change the view with the level pills, or pinch. Section starts set in Song Clock show as blue lines with their names.
     - **Jog wheel:** on the right, the left or as a full-width roller under the strip (the player's ⋯ menu). Drag slowly for precision, quickly to skim: down (or right, on the roller) is later. The edge wheel slides further in under your finger.
     - **The line lane (Phrase and Line):** a block for each lyric line under the waveform, dashed while it's an estimate and solid once you've placed it. Drag a block's edge to move it; where two lines touch, one handle moves both. Or tap a block and use **Start here** / **End here** at the playhead. With **Snapping** on (Song controls), edges snap to the playhead, section starts and the other lines' edges. Every change has Undo, and it's the song's one timing.
@@ -128,7 +132,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
     - **Loop:** **Set start** and **Set end** at the playhead, or drag the orange handles (they swap if you drag one past the other). Audio outside the loop is dimmed; double-tap outside it to clear it. The transport has back to the loop start, Play and Loop.
     - **Speed:** 0.5×, 0.75× or 1×, with the pitch kept. The view, speed, jog wheel side and Lyrics pill are remembered on this device; the loop is saved with the song. With the screen locked, the loop is kept as well as iOS allows, and waking puts a stray playhead back in the loop.
     - On a Mac or with a keyboard: Space plays, ← and → move a second (Shift: five), I and O set the start and end.
-    - MP3, M4A, WAV, AAC and AIFF from Files work; songs from Apple Music can't be added. The track stays on this device and isn't in backups (see [Data and privacy](#data-and-privacy)). Its settings button has **Replace track** and **Remove track**.
+    - MP3, M4A, WAV, AAC and AIFF from Files work; songs from Apple Music can't be added. The track stays on this device and isn't in backups (see [Data and privacy](#data-and-privacy)). Its ⋯ has **Replace track** and **Remove track**.
 - Songs from song practice are here too, and **Add lyrics** gives them lyrics without losing their recordings.
 
 **Exercises**
@@ -242,6 +246,7 @@ Text sizes, colours and backgrounds follow Apple's: one set of text styles, Appl
 | Cmd + N | New song (in Songs) |
 | Cmd + E | Edit the open song, and again for Done |
 | ↑ ↓ | Move between songs (iPad and Mac) |
+| J, K, L | In the song player: back, stop, forward, as in DaVinci Resolve (again: faster; hold K and tap for a small step, hold K with L or J for slow). The ⋯ › Keyboard shortcuts lists the rest |
 | Esc | Close a sheet, menu or search, or deselect a word |
 
 ---

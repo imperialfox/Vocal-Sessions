@@ -2,7 +2,7 @@
 
 Every key, store and setting the app saves, in one list: what it holds in plain words, the version it arrived in, whether a backup carries it, and its status. Everything stays on the device; there is no server. **Hand-kept:** update it in the same push as any change to a key, a store or a setting (MAINTAINING › [Rules that keep old data working](../MAINTAINING.md#rules-that-keep-old-data-working)). A renamed or retired key keeps its row, folded under Retired, pointing to what replaced it. The tests check every storage key in the code is here (`tests/test_screens.py` › `saved_data`). How the app checks and keeps this data: [MAINTAINING › Where data lives](../MAINTAINING.md#where-data-lives).
 
-**Last checked:** 10 Dec 2026, against 3.74 (Q60).
+**Last checked:** 11 Dec 2026, against 3.77 (Q64).
 
 ## Storage
 
@@ -20,6 +20,8 @@ Every key, store and setting the app saves, in one list: what it holds in plain 
 | localStorage | `vocalMotion` | Motion speed on this device (`MOTION.setSpeed`): `'4'` with Slow motion on, `'0'` for motion off (the tests); absent is normal speed (see Motion) | 3.11 | No | In use |
 | localStorage | `vocalReduce` | Settings › Accessibility › Reduce motion: `'on'` or `'off'`; absent follows the device | 3.21 | No | In use |
 | localStorage | `vocalTransp` | Settings › Accessibility › Reduce transparency: `'on'`; absent follows the browser (Q33) | 3.49 | No | In use |
+| localStorage | `vocalTimingUndo` | The timing guard's Undo (Q64): each song's last 10 timings before a change, `{<song id>: [{T, anch, marks, …}]}`, so ⋯ › Undo timing change still works after a relaunch | 3.77 | No | In use |
+| localStorage (in `vocalTracker`) | each song's `timing.slots[o].lines[li][2].src` | Q64: who set a line's time, `'hand'`, `'marker'`, `'sheet'` (no writer yet) or `'est'`, in the line's own third item (Q15's `ext`, which older versions keep as it is). A line without one counts as `hand` when the song isn't estimated or the line is fixed, else `est` | 3.77 | Yes, with the song | In use |
 | localStorage | `vocalCoach` | The coach video's place, speed and Loop on this device, `{t, speed, loop}` | 3.16 | No | In use |
 | IndexedDB `vocalTakes` (version 2) | store `takes` | Recordings, with their audio as Blobs | Before 3.0 | Yes, unless Exclude recordings is on | In use |
 | IndexedDB `vocalTakes` | store `undo` | The copy kept for 30 days after a restore | Before 3.0 | No | In use |
@@ -50,12 +52,17 @@ This device, not backed up; read by `sgp()` in songs.js, which keeps each field 
 | `sort` | The Songs list's sort order | 3.8 | In use |
 | `recent` | The Songs list's recent searches (up to 5) | 3.8 | In use |
 | `marksPlaying`, `blurAhead`, `snapping`, `stayAwake`, `pins` | Song Clock: Marks while playing, Blur ahead, Snapping, Stay awake and the pinned icons (clock.js) | 3.18 | In use |
-| `trkLevel`, `trkSpeed` | The track player's zoom level (0–3) and speed | 3.19 | In use |
+| `trkLevel` | The song player's Waveform zoom level (0–3) | 3.19 | In use |
+| `trkSpeed` | The track player's speed (1, 0.75 or 0.5). Read once into `hubSpeed` in 3.77 (Q64), then left exactly as stored for an older version | 3.19 | In use |
 | `findRecent` | Search's recent searches | 3.22 | In use |
 | `trkJogPos`, `trkSongLyrics`, `trkLvV` | The track player's jog wheel side, Song lyrics, and the levels' layout version (Q02) | 3.24 | In use |
 | `mkLayer` | The marks layer shown | 3.27 | In use |
 | `singOver` | Application's Sing over the track; `false` when switched off | 3.40 | In use |
-| `melView`, `melBars`, `melSpeed` | The Sheet music page (Q47): `'dots'` or `'sheet'`; bars a line in the dots view (1–8, unset is 2 on an iPhone and 4 wider); the guide's speed as an index into the pattern player's `SPEEDS` (melodyplay.js) | 3.60 | In use |
+| `melView`, `melBars` | Notes in the song player (Q47, Q64): `'dots'` or `'sheet'`; bars a line in the dots view (1–8, unset is 2 on an iPhone and 4 wider) (melodyplay.js) | 3.60 | In use |
+| `melSpeed` | The Sheet music page's guide speed, an index into the pattern player's `SPEEDS`. Read once into `hubSpeed` in 3.77 (Q64), then left as stored | 3.60 | In use |
+| `hubView` | The song player's view per song (Q64): `{<song id>: 'wave' or 'notes'}`, at most 200 songs. Unset: Notes when the song has sheet music and no track on this device, else Waveform | 3.77 | In use |
+| `hubSpeed` | The song player's one speed for both views (Q64), a stop in `PAT.SPEEDS` (0.5–2). First set from `trkSpeed` if it isn't 1×, else `melSpeed`'s stop; 0.75 becomes 0.8 | 3.77 | In use |
+| `hubFast` | Allow faster than 1.2× (Q64): `true` lets the track play above 1.2× | 3.77 | In use |
 
 ## Retired
 

@@ -9,6 +9,38 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.77 · 11 Dec 2026
+*One song player for the track and the sheet music, with one speed and guarded timing (Q64)*
+<!-- area: songs -->
+
+**The song player**
+- The track player and the Sheet music page are now one screen. **Waveform · Notes** at the top switches between the song's track and its sheet music. Each song remembers which you used, and switching pauses what's playing.
+- The song page has one **Track** row instead of two. Its line says what the song has: the track's length and loop, the sheet music's key, bars and range, or what adding them gives.
+- One **⋯** holds everything for the song's music: Practise in key, Undo timing change, Keyboard shortcuts, the track's Replace, Remove and Clear all markers, and the sheet music's octave, tempo, key and to-check list. The Sheet music page's circle has gone.
+- Leave while the guide plays and it carries on in the floating window, which shows the bar and takes you back to Notes.
+- With nothing added yet, Waveform offers **Add track** and Notes **Add sheet music**, and a song with a key can still **Practise in key**.
+
+**One speed**
+- Both views share one speed, 0.5× to 2×, on a speed pill in the dock that opens a slider. Your old speed carries over (0.75× becomes 0.8×).
+- The track plays at 1.2× at most until you allow faster, because it can sound choppy above that. Moving onto a locked stop asks first, a toast offers **Allow faster** when Play runs at the lock, and the ⋯ has the switch. Notes is never locked.
+
+**Practise in key**
+- Tap the top note of a bar on Notes for **Practise in key** from that note, in the song's key.
+
+**Timing is guarded**
+- Every way of timing a song goes through one check now. A change that doesn't fit (a line before the one ahead of it, past the song's end, an end before its start) changes nothing and says so.
+- Lines you placed by hand are never replaced by an estimate or a marker. A change to many lines at once (spreading a section, a new estimate) shows a preview first: how many lines get times and how many of yours stay.
+- Undo keeps the last 10 timing steps for each song, on this device, even after closing the app.
+
+**Keyboard (iPad and Mac)**
+- J, K and L work as in DaVinci Resolve: L forward and J back (press again to go faster), K to stop. Hold K and tap L or J for a small step, or hold K with L or J to play slowly. Space, I, O, M and the arrows work in both views, and Option with I, O or X clears the loop. The ⋯ lists them all.
+
+**Checks**
+- A new test file for the song player: every way in lands on the right view, the old speeds carry over, the 1.2× lock, the sheet view drawn at its real width, the keys, and hundreds of random timing changes from every input that must all pass the check. Another check makes sure nothing but the guard writes a song's timing.
+- The random taps also check that the guide never plays with another sound and that the song player always shows the view it says.
+
+Screens: VS-009, VS-010, VS-066, VS-099, VS-108, VS-112, VS-113, VS-114
+
 ## 3.76 · 11 Dec 2026
 *The floating window switches straight away when a new sound stops the one it shows (Q63)*
 <!-- area: fixes -->

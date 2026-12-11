@@ -57,6 +57,7 @@ bootStep('draft', () => {
   X = loadDraft();
   normX();
 });
+bootStep('timing undo', ckUndoLoad); // Q64 the timing guard's last 10 steps a song, kept on this device
 bootStep('layout', layout);
 bootStep('launch ID', () => SCR.mark(document.getElementById('splash'), 'overlay:launch')); // Q36
 bootStep('launch', LAUNCH.start); // before the first draw, so the floating window waits for the launch ripple

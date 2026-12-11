@@ -86,7 +86,9 @@ APPL_REC = UNTIL("!!rec&&!!document.querySelector('#apcard.rec')", 'the recordin
 APPL_SING = [T('VS-001 › resume-session-button'), T('VS-004 › song-row' + SONG), T('VS-004 › sing-button'), APPL_REC]
 APPL_STOP = lambda n: [('wait', 1200), T('VS-004 › stop-button'),
                        UNTIL("!rec&&TAKES.length===" + str(n) + "&&!document.querySelector('#apcard .tkwv.wait')", 'take ' + str(n) + ' wasn’t saved')]
-READ_PRINT = [T('VS-009 › sheet-music-row'), UNTIL("U.sheet==='melTitle'", 'the print wasn’t read', 20000)]
+# Q64: the song page's one Track row opens the song player; Notes has Add sheet music
+NOTES = [T('VS-009 › track-row'), T('VS-010 › player-view-option[data-v="notes"]')]
+READ_PRINT = NOTES + [T('VS-010 › add-sheet-music-button'), UNTIL("U.sheet==='melTitle'", 'the print wasn’t read', 20000)]
 
 
 # ---------- the states ----------
@@ -129,7 +131,7 @@ ROOTS = [
          steps=CHECK_TIMING, setup=['track', 'takes', 'timed', 'moved'], state_of='check-timing', state='overlaps'),
     # VS-072 · Past the new end: the track replaced through the track menu with a 20 s file, with lines and a marker past it
     dict(id='track-past-end', screen='VS-072', title='Past the new end', area='Songs', kind='Sheet', key='Sheet:trkPast',
-         steps=SONG_PAGE + [T('VS-009 › open-track-button'), T('VS-010 › track-settings-button'), T('VS-066 › replace-track-button'),
+         steps=SONG_PAGE + [T('VS-009 › track-row'), T('VS-010 › track-settings-button'), T('VS-066 › replace-track-button'),
                             UNTIL("U.sheet==='trkPast'", 'the shorter track didn’t ask about what’s past its end', 20000)],
          setup=['track', 'timed', 'late-marker', 'short-track']),
     # VS-019 · Settings › Backup, with a rescued copy of saved data that couldn't be read; and VS-080 · Delete the rescued
@@ -141,14 +143,22 @@ ROOTS = [
     dict(id='rescued-delete', screen='VS-080', title='Delete the rescued copy', area='Settings', kind='Sheet', key='Sheet:rescueDel',
          steps=BACKUP + [T('VS-019 › delete-copy-button')], setup=['damaged']),
     # Q42 and Q47: VS-100 · Sheet music read (the made-up print's title isn't the sample song's, so VS-102 asks first);
-    # VS-108 · Sheet music page and VS-099 · Sheet music, once a print is saved; VS-105 · Remove the prints?
+    # VS-010 · Song player on Notes and VS-066 · its menu's Sheet music group, once a print is saved (Q64: VS-108 and
+    # VS-099 were merged into them, so these two keep their ids as states); VS-105 · Remove the prints?
     dict(id='sheet-music-read', screen='VS-100', title='Sheet music read', area='Songs', kind='Sheet', key='Sheet:melRead',
          steps=SONG_PAGE + READ_PRINT + [T('VS-102 › this-song-button'), UNTIL("U.sheet==='melRead'", 'the read print didn’t show')],
          setup=['pdf-next']),
-    dict(id='sheet-music-page', screen='VS-108', title='Sheet music page', area='Songs', kind='Screen', key='Screen:mel',
-         steps=SONG_PAGE + [T('VS-009 › sheet-music-row')], setup=['sheet']),
-    dict(id='sheet-music', screen='VS-099', title='Sheet music', area='Songs', kind='Sheet', key='Sheet:melSheet',
-         steps=SONG_PAGE + [T('VS-009 › sheet-music-row'), T('VS-108 › sheet-settings-button')], setup=['sheet']),
+    dict(id='sheet-music-page', screen='VS-010', title='Song player · Notes', area='Songs', kind='State', key='Screen:trk',
+         steps=SONG_PAGE + NOTES, setup=['sheet'], state_of='vs-010', state='notes'),
+    dict(id='sheet-music', screen='VS-066', title='Song player menu · Sheet music', area='Songs', kind='State', key='Sheet:trkMenu',
+         steps=SONG_PAGE + NOTES + [T('VS-010 › track-settings-button')], setup=['sheet'], state_of='vs-066', state='sheet music'),
+    # Q64 the song player's empty views, and the speed alert from the ⋯'s switch
+    dict(id='hub-empty-wave', screen='VS-010', title='Song player · Add the track', area='Songs', kind='State', key='Screen:trk',
+         steps=SONG_PAGE + [T('VS-009 › track-row')], setup=[], state_of='vs-010', state='no track'),
+    dict(id='hub-empty-notes', screen='VS-010', title='Song player · Add sheet music', area='Songs', kind='State', key='Screen:trk',
+         steps=SONG_PAGE + NOTES, setup=[], state_of='vs-010', state='no sheet music'),
+    dict(id='vs-112', screen='VS-112', steps=TRACK + [T('VS-010 › track-settings-button'), T('VS-066 › keyboard-shortcuts-row')], setup=['track', 'takes']),
+    dict(id='vs-113', screen='VS-113', steps=TRACK + [T('VS-010 › track-settings-button'), T('VS-066 › allow-faster-switch')], setup=['track', 'takes']),
     dict(id='sheet-prints-delete', screen='VS-105', title='Remove the prints?', area='Settings', kind='Sheet', key='Sheet:melPrintsDel',
          steps=STORAGE + [T('VS-020 › remove-prints-row')], setup=['sheet']),
 
@@ -203,7 +213,7 @@ ROOTS = [
     dict(id='vs-068', screen='VS-068', steps=MARKERS, setup=['track', 'late-marker']),
     dict(id='vs-071', screen='VS-071', steps=TRACK + [T('VS-010 › track-settings-button'), ('tap', IN('VS-066', '[data-a="sheet"][data-v="trkMkClear"]'))],
          setup=['track', 'late-marker']),
-    dict(id='vs-073', screen='VS-073', steps=SONG_PAGE + [T('VS-009 › add-track-row')], setup=['big-track']),
+    dict(id='vs-073', screen='VS-073', steps=SONG_PAGE + [T('VS-009 › track-row'), T('VS-010 › add-track-button')], setup=['big-track']),
     # song practice
     dict(id='vs-012', screen='VS-012', steps=SONG_PRACTICE, setup=['track', 'takes']),
     dict(id='vs-045', screen='VS-045', steps=SONG_PRACTICE + [T('VS-012 › add-song-button')], setup=['track', 'takes']),
@@ -215,9 +225,9 @@ ROOTS = [
     dict(id='vs-034', screen='VS-034', steps=HOW + [T('VS-031 › add-word-button[data-k="how"]')], setup=['takes', 'song-draft']),
     # sheet music
     dict(id='vs-102', screen='VS-102', steps=SONG_PAGE + READ_PRINT, setup=['pdf-next']),
-    dict(id='vs-101', screen='VS-101', steps=[T('› songs-tab'), T('VS-008 › song-row[data-k="g_1"]'), T('VS-009 › sheet-music-row'),
+    dict(id='vs-101', screen='VS-101', steps=[T('› songs-tab'), T('VS-008 › song-row[data-k="g_1"]'), T('VS-009 › track-row'), T('VS-010 › player-view-option[data-v="notes"]'), T('VS-010 › add-sheet-music-button'),
                                               UNTIL("U.sheet==='melSame'", 'the print wasn’t found on the other song', 20000)], setup=['sheet', 'pdf-next']),
-    dict(id='vs-104', screen='VS-104', steps=SONG_PAGE + [T('VS-009 › sheet-music-row')], setup=['big-pdf']),
+    dict(id='vs-104', screen='VS-104', steps=SONG_PAGE + NOTES + [T('VS-010 › add-sheet-music-button')], setup=['big-pdf']),
     dict(id='vs-107', screen='VS-107', steps=STORAGE + [('tap', '#app [data-a="sheet"][data-v="melOrphanDel"]')], setup=['sheet', 'orphan-sheet']),
     # Exercises
     dict(id='vs-074', screen='VS-074', steps=EXERCISES + [T('VS-013 › add-exercise-row')], setup=[]),
@@ -255,6 +265,9 @@ for _r in ROOTS:
 
 # Screens that can't be held on screen with sample data, one plain line each (shown as "No state · <reason>")
 NO_STATE = {
+    'VS-114': 'Opens from the marker menu (a marker made a section start); after the scan’s made-up hold, its buttons don’t take taps',
+    'VS-099': 'Merged into VS-066 · Song player menu in 3.77 (Q64); its rows are the menu’s Sheet music group',
+    'VS-108': 'Merged into VS-010 · Song player in 3.77 (Q64); it is the player’s Notes view',
     'VS-035': 'Shows only when you come back to a running session after a long gap; a scan can’t wait that long',
     'VS-036': 'No button opens it in 3.72: a finished session lands on VS-005 · Session saved since Q21',
     'VS-046': 'No button opens it in 3.72: a song is deleted through VS-065 · Delete song (from its page)',

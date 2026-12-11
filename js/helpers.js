@@ -277,7 +277,57 @@ const KEYS = (() => {
       return;
     }
   }
-  return { apple, typing, mod, composing, enter, busy, add, route };
+  /* Q64 keys held down (J, K, L as in Resolve): KEYS.held is the lower-case keys down now, from the same keydown
+     listener (route) and a keyup one (up). It's cleared when the window loses focus or the app is hidden, so a key
+     let go elsewhere never stays held. ups: {when(e), run(e)} for a key let go (K and L ending a slow play). seen: a
+     key has been pressed on this device since the app opened (a keyboard is attached), for ⋯ › Keyboard shortcuts. */
+  const held = new Set(),
+    ups = [];
+  let seen = false;
+  const kname = (e) => String(e.key || '').toLowerCase();
+  function down(e) {
+    seen = true;
+    if (!composing(e) && !typing(e)) held.add(kname(e));
+  }
+  function up(e) {
+    const k = kname(e),
+      was = held.has(k);
+    held.delete(k);
+    if (!was) return;
+    for (const s of ups) if (s.when(e)) s.run(e);
+  }
+  function clearHeld() {
+    if (!held.size) return;
+    const was = [...held];
+    held.clear();
+    was.forEach((k) => ups.forEach((s) => s.when({ key: k, blur: true }) && s.run({ key: k, blur: true })));
+  }
+  const addUp = (s) => ups.push(s);
+  const route0 = route;
+  const routeAll = (e) => {
+    down(e);
+    route0(e);
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', clearHeld);
+    document.addEventListener('visibilitychange', () => document.hidden && clearHeld());
+  }
+  return {
+    apple,
+    typing,
+    mod,
+    composing,
+    enter,
+    busy,
+    add,
+    route: routeAll,
+    held,
+    isHeld: (k) => held.has(k),
+    addUp,
+    clearHeld,
+    seen: () => seen,
+  };
 })();
 const seg = (a, key, v) =>
   '<div class="seg pk-seg" role="group"><span class="pk-seg-ind" aria-hidden="true"></span>' +

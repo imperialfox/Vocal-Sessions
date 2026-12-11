@@ -78,7 +78,13 @@ INV=r"""(()=>{const p=[];const L=document.getElementById('layer');
  if(COACH.el()&&!COACH.el().paused&&((typeof player!=='undefined'&&player&&!player.paused)||ck.run))p.push('two sounds at once (video)');
  if(typeof player!=='undefined'&&player&&!player.paused&&ck.run)p.push('two sounds at once (take and play-along)');
  if(tk.loaded&&!songById(tk.id))p.push('a deleted song’s track still loaded');
- if(U.view==='trk'&&!U.sheet&&TRACK.has(U.songId)&&tk.loaded&&tk.id===U.songId&&!document.querySelector('#dock .trktr, #dock .trkmd'))p.push('track player without its transport');
+ if(U.view==='trk'&&TRACK.view()!=='notes'&&!U.sheet&&TRACK.has(U.songId)&&tk.loaded&&tk.id===U.songId&&!document.querySelector('#dock .trktr, #dock .trkmd'))p.push('track player without its transport');
+ // Q64 the song player: the guide is one more sound, it floats when you leave, and the page shows the view it says
+ const gd=MELPLAY.state();
+ if(gd.on&&(tk.playing||(COACH.el()&&!COACH.el().paused)||(typeof player!=='undefined'&&player&&!player.paused)||ck.run))p.push('two sounds at once (the guide)');
+ if(gd.on&&!FW.shown&&!FW.shut&&!(U.view==='trk'&&TRACK.view()==='notes')&&!LAUNCH.busy()&&!U.sheet&&!U.clock&&!Parts.open&&!L.querySelector('#lyc > *')&&!rec&&!U.sFocus&&!typing)p.push('guide playing with no way back to it');
+ const hb=document.querySelector('#app .hub');
+ if(U.view==='trk'&&hb&&hb.dataset.view!==TRACK.view())p.push('the song player shows the other view');
  if(document.querySelector('#dock .pk-tabbar')&&!document.querySelector('#dock [data-a=findOpen]'))p.push('tab bar without the search circle');
  if(U.tab==='find'&&!U.view&&!document.getElementById('fq'))p.push('Search without its field');
  if(U.tab==='find'&&!U.view&&!document.querySelector('[data-a=findOpen].on,[data-a=findOpen][aria-current=page],#dock .pk-dock.pk-searching')&&document.querySelector('[data-a=findOpen]'))p.push('Search open but neither its field nor its door selected');
@@ -123,7 +129,7 @@ HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu
          # Q05 Song Clock: Tap Re-Anchor (Retime, Flag, the hold menu, suggested breaths, the line lane's row)
          'ckRetime','ckRetimeNow','ckFlag','ckLmClose','ckLmRetime','ckLmPlay','ckLmMark','sgSugBr','trkLnStart','trkLnEnd','trkLnX',
          # 3.19 the track player
-         'trkOpen','trkPP','trkLoop','trkSet','trkLevel','trkRow','trkToStart','trkSpeed','trkMenu','trkBack',
+         'trkOpen','trkPP','trkLoop','trkSet','trkLevel','trkRow','trkToStart','trkMenu','trkBack',
          # 3.20 songs, takes and markers
          'sgRowPlay','fwX','fwVTap','fwSkip','fwLv','fwTab','tkOpenAll','tkTab','tkTap','tkPlay','tkSkip','tkStar','tkCollapse','tkRename','tkNameDone','tkPost','tkStamp','tkNudge','tkCJump','tkDel','tkReview',
          'sgAddMode','sgAddLen','sgLenUnlinkYes','sgLenRelinkYes','ckRelink','trkMkAdd','trkChip','trkChipLoop','trkEndHere','trkMkMove','trkMkDel',

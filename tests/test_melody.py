@@ -191,7 +191,7 @@ def part_clean(b, t, ok):
     until(pg, "MELODY.loaded()")
     ok(pg.evaluate("SAFE.rescued().some(c=>c.why==='melody')") and not pg.evaluate("MELODY.has('g_1')"), 'an unreadable score goes to Rescued data')
     pg.evaluate(SONG); pg.wait_for_timeout(200)
-    ok('Sheet not on this device' in pg.inner_text('[data-a="melAdd"]'), 'a note with no score shows "Sheet not on this device"; the song works')
+    ok('Sheet not on this device' in pg.inner_text('[data-a="trkOpen"]'), 'a note with no score shows "Sheet not on this device"; the song works')
     ok(pg.evaluate("MELODY.orphans()") == ['g_x'], 'a score with no song is listed, not deleted at launch')
     # a score with no note gets its note back at launch
     pg.evaluate("songById('g_1').ext={};save()")
@@ -295,7 +295,7 @@ def part_backup(b, t, ok):
     pg.reload(); ready(pg); until(pg, "MELODY.loaded()")
     ok(pg.evaluate("MELODY.get('g_1').tempo") == 112 and pg.evaluate("MELODY.checks(MELODY.get('g_1')).length") == 0, 'and it’s kept after a relaunch')
     pg.evaluate(SONG); pg.wait_for_timeout(200)
-    ok('Sheet music' in pg.inner_text('[data-a="melOpen"]'), 'the Song page shows it')
+    ok('Sheet music' in pg.inner_text('[data-a="trkOpen"]'), 'the Song page shows it on the Track row (Q64)')
     # restore's undo: the device's scores come back
     pg.evaluate("MELODY.edit('g_1',{tempo:77})"); until(pg, "MELODY.get('g_1').tempo===77")
     importing(pg, good); pg.click('[data-a=importYes]'); until(pg, "U.sheet===null", 10000)
@@ -358,8 +358,8 @@ def part_guards(b, t, ok):
     ok(until(pg, "U.sheet==='melBig'") and 'It is 31 MB' in pg.inner_text('#layer') and pg.evaluate("MELODY.reading()") is None, 'over 30 MB: asks first, before reading')
     pg.locator('.pk-alert-btn[data-a="no"]').click(); pg.wait_for_timeout(200)
     # importing while recording: disabled
-    pg.evaluate("rec={fake:true};rerender()")
-    ok(pg.locator('[data-a="melAdd"][aria-disabled="true"]').count() == 1 and 'Finish the take first' in pg.inner_text('[data-a="melAdd"]'), 'while recording, Add sheet music says "Finish the take first"')
+    pg.evaluate("window.__toasts=[];rec={fake:true};TRACK.open('g_1',{view:'notes'})"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("U.view") == 'lyr' and 'Stop recording first' in (pg.evaluate("window.__toasts") or [''])[-1], 'while recording, the Track row’s song player (and its Add sheet music) waits: "Stop recording first" (Q64)')
     pg.evaluate("window.__toasts=[]"); pg.evaluate("MELODY.pick({id:'g_1'})")
     ok(last() == 'Finish the take first', 'and won’t open the picker')
     pg.evaluate("rec=null;rerender()")
@@ -414,10 +414,12 @@ def part_screens(b, t, ok):
         tag = f'{w}-{sc}' + ('-reduced' if red else '')
         pg = fresh(t, b, w=w, h=h, sc=sc, init="try{localStorage.setItem('vocalReduce','on')}catch(e){}" if red else None)
         pg.evaluate(NAME, 'Paper Lanterns'); pg.evaluate(SONG); pg.wait_for_timeout(300)
-        row = pg.locator('#app [data-name="sheet-music-row"]')
-        ok(row.count() == 1 and 'Add sheet music' in row.inner_text(), f'{tag}: the Song page has Add sheet music (VS-009 › sheet-music-row)')
+        row = pg.locator('#app [data-a="trkOpen"]')
+        ok(row.count() == 1 and 'sheet music' in row.inner_text(), f'{tag}: the Song page’s one Track row offers sheet music (VS-009 › track-row, Q64)')
         if w == 375 and sc == 'light':
-            with pg.expect_file_chooser() as fc: row.click()
+            row.click(); until(pg, "U.view==='trk'")
+            pg.click('#app [data-a="hubView"][data-v="notes"]'); until(pg, "TRACK.view()==='notes'&&!!document.querySelector('#app [data-a=\"melAdd\"]')")
+            with pg.expect_file_chooser() as fc: pg.click('#app [data-a="melAdd"]')
             fc.value.set_files(os.path.join(MEL, 'paper-lanterns.pdf'))
             ok(until(pg, "U.sheet==='melRead'", 20000) and pg.locator('[data-screen="VS-100"]').count() == 1, f'{tag}: the real door reads the print into VS-100')
         else:
@@ -434,18 +436,18 @@ def part_screens(b, t, ok):
         ok(until(pg, "U.sheet==='keyPick'") and pg.evaluate("U.sd.tonic") == 'D' and 'From the print: D major or B minor' in pg.inner_text('#layer'),
            f'{tag}: the key is offered through the key sheet (VS-098), on D, never set without asking')
         ok(not pg.evaluate("SONGKEY.of(songById('g_1'))"), f'{tag}: (nothing set until Use)')
-        pg.evaluate("U.sheet=null;rerender()"); pg.wait_for_timeout(200)
-        txt = pg.inner_text('#app [data-name="sheet-music-row"]')
-        ok('Sheet music' in txt and '18 bars' in txt and 'sits' in txt, f'{tag}: the row shows the key, bars, range and where the song sits ({txt.splitlines()[-2] if len(txt.splitlines()) > 1 else txt})')
+        pg.evaluate("go(()=>{U.view='lyr';U.songId='g_1';U.sheet=null;U.sd={}})"); until(pg, "U.view==='lyr'"); pg.wait_for_timeout(200)
+        txt = pg.inner_text('#app [data-a="trkOpen"]')
+        ok('Sheet music' in txt and '18 bars' in txt and '–' in txt, f'{tag}: the row shows the key, bars and range (Q64: one Track row) ({txt})')
         t.shot(pg, 'row-' + tag)
-        row.click(); until(pg, "U.view==='mel'")  # Q47: the row opens the Sheet music page (VS-108); its top bar circle opens VS-099
-        pg.click('#barR [data-a="melInfo"]'); pg.wait_for_timeout(300)
-        ok(pg.locator('[data-screen="VS-099"]').count() == 1 and pg.evaluate("U.sheet") == 'melSheet', f'{tag}: the Sheet music page\'s circle opens Sheet music (VS-099) with the to-check list')
+        row.click(); until(pg, "U.view==='trk'&&TRACK.view()==='notes'")  # Q64: the row opens the song player on Notes; its one ⋯ holds VS-099's rows
+        pg.click('#barR [data-a="trkMenu"]'); pg.wait_for_timeout(300)
+        ok(pg.locator('[data-screen="VS-066"]').count() == 1 and pg.evaluate("U.sheet") == 'trkMenu' and pg.locator('#layer .hubgh').count() == 1, f'{tag}: the song player\'s ⋯ opens VS-066 with the Sheet music group')
         ok(pg.evaluate("MELODY.get('g_1').octave") == 1 and pg.evaluate("MELODY.get('g_1').tempo") == 184, f'{tag}: the octave and tempo were saved')
         pg.click('#layer [data-a="melOct"][data-v="0"]'); until(pg, "MELODY.get('g_1').octave===0")
-        ok(True, f'{tag}: the octave changes from VS-099 too')
+        ok(True, f'{tag}: the octave changes from the ⋯ too')
         t.shot(pg, 'sheet-' + tag, full_page=True)
-        ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{tag}: VS-099 fits')
+        ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{tag}: VS-066 fits')
         pg.evaluate("go(()=>{U.view='lyr';U.songId='g_1';U.sheet=null;U.sd={}})"); until(pg, "U.view==='lyr'")
         if w == 375 and sc == 'light':
             # the row with no print on this device, and with a note but no score

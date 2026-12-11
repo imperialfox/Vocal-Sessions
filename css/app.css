@@ -9967,7 +9967,7 @@ body.patdock main {
   height: 18px;
 }
 /* the speed slider, modelled on Control Centre's */
-#pHud .phscrim {
+:is(#pHud, #hubHud) .phscrim {
   position: fixed;
   inset: 0;
   z-index: 45;
@@ -9976,11 +9976,11 @@ body.patdock main {
   pointer-events: none;
   transition: opacity var(--dur-fade);
 }
-#pHud.on .phscrim {
+:is(#pHud, #hubHud).on .phscrim {
   opacity: 1;
   pointer-events: auto;
 }
-#pHud .phwrap {
+:is(#pHud, #hubHud) .phwrap {
   position: fixed;
   z-index: 50;
   display: flex;
@@ -10049,7 +10049,7 @@ body.patdock main {
     opacity var(--dur-fade),
     transform calc(var(--dur-gentle)) var(--ease-gentle);
 }
-#pHud.on .phcard,
+:is(#pHud, #hubHud).on .phcard,
 #pHud.on .phbub {
   opacity: 1;
   transform: none;
@@ -10330,4 +10330,109 @@ html.motion-reduced .pt.held {
 .mpmsg {
   padding: 40px 12px;
   text-align: center;
+}
+
+/* ===== Q64 the song hub (VS-010): the Waveform · Notes switch over each view's own row, one dock (the transport and
+   the speed pill), the speed slider with the locked stops, the empty views, the one ⋯'s groups, the shortcuts sheet
+   and the timing guard's dimmed inputs. Named values only (test_values.py). ===== */
+.hubview {
+  margin: 0 0 12px;
+}
+.hub[data-view='notes'] .mpctl {
+  margin-top: 0;
+}
+.hubdock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.hubdock .trktr {
+  margin: 0;
+  flex-shrink: 1;
+}
+.hubspd {
+  flex-shrink: 0;
+  min-width: 62px;
+  justify-content: center;
+  padding: 0 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.hubspd.capped {
+  color: var(--fg2);
+}
+.hubspd .hublk,
+.hublock svg.i {
+  width: 14px;
+  height: 14px;
+}
+.hubcard {
+  flex-direction: column;
+  align-items: stretch;
+}
+.hubsv {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--t-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hubsv small {
+  font-size: var(--t-footnote);
+  font-weight: 500;
+  color: var(--fg2);
+}
+.hubbar {
+  position: relative;
+}
+/* the stops above the lock, dimmed with a small lock until Allow faster */
+.hublock {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 4px;
+  color: var(--fg2);
+  pointer-events: none;
+}
+.hublock[hidden] {
+  display: none;
+}
+.hubcard .phlabs {
+  left: 14px;
+  right: 14px;
+}
+.hub .hubkey {
+  margin-top: 6px;
+}
+.hubgh {
+  margin-top: 22px;
+}
+.hubkeys kbd {
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: var(--t-footnote);
+  font-weight: 600;
+  color: var(--fg2);
+  padding: 2px 8px;
+  border-radius: var(--r-small);
+  background: var(--fill);
+}
+.mpn.top {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+/* one timing input at a time: while punch-in or a lane drag runs, the other inputs are dimmed */
+body.ckbusy #trkInfo .cvpill,
+body.ckbusy #trkBtns {
+  opacity: 0.4;
 }

@@ -56,8 +56,16 @@ def loaded(pg, sid='g_1'):
     pg.wait_for_timeout(200)
 
 
+def to_add(pg):
+    """Q64: the song page's one Track row opens the song player; its empty Waveform view has Add track."""
+    if pg.locator('#app [data-a=trkAdd]').count() == 0:
+        pg.click('#app [data-a=trkOpen]')
+        pg.wait_for_function("U.view==='trk'&&!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
+
+
 def add_row(pg, f=None, sid='g_1'):
-    """Add a track through the song page's Practice row (the real door, with the file picker)."""
+    """Add a track through the song page's Practice row, then the player's Add track (the real door, with the file picker)."""
+    to_add(pg)
     with pg.expect_file_chooser() as fc: pg.click('#app [data-a=trkAdd]')
     fc.value.set_files(f or track())
     loaded(pg, sid)
@@ -86,8 +94,8 @@ def importing(b, t):
     acc = pg.evaluate("document.getElementById('trackIn').accept")
     ok('audio/*' not in acc and all(x in acc.split(',') for x in ('.mp3', '.m4a', '.wav', 'audio/mpeg', 'audio/mp4')),
        f'3.19.1: the picker names MP3, M4A and WAV one by one (iOS greys out audio files for audio/*): {acc}')
-    row = pg.locator('#app [data-a=trkAdd]')
-    ok(row.count() == 1 and 'Add track' in row.inner_text(), 'the song page’s Practice group reads Add track before there’s a track')
+    row = pg.locator('#app [data-a=trkOpen]')
+    ok(row.count() == 1 and 'Add the track or sheet music' in row.inner_text(), 'the song page’s one Track row says what adding gives before there’s a track (Q64)')
     add_row(pg)
     ok(pg.evaluate("U.view") == 'trk' and pg.evaluate("U.songId") == 'g_1', 'adding a track opens the player for that song')
     ok(pg.evaluate("__dec") == 1, f'the track was decoded once, at import ({pg.evaluate("__dec")})')
@@ -102,9 +110,9 @@ def importing(b, t):
        'with Back and the track’s settings')
     ok(pg.locator('#dock .trktr [data-a=trkToStart]').count() == 1 and pg.locator('#dock #trkPP').count() == 1 and pg.locator('#dock #trkLoopB').count() == 1,
        'the transport (back to loop start, play, loop) is in the dock')
-    ok(pg.locator('#app [data-a=trkSet][data-v=start]').count() == 1 and pg.locator('#app [data-a=trkSet][data-v=end]').count() == 1 and pg.locator('#trkSpd').inner_text() == '1×',
-       'Set start, Set end and the speed chip are on screen')
-    ok(pg.evaluate("[...document.querySelectorAll('#app button,#dock button')].length") <= 12, 'no toolbar of ten icons: only a handful of controls')
+    ok(pg.locator('#app [data-a=trkSet][data-v=start]').count() == 1 and pg.locator('#app [data-a=trkSet][data-v=end]').count() == 1 and pg.locator('#hubSpd').inner_text() == '1×',
+       'Set start, Set end and the speed pill are on screen')
+    ok(pg.evaluate("[...document.querySelectorAll('#app button,#dock button')].length") <= 15, 'no toolbar of ten icons: only a handful of controls (Q64: plus the Waveform · Notes switch and the speed pill)')
     ok(pg.locator('.trkbusy').count() == 0, 'the “Reading the track…” note has gone')
     t.shot(pg, 'player')
     # reopen: nothing decoded again
@@ -123,6 +131,7 @@ def importing(b, t):
     bad = os.path.join(OUT, 'not-audio.mp3'); open(bad, 'w').write('this is not audio ' * 50)
     pg.evaluate("go(()=>{U.tab='songs';U.view='lyr';U.songId=D.songs[0].id})")
     pg.evaluate("D.songs.push({id:'g_2',name:'Second',added:Date.now()});save();go(()=>{U.view='lyr';U.songId='g_2'})"); pg.wait_for_timeout(200)
+    to_add(pg)
     with pg.expect_file_chooser() as fc: pg.click('#app [data-a=trkAdd]')
     fc.value.set_files(bad)
     pg.wait_for_function("!TRACK.busy()", timeout=10000); pg.wait_for_timeout(200)
@@ -184,10 +193,10 @@ def levels(b, t):
     ok(pg.evaluate("TRACK.level()") == 3, 'and a big pinch stops at Markers')
     # speed and zoom are remembered on this device
     pg.click('#app .trklv button[data-v="1"]'); pg.wait_for_timeout(100)
-    pg.click('#trkSpd'); pg.wait_for_timeout(100)
+    pg.evaluate("TRACK.setSpeed(0.8,true)"); pg.wait_for_timeout(100)  # Q64: the slider's stops (0.75 became 0.8)
     pg.reload(); ready(pg)
     pg.evaluate("TRACK.open('g_1')"); loaded(pg)
-    ok(pg.evaluate("TRACK.level()") == 1 and pg.evaluate("TRACK.speed()") == 0.75, 'the zoom level and speed are remembered after a reload')
+    ok(pg.evaluate("TRACK.level()") == 1 and pg.evaluate("TRACK.speed()") == 0.8, 'the zoom level and speed are remembered after a reload')
     ok('trkLevel' in pg.evaluate("localStorage.getItem('vocalSongPrefs')"), 'kept with this device’s song settings, not the backed-up data')
     # gesture priority: a sideways swipe on the strip never goes back
     ok(pg.evaluate("document.getElementById('trkStrip').hasAttribute('data-own-gesture')&&document.getElementById('trkJog').hasAttribute('data-own-gesture')"),
@@ -255,9 +264,9 @@ def playing(b, t):
     ok = t.ok
     pg = t.page(b)
     pg.evaluate(SONG); pg.wait_for_timeout(200); add_row(pg)
-    for want in (0.75, 0.5, 1):
-        pg.click('#trkSpd'); pg.wait_for_timeout(80)
-        ok(pg.evaluate("[TRACK.el().playbackRate,TRACK.el().preservesPitch]") == [want, True] and pg.inner_text('#trkSpd') == str(want) + '×',
+    for want in (0.8, 0.5, 1):
+        pg.evaluate("v=>TRACK.setSpeed(v,true)", want); pg.wait_for_timeout(80)  # Q64: the speed slider's stops
+        ok(pg.evaluate("[TRACK.el().playbackRate,TRACK.el().preservesPitch]") == [want, True] and pg.inner_text('#hubSpd') == str(want) + '×',
            f'speed {want}× plays at that rate with the pitch kept')
     pg.evaluate("songById('g_1').loop={start:5,end:6,on:true};save();TRACK.seek(5.6)")
     pg.click('#trkPP'); pg.wait_for_timeout(100)
@@ -295,7 +304,7 @@ def playing(b, t):
 def windows(b, t):
     ok = t.ok
     pg = t.page(b)
-    ok(pg.evaluate("FW_KINDS.map(k=>k.id)") == ['take', 'video', 'coachpill', 'track', 'clock', 'session'], 'the floating window order is take → video (Q19: and its Coach pill) → track → playing along → session')
+    ok(pg.evaluate("FW_KINDS.map(k=>k.id)") == ['take', 'video', 'coachpill', 'track', 'melody', 'clock', 'session'], 'the floating window order is take → video (Q19: and its Coach pill) → track → playing along → session')
     pg.evaluate(SONG); pg.wait_for_timeout(200); add_row(pg)
     pg.click('#app .trklv button[data-v="0"]'); pg.wait_for_timeout(100)
     pg.evaluate("TRACK.seek(12)"); pg.click('#trkPP'); pg.wait_for_timeout(300)
@@ -400,9 +409,9 @@ def data(b, t):
     pg.click('[data-a=importYes]'); pg.wait_for_function("U.sheet===null", timeout=10000); pg.wait_for_timeout(400)
     ok(not pg.evaluate("id=>TRACK.has(id)", sid), 'on another device, the restored song has no track')
     pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", sid); pg.wait_for_timeout(250)
-    r = pg.locator('#app [data-a=trkAdd]')
-    ok(r.count() == 1 and 'Track not on this device' in r.inner_text() and 'Add track' in r.inner_text(),
-       'its song page shows “Track not on this device” with Add track: ' + r.inner_text().replace('\n', ' '))
+    r = pg.locator('#app [data-a=trkOpen]')
+    ok(r.count() == 1 and 'Track not on this device' in r.inner_text(),
+       'its song page shows “Track not on this device” on the Track row: ' + r.inner_text().replace('\n', ' '))
     ok(pg.evaluate("id=>JSON.stringify(songById(id).timing)", sid) == timing and pg.evaluate("id=>songById(id).loop.end", sid) == 7.5,
        'its loop and timings are intact')
     pg.evaluate("id=>TRACK.open(id)", sid); pg.wait_for_timeout(300)

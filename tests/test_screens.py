@@ -53,8 +53,10 @@ def register(b, t):
     ids = [s['id'] for s in S]
     ok(ids == ['VS-%03d' % (i + 1) for i in range(len(S))], f'{len(S)} screens numbered VS-001 to VS-{len(S):03d} in order, none skipped or used twice')
     ok(len({s['key'] for s in S}) == len(S), 'every code key is in the register once')
-    ok(all(s['kind'] in KINDS and s['name'] and s['area'] and (s['status'] == 'Live' or re.fullmatch(r'Retired in \d+\.\d+(\.\d+)?', s['status'])) for s in S),
-       'each has a name, an area, a kind and a status (Live, or Retired in a version)')
+    ok(all(s['kind'] in KINDS and s['name'] and s['area'] and (s['status'] == 'Live' or re.fullmatch(r'(Retired in|Merged into VS-\d{3} in) \d+\.\d+(\.\d+)?', s['status'])) for s in S),
+       'each has a name, an area, a kind and a status (Live, Retired in a version, or Merged into another screen in a version, Q64)')
+    merged = [s['id'] for s in S if s['status'].startswith('Merged') and not any(x['id'] == s['status'].split()[2] and x['status'] == 'Live' for x in S)]
+    ok(not merged, f'a merged screen names a Live screen it went into ({merged})')
     bad = [s['id'] + ' › ' + p['name'] for s in S for p in s['parts'] if not PART_RE.match(p['name']) or not p.get('sel')]
     bad += [p['name'] for p in R['shared'] if not PART_RE.match(p['name'])]
     ok(not bad, f'part names are lower case with hyphens, each with where it is ({bad})')
@@ -121,7 +123,7 @@ def on_page(b, t):
         pg.reload(); harness.ready(pg)
         wrong, unnamed, labels, seen = [], [], [], {}
         for s in S:
-            if s['kind'] not in ('Tab', 'Screen', 'Sub-page'): continue
+            if s['kind'] not in ('Tab', 'Screen', 'Sub-page') or s['status'].startswith('Merged'): continue  # Q64: a merged screen shows as the one it went into
             pg.evaluate(state_js(s['key'])); pg.wait_for_timeout(60)
             got = pg.evaluate(HERE)
             if got != [s['id'], s['key']]: wrong.append(f"{s['id']} {s['key']} → {got}")
@@ -305,6 +307,7 @@ NOT_BUTTONS = {
     'ckPickCancel': 'tap outside the length picker to close it; its Set button is named',
     'clockClose': 'tap outside the session clock to close it; the clock’s own buttons are named',
     'patHudClose': 'tap outside the speed panel to close it; its buttons are named',
+    'hubHudClose': 'tap outside the song player speed slider to close it; the slider is named',
 }
 # a router action: one action that opens different screens, so each value is its own button
 ROUTERS = {'sheet'}

@@ -20,7 +20,10 @@ const TRK_LEVELS = [
 const TRK_LV_DEFAULT = 1; // Line: section starts are set with the lyric card above the strip
 const TRK_LV_V = 2; // the levels' layout version: a level saved by 3.19–3.22 is reset to the default once
 const TRK_JOGS = ['left', 'right', 'bottom'];
-const TRK_SPEEDS = [1, 0.75, 0.5];
+// Q64 one speed list for the song hub: the pattern player's (PAT.SPEEDS, 0.5× to 2×). The old track list (1, 0.75, 0.5)
+// is gone; its pref (trkSpeed) moves into hubSpeed once and stays as it was (MAINTAINING › The song player › Speed)
+const HUB_LOCK = 1.2; // on Waveform the track plays no faster than this until Allow faster (hubFast)
+const HUB_VIEWS = ['wave', 'notes']; // the hub's two views: Waveform and Notes
 const TRK_RATE = 50; // waveform peaks a second
 const TRK_SR = 8000; // the sample rate the waveform is read at (mono-ish, small: a 4-minute song isn't ~85 MB of floats)
 const TRK_MIN = 0.5; // the shortest loop, in seconds
@@ -127,13 +130,36 @@ const TRACK = (() => {
       saveSGP();
     }
     if (!(Number.isInteger(p.trkLevel) && p.trkLevel >= 0 && p.trkLevel < TRK_LEVELS.length)) p.trkLevel = TRK_LV_DEFAULT;
-    if (!TRK_SPEEDS.includes(p.trkSpeed)) p.trkSpeed = 1;
+    // Q64 the hub's own prefs. The old trkSpeed and melSpeed are left exactly as stored (an older version still reads them)
+    if (!(typeof p.hubSpeed === 'number' && PAT.SPEEDS.includes(p.hubSpeed))) {
+      p.hubSpeed = speedFromOld(p);
+      saveSGP();
+    }
+    if (typeof p.hubFast !== 'boolean') p.hubFast = false;
+    if (!p.hubView || typeof p.hubView !== 'object' || Array.isArray(p.hubView)) p.hubView = {};
     if (!TRK_JOGS.includes(p.trkJogPos)) p.trkJogPos = 'right';
     if (typeof p.trkSongLyrics !== 'boolean') p.trkSongLyrics = true;
     return p;
   }
+  // Q64 decision 8: the one of the old speeds that isn't 1× (the track's if both aren't); 0.75 has no stop, so it's 0.8
+  function speedFromOld(p) {
+    const t = [1, 0.75, 0.5].includes(p.trkSpeed) ? p.trkSpeed : 1,
+      m = Number.isInteger(p.melSpeed) && PAT.SPEEDS[p.melSpeed] ? PAT.SPEEDS[p.melSpeed] : 1;
+    let v = t !== 1 ? t : m;
+    if (v === 0.75) v = 0.8;
+    return PAT.SPEEDS.includes(v) ? v : 1;
+  }
   const lv = () => prefs().trkLevel;
-  const speed = () => prefs().trkSpeed;
+  // Q64 the speed you chose (both views), and whether the track may go past the lock
+  const hubSpeed = () => prefs().hubSpeed;
+  const fast = () => prefs().hubFast;
+  const locked = () => !fast() && hubSpeed() > HUB_LOCK + 1e-9;
+  let shuttle = null; // Q64 J/K/L: a speed for now only ({rate, dir}), never saved; K puts it back
+  // what the track plays at: the shuttle's, else your speed, held at the lock unless allowed
+  const speed = () => {
+    const v = shuttle && shuttle.dir > 0 ? shuttle.rate : hubSpeed();
+    return fast() ? v : Math.min(v, HUB_LOCK);
+  };
   const jogPos = () => prefs().trkJogPos;
   const strip = () => !!TRK_LEVELS[lv()].win;
   const grid = () => !!TRK_LEVELS[lv()].grid;
@@ -251,6 +277,11 @@ const TRACK = (() => {
       wrapT = 0;
       if (cur) pos[cur.id] = el.currentTime;
       const wasAlong = !!along || alongOff; // Q61: play-along's pause (from outside it, or play-along stopping)
+      // Q64 a pause from anywhere ends L's shuttle: the next play is at your own speed
+      if (shuttle && shuttle.dir > 0 && !shuttle.slow) {
+        shuttle = null;
+        el.playbackRate = speed();
+      }
       alongOff = false;
       // Q02: stopped from outside play-along (the lock screen, another sound): play-along pauses with it. (A pause
       // event that arrives after play-along has started the audio again is an older one, from what played before.)
@@ -327,8 +358,29 @@ const TRACK = (() => {
   const len = () => (cur ? cur.dur : 0) || (el && isFinite(el.duration) ? el.duration : 0);
   const now = () =>
     cur ? (el && el.readyState >= 1 && pend == null ? el.currentTime : pend != null ? pend : pos[cur.id] || 0) : 0;
-  // the player page for the open track is on screen
-  const here = () => U.view === 'trk' && !!cur && U.songId === cur.id;
+  /* ----- Q64 the song hub: VS-010 is the track (Waveform) and the sheet music (Notes) in one screen ----- */
+  const hub = () => U.view === 'trk' && !!U.songId;
+  // the view a song opens on: the one last used for it on this device (hubView), else Waveform when the track is here
+  // and Notes when only sheet music is
+  function view(id) {
+    id = id || U.songId;
+    const v = prefs().hubView[id];
+    if (HUB_VIEWS.includes(v)) return v;
+    return !have.has(id) && typeof MELODY !== 'undefined' && MELODY.has(id) ? 'notes' : 'wave';
+  }
+  function setView(id, v) {
+    if (!HUB_VIEWS.includes(v)) return;
+    const p = prefs();
+    if (p.hubView[id] === v) return;
+    p.hubView = Object.assign({}, p.hubView, { [id]: v });
+    // only the last 200 songs are kept, so the pref never grows without end
+    const ks = Object.keys(p.hubView);
+    if (ks.length > 200) ks.slice(0, ks.length - 200).forEach((k) => delete p.hubView[k]);
+    saveSGP();
+  }
+  const wave = () => hub() && view() === 'wave';
+  // the Waveform view of the open track is on screen
+  const here = () => wave() && !!cur && U.songId === cur.id;
   const song = () => (cur ? songById(cur.id) : null);
   // Q20: Application plays the track straight through from a section (plain), so the loop never wraps it
   let plain = false;
@@ -486,6 +538,8 @@ const TRACK = (() => {
     v.playbackRate = speed();
     pitch();
     syncMute();
+    // Q64 above the lock on Waveform: the track plays at 1.2×, and the toast offers Allow faster
+    if (here() && locked() && !shuttle) lockToast();
     v.play().catch(() => {
       toast('Couldn’t play the track');
       changed();
@@ -691,20 +745,177 @@ const TRACK = (() => {
 
   /* ----- speed and zoom ----- */
   const spTxt = (s) => String(s) + '×';
-  function cycleSpeed() {
+  /* ----- Q64 one speed (both views): a pill in the dock opens the kit's slider (part 22, 12 stops), as the pattern
+     player's does (D03). On Waveform the stops above the lock are dimmed with a lock until Allow faster; above it the
+     track plays at 1.2× and a toast says so. Notes plays at any stop. The floating window, a song row's play and the
+     lock screen use the same speed. ----- */
+  const SPEEDS = () => PAT.SPEEDS;
+  const ixOf = (v) => Math.max(0, SPEEDS().indexOf(v));
+  const lockIx = () => SPEEDS().indexOf(HUB_LOCK);
+  function spdPill() {
+    const v = hubSpeed(),
+      cap = wave() && locked();
+    return (
+      '<button class="trkpill hubspd glass' + (cap ? ' capped' : '') + '" id="hubSpd" data-a="hubSpeed" aria-label="Speed ' + spTxt(v) +
+      (cap ? ', the track plays at ' + spTxt(HUB_LOCK) : '') + '. Opens the speed slider">' + (cap ? LOCKI : '') + '<span>' + spTxt(v) + '</span></button>'
+    );
+  }
+  // the rate the <audio> should have now
+  function rate() {
+    if (!el) return;
+    const r = speed();
+    if (el.playbackRate !== r) el.playbackRate = r;
+    pitch();
+  }
+  // a new speed from the slider, the J/K/L shuttle's end or an old pref (saved; the guide resyncs)
+  function setSpeed(v, quiet) {
+    if (!SPEEDS().includes(v)) return;
     const p = prefs();
-    p.trkSpeed = TRK_SPEEDS[(TRK_SPEEDS.indexOf(p.trkSpeed) + 1) % TRK_SPEEDS.length];
-    saveSGP();
-    if (el) {
-      el.playbackRate = p.trkSpeed;
-      pitch();
+    if (p.hubSpeed !== v) {
+      p.hubSpeed = v;
+      saveSGP();
     }
-    const b = $('trkSpd');
-    if (b) {
-      b.textContent = spTxt(p.trkSpeed);
-      b.setAttribute('aria-label', 'Speed ' + spTxt(p.trkSpeed) + '. Tap to change');
+    rate();
+    paintSpd();
+    if (typeof MELPLAY !== 'undefined') MELPLAY.speedChanged();
+    if (!quiet && wave() && locked() && playing()) lockToast();
+  }
+  function paintSpd() {
+    const b = $('hubSpd');
+    if (!b) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = spdPill();
+    const n = tmp.firstChild;
+    if (b.className !== n.className) b.className = n.className;
+    if (b.innerHTML !== n.innerHTML) b.innerHTML = n.innerHTML;
+    if (b.getAttribute('aria-label') !== n.getAttribute('aria-label')) b.setAttribute('aria-label', n.getAttribute('aria-label'));
+  }
+  // above the lock on Waveform: the track plays at 1.2×; the toast's button asks to allow faster
+  let lockToastAt = 0;
+  function lockToast() {
+    if (Date.now() - lockToastAt < 1500) return;
+    lockToastAt = Date.now();
+    toastBtn('Track plays at 1.2× at most', 'Allow faster', () => askFast(hubSpeed()), 4500);
+  }
+  // the alert (kit part 48): Allow keeps hubFast on this device; then the wanted stop is used
+  let wantFast = null;
+  function askFast(want) {
+    wantFast = SPEEDS().includes(want) ? want : null;
+    hudClose();
+    U.sheet = 'trkFast';
+    U.sd = {};
+    rerender();
+  }
+  function allowFast(on) {
+    const p = prefs();
+    p.hubFast = !!on;
+    saveSGP();
+    const w = wantFast;
+    wantFast = null;
+    if (on && w != null) p.hubSpeed = w;
+    saveSGP();
+    U.sheet = null;
+    U.sd = {};
+    rate();
+    rerender();
+    toast(on ? 'The track can play faster than 1.2×' : 'The track plays at 1.2× at most');
+  }
+  // the slider, over the dock (a layer on <body>, like the pattern player's)
+  let hud = null,
+    hudOn = false,
+    hudT = 0;
+  const pcOf = (i) => (i / (SPEEDS().length - 1)) * 100;
+  function hudEl() {
+    if (hud) return hud;
+    hud = document.createElement('div');
+    hud.id = 'hubHud';
+    hud.setAttribute('data-own-gesture', '');
+    hud.innerHTML =
+      '<div class="phscrim" data-a="hubHudClose"></div><div class="phwrap"><div class="phcard glass hubcard"><div class="hubsv"><span id="hubHudVal">1×</span><small>speed</small></div>' +
+      '<div class="hubbar"><div class="hublock" id="hubLockZ" aria-hidden="true"></div><div class="pk-slider" id="hubBar" data-name="speed-slider" data-min="0" data-max="' + (SPEEDS().length - 1) +
+      '" data-step="1" data-value="' + ixOf(hubSpeed()) + '" aria-label="Speed" tabindex="0"><div class="pk-slider-track"><div class="pk-slider-fill"></div></div><div class="pk-slider-thumb"></div></div></div>' +
+      '<div class="phlabs" id="hubHudLabs"></div></div></div>';
+    document.body.appendChild(hud);
+    const bar = hud.querySelector('#hubBar');
+    bar.addEventListener('pk:input', (e) => {
+      if (slQuiet) return; // our own Parts.setSlider (it sends pk:input too)
+      const i = Math.round(e.detail.value);
+      clearTimeout(hudT);
+      if (wave() && !fast() && i > lockIx()) {
+        // a locked stop: the knob stays at the lock; letting go asks
+        wantFast = SPEEDS()[i];
+        slSet(bar, lockIx());
+        if (hubSpeed() !== HUB_LOCK) setSpeed(HUB_LOCK, true);
+        return hudDraw();
+      }
+      wantFast = null;
+      setSpeed(SPEEDS()[i], true);
+      hudDraw();
+    });
+    bar.addEventListener('pk:change', () => {
+      if (wantFast != null) return askFast(wantFast);
+      hudLater();
+    });
+    return hud;
+  }
+  // move the knob without it counting as a move (setSlider sends pk:input)
+  let slQuiet = false;
+  function slSet(bar, i) {
+    slQuiet = true;
+    try {
+      Parts.setSlider(bar, i);
+    } finally {
+      slQuiet = false;
     }
   }
+  function hudDraw() {
+    if (!hudOn || !hud) return;
+    const i = ixOf(hubSpeed()),
+      bar = hud.querySelector('#hubBar'),
+      lk = wave() && !fast();
+    hud.querySelector('#hubHudVal').textContent = spTxt(hubSpeed());
+    if (+bar.dataset.value !== i) slSet(bar, i);
+    bar.setAttribute('aria-valuemin', 0);
+    bar.setAttribute('aria-valuemax', SPEEDS().length - 1);
+    bar.setAttribute('aria-valuenow', i);
+    bar.setAttribute('aria-valuetext', spTxt(hubSpeed()) + (lk && i >= lockIx() ? '. Faster stops are locked' : ''));
+    const z = hud.querySelector('#hubLockZ');
+    z.hidden = !lk;
+    z.style.left = pcOf(lockIx()) + '%';
+    z.innerHTML = LOCKI;
+    hud.querySelector('#hubHudLabs').innerHTML = [
+      [0, '0.5×'],
+      [ixOf(1), '1×'],
+      [lockIx(), lk ? '1.2×' : ''],
+      [SPEEDS().length - 1, '2×'],
+    ]
+      .filter((x) => x[1])
+      .map(([k, l]) => '<span style="left:' + pcOf(k) + '%">' + l + '</span>')
+      .join('');
+  }
+  function hudOpen() {
+    const pl = $('hubSpd');
+    if (!pl) return;
+    hudEl();
+    const r = pl.getBoundingClientRect(),
+      w = hud.querySelector('.phwrap');
+    w.style.left = Math.max(150, Math.min(innerWidth - 150, r.left + r.width / 2)) + 'px';
+    w.style.bottom = innerHeight - r.top + 12 + 'px';
+    hudOn = true;
+    hud.classList.add('on');
+    hudDraw();
+    clearTimeout(hudT);
+  }
+  function hudClose() {
+    if (!hudOn) return;
+    hudOn = false;
+    clearTimeout(hudT);
+    hud.classList.remove('on');
+  }
+  const hudLater = () => {
+    clearTimeout(hudT);
+    hudT = setTimeout(hudClose, 2600);
+  };
   function setLevel(i, anim) {
     i = Math.max(0, Math.min(TRK_LEVELS.length - 1, i));
     const was = lv();
@@ -969,7 +1180,7 @@ const TRACK = (() => {
     return rowsC.list;
   }
   function draw() {
-    if (U.view !== 'trk' || !cur || U.songId !== cur.id) return;
+    if (!here()) return;
     if (!C) colours();
     const L = loopNow(),
       t = now();
@@ -1317,8 +1528,7 @@ const TRACK = (() => {
         ICON.x +
         '</button>'
       );
-    // Markers: the speed sits here, since the grid has its own add tile and no Set start / Set end
-    return t + '<span class="trkhint" id="trkHint">' + hint() + '</span>' + (g ? spdHTML() : '');
+    return t + '<span class="trkhint" id="trkHint">' + hint() + '</span>';
   }
   function laneBar() {
     const b = $('trkInfo');
@@ -1887,18 +2097,12 @@ const TRACK = (() => {
     const t = m.t,
       M = ckModel(sg),
       anch = M.anch.slice();
-    // one Undo restores the timing and the marker together
-    ckSnap(sg, true);
-    // the marker goes: its time is the section's start now
-    sg.markers = mks().filter((x) => x.id !== id);
-    if (!sg.markers.length) delete sg.markers;
-    if (sg.loop && sg.loop.mk === id) delete sg.loop.mk;
-    if (mkCur && mkCur.mk === id) mkCur = null;
     anch[k] = true;
+    const fk = ckFirst(M.L, k);
+    let T, flags = null;
     if (ckSynced(sg)) {
       // already timed: this section moves to the marker, the other set starts stay, and the lines between stretch
       const f = (j) => M.T[ckFirst(M.L, j)][0],
-        fk = ckFirst(M.L, k),
         pts = [];
       M.anch.forEach((a, j) => a && j !== k && pts.push([f(j), f(j)]));
       pts.push([f(k), t]);
@@ -1907,23 +2111,49 @@ const TRACK = (() => {
       if (!pts.some((p) => p[0] < f(k) - 1e-6) && lo - (f(k) - t) < 0) pts.push([0, 0]);
       // Q12: the saved times are warped, never the filled-in estimates, and the section's start lands on the marker
       const w = ckWarp(pts),
-        T = M.raw.map((r) => [r[0] == null ? null : w(r[0]), r[1] == null ? null : w(r[1])]),
         pl = M.placed.slice();
+      T = M.raw.map((r) => [r[0] == null ? null : w(r[0]), r[1] == null ? null : w(r[1])]);
       T[fk] = [t, T[fk][1] != null && T[fk][1] > t + CK_MIN ? T[fk][1] : null];
       pl[fk] = true;
-      ckStore(sg, M.L, ckOrder(T, pl), anch, M.marks);
+      T = ckOrder(T, pl);
     } else {
       // not timed yet: the lines are spread evenly by syllables from this start (ckSpread)
       const starts = sg.order.map(() => null);
       starts[k] = t;
-      ckStore(sg, M.L, ckSpread(sg, M.L, starts), anch, M.marks, { est: true });
+      T = ckSpread(sg, M.L, starts);
+      flags = { est: true };
     }
-    mdl = null;
-    ctxAt = null;
-    U.sheet = null;
-    U.sd = {};
-    rerender();
-    ckToast(occLabel(sg, k) + ' starts at ' + fmt1(t), ckUndo);
+    // Q64 through the door: the section's first line comes from the marker, the rest are estimates, and lines you
+    // placed by hand stay as they are. A change to more than one line asks first (the preview). One Undo restores the
+    // timing and the marker together; the marker goes only once it's applied
+    const res = ckWrite(
+      sg,
+      { T, anch, marks: M.marks, flags },
+      {
+        source: 'marker',
+        lines: [fk],
+        asked: true, // the section picker showed where this start is now: choosing it is the ask
+        srcOf: (i) => (i === fk ? 'marker' : 'est'),
+        preview: true,
+        withMarks: true,
+        before() {
+          sg.markers = mks().filter((x) => x.id !== id);
+          if (!sg.markers.length) delete sg.markers;
+          if (sg.loop && sg.loop.mk === id) delete sg.loop.mk;
+          if (mkCur && mkCur.mk === id) mkCur = null;
+        },
+        after: (ok) => done(ok),
+      }
+    );
+    function done(ok) {
+      mdl = null;
+      ctxAt = null;
+      U.sheet = null;
+      U.sd = {};
+      rerender();
+      if (ok) ckToast(occLabel(sg, k) + ' starts at ' + fmt1(t), ckUndo);
+    }
+    if (res !== 'ask') done(res);
   }
 
   /* ----- screens ----- */
@@ -1934,6 +2164,8 @@ const TRACK = (() => {
   const TOSTART = '<svg class="i" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5v14L9 12z" fill="currentColor" stroke="none"/></svg>';
   const LOOP =
     '<svg class="i" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
+  const LOCKI =
+    '<svg class="i hublk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
   const JOG = '<svg class="trkjogi" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 7l4-4 4 4M2 13l4 4 4-4"/></svg>';
   const REPLAY =
     '<svg class="i" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4.5H9"/></svg>';
@@ -2083,25 +2315,53 @@ const TRACK = (() => {
     if (!M.length) h += '<p class="foot trkgf">Add markers while it plays, then tap one to loop it.</p>';
     return h;
   }
+  // Q64 Waveform with no track here: add it (with the song key set and no track or sheet, Practise in key still works)
   function emptyHTML(sg) {
     const miss = !!sg.track;
     return (
       '<div class="sgempty trkempty">' +
       WAVE +
       '<b>' +
-      (miss ? 'Track not on this device' : 'No track yet') +
+      (miss ? 'Track not on this device' : 'Add the track') +
       '</b>' +
       (miss
         ? 'The loop and timings are kept with the song. Add the same file again from Files to line them up.'
         : 'Add the song’s audio from Files to loop a phrase and slow it down, with the pitch kept.') +
       '<div style="margin-top:18px"><button class="cta ink" data-a="trkAdd" data-k="' +
       sg.id +
-      '" style="max-width:260px;margin:0 auto">Add track</button></div></div>'
+      '" style="max-width:260px;margin:0 auto">Add track</button></div>' +
+      keyDoor(sg) +
+      '</div>'
     );
   }
+  // Q64 Practise in key from the song key alone, under an empty view when the song has neither a track nor sheet music
+  function keyDoor(sg) {
+    const k = typeof SONGKEY !== 'undefined' && SONGKEY.of(sg);
+    if (!k || have.has(sg.id) || (typeof MELODY !== 'undefined' && MELODY.has(sg.id))) return '';
+    return '<button class="ghost hubkey" data-a="hubKey" data-k="' + sg.id + '">Practise in ' + esc(SONGKEY.label(k)) + '</button>';
+  }
+  // Q64 the hub's switch (kit part 23): Waveform · Notes. Row 2 under it is the view's own
+  function viewSeg() {
+    const v = view();
+    return (
+      '<div class="seg pk-seg wide hubview" role="group" aria-label="View"><span class="pk-seg-ind" aria-hidden="true"></span>' +
+      [
+        ['wave', 'Waveform'],
+        ['notes', 'Notes'],
+      ]
+        .map((x) => '<button data-a="hubView" data-v="' + x[0] + '" class="' + (v === x[0] ? 'on' : '') + '" aria-pressed="' + (v === x[0]) + '">' + x[1] + '</button>')
+        .join('') +
+      '</div>'
+    );
+  }
+  // VS-010 the song hub (Song player): the switch, then Waveform (the track) or Notes (the sheet music, melodyplay.js)
   function page() {
     const sg = songById(U.songId);
     if (!sg) return '<div class="sgempty"><b>This song was deleted.</b></div>';
+    const v = view();
+    return '<div class="hub" data-view="' + v + '">' + viewSeg() + (v === 'notes' ? MELPLAY.page(keyDoor(sg)) : wavePage(sg)) + '</div>';
+  }
+  function wavePage(sg) {
     if (busy && busy.id === sg.id)
       return '<div class="sgempty trkempty">' + WAVE + '<b>Reading the track…</b>This takes a moment.</div>';
     if (!have.has(sg.id)) return emptyHTML(sg);
@@ -2153,17 +2413,9 @@ const TRACK = (() => {
           MKI +
           'Marker</button>' +
           endHereHTML() +
-          '<span class="sp"></span>' +
-          spdHTML() +
           '</div>')
     );
   }
-  const spdHTML = () =>
-    '<button class="cvpill trkspd" id="trkSpd" data-a="trkSpeed" aria-label="Speed ' +
-    spTxt(speed()) +
-    '. Tap to change">' +
-    spTxt(speed()) +
-    '</button>';
   // redraw the level's parts in place (the page itself and its scroll stay)
   function body() {
     const b = $('trkBody');
@@ -2176,16 +2428,20 @@ const TRACK = (() => {
     const sg = songById(U.songId);
     return {
       l: '<button class="circ glass" data-a="trkBack" aria-label="Back">' + ICON.back + '</button>',
-      t: sg ? esc(songTitle(sg)) : 'Track',
-      r:
-        sg && have.has(sg.id) && !(busy && busy.id === sg.id)
-          ? '<button class="circ glass" data-a="trkMenu" aria-label="Track settings">' + SGI.more + '</button>'
-          : '',
+      t: sg ? esc(songTitle(sg)) : 'Song player',
+      // Q64 one ⋯ for both views (VS-066 · Song player menu); the Sheet music page's circle is gone
+      r: sg && !(busy && busy.id === sg.id) ? '<button class="circ glass" data-a="trkMenu" aria-label="Song player menu">' + SGI.more + '</button>' : '',
     };
   }
   // the transport, in the dock: back to the loop start, play, loop
+  // Q64 one dock for both views: left (back to the loop start, or Give me my note), Play, Loop, and the speed pill
   function dock() {
-    if (U.view !== 'trk' || !cur || U.songId !== cur.id || U.sheet) return '';
+    if (!hub() || U.sheet) return '';
+    if (view() === 'notes') {
+      const d = MELPLAY.dock();
+      return d ? '<div class="hubdock">' + d + spdPill() + '</div>' : '';
+    }
+    if (!cur || U.songId !== cur.id) return '';
     const on = playing(),
       L = loopNow();
     // Q09 Markers: three wide pads (Replay the marker, Play/Pause, Next marker) under a floating row of pills
@@ -2205,7 +2461,9 @@ const TRACK = (() => {
         lo +
         '" aria-label="Loop">' +
         LOOP +
-        '<span>Loop</span></button></div><div class="trkpads"><button class="trkpad glass" data-a="trkReplay" aria-label="Replay this marker">' +
+        '<span>Loop</span></button>' +
+        spdPill() +
+        '</div><div class="trkpads"><button class="trkpad glass" data-a="trkReplay" aria-label="Replay this marker">' +
         REPLAY +
         '</button><button class="trkpad trkpadpp" id="trkPP" data-a="trkPP" data-on="' +
         on +
@@ -2219,7 +2477,7 @@ const TRACK = (() => {
       );
     }
     return (
-      '<div class="trktr glass" role="group" aria-label="Track player"><button class="trkb" data-a="trkToStart" aria-label="Back to the loop start">' +
+      '<div class="hubdock"><div class="trktr glass" role="group" aria-label="Track player"><button class="trkb" data-a="trkToStart" aria-label="Back to the loop start">' +
       TOSTART +
       '</button><button class="trkpp" id="trkPP" data-a="trkPP" data-on="' +
       on +
@@ -2233,94 +2491,117 @@ const TRACK = (() => {
       !!(L && L.on) +
       '" aria-label="Loop">' +
       LOOP +
-      '</button></div>'
+      '</button></div>' +
+      spdPill() +
+      '</div>'
     );
   }
-  // the song page's Practice group: a door into the player, or a way to add the track
+  // Q64 the song page's Practice group: one Track row into the hub (VS-009 › track-row), saying what's there: the
+  // track (its length and loop), the sheet music, or neither. The hub's views add what's missing
   function row(sg) {
     const on = have.has(sg.id),
       miss = !on && !!sg.track,
-      wait = busy && busy.id === sg.id;
-    if (on && !wait) {
+      wait = busy && busy.id === sg.id,
+      mel = typeof MELODY !== 'undefined' ? MELODY.rowBits(sg) : null,
+      bits = [];
+    if (wait) bits.push('Reading the track…');
+    else if (on) {
       const m = have.get(sg.id),
         L = sg.loop;
-      return (
-        '<button class="row" data-zk="trk:' +
-        sg.id +
-        '" data-a="trkOpen" data-k="' +
-        sg.id +
-        '">' +
-        TILE +
-        '<span class="lbl">Track<small>' +
-        fmt(m.dur) +
-        (L ? ' · loop ' + fmt(L.start) + '–' + fmt(L.end) : ' · loop a phrase, slow it down') +
-        '</small></span>' +
-        chev +
-        '</button>'
-      );
-    }
+      bits.push(fmt(m.dur) + (L ? ' · loop ' + fmt(L.start) + '–' + fmt(L.end) : ''));
+    } else if (miss) bits.push('Track not on this device');
+    if (mel) bits.push(mel.text);
+    let sub = bits.join(' · ');
+    if (!bits.length) sub = 'Add the track or sheet music to loop a phrase and slow it down';
+    else if (on && !mel && !sg.loop) sub += ' · loop a phrase, slow it down';
     return (
-      '<button class="row" data-a="trkAdd" data-k="' +
-      sg.id +
-      '"' +
-      (wait ? ' aria-busy="true"' : '') +
-      '>' +
-      TILE +
-      '<span class="lbl">' +
-      (wait ? 'Reading the track…' : miss ? 'Track not on this device' : 'Add track') +
-      '<small>' +
-      (miss ? 'The loop and timings are kept with the song' : 'From Files: loop a phrase and slow it down') +
-      '</small></span>' +
-      (miss && !wait ? '<span class="acc trkadd">Add track</span>' : chev) +
-      '</button>'
+      '<button class="row" data-zk="trk:' + sg.id + '" data-a="trkOpen" data-k="' + sg.id + '"' + (wait || (mel && mel.reading) ? ' aria-busy="true"' : '') + '>' +
+      TILE + '<span class="lbl">Track<small>' + esc(sub) + '</small></span>' + chev + '</button>'
+    );
+  }
+  // Q64 VS-066 · Song player menu: the one ⋯ for both views. Only the groups that exist show: the song's own rows
+  // (Practise in key, Undo timing change, Keyboard shortcuts), the Track group, then the Sheet music group (VS-099's
+  // rows, from melody.js)
+  function menuHTML(sg) {
+    const m = have.get(sg.id),
+      k = typeof SONGKEY !== 'undefined' && SONGKEY.of(sg),
+      undos = typeof CLOCK !== 'undefined' ? CLOCK.undos(sg.id) : 0;
+    let h = '<div class="grp">';
+    h +=
+      '<button class="row" data-a="hubKey" data-k="' + sg.id + '"><span class="lbl">Practise in key<small>' +
+      (k ? esc(SONGKEY.label(k)) + (view() === 'notes' ? ', from the key alone. Tap a bar’s top note to start there' : ', from the key alone') : 'Choose the song’s key first') +
+      '</small></span>' + chev + '</button>';
+    if (undos)
+      h += '<button class="row" data-a="ckUndoStep" data-k="' + sg.id + '"><span class="lbl">Undo timing change<small>' + undos + ' step' + (undos > 1 ? 's' : '') + ' kept on this ' + deviceName() + '</small></span></button>';
+    if (KEYS.seen() || matchMedia('(any-pointer: fine)').matches)
+      h += '<button class="row" data-a="sheet" data-v="trkKeys"><span class="lbl">Keyboard shortcuts</span>' + chev + '</button>';
+    h += '</div>';
+    if (m)
+      h +=
+        '<div class="hdr hubgh">Track</div><div class="grp tiled"><div class="row">' + TILE + '<span class="lbl">' + esc(m.name) + '<small>' + fmt(m.dur) + ' · ' + mb(m.size) +
+        '</small></span></div><button class="row" data-a="trkReplace"><span class="lbl acc">Replace track…</span>' + chev +
+        '</button><button class="row" data-a="sheet" data-v="trkDel" data-k="' + sg.id + '"><span class="lbl dng">Remove track</span></button></div>' +
+        (sg.markers && sg.markers.length
+          ? '<div class="grp"><button class="row" data-a="sheet" data-v="trkMkClear"><span class="lbl dng">Clear all markers…</span></button></div>'
+          : '') +
+        // Q64 Allow faster than 1.2× (this device only), switched off from the same row
+        '<div class="grp"><button class="row" data-a="trkFastRow" role="switch" aria-checked="' + fast() + '"><span class="lbl">Allow faster than 1.2×<small>The track may sound choppy above 1.2×</small></span>' +
+        switchHTML(fast()) + '</button></div>' +
+        // Q02: which side the jog wheel sits on (this device only)
+        '<div class="hdr">Jog wheel</div><div class="grp" role="radiogroup" aria-label="Jog wheel">' +
+        [
+          ['left', 'Left'],
+          ['right', 'Right'],
+          ['bottom', 'Bottom roller'],
+        ]
+          .map(
+            (j) =>
+              '<button class="row" data-a="trkJogPos" data-v="' + j[0] + '" role="radio" aria-checked="' + (jogPos() === j[0]) + '"><span class="lbl">' + j[1] +
+              '</span><span class="acc setchk" aria-hidden="true">' + (jogPos() === j[0] ? ICON.check : '') + '</span></button>'
+          )
+          .join('') +
+        '</div>';
+    if (typeof MELODY !== 'undefined') h += MELODY.menuBody(sg.id, (U.sd || {}).all);
+    return (
+      h +
+      '<p class="foot">The track stays on this ' + deviceName() + ' and isn’t included in backups, and nor are the speed, the jog wheel and Allow faster. The loop, the song’s timings and the sheet music stay with the song.</p>'
+    );
+  }
+  // Q64 ⋯ › Keyboard shortcuts (kit part 41): J, K and L as in DaVinci Resolve, and the rest (MAINTAINING › Keyboard)
+  const KEYS_TABLE = [
+    ['L', 'Play forward. Again: one speed faster'],
+    ['J', 'Go backward. Again: faster'],
+    ['K', 'Stop, back to your speed'],
+    ['K + L, K + J (held)', 'Slow forward or backward'],
+    ['Hold K, tap L or J', 'One small step (a note on Notes)'],
+    ['Space', 'Play or pause'],
+    ['I, O', 'Loop start, loop end'],
+    ['Option + I, O, X', 'Clear the loop’s start, end, or all'],
+    ['M', 'Add a marker (Waveform)'],
+    ['↑, ↓', 'Previous or next section (a line on Notes)'],
+    ['Shift + ↑, ↓', 'Previous or next marker'],
+    ['←, →', '1 s (a bar on Notes). Shift: 5 s (4 bars)'],
+  ];
+  function keysHTML() {
+    return (
+      '<div class="grp hubkeys">' +
+      KEYS_TABLE.map((r) => '<div class="row"><span class="lbl">' + esc(r[1]) + '</span><kbd>' + esc(r[0]) + '</kbd></div>').join('') +
+      '</div><p class="foot">With a keyboard on a Mac or iPad. Nothing happens while you type in a field.</p>'
     );
   }
   function sheet(s) {
     const sg = songById(U.songId),
       m = sg && have.get(sg.id);
-    if (s === 'trkMenu' && sg && m)
+    if (s === 'trkMenu' && sg) return sheetWrap('Song player', menuHTML(sg));
+    if (s === 'trkKeys') return sheetWrap('Keyboard shortcuts', keysHTML());
+    // Q64 the speed alert (kit part 48): Allow · Cancel
+    if (s === 'trkFast')
       return sheetWrap(
-        'Track',
-        '<div class="grp tiled"><div class="row">' +
-          TILE +
-          '<span class="lbl">' +
-          esc(m.name) +
-          '<small>' +
-          fmt(m.dur) +
-          ' · ' +
-          mb(m.size) +
-          '</small></span></div><button class="row" data-a="trkReplace"><span class="lbl acc">Replace track…</span>' +
-          chev +
-          '</button><button class="row" data-a="sheet" data-v="trkDel" data-k="' +
-          sg.id +
-          '"><span class="lbl dng">Remove track</span></button></div>' +
-          (sg.markers && sg.markers.length
-            ? '<div class="grp"><button class="row" data-a="sheet" data-v="trkMkClear"><span class="lbl dng">Clear all markers…</span></button></div>'
-            : '') +
-          // Q02: which side the jog wheel sits on (this device only)
-          '<div class="hdr">Jog wheel</div><div class="grp" role="radiogroup" aria-label="Jog wheel">' +
-          [
-            ['left', 'Left'],
-            ['right', 'Right'],
-            ['bottom', 'Bottom roller'],
-          ]
-            .map(
-              (j) =>
-                '<button class="row" data-a="trkJogPos" data-v="' +
-                j[0] +
-                '" role="radio" aria-checked="' +
-                (jogPos() === j[0]) +
-                '"><span class="lbl">' +
-                j[1] +
-                '</span><span class="acc setchk" aria-hidden="true">' +
-                (jogPos() === j[0] ? ICON.check : '') +
-                '</span></button>'
-            )
-            .join('') +
-          '</div>' +
-          '<p class="foot">Stays on this ' +
-          deviceName() +
-          ' and isn’t included in backups. The loop and the song’s timings stay with the song.</p>'
+        'Allow faster than 1.2×?',
+        '<p class="note">The track may sound choppy or warbly above 1.2×. Singing along still works.</p><button class="cta" data-a="trkFastYes">Allow</button><button class="ghost" data-a="close" data-v="cancel">Cancel</button>',
+        '',
+        '',
+        'alert'
       );
     if (s === 'trkDel')
       return confirmSheet(
@@ -2604,6 +2885,7 @@ const TRACK = (() => {
     save();
     busy = null;
     showBusy(false);
+    setView(sg.id, 'wave'); // Q64 a track just added shows on Waveform
     if (U.view === 'trk' && U.songId === sg.id) {
       U.sheet = null;
       rerender();
@@ -2651,9 +2933,18 @@ const TRACK = (() => {
   }
 
   /* ----- doors ----- */
-  function open(id) {
+  // Q64 every door into the hub: TRACK.open(id, {view, level, line}). view 'wave' or 'notes' (left out: the view last
+  // used for the song), level a Waveform level (0 to 3), line a lyric line for Retime (Waveform › Line)
+  function open(id, o) {
     if (!songById(id)) return;
     if (rec) return toast('Stop recording first');
+    o = o || {};
+    if (o.line != null && typeof ckRetime === 'function') return ckRetime(songById(id), o.line);
+    if (HUB_VIEWS.includes(o.view)) setView(id, o.view);
+    if (Number.isInteger(o.level) && o.level >= 0 && o.level < TRK_LEVELS.length) {
+      prefs().trkLevel = o.level;
+      saveSGP();
+    }
     go(() => {
       U.tab = 'songs';
       U.view = 'trk';
@@ -2669,6 +2960,7 @@ const TRACK = (() => {
     if (rec) return toast('Stop recording first');
     const from = U.view;
     prefs().trkLevel = 1;
+    setView(id, 'wave'); // Q64 Retime lands on Waveform
     saveSGP();
     lane = { id, i };
     pos[id] = Math.max(0, +t || 0);
@@ -2715,6 +3007,9 @@ const TRACK = (() => {
     if (!here()) mute = false; // Q09: Backing Sound is on again whenever you come back
     if (U.view !== 'trk') ret = null;
     if (lane && (U.view !== 'trk' || lane.id !== U.songId)) lane = null;
+    // Q64 the speed slider and J/K/L's shuttle belong to the hub on screen
+    if (!hub() || U.sheet) hudClose();
+    if (shuttle && !hub()) shuttleStop(false);
     syncMute();
     if (U.view === 'trk') {
       const sg = songById(U.songId);
@@ -2798,7 +3093,7 @@ const TRACK = (() => {
   };
   const pps = (w) => w / (TRK_LEVELS[lv()].win || 16);
   document.addEventListener('pointerdown', (e) => {
-    if (U.view !== 'trk' || !cur || e.button > 0 || pinch) return;
+    if (!here() || e.button > 0 || pinch) return;
     // Q05 the line lane: an edge drags (and moves its neighbour's matching edge); anywhere else scrubs, or a tap selects
     const ln = e.target.closest && e.target.closest('#trkLane');
     if (ln) {
@@ -2808,6 +3103,12 @@ const TRACK = (() => {
       const hit = laneHit(p.x, p.w) || { kind: 'lane', i: -1 };
       drag = { kind: hit.kind, id: e.pointerId, x: e.clientX, y: e.clientY, t: now(), at: Date.now(), moved: 0, w: p.w };
       if (hit.kind === 'edge') {
+        // Q64 one timing input at a time (the timing guard)
+        if (CK.input) {
+          drag = null;
+          return toast('Finish tapping first');
+        }
+        ckInput('lane');
         const T = laneT();
         Object.assign(drag, { a: hit.a, b: hit.b, W: T.map((r) => r.slice()), O: T.map((r) => r.slice()) });
       } else drag.i = hit.i;
@@ -2877,6 +3178,7 @@ const TRACK = (() => {
     document.querySelectorAll('#trkStrip.drag, #trkJog.drag, #trkLane.drag').forEach((x) => x.classList.remove('drag'));
     // Q05 the lane: a drag of an edge is saved (with Undo) on release; a tap selects a block, or clears the selection
     if (d.kind === 'edge') {
+      if (CK.input === 'lane') ckInput(null);
       if (e.type === 'pointerup' && d.moved2) {
         drag = d; // laneCommit reads the working copy
         laneCommit();
@@ -2968,7 +3270,7 @@ const TRACK = (() => {
   document.addEventListener(
     'touchstart',
     (e) => {
-      if (U.view !== 'trk' || e.touches.length !== 2 || !$('trkWave')) return;
+      if (!here() || e.touches.length !== 2 || !$('trkWave')) return;
       if (![...e.touches].every((t) => t.target.closest && t.target.closest('#trkWave'))) return;
       drag = null;
       const nodes = [...new Set([...e.touches].map((t) => t.target))];
@@ -2988,7 +3290,7 @@ const TRACK = (() => {
   document.addEventListener(
     'wheel',
     (e) => {
-      if (U.view !== 'trk' || !e.ctrlKey || !(e.target.closest && e.target.closest('#trkWave'))) return;
+      if (!here() || !e.ctrlKey || !(e.target.closest && e.target.closest('#trkWave'))) return;
       e.preventDefault();
       wheelAcc += e.deltaY;
       if (Math.abs(wheelAcc) >= TRK_PINCH) {
@@ -2998,17 +3300,189 @@ const TRACK = (() => {
     },
     { passive: false }
   );
-  // the keyboard on a Mac or iPad: Space plays, arrows move, I and O set the start and end (as in Final Cut Pro).
-  // Through KEYS (Q13): never while typing or with a sheet or picker open; a held Space, I or O counts once (holding
-  // Space used to flutter play/pause), a held arrow keeps moving
-  const trkKey = (e, keys) => U.view === 'trk' && !!cur && !e.metaKey && !e.ctrlKey && !e.altKey && keys.includes(e.key.toLowerCase());
-  KEYS.add({ when: (e) => trkKey(e, [' ']), run: () => toggle() });
+  /* ----- Q64 the keyboard on a Mac or iPad, in both views of the hub: J, K and L as in DaVinci Resolve, plus Space,
+     I and O (as in Final Cut Pro), Option+I/O/X, M, the arrows (MAINTAINING › Keyboard › J, K and L). Through KEYS
+     (Q13): never while typing or with a sheet or picker open. KEYS.held knows K is down; holding L or J with it plays
+     slowly, tapping them steps. The shuttle's speed is for now only: K puts your own speed back. ----- */
+  const code = (e) => (e.code && /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : String(e.key || '').toLowerCase());
+  const hk = (e, keys, alt) => hub() && !e.metaKey && !e.ctrlKey && !!e.altKey === !!alt && keys.includes(code(e));
+  const notes = () => view() === 'notes';
+  let glideRaf = 0,
+    glideAt = 0,
+    stepT = 0; // K held and J or L down: a step if it's let go quickly, slow play if held
+  // the next stop up from a rate, up to the top (or the lock on Waveform)
+  function faster(r) {
+    const L = SPEEDS(),
+      top = wave() && !fast() ? HUB_LOCK : L[L.length - 1];
+    const n = L.find((x) => x > r + 1e-9);
+    return n != null && n <= top + 1e-9 ? n : Math.min(r, top);
+  }
+  // Waveform backward: a silent glide (decision 2); the lyric card and playhead follow, sound comes back with K or L
+  function glide() {
+    cancelAnimationFrame(glideRaf);
+    glideAt = performance.now();
+    const f = (ts) => {
+      if (!shuttle || shuttle.dir > 0 || !cur) return (glideRaf = 0);
+      const dt = Math.min(0.1, (ts - glideAt) / 1000);
+      glideAt = ts;
+      const t = Math.max(0, now() - dt * shuttle.rate);
+      seek(t);
+      prevT = t;
+      draw();
+      paint();
+      if (t <= 0) return shuttleStop(true);
+      glideRaf = requestAnimationFrame(f);
+    };
+    glideRaf = requestAnimationFrame(f);
+  }
+  function shuttleGo(dir, slow) {
+    if (notes()) return MELPLAY.shuttle(dir, slow);
+    if (!cur || U.songId !== cur.id) return;
+    const was = shuttle;
+    let r = slow ? hubSpeed() / 2 : was && was.dir === dir && !was.slow ? faster(was.rate) : hubSpeed();
+    if (!slow && was && was.dir === dir && was.slow) r = hubSpeed();
+    if (dir > 0 && !fast()) r = Math.min(r, HUB_LOCK);
+    shuttle = { dir, rate: r, slow: !!slow };
+    if (dir > 0) {
+      cancelAnimationFrame(glideRaf);
+      glideRaf = 0;
+      if (!playing()) play();
+      rate();
+    } else {
+      if (playing()) pause();
+      glide();
+    }
+    paintSpd();
+  }
+  // K: stop, and the shuttle goes back to your own speed
+  function shuttleStop(stop) {
+    cancelAnimationFrame(glideRaf);
+    glideRaf = 0;
+    const had = !!shuttle;
+    shuttle = null;
+    if (typeof MELPLAY !== 'undefined') MELPLAY.shuttleEnd(stop);
+    if (stop && playing()) pause();
+    if (had) rate();
+  }
+  // K held, tap L or J: 0.1 s, with a short blip of the track
+  function fineStep(dir) {
+    if (notes()) return MELPLAY.step(dir);
+    if (!cur) return;
+    shuttleStop(true);
+    const t = Math.max(0, Math.min(len(), now() + dir * 0.1));
+    seek(t);
+    prevT = t;
+    draw();
+    paint();
+    if (!el) return;
+    play();
+    clearTimeout(stepT);
+    stepT = setTimeout(() => {
+      if (!shuttle) pause();
+      seek(t);
+    }, 90);
+  }
+  // a stop at the previous or next section start (↑ ↓) or marker (Shift)
+  function goStop(dir, list) {
+    const t = now(),
+      L = list.slice().sort((a, b) => a - b),
+      x = dir > 0 ? L.find((v) => v > t + 0.05) : L.filter((v) => v < t - 0.3).pop();
+    if (x == null) return;
+    seek(x);
+    prevT = x;
+    draw();
+    paint();
+  }
+  // Option + I / O: clear the loop's start (it runs from 0:00) or its end (to the track's end)
+  function clearEdge(which) {
+    const sg = song(),
+      L = loopNow();
+    if (!sg || !L) return;
+    if (setLoop(which === 'start' ? 0 : L.start, which === 'start' ? L.end : len(), L.on)) {
+      save();
+      draw();
+      paint();
+      chips();
+    }
+  }
+  KEYS.add({
+    when: (e) => hk(e, [' ']) && (notes() || !!cur),
+    run: () => {
+      shuttleStop(false);
+      if (notes()) MELPLAY.toggle();
+      else toggle();
+    },
+  });
+  KEYS.add({
+    when: (e) => hk(e, ['l', 'j']),
+    run: (e) => {
+      const dir = code(e) === 'l' ? 1 : -1;
+      if (KEYS.isHeld('k')) {
+        // hold K, then L or J: a quick tap steps; held past 250 ms plays slowly until let go
+        clearTimeout(stepT);
+        const at = { dir, done: false };
+        stepT = setTimeout(() => {
+          at.done = true;
+          if (KEYS.isHeld(code(e))) shuttleGo(dir, true);
+        }, 250);
+        hkTap = at;
+        return;
+      }
+      shuttleGo(dir, false);
+    },
+  });
+  let hkTap = null;
+  KEYS.addUp({
+    when: (e) => hub() && ['l', 'j', 'k'].includes(code(e)),
+    run: (e) => {
+      const k = code(e);
+      if (k === 'k') {
+        // letting go of K ends a slow play
+        if (shuttle && shuttle.slow) shuttleStop(true);
+        if (notes()) MELPLAY.slowEnd();
+        return;
+      }
+      if (hkTap && !hkTap.done && !e.blur) {
+        clearTimeout(stepT);
+        const d = hkTap.dir;
+        hkTap = null;
+        return fineStep(d);
+      }
+      hkTap = null;
+      if ((shuttle && shuttle.slow) || (notes() && MELPLAY.slowing())) shuttleStop(true);
+    },
+  });
+  KEYS.add({ when: (e) => hk(e, ['k']), run: () => shuttleStop(true) });
   KEYS.add({
     repeat: true,
-    when: (e) => trkKey(e, ['arrowleft', 'arrowright']),
-    run: (e) => seek(now() + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 5 : 1)),
+    when: (e) => hub() && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && (notes() || !!cur),
+    run: (e) => {
+      const d = e.key === 'ArrowLeft' ? -1 : 1;
+      if (notes()) return MELPLAY.bars(d * (e.shiftKey ? 4 : 1));
+      seek(now() + d * (e.shiftKey ? 5 : 1));
+    },
   });
-  KEYS.add({ when: (e) => trkKey(e, ['i', 'o']), run: (e) => setAt(e.key.toLowerCase() === 'i' ? 'start' : 'end') });
+  KEYS.add({
+    repeat: true,
+    when: (e) => hub() && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && (notes() || !!cur),
+    run: (e) => {
+      const d = e.key === 'ArrowUp' ? -1 : 1;
+      if (notes()) return e.shiftKey ? null : MELPLAY.lines(d);
+      if (e.shiftKey) goStop(d, mks().map((m) => m.t));
+      else goStop(d, secStarts().map((x) => x.t));
+    },
+  });
+  KEYS.add({ when: (e) => hk(e, ['i', 'o']), run: (e) => (notes() ? MELPLAY.inOut(code(e) === 'i' ? 'in' : 'out') : cur && setAt(code(e) === 'i' ? 'start' : 'end')) });
+  KEYS.add({
+    when: (e) => hk(e, ['i', 'o', 'x'], true),
+    run: (e) => {
+      const k = code(e);
+      if (notes()) return MELPLAY.inOut(k === 'x' ? 'clear' : k === 'i' ? 'clearIn' : 'clearOut');
+      if (k === 'x') clearLoop();
+      else clearEdge(k === 'i' ? 'start' : 'end');
+    },
+  });
+  KEYS.add({ when: (e) => hk(e, ['m']) && wave() && !!cur, run: () => addMarker() });
   $('trackIn').addEventListener('change', (e) => {
     const f = e.target.files && e.target.files[0],
       w = want;
@@ -3021,7 +3495,7 @@ const TRACK = (() => {
   const fwKind = {
     id: 'track',
     active: () => !!(cur && el && woke && songById(cur.id) && !el.ended && (!el.paused || el.currentTime > 0.5)),
-    own: () => here(),
+    own: () => hub() && !!cur && U.songId === cur.id, // Q64 either view of its song's hub
     info() {
       const sg = song(),
         on = playing();
@@ -3043,6 +3517,7 @@ const TRACK = (() => {
     open() {
       if (!cur) return;
       const id = cur.id;
+      setView(id, 'wave');
       fwGo(() => {
         U.tab = 'songs';
         U.view = 'trk';
@@ -3069,9 +3544,49 @@ const TRACK = (() => {
       back();
     },
     trkMenu() {
+      hudClose();
       U.sheet = 'trkMenu';
-      U.sd = {};
+      U.sd = { k: U.songId }; // the Sheet music group's rows read the song from sd.k, as VS-099's did
       rerender();
+    },
+    // Q64 the hub's switch: switching pauses what's playing and keeps each view's place (no swipe between them)
+    hubView(el, v) {
+      if (!HUB_VIEWS.includes(v) || !U.songId || v === view()) return;
+      segPick(el);
+      hudClose();
+      shuttleStop(false);
+      if (v === 'notes') {
+        if (playing()) pause();
+        woke = false;
+      } else MELPLAY.stop();
+      setView(U.songId, v);
+      rerender();
+    },
+    hubSpeed() {
+      if (hudOn) return hudClose();
+      hudOpen();
+      hudLater();
+    },
+    hubHudClose() {
+      hudClose();
+    },
+    trkFastRow() {
+      if (fast()) {
+        wantFast = null;
+        return allowFast(false);
+      }
+      askFast(null);
+    },
+    trkFastYes() {
+      allowFast(true);
+    },
+    // Q64 Practise in key (VS-097) from the song key alone (⋯, or an empty view)
+    hubKey(el, v, k) {
+      const sg = songById(k || U.songId);
+      if (!sg) return;
+      U.sheet = null;
+      U.sd = {};
+      SONGKEY.practiseFrom(sg, null);
     },
     trkReplace() {
       U.sheet = null;
@@ -3107,9 +3622,6 @@ const TRACK = (() => {
     },
     trkSet(el, v) {
       setAt(v === 'end' ? 'end' : 'start');
-    },
-    trkSpeed() {
-      cycleSpeed();
     },
     trkLevel(el, v) {
       setLevel(+v);
@@ -3269,6 +3781,17 @@ const TRACK = (() => {
     back,
     retime,
     refresh,
+    // Q64 the song hub
+    view,
+    setView,
+    hubSpeed,
+    setSpeed,
+    fast,
+    allowFast,
+    askFast,
+    LOCK: HUB_LOCK,
+    hudOpen,
+    hudClose,
     pick,
     forget,
     play,
@@ -3343,6 +3866,12 @@ const TRACK = (() => {
       dur: len(),
       level: lv(),
       speed: speed(),
+      hubSpeed: hubSpeed(),
+      fast: fast(),
+      rate: el ? el.playbackRate : null,
+      view: U.songId ? view(U.songId) : null,
+      shuttle: shuttle ? Object.assign({}, shuttle) : null,
+      hud: hudOn,
       woke,
       busy: !!busy,
       along: along ? along.id : null,

@@ -190,6 +190,8 @@ def run(b, t):
     # ----- 1. the track page: holding Space plays once; typing and handled keys are left alone -----
     pg = t.page(b, 820, 1180, data=with_song_practice())
     pg.evaluate("go(()=>{U.tab='songs';U.view='lyr';U.songId='g_1'})"); pg.wait_for_timeout(300)
+    if pg.locator('#app [data-a=trkAdd]').count() == 0:  # Q64: the Track row opens the song player first
+        pg.click('#app [data-a=trkOpen]'); pg.wait_for_function("!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
     with pg.expect_file_chooser() as fc: pg.click('#app [data-a=trkAdd]')
     fc.value.set_files(track()); loaded(pg)
     pg.evaluate("(()=>{const e=TRACK.el();window.__pp=[];e.addEventListener('play',()=>__pp.push('play'));e.addEventListener('pause',()=>__pp.push('pause'))})()")

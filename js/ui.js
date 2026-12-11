@@ -124,18 +124,12 @@ function renderBar1() {
     $('barL').innerHTML = '<button class="circ glass" data-a="coachBack" aria-label="Back">' + ICON.back + '</button>';
     $('barR').innerHTML = '';
   } else if (U.view === 'trk') {
-    // 3.19 the track player: Back, the song's title, and the track's settings
+    // 3.19 the track player; Q64 the song hub (both views): Back, the song's title, and the one ⋯ (VS-066)
     const b = TRACK.bar();
     $('barL').innerHTML = b.l;
     $('barT').innerHTML = b.t;
     $('barR').innerHTML = b.r;
     bar.classList.add('always');
-  } else if (U.view === 'mel') {
-    // Q47 the Sheet music page: Back, its title, and the score's settings (VS-099)
-    const b = MELPLAY.bar();
-    $('barL').innerHTML = b.l;
-    $('barT').innerHTML = b.t;
-    $('barR').innerHTML = b.r;
   } else if (U.view === 'saved') {
     // Q21 the Session saved screen: no buttons, only Done on the page
     $('barT').textContent = 'Session saved';
@@ -340,15 +334,10 @@ function renderDock1() {
     $('dock').innerHTML = ck;
     return null;
   }
-  // 3.19 the track player's transport
+  // 3.19 the track player's transport; Q64 the song hub's one dock (either view, with the speed pill)
   const tk = TRACK.dock();
   if (tk) {
     $('dock').innerHTML = tk;
-    return null;
-  }
-  // Q47 the Sheet music page's transport
-  if (U.view === 'mel') {
-    $('dock').innerHTML = MELPLAY.dock();
     return null;
   }
   // Recall: the hint capsule takes the place of the tab bar
@@ -513,6 +502,7 @@ function renderSheet() {
   else if (s === 'recOver') h = recOverSheet(); // Q16: recording while the track plays
   else if (s === 'away') h = SCLOCK.awaySheet(); // Q22: "You were away N min"
   else if (s === 'bridge') h = PAT.bridgeSheet(); // Q38 Find your bridge
+  else if (s === 'ckPrev') h = ckPrevSheet(); // Q64 the timing guard's preview
   else if (s && /^trk/.test(s)) h = TRACK.sheet(s);
   else if (s && /^mel[A-Z]/.test(s)) h = MELODY.sheet(s); // Q42 sheet music
   else if (s === 'how' && X) {
@@ -1261,6 +1251,11 @@ function render(keepScroll) {
     SG.sel = null;
     SG.drag = null;
   }
+  // Q64 the Sheet music page (VS-108) is the song hub's Notes view now: an old place (a window's, a test's) lands there
+  if (U.view === 'mel') {
+    U.view = 'trk';
+    if (U.songId) TRACK.setView(U.songId, 'notes');
+  }
   const v = U.view;
   COACH.park(); // the coach video waits outside #app while it's redrawn, so it keeps playing (coach.js)
   $('app').innerHTML =
@@ -1289,9 +1284,7 @@ function render(keepScroll) {
             : v === 'saved'
               ? SAVED.page() // Q21 the Session saved screen (saved.js)
             : v === 'trk'
-              ? TRACK.page()
-            : v === 'mel'
-              ? MELPLAY.page() // Q47 the Sheet music page (melodyplay.js)
+              ? TRACK.page() // Q64 the song hub: Waveform (track.js) and Notes (melodyplay.js)
             : v
               ? v === 'song'
                 ? scrSong()
@@ -1315,7 +1308,6 @@ function render(keepScroll) {
     v === 'coach' ||
     v === 'ckCheck' ||
     v === 'trk' ||
-    v === 'mel' ||
     v === 'saved' ||
     v === 'pat' ||
     v === 'keyp' ||
@@ -1581,7 +1573,7 @@ const HOST = (() => {
     const id = ++seq,
       acts = [...sh.querySelectorAll('button.cta[data-a]')],
       many = acts.length > 1,
-      act = many ? null : sh.querySelector('.cta.red'),
+      act = many ? null : sh.querySelector('.cta.red') || acts[0] || null, // Q64 one plain action (Allow, Apply) keeps its own colour
       no = sh.querySelector('button.ghost[data-a=close]');
     cur = { key, kind: 'alert', id, k: U.sheet };
     const o = {
@@ -1591,7 +1583,7 @@ const HOST = (() => {
       name: sh.getAttribute('aria-label') || titleOf(sh),
     };
     if (many) o.actions = acts.map((b, i) => ({ label: text(b), red: b.classList.contains('red'), value: i }));
-    else Object.assign(o, { action: text(act), red: true });
+    else Object.assign(o, { action: text(act), red: !act || act.classList.contains('red') });
     Parts.confirm(o).then((ans) => {
       if (!cur || cur.id !== id || cur.resolved) return;
       cur.resolved = true;

@@ -205,6 +205,8 @@ def with_track(pg):
     from test_track import track, loaded
     pg.evaluate("go(()=>{U.tab='songs';U.view='lyr';U.songId='g_1';U.sheet=null})"); pg.wait_for_timeout(200)
     for t in ('t1', 't2'): pg.evaluate(harness.ADD_TAKE, t)
+    if pg.locator('#app [data-a=trkAdd]').count() == 0:  # Q64: the Track row opens the song player first
+        pg.click('#app [data-a=trkOpen]'); pg.wait_for_function("!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
     with pg.expect_file_chooser() as fc: pg.click('#app [data-a=trkAdd]')
     fc.value.set_files(track())
     loaded(pg)

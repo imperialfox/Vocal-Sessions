@@ -888,7 +888,7 @@ const MELODY = (() => {
     const sg = songById(j.target.id);
     if (!sg) return rerender();
     held = { target: j.target, r, file: j.file, step: 0 };
-    const here = U.view === 'lyr' && U.songId === sg.id && !U.sheet;
+    const here = (U.view === 'lyr' || U.view === 'trk') && U.songId === sg.id && !U.sheet; // Q64 or its song player (Notes' Add sheet music)
     if (!here) {
       rerender();
       return toastBtn('Sheet ready', 'Open', () => {
@@ -1035,43 +1035,44 @@ const MELODY = (() => {
   const busyText = () => (!job ? '' : job.lines ? 'Reading line ' + job.line + ' of ' + job.lines : 'Opening the print');
 
   /* ----- screens ----- */
-  const TILE =
-    '<span class="tile" style="background:var(--sys-pink)">' +
-    GL('<path d="M3 7.5h18M3 11.5h18M3 15.5h18"/><circle cx="9.5" cy="15.5" r="2.3" fill="currentColor"/><path d="M11.8 15.5V5.5l4.5 1.2"/>') +
-    '</span>';
-  // the Song page's Practice group (VS-009 › sheet-music-row)
-  function row(sg) {
-    const s = scores.get(sg.id),
-      note = noteOf(sg),
-      reading = job && job.target.id === sg.id;
-    if (reading)
-      return (
-        '<button class="row" data-a="melAdd" data-k="' + sg.id + '" aria-busy="true">' + TILE +
-        '<span class="lbl">Reading the print…<small>' + esc(busyText()) + '</small></span></button>'
-      );
-    if (s) {
-      const rg = range(s),
-        n = checks(s).length,
-        k = SONGKEY && SONGKEY.of(sg),
-        bits = [k ? SONGKEY.label(k) : sigText(s.key), lastBar(s) + ' bars'];
-      if (rg) bits.push(nameOf(rg.lo) + '–' + nameOf(rg.hi));
-      const st = sitsText(s);
-      if (st) bits.push(st);
-      if (n) bits.push(n + ' to check');
-      return (
-        '<button class="row" data-zk="mel:' + sg.id + '" data-a="melOpen" data-k="' + sg.id + '">' + TILE +
-        '<span class="lbl">Sheet music<small>' + esc(bits.join(' · ')) + '</small></span>' + chev + '</button>'
-      );
-    }
-    if (note && !loaded)
-      return '<div class="row">' + TILE + '<span class="lbl">Sheet music<small>Loading…</small></span></div>';
-    const miss = !!note;
+  // Q64 VS-099's rows, now the Sheet music group of the one ⋯ (VS-066 · Song player menu, track.js): the score's
+  // summary, octave and tempo, the song's key, the to-check list, the print and Replace. Names kept (VS-099 merged)
+  function menuBody(id, all) {
+    const sg = songById(id),
+      sc = sg && scores.get(sg.id);
+    if (!sc) return '';
+    const p = prints.get(sg.id),
+      k = SONGKEY && SONGKEY.of(sg);
     return (
-      '<button class="row" data-a="melAdd" data-k="' + sg.id + '"' + (rec ? ' aria-disabled="true"' : '') + '>' + TILE +
-      '<span class="lbl">' + (miss ? 'Sheet not on this device' : 'Add sheet music') + '<small>' +
-      (rec ? 'Finish the take first' : miss ? 'Add the print again to read it' : 'A UG print as PDF: its notes, bars and key') +
-      '</small></span>' + (miss ? '<span class="acc trkadd">Add</span>' : chev) + '</button>'
+      '<div class="hdr hubgh">Sheet music</div>' +
+      summary(sc, sc.ug && sc.ug.title ? sc.ug.title + (sc.ug.artist ? ' by ' + sc.ug.artist : '') : '') +
+      controls(sc.octave || 0, sc.tempo || 100, '') +
+      '<div class="hdr">Song key</div><div class="grp"><button class="row" data-a="melKey" data-k="' + sg.id + '"><span class="lbl">' +
+      (k ? esc(SONGKEY.label(k)) : 'Not set') + '<small>From the print: ' + esc(keyText(sc.key)) + '</small></span>' + chev + '</button></div>' +
+      '<div class="hdr">To check</div>' + checkList(checks(sc), all) +
+      '<div class="hdr">Print</div><div class="grp"><div class="row"><span class="lbl">' +
+      (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on this device<small>The score is kept; the print isn’t</small>') +
+      '</span></div><button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>'
     );
+  }
+  // Q64 the song page's one Track row (track.js) says what sheet music there is
+  function rowBits(sg) {
+    const s = scores.get(sg.id),
+      note = noteOf(sg);
+    if (job && job.target.id === sg.id) return { reading: true, text: 'Reading the print… ' + busyText() };
+    if (s) {
+      // Q64 the one Track row: the old Sheet music row's key, bars and range, and what's left to check
+      const n = checks(s).length,
+        rg = range(s),
+        k = SONGKEY && SONGKEY.of(sg),
+        bits = ['Sheet music', k ? SONGKEY.label(k) : sigText(s.key), lastBar(s) + ' bars'];
+      if (rg) bits.push(nameOf(rg.lo) + '–' + nameOf(rg.hi));
+      if (n) bits.push(n + ' to check');
+      return { has: true, text: bits.join(' · ') };
+    }
+    if (note && !loaded) return { text: 'Sheet music loading…' };
+    if (note) return { miss: true, text: 'Sheet not on this device' };
+    return null;
   }
   // the settings a read or a score has: the octave (Lower · As written · Higher) and the tempo (± by 1, or typed)
   function controls(oct, tempo, note, tfoot) {
@@ -1130,26 +1131,6 @@ const MELODY = (() => {
           '<div class="hdr">To check</div>' + checkList(checks(pv), sd.all) +
           '<div style="margin-top:14px"><button class="cta" data-a="melSave">Save sheet music</button></div><button class="ghost" data-a="melDrop">Cancel</button>',
         'Sheet music read'
-      );
-    }
-    if (s === 'melSheet') {
-      // VS-099 Sheet music: the score's summary, octave and tempo, the song's key, the to-check list, Replace
-      const sg = songById(sd.k),
-        sc = sg && scores.get(sg.id);
-      if (!sc) return '';
-      const p = prints.get(sg.id),
-        k = SONGKEY && SONGKEY.of(sg);
-      return sheetWrap(
-        'Sheet music',
-        summary(sc, sc.ug && sc.ug.title ? sc.ug.title + (sc.ug.artist ? ' by ' + sc.ug.artist : '') : '') +
-          controls(sc.octave || 0, sc.tempo || 100, '') +
-          '<div class="hdr">Song key</div><div class="grp"><button class="row" data-a="melKey" data-k="' + sg.id + '"><span class="lbl">' +
-          (k ? esc(SONGKEY.label(k)) : 'Not set') + '<small>From the print: ' + esc(keyText(sc.key)) + '</small></span>' + chev + '</button></div>' +
-          '<div class="hdr">To check</div>' + checkList(checks(sc), sd.all) +
-          '<div class="hdr">Print</div><div class="grp"><div class="row"><span class="lbl">' +
-          (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on this device<small>The score is kept; the print isn’t</small>') +
-          '</span></div><button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>',
-        'Sheet music'
       );
     }
     if (s === 'melSame') {
@@ -1243,14 +1224,13 @@ const MELODY = (() => {
       if (job && job.target.id === k) return;
       pick({ id: k });
     },
-    melOpen: (el, v, k) => MELPLAY.open(k), // Q47 the Sheet music page (melodyplay.js)
-    melInfo: (el, v, k) => {
-      // Q47 VS-099, from the page's top bar
-      U.sheet = 'melSheet';
-      U.sd = { k: k || U.songId };
-      rerender();
-    },
+    melOpen: (el, v, k) => MELPLAY.open(k), // Q64 the song hub's Notes view (track.js)
     melAll: () => {
+      if (U.sheet === 'trkMenu') {
+        // Q64 the to-check list's Show all, in the one ⋯
+        U.sd = Object.assign({}, U.sd, { all: true });
+        return rerender();
+      }
       readFields(held);
       U.sd = Object.assign({}, U.sd, { all: true });
       rerender();
@@ -1397,7 +1377,8 @@ const MELODY = (() => {
     keysOf,
     checks,
     bytes,
-    row,
+    menuBody,
+    rowBits,
     sheet,
     storageRows,
     orphanRows,

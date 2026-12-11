@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**785 rows: 164 toasts, 87 alerts and action sheets, 12 empty states, 264 button labels, 229 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
+**793 rows: 172 toasts, 87 alerts and action sheets, 12 empty states, 263 button labels, 230 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
 
 ## Toasts
 
@@ -23,6 +23,8 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Couldn’t undo the restore | Toast | `backup.js` |  | In use |
 | Something went wrong opening your data. It’s been left as it was, and changes won’t be saved this time. | Toast | `boot.js` |  | In use |
 | Something went wrong starting the app. | Toast | `boot.js` |  | In use |
+| Finish tapping first | Toast | `clock.js`, `track.js` |  | In use |
+| That timing didn’t fit, so nothing changed | Toast | `clock.js` |  | In use |
 | Undone | Toast | `clock.js`, `songs.js` |  | In use |
 | There’s a marker here already | Toast | `clock.js`, `track.js` |  | In use |
 | Unpin one first. 3 is the most | Toast | `clock.js` |  | In use |
@@ -74,6 +76,8 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Read-me saved | Toast | `events.js` |  | In use |
 | Updating to {newer}… | Toast | `gestures.js` |  | In use |
 | Your take was saved when you left the app | Toast | `gestures.js` |  | In use |
+| Choose the song’s key first | Toast | `key.js` |  | In use |
+| No pattern in the library reaches {nameIn} in this key | Toast | `key.js` |  | In use |
 | Song key · {label} | Toast | `key.js` |  | In use |
 | Sheet music changed in another window. Showing the latest. | Toast | `melody.js` |  | In use |
 | Couldn’t save that. Storage may be full. | Toast | `melody.js` |  | In use |
@@ -88,8 +92,10 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Couldn’t remove the prints | Toast | `melody.js` |  | In use |
 | Sheet music deleted | Toast | `melody.js` |  | In use |
 | Sound isn’t available on this device | Toast | `melodyplay.js` |  | In use |
+| Loop cleared | Toast | `melodyplay.js`, `track.js` |  | In use |
 | No notes after here | Toast | `melodyplay.js` |  | In use |
 | This note was caught as a misread, so it stays silent | Toast | `melodyplay.js` |  | In use |
+| {name} tops bar {barNum} [Practise in key] | Toast | `melodyplay.js` |  | In use |
 | Set a level for each exercise you picked | Toast | `onepage.js` |  | In use |
 | This browser can’t play sounds | Toast | `patterns.js` |  | In use |
 | Done · {n} round | Toast | `patterns.js` |  | In use |
@@ -156,7 +162,9 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Comment deleted | Toast | `takes.js` |  | In use |
 | Couldn’t play the track | Toast | `track.js` |  | In use |
 | Set a start and end to loop a phrase | Toast | `track.js` |  | In use |
-| Loop cleared | Toast | `track.js` |  | In use |
+| Track plays at 1.2× at most [Allow faster] | Toast | `track.js` |  | In use |
+| The track can play faster than 1.2× | Toast | `track.js` |  | In use |
+| The track plays at 1.2× at most | Toast | `track.js` |  | In use |
 | Tap a line on the lane first | Toast | `track.js` |  | In use |
 | That’s before the line above starts | Toast | `track.js` |  | In use |
 | That’s after the next line starts | Toast | `track.js` |  | In use |
@@ -318,7 +326,7 @@ The words on a button (<button>…</button>), icons left out.
 | Hear both | Button | `application.js` |  | In use |
 | Repeat | Button | `application.js` |  | In use |
 | Back up {thisDev} first | Button | `backup.js` |  | In use |
-| Cancel | Button | `backup.js`, `clock.js`, `melody.js`, `melodyplay.js`, `search.js`, `songs.js`, `track.js`, `ui.js` | VS-034, VS-045, VS-060, VS-062, VS-065, VS-073, VS-074, VS-075, VS-082, VS-084, VS-100, VS-101, VS-102 | In use |
+| Cancel | Button | `backup.js`, `clock.js`, `melody.js`, `melodyplay.js`, `search.js`, `songs.js`, `track.js`, `ui.js` | VS-034, VS-045, VS-060, VS-062, VS-065, VS-073, VS-074, VS-075, VS-082, VS-084, VS-100, VS-101, VS-102, VS-113 | In use |
 | Replace and restore | Button | `backup.js` |  | In use |
 | Restore anyway | Button | `backup.js` |  | In use |
 | Restore from this backup | Button | `backup.js` |  | In use |
@@ -331,6 +339,7 @@ The words on a button (<button>…</button>), icons left out.
 | Show less | Button | `changelog.js` |  | In use |
 | Every change | Button | `changelog.js` | VS-027 | In use |
 | Highlights | Button | `changelog.js` | VS-027 | In use |
+| Apply | Button | `clock.js` |  | In use |
 | Section starts · {nAnch} of {order} set · {chev} | Button | `clock.js` | VS-011 | In use |
 | Song length · Add · {chev} | Button | `clock.js` | VS-011 | In use |
 | Song length · {ckFmt} · {chev} | Button | `clock.js` | VS-011 | In use |
@@ -374,21 +383,17 @@ The words on a button (<button>…</button>), icons left out.
 | Major | Button | `key.js` |  | In use |
 | Minor | Button | `key.js` |  | In use |
 | Key · {chev} | Button | `key.js` |  | In use |
-| {TILE} · Reading the print… | Button | `melody.js` |  | In use |
-| {TILE} · Sheet music · {chev} | Button | `melody.js` |  | In use |
-| {TILE} · Add sheet music · Add | Button | `melody.js` |  | In use |
-| {TILE} · Sheet not on this device · Add | Button | `melody.js` |  | In use |
-| {TILE} · Sheet not on this device · {chev} | Button | `melody.js` |  | In use |
+| Not set · {chev} | Button | `melody.js` |  | In use |
+| Replace with a new print… | Button | `melody.js` |  | In use |
 | Show all {list} | Button | `melody.js` |  | In use |
 | Save sheet music | Button | `melody.js` | VS-100 | In use |
-| Not set · {chev} | Button | `melody.js` | VS-099 | In use |
-| Replace with a new print… | Button | `melody.js` | VS-099 | In use |
 | Add it here too | Button | `melody.js` | VS-101 | In use |
 | Open {name} | Button | `melody.js` | VS-101 | In use |
 | Add it to {name} | Button | `melody.js` | VS-102 | In use |
 | Make a new song | Button | `melody.js` | VS-102 | In use |
 | Remove prints, keep scores | Button | `melody.js` |  | In use |
 | {title} · Delete | Button | `melody.js` |  | In use |
+| Add sheet music | Button | `melodyplay.js` |  | In use |
 | Just Foundation today? Finish here | Button | `onepage.js` |  | In use |
 | Use this bridge | Button | `patterns.js` |  | In use |
 | Set it by feel | Button | `patterns.js` |  | In use |
@@ -522,18 +527,20 @@ The words on a button (<button>…</button>), icons left out.
 | Start here | Button | `track.js` |  | In use |
 | End {n} here | Button | `track.js` |  | In use |
 | Marker at · {fmt1} | Button | `track.js` |  | In use |
+| Practise in {label} | Button | `track.js` |  | In use |
 | Set end | Button | `track.js` |  | In use |
 | Set start | Button | `track.js` |  | In use |
 | {MKI}Marker | Button | `track.js` |  | In use |
 | {sound} · Backing Sound | Button | `track.js` |  | In use |
 | {TILE} · Track · {chev} | Button | `track.js` |  | In use |
-| {TILE} · Add track · Add track | Button | `track.js` |  | In use |
-| {TILE} · Reading the track… · Add track | Button | `track.js` |  | In use |
-| {TILE} · Reading the track… · {chev} | Button | `track.js` |  | In use |
-| {TILE} · Track not on this device · Add track | Button | `track.js` |  | In use |
-| Clear all markers… | Button | `track.js` | VS-066, VS-068 | In use |
-| Remove track | Button | `track.js` | VS-066 | In use |
-| Replace track… · {chev} | Button | `track.js` | VS-066 | In use |
+| Practise in key · {chev} | Button | `track.js` |  | In use |
+| Undo timing change | Button | `track.js` |  | In use |
+| Keyboard shortcuts · {chev} | Button | `track.js` |  | In use |
+| Allow faster than 1.2× | Button | `track.js` |  | In use |
+| Clear all markers… | Button | `track.js` | VS-068 | In use |
+| Remove track | Button | `track.js` |  | In use |
+| Replace track… · {chev} | Button | `track.js` |  | In use |
+| Allow | Button | `track.js` | VS-113 | In use |
 | Make this a section start… · {chev} | Button | `track.js` | VS-068 | In use |
 | Keep them | Button | `track.js` | VS-072 | In use |
 | Trim to the new track | Button | `track.js` | VS-072 | In use |
@@ -603,7 +610,7 @@ What VoiceOver reads for a part (aria-label).
 | Play along | Label | `clock.js` |  | In use |
 | Retime this line | Label | `clock.js` |  | In use |
 | Unmute the track | Label | `clock.js` |  | In use |
-| Back | Label | `clock.js`, `melodyplay.js`, `songs.js`, `track.js`, `ui.js` |  | In use |
+| Back | Label | `clock.js`, `songs.js`, `track.js`, `ui.js` |  | In use |
 | Coach video | Label | `coach.js` |  | In use |
 | Back 10 seconds | Label | `coach.js` |  | In use |
 | Forward 10 seconds | Label | `coach.js` |  | In use |
@@ -635,18 +642,16 @@ What VoiceOver reads for a part (aria-label).
 | carry | Label | `marks.js` |  | In use |
 | note | Label | `marks.js` |  | In use |
 | peak | Label | `marks.js` |  | In use |
-| Faster | Label | `melody.js`, `melodyplay.js`, `patterns.js` |  | In use |
+| Faster | Label | `melody.js`, `patterns.js` |  | In use |
 | Octave | Label | `melody.js` |  | In use |
-| Slower | Label | `melody.js`, `melodyplay.js`, `patterns.js` |  | In use |
+| Slower | Label | `melody.js`, `patterns.js` |  | In use |
 | Tempo | Label | `melody.js` |  | In use |
 | Bar {barNum} | Label | `melodyplay.js` |  | In use |
 | Bar {barNum}, to check | Label | `melodyplay.js` |  | In use |
 | Bars a line | Label | `melodyplay.js` |  | In use |
 | Fewer bars a line | Label | `melodyplay.js` |  | In use |
 | More bars a line | Label | `melodyplay.js` |  | In use |
-| Speed | Label | `melodyplay.js`, `patterns.js` |  | In use |
-| View | Label | `melodyplay.js` |  | In use |
-| Sheet music settings | Label | `melodyplay.js` |  | In use |
+| Notes view | Label | `melodyplay.js` |  | In use |
 | Give me my note | Label | `melodyplay.js` |  | In use |
 | Loop | Label | `melodyplay.js`, `track.js` |  | In use |
 | Sheet music guide | Label | `melodyplay.js` |  | In use |
@@ -670,6 +675,7 @@ What VoiceOver reads for a part (aria-label).
 | {n}, {nm}, default | Label | `patterns.js` |  | In use |
 | Pattern groups | Label | `patterns.js` |  | In use |
 | Favourites | Label | `patterns.js` |  | In use |
+| Speed | Label | `patterns.js`, `track.js` |  | In use |
 | Speed up each round | Label | `patterns.js` |  | In use |
 | Sound | Label | `patterns.js` |  | In use |
 | This week, {mins} of your {WEEK_TARGET}-minute goal | Label | `saved.js` |  | In use |
@@ -751,6 +757,8 @@ What VoiceOver reads for a part (aria-label).
 | Pause take | Label | `takes.js` |  | In use |
 | Play take | Label | `takes.js`, `ui.js` |  | In use |
 | Takes, {n} | Label | `takes.js` |  | In use |
+| Speed {spTxt}, the track plays at {spTxt}. Opens the speed slider | Label | `track.js` |  | In use |
+| Speed {spTxt}. Opens the speed slider | Label | `track.js` |  | In use |
 | Deselect the line | Label | `track.js` |  | In use |
 | Pause {songTitle} | Label | `track.js` |  | In use |
 | Play {songTitle} | Label | `track.js` |  | In use |
@@ -766,16 +774,16 @@ What VoiceOver reads for a part (aria-label).
 | Marker {n}, {name}, {lab}. Tap to play and loop it, hold for more | Label | `track.js` |  | In use |
 | Marker {n}, {name}, {lab}. Tap to play, hold for more | Label | `track.js` |  | In use |
 | Add a marker at the playhead | Label | `track.js` |  | In use |
+| View | Label | `track.js` |  | In use |
 | Zoom | Label | `track.js` |  | In use |
 | Add marker at the playhead | Label | `track.js` |  | In use |
-| Speed {spTxt}. Tap to change | Label | `track.js` |  | In use |
-| Track settings | Label | `track.js` |  | In use |
+| Song player menu | Label | `track.js` |  | In use |
 | Markers | Label | `track.js` |  | In use |
 | Next marker | Label | `track.js` |  | In use |
 | Replay this marker | Label | `track.js` |  | In use |
 | Back to the loop start | Label | `track.js` |  | In use |
 | Track player | Label | `track.js` |  | In use |
-| Jog wheel | Label | `track.js` | VS-066 | In use |
+| Jog wheel | Label | `track.js` |  | In use |
 | Back to Settings | Label | `ui.js` |  | In use |
 | Open coach video | Label | `ui.js` |  | In use |
 | Not started. The clock starts with your first take | Label | `ui.js` |  | In use |
@@ -849,4 +857,4 @@ Text the code builds entirely from a value, so the scan can't say what it is. Ea
 | `toast` | `TRK_BAD` | `track.js` |  |
 | `toast` | `msg` | `track.js` |  |
 
-Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Pinned is full, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-066 · Track menu, VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · Past the new end, VS-073 · A large file, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-099 · Sheet music, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-109 · All takes, VS-110 · Session options, VS-111 · Day
+Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Pinned is full, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · Past the new end, VS-073 · A large file, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-109 · All takes, VS-110 · Session options, VS-111 · Day, VS-113 · Allow faster than 1.2×?

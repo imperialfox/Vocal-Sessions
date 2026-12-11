@@ -44,6 +44,10 @@ const CK = {
   mdl: null, // Q14: the timing model kept between frames ({sg, t, o, s, M}), dropped by every redraw and ckStore
   dom: null, // Q14: the big view's lines, words and dots, looked up once per build (ckDom)
   drawn: null, // Q14: what the big view's lines were built from ({base, tim}), so a timing change patches its dots
+  input: null, // Q64 the timing input running ('punch' or 'lane'): the others wait (the timing guard)
+  pending: null, // Q64 a change waiting on the preview's Apply ({id, ch, o})
+  lastRefused: '', // Q64 why the guard last refused a write (for the tests)
+  lastWrite: null, // Q64 the last write the guard let through ({id, changed, kept, source})
 };
 
 /* ===== Song Clock: the clock ===== */
@@ -409,6 +413,207 @@ function ckStore(sg, L, T, anch, marks, flags, fix) {
   CK.mdl = null; // Q14
   save();
 }
+/* ===== Q64 the timing guard (MAINTAINING › The timing guard) =====
+   One door for every timing input: ckWrite(sg, change, {source}) works out the new timing, checks it, and only then
+   calls ckStore(). Nothing else writes a song's line times (test_clock.py › guard checks the code).
+   - change: {T, anch, marks, flags, fix}, the whole new timing in ckLines order (as ckStore takes it).
+   - source: who it's from, kept on each line it sets, in the line's ext (Q15): 'hand' (you placed it: punch-in, the
+     lane, Start here / End here, Retime), 'marker' (a marker made a section start), 'sheet' (from sheet music: M5,
+     nothing writes it yet) or 'est' (estimated). Old lines with none count as 'hand' if fix says so or the song isn't
+     estimated, else 'est'. Who wins: hand, marker, sheet, est. A lower source never replaces a higher one: those lines
+     stay as they were (the preview says how many).
+   - The check: every time a finite number from 0 to the song's length, each start before its end, the lines it moves
+     in order with the placed lines either side (CK_MIN apart), and nothing that had a time losing it (unless the input
+     clears on purpose: a shorter track's Trim). If anything fails nothing is written: a toast, and the reason in the
+     console ([timing guard]).
+   - One input at a time: while punch-in or a lane drag runs (CK.input), any other write is refused with "Finish
+     tapping first", and the lane and its buttons are dimmed (body.ckbusy). Reading timing is never blocked.
+   - A preview first when a change made for you (spread from a marker, a new estimate) would change more than one
+     line: "34 lines get times. 6 of yours stay as they are." Apply · Cancel (sheet ckPrev).
+   - Undo: the timing before each write, the last 10 for each song, kept on this device (vocalTimingUndo), never in
+     backups. Every write's toast has Undo; ⋯ › Undo timing change steps back further. */
+const CK_SRC = ['hand', 'marker', 'sheet', 'est']; // who wins, highest first
+const CK_UNDO_KEY = 'vocalTimingUndo',
+  CK_UNDO_MAX = 10;
+const ckRank = (s) => (CK_SRC.includes(s) ? CK_SRC.indexOf(s) : CK_SRC.length);
+// a line's source, as saved: its ext's src, else the old rule
+function ckSrc(sg, l) {
+  const t = sg.timing,
+    sl = t && t.slots && t.slots[l.o],
+    r = sl && Array.isArray(sl.lines) ? sl.lines[l.li] : null;
+  if (!r || r[0] == null) return null;
+  const x = r[2];
+  if (x && typeof x === 'object' && !Array.isArray(x) && CK_SRC.includes(x.src)) return x.src;
+  return t.est && !(sl.fix || []).includes(l.li) ? 'est' : 'hand';
+}
+// the song's length for the check: the timing's, else the track's on this device
+function ckLenOf(sg) {
+  const t = sg.timing;
+  if (t && t.len > 0) return t.len;
+  const m = typeof TRACK !== 'undefined' && TRACK.meta(sg.id);
+  if (m && m.dur > 0) return m.dur;
+  return sg.track && sg.track.dur > 0 ? sg.track.dur : null;
+}
+const ckSame = (a, b) => (a == null ? b == null : b != null && Math.abs(a - b) < 1e-6);
+// the check: '' when the new timing is fine, else why not
+function ckCheck(sg, L, B, T, o) {
+  const len = ckLenOf(sg),
+    ok = (x) => x == null || (typeof x === 'number' && isFinite(x) && x >= 0 && (len == null || x <= len + 0.05));
+  if (!Array.isArray(T) || T.length !== L.length) return 'wrong number of lines';
+  const moved = [];
+  const num = (x) => x == null || (typeof x === 'number' && isFinite(x) && x >= 0);
+  for (let i = 0; i < T.length; i++) {
+    const r = T[i];
+    if (!Array.isArray(r) || !num(r[0]) || !num(r[1])) return 'line ' + i + ' has a time that isn’t a number from 0';
+    // past the song's length: only for what this change moves (older timing past a length set later stays as it is)
+    const mv = !ckSame(B[i][0], r[0]) || !ckSame(B[i][1], r[1]);
+    if (mv && (!ok(r[0]) || !ok(r[1]))) return 'line ' + i + ' is past the song’s length';
+    if (r[0] == null && r[1] != null) return 'line ' + i + ' has an end with no start';
+    if (r[0] != null && r[1] != null && r[1] < r[0] + CK_MIN - 1e-6) return 'line ' + i + ' ends before it starts';
+    if (B[i][0] != null && r[0] == null && !(o.clears && o.clears[i])) return 'line ' + i + ' would lose its time';
+    if (mv) moved.push(i);
+  }
+  // the lines that moved stay in order with the timed lines either side, CK_MIN apart (a pair that was already out of
+  // order may stay so: Q12's nudge moves every line, in order or not)
+  for (const i of moved) {
+    const s = T[i][0];
+    if (s == null) continue;
+    for (let j = i - 1; j >= 0; j--)
+      if (T[j][0] != null) {
+        const was = B[j][0] != null && B[i][0] != null && B[i][0] < B[j][0] + CK_MIN - 1e-6;
+        if (s < T[j][0] + CK_MIN - 1e-6 && !was) return 'line ' + i + ' starts before line ' + j;
+        break;
+      }
+    for (let j = i + 1; j < T.length; j++)
+      if (T[j][0] != null) {
+        const was = B[j][0] != null && B[i][0] != null && B[j][0] < B[i][0] + CK_MIN - 1e-6;
+        if (T[j][0] < s + CK_MIN - 1e-6 && !was) return 'line ' + j + ' starts before line ' + i;
+        break;
+      }
+  }
+  return '';
+}
+// one input at a time: punch-in or a lane drag running
+function ckInput(kind) {
+  CK.input = kind || null;
+  document.body.classList.toggle('ckbusy', !!kind);
+}
+/* the door. o: {source, lines (the lines the input sets; left out: every line it changes), srcOf(i) (a line's source,
+   for inputs that set several kinds), clears ({i: true} lines allowed to lose their time), preview (ask first when
+   more than one line changes), withMarks (Undo puts markers and the loop back too), before() (run once it's going
+   ahead, e.g. removing the marker), toast (text, with Undo), quiet, confirmed (from the preview's Apply)} */
+function ckWrite(sg, ch, o) {
+  o = o || {};
+  if (!sg || !hasLyrics(sg)) return false;
+  if (CK.input && !o.confirmed && !o.sys) {
+    toast('Finish tapping first');
+    return false;
+  }
+  const M = ckModel(sg),
+    L = M.L,
+    B = M.raw,
+    T = ch.T.map((r) => [r[0] == null ? null : +r[0], r[1] == null ? null : +r[1]]),
+    fix = (ch.fix || M.est.map((e) => !e)).slice(),
+    srcB = L.map((l) => ckSrc(sg, l)),
+    targets = o.lines ? new Set(o.lines) : null,
+    srcA = srcB.slice();
+  let kept = 0,
+    changed = 0;
+  // who wins: a line set by a lower source than it already has stays as it was
+  for (let i = 0; i < L.length; i++) {
+    if (ckSame(B[i][0], T[i][0]) && ckSame(B[i][1], T[i][1])) continue;
+    const nw = o.srcOf ? o.srcOf(i) : !o.source ? srcB[i] : !targets || targets.has(i) ? o.source : srcB[i] || 'est';
+    // a lower source never replaces a higher one, unless the input asked you about that very line (o.asked: the
+    // marker's section picker shows where the start is now)
+    if (o.source && srcB[i] && !(o.asked && targets && targets.has(i)) && ckRank(nw) > ckRank(srcB[i])) {
+      T[i] = B[i].slice(0, 2);
+      kept++;
+      continue;
+    }
+    if (T[i][0] == null) srcA[i] = null;
+    else srcA[i] = nw || srcB[i] || 'est';
+    changed++;
+  }
+  // after keeping your lines, estimates fall back in order around them (never a placed line, Q12)
+  const placed = L.map((l, i) => srcA[i] === 'hand' || srcA[i] === 'marker' || (!srcA[i] && M.placed[i]));
+  const TT = kept ? ckOrder(T, placed) : T;
+  const why = ckCheck(sg, L, B, TT, { placed, clears: o.clears });
+  if (why) {
+    console.warn('[timing guard] ' + why);
+    CK.lastRefused = why;
+    if (!o.quiet) toast('That timing didn’t fit, so nothing changed');
+    return false;
+  }
+  if (o.preview && changed > 1 && !o.confirmed) {
+    CK.pending = { id: sg.id, ch, o };
+    U.sheet = 'ckPrev';
+    U.sd = { k: sg.id, n: changed, kept };
+    rerender();
+    return 'ask';
+  }
+  if (!o.noSnap) ckSnap(sg, o.withMarks);
+  if (o.before) o.before();
+  if (o.relabel) Object.keys(o.relabel).forEach((i) => TT[i] && TT[i][0] != null && (srcA[i] = o.relabel[i]));
+  ckStore(sg, L, TT, ch.anch || M.anch, ch.marks || M.marks, ch.flags || null, fix);
+  // each line keeps its source in its ext (Q15: a third item, kept by older versions)
+  L.forEach((l, i) => {
+    if (srcA[i] == null || ckSrc(sg, l) === srcA[i]) return;
+    const r = sg.timing.slots[l.o] && sg.timing.slots[l.o].lines[l.li];
+    if (!r || r[0] == null) return;
+    const x = r[2];
+    if (x != null && (typeof x !== 'object' || Array.isArray(x))) return; // not ours: kept as it is
+    r[2] = Object.assign({}, x || {}, { src: srcA[i] || 'est' });
+  });
+  save();
+  CK.lastWrite = { id: sg.id, changed, kept, source: o.source || null };
+  if (o.toast) ckToast(o.toast, ckUndo);
+  return true;
+}
+// the preview's Apply: the same change, now
+function ckPrevApply() {
+  const p = CK.pending;
+  CK.pending = null;
+  U.sheet = null;
+  U.sd = {};
+  const sg = p && songById(p.id);
+  if (!sg) return rerender();
+  const ok = ckWrite(sg, p.ch, Object.assign({}, p.o, { confirmed: true }));
+  if (p.o.after) p.o.after(ok);
+  else rerender();
+}
+function ckPrevSheet() {
+  const sd = U.sd || {};
+  if (!CK.pending) return '';
+  const n = sd.n || 0,
+    k = sd.kept || 0;
+  return sheetWrap(
+    'Change the timing?',
+    '<p class="note">' + n + ' line' + (n === 1 ? ' gets a time' : 's get times') + '.' + (k ? ' ' + k + ' of yours stay' + (k === 1 ? 's' : '') + ' as ' + (k === 1 ? 'it is' : 'they are') + '.' : '') +
+      '</p><button class="cta" data-a="ckPrevApply">Apply</button><button class="ghost" data-a="close" data-v="cancel">Cancel</button>',
+    '',
+    '',
+    'alert'
+  );
+}
+// Undo, kept on the device: each song's last 10 steps (vocalTimingUndo), read once
+function ckUndoLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem(CK_UNDO_KEY) || '{}') || {};
+    Object.keys(o).forEach((id) => {
+      if (Array.isArray(o[id])) CK.undo[id] = o[id].filter((u) => u && typeof u.t === 'string' && u.id === id).slice(-CK_UNDO_MAX);
+    });
+  } catch (e) {}
+}
+function ckUndoSave() {
+  try {
+    const o = {};
+    Object.keys(CK.undo).forEach((id) => {
+      if (CK.undo[id] && CK.undo[id].length && songById(id)) o[id] = CK.undo[id].slice(-CK_UNDO_MAX);
+    });
+    localStorage.setItem(CK_UNDO_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+
 /* ===== Q12 changes that come from outside the timing =====
    ckMoved: a section moved in the running order (sgEndDrag, after sg.order changes; its Undo is the song's). If that
    place has times, its lines become estimates (dashed, listed on Check timing) with its start kept, and no other
@@ -416,9 +621,11 @@ function ckStore(sg, L, T, anch, marks, flags, fix) {
 function ckMoved(sg, o) {
   const s = sg.timing && sg.timing.slots && sg.timing.slots[o];
   if (!s || !hasLyrics(sg) || !s.lines.some((r) => r && r[0] != null)) return false;
-  const M = ckModel(sg);
-  ckStore(sg, M.L, M.raw, M.anch, M.marks, { est: true }, M.L.map((l, i) => l.o !== o && !M.est[i]));
-  return true;
+  const M = ckModel(sg),
+    rel = {};
+  M.L.forEach((l, i) => l.o === o && (rel[i] = 'est')); // Q64 the moved place's lines are estimates now
+  // Q64 through the door; the song's own Undo (sgSnap) covers it
+  return ckWrite(sg, { T: M.raw, anch: M.anch, marks: M.marks, flags: { est: true }, fix: M.L.map((l, i) => l.o !== o && !M.est[i]) }, { sys: true, noSnap: true, quiet: true, relabel: rel }) === true;
 }
 // replacing a track with a shorter one (dur): how many lines start at or after its end
 function ckPast(sg, dur) {
@@ -434,16 +641,19 @@ function ckTrim(sg, dur) {
     marks = M.marks.slice(),
     anch = M.anch.slice(),
     fix = M.est.map((e) => !e);
+  const clears = {};
   T.forEach((r, i) => {
     if (r[0] == null) return;
     if (r[0] >= dur - 1e-6) {
+      clears[i] = true;
       T[i] = [null, null];
       marks[i] = true;
       fix[i] = false;
       if (ckFirst(M.L, M.L[i].k) === i) anch[M.L[i].k] = false;
     } else if (r[1] != null && r[1] > dur) r[1] = r[0] + CK_MIN <= dur ? dur : null;
   });
-  ckStore(sg, M.L, T, anch, marks, null, fix);
+  // Q64 through the door: the trimmed lines may lose their time; attach() took the Undo step (with the markers)
+  ckWrite(sg, { T, anch, marks, fix }, { sys: true, noSnap: true, clears });
 }
 // withMarks (Q02): a marker made into a section start; the same Undo puts the marker (and its loop) back too
 // Q17: each song keeps its own steps, so an Undo only ever puts back the song it was made for
@@ -452,14 +662,16 @@ function ckSnap(sg, withMarks) {
   if (withMarks) u.mk = JSON.stringify({ markers: sg.markers || null, loop: sg.loop || null });
   const st = CK.undo[sg.id] || (CK.undo[sg.id] = []);
   st.push(u);
-  if (st.length > 40) st.shift();
+  if (st.length > CK_UNDO_MAX) st.shift(); // Q64 the last 10, kept on the device (was 40, this visit only)
   CK.undoId = sg.id;
+  ckUndoSave();
 }
 // id: the song to undo (left out: the song the last change was made to)
 function ckUndo(id) {
   const st = CK.undo[id == null ? CK.undoId : id],
     u = st && st.pop(),
     sg = u && songById(u.id);
+  ckUndoSave();
   if (!sg) return;
   const t = JSON.parse(u.t);
   if (t) sg.timing = t;
@@ -714,13 +926,12 @@ function ckPause() {
 function ckNudge(d) {
   const sg = ckSong();
   if (!sg || !ckSynced(sg)) return;
-  ckSnap(sg);
   // Q12: every line moves together, so placed lines keep their order and nothing is squashed into them. Only a line
-  // pushed against 0:00 (as before) is kept in order like an estimate
+  // pushed against 0:00 (as before) is kept in order like an estimate. Q64: through the door (each keeps its source)
   const M = ckModel(sg),
     T = M.raw.map((r) => [r[0] == null ? null : Math.max(0, r[0] + d), r[1] == null ? null : Math.max(0, r[1] + d)]),
     pl = M.placed.map((p, i) => p && M.raw[i][0] + d >= 0);
-  ckStore(sg, M.L, ckOrder(T, pl), M.anch, M.marks);
+  if (!ckWrite(sg, { T: ckOrder(T, pl), anch: M.anch, marks: M.marks }, {})) return;
   CK.lastA = -2;
   CK.sig = '';
   if (!CK.pc.run) rerender();
@@ -742,7 +953,6 @@ function ckSetLines(sg, ch, quiet) {
   if (!sg || !hasLyrics(sg) || !ks.length) return;
   const M = ckModel(sg);
   if (ks.some((i) => !M.L[i])) return;
-  ckSnap(sg);
   // Q12: the saved times (never the filled-in estimates), and only estimates are kept in order around the change
   const T = M.raw.map((r) => r.slice()),
     fix = M.est.map((e) => !e),
@@ -772,7 +982,11 @@ function ckSetLines(sg, ch, quiet) {
         break;
       }
   });
-  ckStore(sg, M.L, ckOrder(T, placed), anch, marks, null, fix);
+  // Q64 through the door: your lines (hand); nothing is written if the check fails
+  if (!ckWrite(sg, { T: ckOrder(T, placed), anch, marks, fix }, { source: 'hand', lines: ks })) {
+    if (U.view === 'trk') TRACK.refresh();
+    return false;
+  }
   CK.lastA = -2;
   CK.sig = '';
   if (U.view === 'trk') TRACK.refresh();
@@ -780,6 +994,7 @@ function ckSetLines(sg, ch, quiet) {
   else CLOCK.after();
   ckTick();
   if (!quiet) ckToast((ks.length > 1 ? 'Moved ' : 'Re-timed ') + '“' + ckShort(M.L[ks[ks.length > 1 ? 1 : 0]]) + '”', ckUndo);
+  return true;
 }
 // Retime: the track player in Line view, on line i (pushed in, like Check timing). Check timing's rows, its Section
 // starts row and Time each line, the hold menu's Retime line and play-along's Retime (paused) all come here
@@ -849,6 +1064,7 @@ function ckPunchOff() {
   if (!p) return null;
   clearTimeout(p.timer);
   CK.pi = null;
+  if (CK.input === 'punch') ckInput(null); // Q64 the timing guard: other inputs can go again
   document.querySelectorAll('#ckpa .ckl.punch').forEach((l) => l.classList.remove('punch'));
   CK.lastA = -2; // the caption goes back
   return p;
@@ -861,6 +1077,12 @@ function ckPunchIn() {
     a = ckAt(M.T, p.t),
     c = [a, a + 1].filter((i) => i >= 0 && i < M.L.length);
   if (!c.length) return ckPunchOff();
+  if (CK.input) {
+    // Q64 one timing input at a time
+    ckPunchOff();
+    return toast('Finish tapping first');
+  }
+  ckInput('punch');
   p.i = c.reduce((b, i) => (Math.abs(M.T[i][0] - p.t) < Math.abs(M.T[b][0] - p.t) ? i : b), c[0]);
   p.on = true;
   CK.piAt = Date.now();
@@ -1585,7 +1807,7 @@ function ckTileAct(id, fromGrid) {
     case 'track':
       if (!sg) return;
       close();
-      if (TRACK.has(sg.id)) return TRACK.open(sg.id);
+      if (TRACK.has(sg.id)) return TRACK.open(sg.id, { view: 'wave' }); // Q64 the Track tile lands on Waveform
       rerender();
       return TRACK.pick(sg.id);
   }
@@ -1840,6 +2062,7 @@ const CLOCK = {
   },
   after() {
     CK.mdl = null; // Q14: the kept model is read again after every redraw
+    if (CK.pending && U.sheet !== 'ckPrev') CK.pending = null; // Q64 the preview was cancelled
     if (U.view !== 'ckCheck' && CK.pk && !songShown()) ckPickClose();
     // Q05: play-along needs the song's lyrics and its track on this device (Remove track turns it off)
     if (CK.on && (!hasLyrics(ckSong()) || !ckCan(ckSong()))) {
@@ -2008,6 +2231,25 @@ const CLOCK = {
     mute: CK.mute,
   }),
   undos: (id) => (CK.undo[id] || []).length, // Q17 tests: one song's Undo steps
+  // Q64 the timing guard, for the tests: each line's source, the check on the saved timing, what it last refused
+  srcs: (id) => {
+    const sg = songById(id);
+    return sg && hasLyrics(sg) ? ckLines(sg).map((l) => ckSrc(sg, l)) : [];
+  },
+  guardCheck: (id) => {
+    const sg = songById(id);
+    if (!sg || !hasLyrics(sg)) return '';
+    const M = ckModel(sg),
+      none = M.raw.map(() => [null, null]);
+    return ckCheck(sg, M.L, none, M.raw, { placed: M.placed });
+  },
+  guard: () => ({ input: CK.input, refused: CK.lastRefused, last: CK.lastWrite, pending: !!CK.pending }),
+  write: (id, T, o) => {
+    const sg = songById(id);
+    if (!sg) return false;
+    const M = ckModel(sg);
+    return ckWrite(sg, { T, anch: M.anch, marks: M.marks }, o || {});
+  },
   // stop everything (Reset all data, a restore)
   reset() {
     CK.on = CK.ever = false;
@@ -2025,6 +2267,16 @@ const CLOCK = {
 
 /* ===== Song Clock: actions (data-a="ck…") ===== */
 Object.assign(SG_ACT, {
+  // Q64 the timing guard: the preview's Apply, and ⋯ › Undo timing change (one step further back each tap)
+  ckPrevApply() {
+    ckPrevApply();
+  },
+  ckUndoStep(el, v, k) {
+    U.sheet = null;
+    U.sd = {};
+    ckUndo(k || U.songId);
+    if (U.view === 'trk') TRACK.refresh();
+  },
   ckTile(el, v) {
     ckTileAct(v, !!el.closest('.sheet'));
   },

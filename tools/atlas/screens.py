@@ -101,6 +101,8 @@ def load(pg, setup, ctx):
     if 'track' in setup or 'takes' in setup:
         pg.evaluate("id=>go(()=>{U.sheet=null;U.tab='songs';U.view='lyr';U.songId=id})", ctx['song'])
     if 'track' in setup:  # through the song page's real Add track button, with the file picker
+        if pg.locator('#app [data-a=trkAdd]').count() == 0:  # Q64: the Track row opens the song player first
+            pg.click('#app [data-a=trkOpen]'); pg.wait_for_function("!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
         with pg.expect_file_chooser(timeout=5000) as fc: pg.click('#app [data-a=trkAdd]')
         fc.value.set_files(ctx['track'])
         pg.wait_for_function('id=>TRACK.has(id)&&!TRACK.busy()', arg=ctx['song'], timeout=20000)
@@ -113,7 +115,8 @@ def load(pg, setup, ctx):
         short = test_track.F('Paper Boats 20.wav', 20)
         pg.on('filechooser', lambda fc: fc.set_files(short))
     if 'sheet' in setup:  # Q42: the tests' made-up print read onto the song through its real Add sheet music row, then saved
-        pg.evaluate("id=>go(()=>{U.sheet=null;U.tab='songs';U.view='lyr';U.songId=id})", ctx['song'])
+        pg.evaluate("id=>TRACK.open(id,{view:'notes'})", ctx['song'])  # Q64: Add sheet music is on the song player's Notes
+        pg.wait_for_function("()=>!!document.querySelector('#app [data-a=melAdd]')", timeout=5000)
         with pg.expect_file_chooser(timeout=5000) as fc: pg.click('#app [data-a=melAdd]')
         fc.value.set_files(harness.fix('melody/paper-lanterns.pdf'))
         pg.wait_for_function("()=>['melRead','melTitle'].includes(U.sheet)", timeout=20000)
@@ -226,7 +229,7 @@ CAPTIONS = {
     'VS-005': 'Session saved: the week’s arc; Done goes to Today', 'VS-006': 'Recent sessions and the practice-time chart',
     'VS-007': 'Every session and song practice, by month', 'VS-008': 'Pinned and recently practised songs, and search',
     'VS-009': 'One song: practise, recall, perform, record', 'VS-009~section-selected': 'A section picked: record it, its takes, marks',
-    'VS-010': 'The song’s track: waveform, sections, markers, loop', 'VS-011': 'Sections and lines, and whether they’re timed',
+    'VS-010': 'The song’s music: Waveform (the track) or Notes', 'VS-011': 'Sections and lines, and whether they’re timed',
     'VS-011~overlaps': 'A timed section moved: dashed lines, Overlaps flags', 'VS-012': 'Just singing: pick a song and record takes',
     'VS-013': 'The exercise library and the coach video', 'VS-014': 'One exercise: its pattern, levels and how to do it',
     'VS-015': 'The coach video player: levels, Loop, every exercise', 'VS-016': 'Every pattern the app can play, by group',
@@ -248,7 +251,7 @@ CAPTIONS = {
     'VS-057': 'Old takes to keep or clear', 'VS-058': 'A comment on a take: edit or delete', 'VS-059': 'Stop the song’s length following its track?',
     'VS-060': 'Match the song’s length to its track again?', 'VS-061': 'A line on how to sing a section', 'VS-062': 'Stop this section sharing with its copies?',
     'VS-063': 'Pinned is full: unpin one first', 'VS-064': 'Give the song a new name', 'VS-065': 'Delete this song (or the chosen songs)?',
-    'VS-066': 'Replace or remove the track, jog wheel side', 'VS-067': 'Remove the track from this phone?', 'VS-068': 'A marker’s menu: rename, loop, section start',
+    'VS-066': 'The song player’s ⋯: track, speed lock, sheet music', 'VS-067': 'Remove the track from this phone?', 'VS-068': 'A marker’s menu: rename, loop, section start',
     'VS-069': 'Make this marker a section start', 'VS-070': 'Give the marker a name', 'VS-071': 'Clear every marker?',
     'VS-072': 'A shorter track: trim what’s past its end, or keep it', 'VS-073': 'A large file: add it anyway?', 'VS-074': 'Add your own exercise',
     'VS-075': 'Describe what the exercise is', 'VS-076': 'Delete this exercise?', 'VS-077': 'How much space recordings use',
@@ -260,11 +263,11 @@ CAPTIONS = {
     'VS-093': 'The floating window for a take, track or video', 'VS-094': 'The launch screen as the app opens', 'VS-095': 'Hold a mark: a quick reminder of it',
     'VS-096': 'Find your bridge: one slow slide, then From and To',
     'VS-097': 'A suggested pattern in the song’s key, on its note', 'VS-098': 'Choose the song’s key: Major or Minor, and its home note',
-    'VS-099': 'A song’s sheet music: key, bars, range, tempo, to check', 'VS-100': 'A print just read: check it, set the octave and tempo, save',
+    'VS-099': 'Merged into the song player’s ⋯ (3.77)', 'VS-100': 'A print just read: check it, set the octave and tempo, save',
     'VS-101': 'This print is on another song: open it, or add it here', 'VS-102': 'A print with another title: this song, a new one, or cancel',
     'VS-103': 'Replace the sheet music? The old score is kept 30 days', 'VS-104': 'A big or long PDF: read it anyway?',
-    'VS-108': 'Notes as dots or the print, played with loop and speed', 'VS-109': 'Every take, newest first, by its song',
-    'VS-110': 'Today’s ••• beside Resume: Discard session', 'VS-111': 'A day from Today’s week line: its sessions', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
+    'VS-108': 'Merged into the song player’s Notes (3.77)', 'VS-109': 'Every take, newest first, by its song',
+    'VS-110': 'Today’s ••• beside Resume: Discard session', 'VS-111': 'A day from Today’s week line: its sessions', 'VS-112': 'The song player’s keys: J, K, L as in Resolve', 'VS-113': 'Allow the track faster than 1.2×?', 'VS-114': 'Timing preview: N lines get times, yours stay', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
     'VS-107': 'Delete sheet music whose song has gone?',
 }
 
@@ -304,7 +307,7 @@ DOORS = [
     {'from': 'VS-009', 'to': 'VS-106', 'how': 'While a print reads, line by line, with Cancel', 'kind': 'Timed'},
     {'from': 'VS-009', 'to': 'VS-101', 'how': 'Add sheet music: a print already on another song', 'kind': 'File picker'},
     {'from': 'VS-009', 'to': 'VS-102', 'how': 'Add sheet music: a print whose title isn’t the song’s', 'kind': 'File picker'},
-    {'from': 'VS-099', 'to': 'VS-103', 'how': 'Replace with a new print…, then choose a print', 'kind': 'File picker'},
+    {'from': 'VS-066', 'to': 'VS-103', 'how': 'Replace with a new print…, then choose a print', 'kind': 'File picker'},
     {'from': 'VS-009', 'to': 'VS-104', 'how': 'Add sheet music: a PDF over 30 MB or 40 pages', 'kind': 'File picker'},
     {'from': 'VS-100', 'to': 'VS-098', 'how': 'Save sheet music: the print’s key is offered on the key sheet', 'kind': 'After a read'},
     {'from': 'VS-020', 'to': 'VS-107', 'how': 'A sheet whose song was deleted or reset, under Sheets with no song: Delete', 'kind': 'After a reset'},

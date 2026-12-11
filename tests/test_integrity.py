@@ -165,6 +165,11 @@ def ordering(b, t):
     pg.context.close()
 
 
+def promote(pg, mk, k):
+    """Q64: a promotion goes through the timing guard; a change to more than one line shows the preview: Apply it."""
+    pg.evaluate("([m,k])=>{TRACK.promote(m,k);if(U.sheet==='ckPrev')SG_ACT.ckPrevApply()}", [mk, k])
+
+
 def promoting(b, t):
     ok = t.ok
     pg = t.page(b, touch=False)
@@ -176,7 +181,7 @@ def promoting(b, t):
     sid = lyric_song(pg, 'Long', long_lyr)
     with_track(pg, sid, 90)
     pg.evaluate(SETMK, [sid, [20, 50, 4, 1]])
-    pg.evaluate("TRACK.promote('m0',3)"); pg.wait_for_timeout(250)
+    promote(pg, 'm0', 3); pg.wait_for_timeout(250)
     M = pg.evaluate(MODEL, sid)
     f1, f3 = M['k'].index(1), M['k'].index(3)
     ok(abs(M['T'][f3][0] - 20) < 1e-6 and M['raw'][f3][0] == 20, f'the Chorus starts on the marker, 0:20 ({M["T"][f3]})')
@@ -185,26 +190,26 @@ def promoting(b, t):
     ok(M['anch'] == [False, False, False, True], f'only the Chorus counts as set ({M["anch"]})')
     # no room at all: a marker at 0:01 starting the Chorus leaves the earlier lines as estimates
     pg.evaluate("ckUndo()"); pg.wait_for_timeout(200)
-    pg.evaluate("TRACK.promote('m3',3)"); pg.wait_for_timeout(250)
+    promote(pg, 'm3', 3); pg.wait_for_timeout(250)
     M = pg.evaluate(MODEL, sid)
     ok(M['raw'][f3][0] == 1 and M['T'][f3][0] == 1, f'with no room before it, the Chorus still starts on the marker ({M["T"][f3]})')
     ok(all(M['raw'][i] == [None, None] and M['est'][i] for i in range(f3)),
        'and the lines before it are left as estimates (no time of their own)')
     # a later promotion on the now-timed song lands on its marker too, and keeps the other start
     pg.evaluate("ckUndo()"); pg.wait_for_timeout(200)
-    pg.evaluate("TRACK.promote('m1',3)"); pg.wait_for_timeout(250)
-    pg.evaluate("TRACK.promote('m2',1)"); pg.wait_for_timeout(250)
+    promote(pg, 'm1', 3); pg.wait_for_timeout(250)
+    promote(pg, 'm2', 1); pg.wait_for_timeout(250)
     M = pg.evaluate(MODEL, sid)
     ok(M['raw'][f1][0] == 4 and M['raw'][f3][0] == 50, f'Verse at 0:04 and Chorus still at 0:50 ({M["raw"][f1][0]}, {M["raw"][f3][0]})')
     ok(all(r[0] is not None and r[0] >= 0 for r in M['raw']) and
        all(M['T'][i][0] < M['T'][i + 1][0] for i in range(len(M['T']) - 1)), 'every line is in time order, none before 0:00')
     # a timed song: promote warps the saved times only, so estimates stay estimates (H3)
     sid2 = lyric_song(pg, 'Timed')
-    pg.evaluate("""id=>{const sg=songById(id),L=ckLines(sg);ckStore(sg,L,L.map((l,i)=>i===5?[null,null]:[i*4,i*4+3]),sg.order.map(()=>true),[])}""", sid2)
+    pg.evaluate("""id=>{const sg=songById(id),L=ckLines(sg);ckStore(sg,L,L.map((l,i)=>i===5?[null,null]:[i*4,i*4+3]),sg.order.map(()=>true),[],{est:true},L.map(()=>false))}""", sid2)  # Q64: estimated lines, so the warp may move them (hand lines would stay)
     with_track(pg, sid2, 90)
     pg.evaluate(SETMK, [sid2, [44]])
     before = pg.evaluate(MODEL, sid2)
-    pg.evaluate("TRACK.promote('m0',2)"); pg.wait_for_timeout(250)
+    promote(pg, 'm0', 2); pg.wait_for_timeout(250)
     M = pg.evaluate(MODEL, sid2)
     f2 = M['k'].index(2)
     ok(M['raw'][f2][0] == 44, f'Verse 2 starts on the marker ({M["raw"][f2]})')
@@ -212,13 +217,19 @@ def promoting(b, t):
     ok(M['raw'][0] == before['raw'][0] and M['raw'][12] == before['raw'][12], 'the other set starts stay put')
     ok(all(M['T'][i][0] < M['T'][i + 1][0] for i in range(len(M['T']) - 1)), 'every line is in time order')
     # promoting into the first set start far earlier: earlier lines are squeezed in, never below 0
-    pg.evaluate("id=>{const sg=songById(id),L=ckLines(sg);ckStore(sg,L,L.map((l,i)=>[30+i*2,31+i*2]),sg.order.map((x,k)=>k===2),[])}", sid2)
+    pg.evaluate("id=>{const sg=songById(id),L=ckLines(sg);ckStore(sg,L,L.map((l,i)=>[30+i*2,31+i*2]),sg.order.map((x,k)=>k===2),[],{est:true},L.map(()=>false))}", sid2)
     pg.evaluate(SETMK, [sid2, [6]])
-    pg.evaluate("TRACK.promote('m0',2)"); pg.wait_for_timeout(250)
+    promote(pg, 'm0', 2); pg.wait_for_timeout(250)
     M = pg.evaluate(MODEL, sid2)
     ok(M['raw'][M['k'].index(2)][0] == 6 and all(r[0] >= 0 for r in M['raw']) and
        all(M['raw'][i][0] < M['raw'][i + 1][0] for i in range(len(M['raw']) - 1)),
        f'moving the only set start back to 0:06 squeezes the lines before it between 0 and the marker ({[r[0] for r in M["raw"][:9]]})')
+    # Q64: lines placed by hand win over a marker's warp: a start that would land before them changes nothing
+    pg.evaluate("id=>{const sg=songById(id);delete sg.timing;const L=ckLines(sg);ckStore(sg,L,L.map((l,i)=>[30+i*2,31+i*2]),sg.order.map((x,k)=>k===2),[])}", sid2)
+    pg.evaluate(SETMK, [sid2, [6]])
+    was = pg.evaluate(TL, sid2)
+    promote(pg, 'm0', 2); pg.wait_for_timeout(250)
+    ok(pg.evaluate(TL, sid2) == was and len(pg.evaluate(MK, sid2) or []) == 1, f'on a song timed by hand, a start that would go before your lines changes nothing, and the marker stays')
     pg.context.close()
 
 

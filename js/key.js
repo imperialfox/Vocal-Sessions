@@ -414,6 +414,22 @@ const SONGKEY = (() => {
       U.view = 'keyp';
     });
   }
+  // Q64 from the song hub: Practise in <key> (VS-097) on note m (a bar's top note on Notes), or from the key alone
+  // (m null: the key's tonic in the fourth octave). The best pattern that peaks on it, as Lines' first suggestion
+  function practiseFrom(sg, m) {
+    if (!sg) return;
+    const k = of(sg);
+    if (!k) {
+      toast('Choose the song’s key first');
+      return open(sg.id);
+    }
+    const t = m == null ? 60 + tonicPc(k) : Math.round(m),
+      list = suggest(k, t);
+    if (!list.length) return toast('No pattern in the library reaches ' + nameIn(t, k) + ' in this key');
+    ctx = { id: sg.id, k, m: t };
+    shown = list;
+    goTo(0);
+  }
   function back() {
     go(() => {
       U.view = U.keypFrom || null;
@@ -603,6 +619,7 @@ const SONGKEY = (() => {
     open,
     row,
     after,
+    practiseFrom,
     // for the tests
     state: () => ({ shown: shown.map((r) => ({ n: r.p.n, kn: r.kn, lo: r.lo, hi: r.hi, exact: r.exact })), ctx, hearing }),
   };

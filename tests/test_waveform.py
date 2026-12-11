@@ -167,6 +167,13 @@ def lyrics_card(b, t):
     pg.context.close()
 
 
+def prev_apply(pg):
+    """Q64: a change to more than one line made for you shows the timing preview (VS-114) first: Apply it."""
+    if pg.evaluate("U.sheet") != 'ckPrev': return False
+    pg.click('.pk-alert-btn[data-a="yes"]'); until(pg, "U.sheet!=='ckPrev'"); pg.wait_for_timeout(250)
+    return True
+
+
 def promotion(b, t):
     ok = t.ok
     pg = t.page(b, touch=False)
@@ -184,6 +191,10 @@ def promotion(b, t):
        f'the picker lists the running order; nothing is set yet so every place is open ({rows})')
     # untimed: the lines are spread from that start
     pg.click('.sheet [data-a=trkMkSecPick][data-v="1"]'); pg.wait_for_timeout(300)
+    shown = pg.evaluate("U.sheet") == 'ckPrev' and 'lines get times' in pg.inner_text('#layer')
+    ok(shown and pg.evaluate("ckModel(songById(%r)).placed.filter(Boolean).length" % sid) == 0,
+       'Q64: spreading an untimed song shows the timing preview first, and nothing is written yet')
+    prev_apply(pg)
     T = pg.evaluate(TL, sid)
     M = pg.evaluate("id=>{const M=ckModel(songById(id));return {T:M.T,anch:M.anch,first:M.L.findIndex(l=>l.k===1)}}", sid)
     ok(M['anch'] == [False, True, False, False] and abs(M['T'][M['first']][0] - 17) < 0.01,
@@ -218,6 +229,7 @@ def promotion(b, t):
     ok(pg.evaluate("U.sheet") == 'trkMkSec' and pg.evaluate(TL, sid)['slots'] and
        abs(pg.evaluate("id=>ckModel(songById(id)).T[0][0]", sid) - before[0][0]) < 0.01, 'a greyed place does nothing')
     pg.click('.sheet [data-a=trkMkSecPick][data-v="3"]'); pg.wait_for_timeout(300)
+    prev_apply(pg)
     after = pg.evaluate("id=>ckModel(songById(id)).T", sid)
     M = pg.evaluate("id=>{const M=ckModel(songById(id));return {anch:M.anch,f:[0,1,2,3].map(k=>M.L.findIndex(l=>l.k===k))}}", sid)
     f = M['f']
@@ -229,7 +241,7 @@ def promotion(b, t):
     ok(abs(pg.evaluate("id=>ckModel(songById(id)).T", sid)[f[3]][0] - 46) < 0.01 and len(pg.evaluate(MK, sid)) == 4,
        'Undo puts Chorus 2 back at 0:46 and the marker back')
     # Check timing counts the starts
-    pg.evaluate("TRACK.promote('m1',1)"); pg.wait_for_timeout(250)
+    pg.evaluate("TRACK.promote('m1',1)"); pg.wait_for_timeout(250); prev_apply(pg)
     pg.evaluate("id=>{CK.ret=null;ckOpenCheck(songById(id))}", sid); pg.wait_for_timeout(300)
     ok('4 of 4 set' in pg.inner_text('#app'), 'Song Clock’s Check timing shows the starts set on the waveform')
     # data: the timing and markers are in backups like any song field; old marker loops without an end keep their chip
@@ -499,7 +511,7 @@ def q09_dock(b, t):
                f'375: the pads keep their 95:140:95 proportions in the room there is ({pads})')
         ok(all(p[2] >= 64 for p in pads), f'{w}: tall enough to hit without looking ({[p[2] for p in pads]})')
         pills = pg.evaluate("[...document.querySelectorAll('#dock .trkmp > button')].map(b=>[b.id,b.textContent.trim()])")
-        ok(pills == [['trkSnd', 'Backing Sound'], ['trkLoopB', 'Loop']], f'{w}: a row of pills above them: Backing Sound and Loop ({pills})')
+        ok(pills == [['trkSnd', 'Backing Sound'], ['trkLoopB', 'Loop'], ['hubSpd', '1×']], f'{w}: a row of pills above them: Backing Sound, Loop and the speed pill (Q64) ({pills})')
         mp, pd = pg.evaluate(RECT, '#dock .trkmp'), pg.evaluate(RECT, '#dock .trkpads')
         ok(mp[5] <= pd[1] and pd[5] <= h + 1 and no_side(pg), f'{w}: pills over the pads, all in view, no sideways scroll ({mp[5]:.0f} ≤ {pd[1]:.0f}, {pd[5]:.0f})')
         # the floating window keeps clear of the taller dock
@@ -670,15 +682,15 @@ def q09_prompter(b, t):
 
 
 def q09_loop(b, t):
-    """The loop's boundary at 1×, 0.75× and 0.5×: never missed, jumping back within a few ms of the end, pitch kept."""
+    """The loop's boundary at 1×, 0.8× and 0.5×: never missed, jumping back within a few ms of the end, pitch kept."""
     ok = t.ok
     pg = t.page(b)
     sid = lyric_song(pg)
     with_track(pg, sid, 60)
     pg.evaluate(PLAYER, sid); loaded(pg, sid)
     pg.evaluate("id=>{songById(id).loop={start:4,end:5,on:true};save()}", sid)
-    for sp in (1, 0.75, 0.5):
-        pg.evaluate("v=>{sgp().trkSpeed=v;saveSGP()}", sp)
+    for sp in (1, 0.8, 0.5):  # Q64: the hub's speed stops (0.75 became 0.8)
+        pg.evaluate("v=>TRACK.setSpeed(v,true)", sp)
         pg.evaluate("TRACK.seek(4)"); n0 = len(pg.evaluate("TRACK.wraps()"))
         pg.evaluate("TRACK.play()"); pg.wait_for_function("TRACK.state().playing", timeout=5000)
         # watch the playhead every frame: it never runs past the end

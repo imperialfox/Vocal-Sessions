@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 377 names by action, 220 parts named on their screens. 249 of 627 in use read from the app.**
+**35 shared parts, 384 names by action, 237 parts named on their screens. 253 of 647 in use read from the app.**
 
 ## Shared
 
@@ -22,11 +22,11 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 | `exercises-tab` | `[data-a="tab"][data-v="exercises"]` | 1 Glass, 4 Tab bar | none | none | none |  | In use |
 | `search-button` | `[data-a="findOpen"]` | 1 Glass, 6 Tab bar search, 12 Glass button | Glass, grows | circle | `--ease-out`, `pill` |  | In use |
 | `settings-button` | `[data-a="openSettings"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
-| `back-button` | `#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="mpBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
+| `back-button` | `#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
 | `close-button` | `.shbtn[data-a="close"], .pk-sheet-close` | 12 Glass button | Glass, grows | circle | none |  | In use |
 | `done-button` | `[data-a="close"][data-v="done"]` |  | none | none | none | A plain text button; the kit has no plain text button | In use |
-| `cancel-button` | `[data-a="close"][data-v="cancel"], .pk-alert-btn[data-a="no"], .pk-action.pk-cancel` | 47 Action sheet | none | none | none |  | In use |
-| `confirm-button` | `.pk-alert-btn[data-a="yes"]` | 48 Alert | — | — | — |  | In use |
+| `cancel-button` | `[data-a="close"][data-v="cancel"], .pk-alert-btn[data-a="no"], .pk-action.pk-cancel` | 1 Glass, 47 Action sheet, 48 Alert | none | capsule · none | none |  | In use |
+| `confirm-button` | `.pk-alert-btn[data-a="yes"]` | 1 Glass, 48 Alert | none | capsule | none |  | In use |
 | `grabber` | `.pk-grabber` | 41 Sheet | none | capsule | none |  | In use |
 | `undo-button` | `.pk-toast-undo` | 49 Toast | — | — | — |  | In use |
 | `search-field` | `#fq` | 1 Glass, 6 Tab bar search | none | none | none |  | In use |
@@ -112,7 +112,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `continue-button` | `[data-a="longOk"]` |  | — | — | — |  | In use |
 | `cancel-button` | `[data-a="melCancel"]` |  | — | — | — |  | In use |
 | `cancel-button` | `[data-a="melDrop"]` |  | — | — | — |  | In use |
-| `sheet-settings-button` | `[data-a="melInfo"]` |  | — | — | — |  | In use |
+| `sheet-settings-button` | `[data-a="melInfo"]` |  | — | — | — |  | Retired · 3.77 |
 | `key-row` | `[data-a="melKey"]` |  | — | — | — |  | In use |
 | `replace-row` | `[data-a="melReplaceAsk"]` |  | — | — | — |  | In use |
 | `add-anyway-button` | `[data-a="melSameGo"]` |  | — | — | — |  | In use |
@@ -187,7 +187,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `start-session-button` | `[data-a="start"]` |  | — | — | — |  | In use |
 | `takes-button` | `[data-a="tkOpenAll"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |
 | `review-takes-row` | `[data-a="tkReview"]` |  | — | — | — |  | In use |
-| `add-track-button` | `[data-a="trkAdd"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `add-track-button` | `[data-a="trkAdd"]` |  | — | — | — |  | In use |
 | `level-picker` | `[data-a="trkLevel"]` |  | — | — | — |  | In use |
 
 ### Q48 options shown on one screen and named there by their group only
@@ -384,7 +384,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status |
 |---|---|---|---|---|---|---|---|
-| `play-button` | `[data-a="trkPP"]` | 15 Buttons on a bar | On a bar, lights up | circle | none |  | In use |
+| `play-button` | `[data-a="trkPP"]` |  | — | — | — |  | In use |
 | `marker-chip` | `[data-a="trkChip"]` |  | — | — | — |  | In use |
 | `chip-loop-button` | `[data-a="trkChipLoop"]` |  | — | — | — |  | In use |
 | `end-here-button` | `[data-a="trkEndHere"]` |  | — | — | — |  | In use |
@@ -392,7 +392,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `line-start-button` | `[data-a="trkLnStart"]` |  | — | — | — |  | In use |
 | `line-end-button` | `[data-a="trkLnEnd"]` |  | — | — | — |  | In use |
 | `deselect-line-button` | `[data-a="trkLnX"]` |  | — | — | — |  | In use |
-| `loop-button` | `[data-a="trkLoop"]` | 15 Buttons on a bar | On a bar, lights up | circle | `--dur-fade`, `ease` |  | In use |
+| `loop-button` | `[data-a="trkLoop"]` |  | — | — | — |  | In use |
 | `loop-button` | `[data-a="trkMdLoop"]` |  | — | — | — |  | In use |
 | `track-lyric-line` | `[data-a="trkLyr"]` |  | — | — | — |  | In use |
 | `track-settings-button` | `[data-a="trkMenu"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
@@ -409,7 +409,19 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `track-lyric-row` | `[data-a="trkRow"]` |  | — | — | — |  | In use |
 | `sound-button` | `[data-a="trkSnd"]` |  | — | — | — |  | In use |
 | `lyrics-button` | `[data-a="trkSongLyrics"]` |  | — | — | — |  | In use |
-| `speed-pill` | `[data-a="trkSpeed"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |
+| `speed-pill` | `[data-a="hubSpeed"]` |  | — | — | — |  | In use |
+
+### Q64 the song hub (VS-010)
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status |
+|---|---|---|---|---|---|---|---|
+| `player-view-option` | `[data-a="hubView"]` | 23 Segmented control | none | capsule | `--ease-out` |  | In use |
+| `practise-in-key-button` | `[data-a="hubKey"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `undo-timing-row` | `[data-a="ckUndoStep"]` |  | — | — | — |  | In use |
+| `keyboard-shortcuts-row` | `[data-a="sheet"][data-v="trkKeys"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `allow-faster-switch` | `[data-a="trkFastRow"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |
+| `allow-button` | `[data-a="trkFastYes"]` |  | — | — | — |  | In use |
+| `apply-button` | `[data-a="ckPrevApply"]` |  | — | — | — |  | In use |
 | `marker-tile` | `[data-a="trkTile"]` |  | — | — | — |  | In use |
 | `tile-loop-button` | `[data-a="trkTileLoop"]` |  | — | — | — |  | In use |
 | `loop-start-button` | `[data-a="trkToStart"]` | 15 Buttons on a bar | On a bar, lights up | circle | `--dur-fade`, `ease` |  | In use |
@@ -457,8 +469,8 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `view-option` | `[data-a="mpView"]` |  | — | — | — |  | In use |
 | `slower-button` | `[data-a="melTempo"][data-v="-1"]` |  | — | — | — |  | In use |
 | `faster-button` | `[data-a="melTempo"][data-v="1"]` |  | — | — | — |  | In use |
-| `slower-button` | `[data-a="mpSpd"][data-v="-1"]` |  | — | — | — |  | In use |
-| `faster-button` | `[data-a="mpSpd"][data-v="1"]` |  | — | — | — |  | In use |
+| `slower-button` | `[data-a="mpSpd"][data-v="-1"]` |  | — | — | — |  | Retired · 3.77 |
+| `faster-button` | `[data-a="mpSpd"][data-v="1"]` |  | — | — | — |  | Retired · 3.77 |
 | `fewer-bars-button` | `[data-a="mpZoom"][data-v="-1"]` |  | — | — | — |  | In use |
 | `more-bars-button` | `[data-a="mpZoom"][data-v="1"]` |  | — | — | — |  | In use |
 | `sheet-music-orphan-row` | `[data-a="sheet"][data-v="melOrphanDel"]` |  | — | — | — |  | In use |
@@ -669,16 +681,27 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `takes-button` | `[data-a="tkOpenAll"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
 | `add-lyrics-button` | `[data-a="sgAddLyrics"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
 | `song-practice-row` | `[data-a="sgPractise"]` | 35 List row | Row, highlights | none | none |  | In use |  |
-| `add-track-row` | `[data-a="trkAdd"]` | 35 List row | Row, highlights | none | none |  | In use |  |
-| `sheet-music-row` | `[data-a="melAdd"], [data-a="melOpen"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `track-row` | `[data-a="trkOpen"]` | 35 List row | Row, highlights | none | none |  | In use | add-track-row, sheet-music-row |
 | `key-row` | `.grp [data-a="keyChange"]` | 35 List row | Row, highlights | none | none |  | In use |  |
 
-### VS-010 · Track player
+### VS-010 · Song player
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
+| `player-view-picker` | `.hubview` | 23 Segmented control | none | capsule | none |  | In use |  |
 | `add-track-button` | `[data-a="trkAdd"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
+| `add-sheet-music-button` | `.hub [data-a="melAdd"]` |  | — | — | — |  | In use |  |
 | `level-picker` | `[data-a="trkLevel"]` | 23 Segmented control | none | capsule | `--ease-out` |  | In use |  |
+| `view-picker` | `.mpview` |  | — | — | — |  | In use |  |
+| `bars-stepper` | `.mpzoom` |  | — | — | — |  | In use |  |
+| `loop-strip` | `.mploop` |  | — | — | — |  | In use |  |
+| `dots-view` | `.mpdots` |  | — | — | — |  | In use |  |
+| `sheet-view` | `.mpsheet` |  | — | — | — |  | In use |  |
+| `my-note-button` | `[data-a="mpMy"]` |  | — | — | — |  | In use |  |
+| `play-button` | `[data-a="trkPP"], [data-a="mpPP"]` | 15 Buttons on a bar | On a bar, lights up | circle | none |  | In use |  |
+| `loop-button` | `[data-a="trkLoop"], [data-a="mpLoop"]` | 15 Buttons on a bar | On a bar, lights up | circle | `--dur-fade`, `ease` |  | In use |  |
+| `speed-pill` | `#hubSpd` | 12 Glass button | Glass, grows | capsule | `--dur-fade`, `ease`, `release` |  | In use | speed-stepper |
+| `speed-slider` | `#hubBar` |  | — | — | — |  | In use |  |
 
 ### VS-012 · Song practice
 
@@ -908,6 +931,15 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `confirm-button` | `.pk-alert-btn.pk-red` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
 | `cancel-button` | `.pk-alert-btn[data-a="no"]` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
 
+### VS-066 · Song player menu
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
+|---|---|---|---|---|---|---|---|---|
+| `octave-picker` | `.meloct` |  | — | — | — |  | In use |  |
+| `tempo-field` | `#melTempoIn` |  | — | — | — |  | In use |  |
+| `key-row` | `[data-a="melKey"]` |  | — | — | — |  | In use |  |
+| `replace-row` | `[data-a="melReplaceAsk"]` |  | — | — | — |  | In use |  |
+
 ### VS-067 · Remove the track
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
@@ -1027,7 +1059,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `note-button` | `[data-a="keyNote"]` | 14 Solid press | Solid, shrinks | `--r-medium` | `--dur-fade`, `ease`, `release` |  | In use |  |
 | `use-button` | `[data-a="keySave"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
 
-### VS-099 · Sheet music
+### VS-099 · Sheet music (Merged into VS-066 in 3.77)
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
@@ -1093,11 +1125,11 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `confirm-button` | `.pk-alert-btn.pk-red` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
 | `cancel-button` | `.pk-alert-btn[data-a="no"]` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
 
-### VS-108 · Sheet music page
+### VS-108 · Sheet music page (Merged into VS-010 in 3.77)
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
-| `sheet-settings-button` | `[data-a="melInfo"]` |  | — | — | — |  | In use |  |
+| `sheet-settings-button` | `[data-a="melInfo"]` |  | — | — | — |  | Retired · 3.77 |  |
 | `view-picker` | `.mpview` |  | — | — | — |  | In use |  |
 | `speed-stepper` | `.mpspd` |  | — | — | — |  | In use |  |
 | `bars-stepper` | `.mpzoom` |  | — | — | — |  | In use |  |
@@ -1128,13 +1160,24 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 |---|---|---|---|---|---|---|---|---|
 | `session-row` | `[data-a="calSession"]` |  | — | — | — |  | In use |  |
 
+### VS-113 · Allow faster than 1.2×?
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
+|---|---|---|---|---|---|---|---|---|
+| `allow-button` | `[data-a="trkFastYes"]` |  | — | — | — |  | In use |  |
+
+### VS-114 · Timing preview
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
+|---|---|---|---|---|---|---|---|---|
+| `apply-button` | `[data-a="ckPrevApply"]` |  | — | — | — |  | In use |  |
+
 ## Not reached
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (378)</summary>
+<details><summary>Not reached (394)</summary>
 
-- `confirm-button`
 - `undo-button`
 - `note-field`
 - `date-field`
@@ -1184,7 +1227,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `continue-button` (by action: `[data-a="longOk"]`)
 - `cancel-button` (by action: `[data-a="melCancel"]`)
 - `cancel-button` (by action: `[data-a="melDrop"]`)
-- `sheet-settings-button` (by action: `[data-a="melInfo"]`)
 - `key-row` (by action: `[data-a="melKey"]`)
 - `replace-row` (by action: `[data-a="melReplaceAsk"]`)
 - `add-anyway-button` (by action: `[data-a="melSameGo"]`)
@@ -1251,6 +1293,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `song-row` (by action: `[data-a="song"]`)
 - `start-session-button` (by action: `[data-a="start"]`)
 - `review-takes-row` (by action: `[data-a="tkReview"]`)
+- `add-track-button` (by action: `[data-a="trkAdd"]`)
 - `level-picker` (by action: `[data-a="trkLevel"]`)
 - `session-row` (by action: `[data-a="calSession"]`)
 - `time-split-option` (by action: `[data-a="esplit"]`)
@@ -1375,12 +1418,14 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `retime-line-button` (by action: `[data-a="ckRetimeNow"]`)
 - `nudge-earlier-button` (by action: `[data-a="ckNudge"][data-v="-0.2"]`)
 - `nudge-later-button` (by action: `[data-a="ckNudge"][data-v="0.2"]`)
+- `play-button` (by action: `[data-a="trkPP"]`)
 - `marker-chip` (by action: `[data-a="trkChip"]`)
 - `chip-loop-button` (by action: `[data-a="trkChipLoop"]`)
 - `end-here-button` (by action: `[data-a="trkEndHere"]`)
 - `line-start-button` (by action: `[data-a="trkLnStart"]`)
 - `line-end-button` (by action: `[data-a="trkLnEnd"]`)
 - `deselect-line-button` (by action: `[data-a="trkLnX"]`)
+- `loop-button` (by action: `[data-a="trkLoop"]`)
 - `loop-button` (by action: `[data-a="trkMdLoop"]`)
 - `track-lyric-line` (by action: `[data-a="trkLyr"]`)
 - `save-button` (by action: `[data-a="trkMkSaveName"]`)
@@ -1393,6 +1438,10 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `track-lyric-row` (by action: `[data-a="trkRow"]`)
 - `sound-button` (by action: `[data-a="trkSnd"]`)
 - `lyrics-button` (by action: `[data-a="trkSongLyrics"]`)
+- `speed-pill` (by action: `[data-a="hubSpeed"]`)
+- `undo-timing-row` (by action: `[data-a="ckUndoStep"]`)
+- `allow-button` (by action: `[data-a="trkFastYes"]`)
+- `apply-button` (by action: `[data-a="ckPrevApply"]`)
 - `marker-tile` (by action: `[data-a="trkTile"]`)
 - `tile-loop-button` (by action: `[data-a="trkTileLoop"]`)
 - `import-anyway-button` (by action: `[data-a="trkBigYes"]`)
@@ -1421,8 +1470,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `view-option` (by action: `[data-a="mpView"]`)
 - `slower-button` (by action: `[data-a="melTempo"][data-v="-1"]`)
 - `faster-button` (by action: `[data-a="melTempo"][data-v="1"]`)
-- `slower-button` (by action: `[data-a="mpSpd"][data-v="-1"]`)
-- `faster-button` (by action: `[data-a="mpSpd"][data-v="1"]`)
 - `fewer-bars-button` (by action: `[data-a="mpZoom"][data-v="-1"]`)
 - `more-bars-button` (by action: `[data-a="mpZoom"][data-v="1"]`)
 - `sheet-music-orphan-row` (by action: `[data-a="sheet"][data-v="melOrphanDel"]`)
@@ -1464,6 +1511,14 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-004 › practise-play-button`
 - `VS-004 › practise-pattern-row`
 - `VS-009 › controls-button`
+- `VS-010 › add-sheet-music-button`
+- `VS-010 › view-picker`
+- `VS-010 › bars-stepper`
+- `VS-010 › loop-strip`
+- `VS-010 › dots-view`
+- `VS-010 › sheet-view`
+- `VS-010 › my-note-button`
+- `VS-010 › speed-slider`
 - `VS-014 › bridge-line`
 - `VS-014 › listen-switch`
 - `VS-017 › cancel-button`
@@ -1476,6 +1531,10 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-051 › sheet-music-door`
 - `VS-056 › confirm-button`
 - `VS-056 › cancel-button`
+- `VS-066 › octave-picker`
+- `VS-066 › tempo-field`
+- `VS-066 › key-row`
+- `VS-066 › replace-row`
 - `VS-092 › pause-button`
 - `VS-092 › main-button`
 - `VS-092 › times`
@@ -1501,7 +1560,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-102 › this-song-button`
 - `VS-102 › new-song-button`
 - `VS-106 › cancel-button`
-- `VS-108 › sheet-settings-button`
 - `VS-108 › view-picker`
 - `VS-108 › speed-stepper`
 - `VS-108 › bars-stepper`
@@ -1512,5 +1570,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-108 › play-button`
 - `VS-108 › loop-button`
 - `VS-111 › session-row`
+- `VS-113 › allow-button`
+- `VS-114 › apply-button`
 
 </details>

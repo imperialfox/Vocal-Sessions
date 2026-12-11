@@ -503,7 +503,7 @@ def run(b, t):
     ok(pg.evaluate("document.getElementById('fw').getAttribute('aria-label')").startswith('Playing along, '), 'and VoiceOver hears it’s playing along')
     ok(not pg.evaluate("CLOCK.state().wake") and pg.evaluate("CLOCK.state().run"), 'the clock keeps going, but the screen may sleep away from the song')
     order = pg.evaluate("FW_KINDS.map(k=>k.id)")
-    ok(order == ['take', 'video', 'coachpill', 'track', 'clock', 'session'], f'take → video (Q19: and its Coach pill) → playing along → session ({order})')
+    ok(order == ['take', 'video', 'coachpill', 'track', 'melody', 'clock', 'session'], f'take → video (Q19: and its Coach pill) → playing along → session ({order})')
     t.shot(pg, 'window')
     pg.click('#fw [data-a=fwToggle]'); pg.wait_for_timeout(200)
     ok(not pg.evaluate("CLOCK.state().run") and pg.locator('#fw [data-a=fwToggle][aria-label=Play]').count() == 1, 'its button pauses')

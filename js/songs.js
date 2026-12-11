@@ -631,7 +631,10 @@ function sgp() {
     'singOver', // Q20 Application's Sing over the track (false when switched off)
     'melView', // Q47 the Sheet music page: dots or sheet, bars a line, the guide's speed (checked in melodyplay.js)
     'melBars',
-    'melSpeed',
+    'melSpeed', // Q64 read once into hubSpeed, then left as it was
+    'hubView', // Q64 the song hub: each song's view (Waveform or Notes), the one speed, Allow faster (checked in track.js)
+    'hubSpeed',
+    'hubFast',
   ].forEach((k) => {
     if (k in o) SGP[k] = o[k];
   });
@@ -1431,8 +1434,7 @@ function practiceRow(sg) {
     '</small></span>' +
     chev +
     '</button>' +
-    TRACK.row(sg) + // 3.19 the track player (track.js)
-    MELODY.row(sg) + // Q42 sheet music (melody.js)
+    TRACK.row(sg) + // Q64 one row into the song hub: the track and the sheet music (track.js)
     SONGKEY.row(sg) + // Q39 the song key (key.js)
     '</div>'
   );

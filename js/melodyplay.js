@@ -1,20 +1,23 @@
 /* ===== The Sheet music page and its guide (Q47) =====
    MELPLAY (also MELODY.play) is milestone M1b of Ivan's Sheet Music Reader Blueprint: a song's score shown as dots or as
    the print's own lines, the vocal line played as a guide, a loop in bars, the speed, and the starting note in one tap.
-   - The page is U.view 'mel' (VS-108), opened from the Song page's Sheet music row (VS-009 › sheet-music-row). Its top
-     bar's circle opens VS-099 (the score's settings).
+   - Q64: this is the song hub's Notes view (VS-010, track.js; VS-108 merged into it). TRACK draws the hub, its bar and
+     its dock; page() and dock() here give the Notes parts. The ⋯ (VS-066) holds the score's settings (VS-099 merged).
    - The guide borrows the pattern player's sounds and output (PAT.guide, H2) and keeps its own state here, under NOW kind
      'melody' (H58). Notes are scheduled a third of a second ahead on the audio clock. Muted notes (the catcher's fret,
      range and jump) are silent; unsure notes play. It stops when its page goes (H28), when the app is hidden, or when
      anything else starts.
    - The loop is bars on the score (score.loop = {from, to, on} in ticks, H14); the track player's sg.loop is never
-     touched. The speed uses the pattern player's stops (PAT.SPEEDS, H12).
+     touched. Q64: the speed is the hub's one speed (TRACK.hubSpeed(), PAT.SPEEDS); Notes plays at every stop.
+   - Q64: the guide keeps playing when you leave the hub, in the floating window ("Playing the guide"); switching to
+     Waveform pauses it. J, K and L work here too (TRACK's keymap calls shuttle, step, bars and inOut).
    - Tap a bar to play from there. Tap a dot: its note when stopped; a jump while playing (H15). Give me my note plays the
      next note from the playhead (PAT.tone when stopped; on the guide's own bus while playing, so nothing stops).
    - The sheet view cuts the print's lines again each time it opens (decision 22, MELODY.cut), keeps only the last song's
      lines as small PNGs, and decodes only the lines near the screen (H42, H47).
-   - This device's choices (vocalSongPrefs, never backed up): melView ('dots' or 'sheet'), melBars (bars a line in the
-     dots view, 1 to 8; unset is 2 on an iPhone and 4 wider) and melSpeed (an index into PAT.SPEEDS).
+   - This device's choices (vocalSongPrefs, never backed up): melView ('dots' or 'sheet') and melBars (bars a line in the
+     dots view, 1 to 8; unset is 2 on an iPhone and 4 wider). melSpeed (an index into PAT.SPEEDS) is read once, into
+     hubSpeed (track.js), and left as it was.
    See MAINTAINING › Sheet music. */
 const MELPLAY = (() => {
   const TPB = MELODY.TPB;
@@ -41,15 +44,15 @@ const MELPLAY = (() => {
 
   /* ----- this device's choices ----- */
   const SPEEDS = () => PAT.SPEEDS;
-  const ONE = () => SPEEDS().indexOf(1);
   function prefs() {
     const p = sgp();
     if (p.melView !== 'dots' && p.melView !== 'sheet') p.melView = 'dots';
     if (p.melBars != null && !(Number.isInteger(p.melBars) && p.melBars >= 1 && p.melBars <= 8)) delete p.melBars;
-    if (!(Number.isInteger(p.melSpeed) && p.melSpeed >= 0 && p.melSpeed < SPEEDS().length)) p.melSpeed = ONE();
     return p;
   }
-  const speed = () => SPEEDS()[prefs().melSpeed];
+  // Q64 the hub's one speed; L's shuttle (for now only) when it runs
+  let shut = null; // {dir, rate, slow}
+  const speed = () => (shut && shut.dir > 0 ? shut.rate : TRACK.hubSpeed());
   const wide = () => window.innerWidth >= 700;
   const perLine = () => prefs().melBars || (wide() ? 4 : 2);
 
@@ -64,7 +67,7 @@ const MELPLAY = (() => {
     return s;
   }
   const fresh = () => (shown = null);
-  const here = () => U.view === 'mel' && !!U.songId;
+  const here = () => U.view === 'trk' && !!U.songId && TRACK.view(U.songId) === 'notes'; // Q64 the hub's Notes view
   const lastTick = (s) => {
     const b = s.bars[s.bars.length - 1];
     return b ? b.tick + b.len : 0;
@@ -152,6 +155,7 @@ const MELPLAY = (() => {
     if (!ac) return toast('Sound isn’t available on this device');
     stop(false, true);
     const id = U.songId;
+    fwHeld = false;
     NOW.start('melody', id, () => stop(true));
     const L = loopOf(s),
       end = lastTick(s);
@@ -172,6 +176,7 @@ const MELPLAY = (() => {
     P.timer = setInterval(sched, EVERY);
     frame();
     paintDock();
+    fwUpdate(); // Q64 the guide's window
   }
   // from somewhere else while playing (a jump, a new speed, a loop change): what was scheduled fades and it carries on
   function resync(t) {
@@ -214,6 +219,7 @@ const MELPLAY = (() => {
     if (!quiet) {
       paintDock();
       paintHead();
+      fwUpdate();
     }
   }
   document.addEventListener('visibilitychange', () => document.hidden && stop());
@@ -223,6 +229,7 @@ const MELPLAY = (() => {
     cancelAnimationFrame(P.raf);
     if (!P.on) return;
     paintHead();
+    if (FW.shown === 'melody') fwTick();
     P.raf = requestAnimationFrame(frame);
   }
   // the dots view's lines: [{a, b, el}] read once per redraw
@@ -277,6 +284,22 @@ const MELPLAY = (() => {
     window.scrollTo({ top: window.scrollY + r.top - top, behavior: smooth ? 'smooth' : 'auto' });
   }
 
+  // Q64 a bar's top note: the highest sounding note in its bar (the first, if it's sung more than once)
+  let topsOf = null; // {s, set}
+  function isTop(s, i) {
+    if (!topsOf || topsOf.s !== s) {
+      const best = new Map();
+      MELODY.drawn(s, 0, lastTick(s)).forEach((x) => {
+        if (x.flag === 'fret' || x.flag === 'range' || x.flag === 'jump') return;
+        const b = barAt(s, x.tick),
+          o = best.get(b);
+        if (!o || x.midi > o.midi) best.set(b, x);
+      });
+      topsOf = { s, set: new Set([...best.values()].map((x) => x.i)) };
+    }
+    return topsOf.set.has(i);
+  }
+
   /* ----- drawing ----- */
   // one line of the dots view: bars a to b (indexes), as a PITCH.svg with the notes as dots
   function lineSVG(s, a, b, rg, flags, lanesFn) {
@@ -314,7 +337,7 @@ const MELPLAY = (() => {
             w = Math.max(h, x1 - x0);
           return (
             '<g data-a="mpDot" data-v="' + n.i + '"><rect class="mphit" x="' + (x0 - 3).toFixed(1) + '" y="' + (yy - 7).toFixed(1) + '" width="' + (w + 6).toFixed(1) +
-            '" height="' + (h + 14).toFixed(1) + '"/><rect class="mpn' + (muted ? ' muted' : '') + (n.flag === 'unsure' ? ' unsure' : '') + '" x="' + x0.toFixed(1) +
+            '" height="' + (h + 14).toFixed(1) + '"/><rect class="mpn' + (muted ? ' muted' : '') + (n.flag === 'unsure' ? ' unsure' : '') + (!muted && isTop(s, n.i) ? ' top' : '') + '" x="' + x0.toFixed(1) +
             '" y="' + yy.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (h / 2).toFixed(1) + '"><title>' +
             PITCH.name(n.midi) + (muted ? ', silent: caught as a misread' : n.flag === 'unsure' ? ', unsure' : '') + '</title></rect></g>'
           );
@@ -368,7 +391,7 @@ const MELPLAY = (() => {
   function sheetView(s) {
     const id = U.songId;
     if (!MELODY.hasPrint(id))
-      return '<div class="mpmsg"><p class="note">Print not on this device</p><p class="foot">The dots still play. Add the print again from Sheet music (the circle at the top) to see its lines.</p></div>';
+      return '<div class="mpmsg"><p class="note">Print not on this device</p><p class="foot">The dots still play. Add the print again from the ⋯ menu’s Sheet music group to see its lines.</p></div>';
     if (sheet.id !== id || sheet.state === 'none') cutFor(id);
     if (sheet.state === 'cutting') return '<div class="mpmsg"><p class="note">Getting the print ready…</p></div>';
     if (sheet.state === 'fail') return '<div class="mpmsg"><p class="note">The print couldn’t be opened</p><p class="foot">The dots still play.</p></div>';
@@ -413,7 +436,10 @@ const MELPLAY = (() => {
     if (sheet.id === id && sheet.state !== 'none') return;
     sheet.urls.forEach((u) => URL.revokeObjectURL(u));
     sheet = { id, state: 'cutting', lines: [], urls: [] };
-    const got = await MELODY.cut(id, () => (q('#mpBody') || {}).clientWidth); // Q57 the view's width, read once it's drawn
+    // Q57 the view's width, read once it's drawn. Q64 (2a): only ever called with Notes › Sheet on screen, so #mpBody has
+    // its real width; the width used is kept (sheet.w) so turning the phone draws again only when it changed
+    let usedW = 0;
+    const got = await MELODY.cut(id, () => (usedW = (q('#mpBody') || {}).clientWidth || 0));
     if (sheet.id !== id) return;
     if (!got) {
       sheet.state = 'fail';
@@ -430,6 +456,7 @@ const MELPLAY = (() => {
     }
     sheet.lines = out;
     sheet.state = 'ready';
+    sheet.w = usedW;
     if (here() && U.songId === id && prefs().melView === 'sheet') rerender();
   }
   function pngOf(l) {
@@ -476,16 +503,32 @@ const MELPLAY = (() => {
   }
 
   /* ----- the page ----- */
-  const SPD = (i) => String(SPEEDS()[i]) + '×';
-  function page() {
+  // Q64 Notes with no sheet music: what it gives, and the door to add it (keyDoor: Practise in key from the song key,
+  // when the song has neither a track nor sheet music)
+  function emptyHTML(sg, keyDoor) {
+    const note = sg && sg.ext && sg.ext.melody;
+    return (
+      '<div class="sgempty trkempty">' + NOTE + '<b>' + (note ? 'Sheet not on this device' : 'Add sheet music') + '</b>' +
+      (rec
+        ? 'Finish the take first.'
+        : note
+        ? 'Add the print again to read it.'
+        : 'A UG print as PDF gives you the written melody: its notes and bars to play as a guide, loop by bars and slow down, and its key.') +
+      '<div style="margin-top:18px"><button class="cta ink" data-a="melAdd" data-k="' + sg.id + '"' + (rec ? ' aria-disabled="true"' : '') +
+      ' style="max-width:260px;margin:0 auto">Add sheet music</button></div>' + (keyDoor || '') + '</div>'
+    );
+  }
+  // Q64 the Notes view's part of the hub (TRACK.page draws the switch above it): row 2 is Dots · Sheet and Bars
+  function page(keyDoor) {
     fresh();
-    const s = score();
-    if (!s)
-      return '<div class="mp"><div class="mpmsg"><p class="note">' + (MELODY.loaded() ? 'Sheet not on this device' : 'Loading…') + '</p></div></div>';
+    const sg = songById(U.songId),
+      s = score();
+    if (!s) {
+      if (!MELODY.loaded()) return '<div class="mp"><div class="mpmsg"><p class="note">Loading…</p></div></div>';
+      return sg ? emptyHTML(sg, keyDoor) : '';
+    }
     const p = prefs(),
-      sg = songById(U.songId),
       L = s.loop,
-      sp = p.melSpeed,
       bars = s.bars.length ? barNum(s.bars[s.bars.length - 1], s.bars.length - 1) : 0;
     let strip = '';
     if (pick)
@@ -501,17 +544,11 @@ const MELPLAY = (() => {
     }
     return (
       '<div class="mp">' +
-      '<h1 class="mptitle">' + esc((sg && songTitle(sg)) || 'Sheet music') + '</h1>' +
-      '<p class="foot mpsub">' + esc(['Sheet music', bars + ' bars', 'tempo ' + (s.tempo || 100)].join(' · ')) + '</p>' +
-      '<div class="seg pk-seg wide mpview" role="group" aria-label="View"><span class="pk-seg-ind" aria-hidden="true"></span>' +
+      '<div class="mpctl"><div class="seg pk-seg mpview" role="group" aria-label="Notes view"><span class="pk-seg-ind" aria-hidden="true"></span>' +
       [['dots', 'Dots'], ['sheet', 'Sheet']]
         .map((x) => '<button data-a="mpView" data-v="' + x[0] + '" class="' + (p.melView === x[0] ? 'on' : '') + '" aria-pressed="' + (p.melView === x[0]) + '">' + x[1] + '</button>')
         .join('') +
       '</div>' +
-      '<div class="mpctl"><div class="mpstep mpspd" role="group" aria-label="Speed"><span class="lbl">Speed</span>' +
-      '<button class="shbtn glass" data-a="mpSpd" data-v="-1" aria-label="Slower"' + (sp <= 0 ? ' disabled' : '') + '>−</button>' +
-      '<span class="mpval" id="mpSpdV">' + SPD(sp) + '</span>' +
-      '<button class="shbtn glass" data-a="mpSpd" data-v="1" aria-label="Faster"' + (sp >= SPEEDS().length - 1 ? ' disabled' : '') + '>+</button></div>' +
       (p.melView === 'dots'
         ? '<div class="mpstep mpzoom" role="group" aria-label="Bars a line"><span class="lbl">Bars</span>' +
           '<button class="shbtn glass" data-a="mpZoom" data-v="-1" aria-label="Fewer bars a line"' + (perLine() <= 1 ? ' disabled' : '') + '>−</button>' +
@@ -519,18 +556,11 @@ const MELPLAY = (() => {
           '<button class="shbtn glass" data-a="mpZoom" data-v="1" aria-label="More bars a line"' + (perLine() >= 8 ? ' disabled' : '') + '>+</button></div>'
         : '') +
       '</div>' +
+      '<p class="foot mpsub">' + esc(['Sheet music', bars + ' bars', 'tempo ' + (s.tempo || 100)].join(' · ')) + '</p>' +
       strip +
       '<div id="mpBody" class="mpbody ' + p.melView + '">' + (p.melView === 'sheet' ? sheetView(s) : dotsView(s)) + '<div id="mpHead" class="mphead" aria-hidden="true"></div></div>' +
       '</div>'
     );
-  }
-  function bar() {
-    const sg = songById(U.songId);
-    return {
-      l: '<button class="circ glass" data-a="mpBack" aria-label="Back">' + ICON.back + '</button>',
-      t: sg ? esc(songTitle(sg)) : 'Sheet music',
-      r: sg && MELODY.has(sg.id) ? '<button class="circ glass" data-a="melInfo" data-k="' + sg.id + '" aria-label="Sheet music settings">' + SGI.more + '</button>' : '',
-    };
   }
   const NOTE =
     '<svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor" stroke="none"/></svg>';
@@ -560,30 +590,16 @@ const MELPLAY = (() => {
   }
 
   /* ----- doors ----- */
+  // Q64 the hub's Notes view (TRACK.open lands there)
   function open(id) {
-    if (!songById(id) || !MELODY.has(id)) return;
-    go(() => {
-      U.tab = 'songs';
-      U.view = 'mel';
-      U.songId = id;
-      U.sheet = null;
-      U.sd = {};
-    });
+    if (!songById(id)) return;
+    TRACK.open(id, { view: 'notes' });
   }
-  function back() {
-    const id = U.songId,
-      ok = !!songById(id);
-    go(() => {
-      U.tab = 'songs';
-      U.view = ok && !split() ? 'lyr' : null;
-      U.sheet = null;
-      U.sd = {};
-    });
-  }
-  // after every redraw: the guide stops when its page goes (H28); the playhead and the pictures are put back
+  // after every redraw: the playhead and the pictures are put back. Q64: the guide no longer stops when you leave the
+  // hub (it floats in the window); it stops when its score goes, or when the hub switches to Waveform (track.js)
   function after() {
-    if (P.on && (U.view !== 'mel' || U.songId !== P.id || !MELODY.has(P.id))) stop();
-    if (U.view !== 'mel') {
+    if (P.on && !MELODY.has(P.id)) stop();
+    if (!here()) {
       pick = null;
       if (seen) seen.disconnect();
       seen = null;
@@ -593,6 +609,131 @@ const MELPLAY = (() => {
     lastLn = -1;
     if (prefs().melView === 'sheet') watchPictures();
     paintHead();
+  }
+  // Q64 2a: a score PDF's sheet view is drawn at #mpBody's width, read once it's on screen; turning the phone draws it
+  // again only when that width changed
+  window.addEventListener('resize', () => {
+    if (!here() || prefs().melView !== 'sheet' || sheet.id !== U.songId || sheet.state !== 'ready' || !sheet.w) return;
+    const b = q('#mpBody');
+    if (!b || !b.clientWidth || Math.abs(b.clientWidth - sheet.w) < 3) return;
+    sheet.urls.forEach((u) => URL.revokeObjectURL(u));
+    sheet = { id: null, state: 'none', lines: [], urls: [] };
+    rerender();
+  });
+
+  /* ----- Q64 J, K and L on Notes (TRACK's keymap calls these) ----- */
+  let back = null; // J: the playhead moving backward, sounding each note it passes ({raf, at, tick})
+  const curTick = () => (P.on && P.id === U.songId ? nowTick() : pos[U.songId] || 0);
+  function shuttle(dir, slow) {
+    const s = score();
+    if (!s) return;
+    const was = shut;
+    let r = slow ? TRACK.hubSpeed() / 2 : was && was.dir === dir && !was.slow ? fasterStop(was.rate) : TRACK.hubSpeed();
+    if (!slow && was && was.slow) r = TRACK.hubSpeed();
+    shut = { dir, rate: r, slow: !!slow };
+    if (dir > 0) {
+      backStop();
+      if (P.on && P.id === U.songId) resync();
+      else play(curTick());
+      return;
+    }
+    const t = curTick();
+    if (P.on) stop();
+    pos[U.songId] = t;
+    backGo();
+  }
+  const fasterStop = (r) => SPEEDS().find((x) => x > r + 1e-9) || r;
+  function backGo() {
+    const s = score();
+    backStop();
+    if (!s) return;
+    const notes = MELODY.line(s),
+      tps0 = (TPB * (s.tempo || 100)) / 60;
+    back = { raf: 0, at: performance.now() };
+    const f = (ts) => {
+      if (!back || !shut || shut.dir > 0) return;
+      const dt = Math.min(0.1, (ts - back.at) / 1000);
+      back.at = ts;
+      const from = pos[U.songId] || 0,
+        to = Math.max(0, from - dt * tps0 * shut.rate);
+      notes.forEach((n) => {
+        if (n.tick < from && n.tick >= to) PAT.tone(n.midi);
+      });
+      pos[U.songId] = to;
+      paintHead();
+      if (to <= 0) return shuttleEnd(true);
+      back.raf = requestAnimationFrame(f);
+    };
+    back.raf = requestAnimationFrame(f);
+  }
+  function backStop() {
+    if (back) cancelAnimationFrame(back.raf);
+    back = null;
+  }
+  // K: stop, back to your speed
+  function shuttleEnd(halt) {
+    backStop();
+    const had = !!shut;
+    shut = null;
+    if (halt && P.on && P.id === U.songId) stop();
+    else if (had && P.on) resync();
+  }
+  // K held, tap L or J: one note, sounded
+  function step(dir) {
+    const s = score();
+    if (!s) return;
+    shuttleEnd(true);
+    const t = curTick(),
+      ns = MELODY.line(s),
+      n = dir > 0 ? ns.find((x) => x.tick > t + 1) : ns.filter((x) => x.tick < t - 1).pop();
+    if (!n) return;
+    pos[U.songId] = n.tick;
+    PAT.tone(n.midi);
+    paintHead();
+  }
+  // ← → a bar (Shift 4); ↑ ↓ a line of the dots view
+  function bars(d) {
+    const s = score();
+    if (!s || !s.bars.length) return;
+    const bi = Math.max(0, Math.min(s.bars.length - 1, barAt(s, curTick()) + d)),
+      t = s.bars[bi].tick;
+    if (P.on && P.id === U.songId) return resync(t);
+    pos[U.songId] = t;
+    paintHead();
+  }
+  const linesBy = (d) => bars(d * perLine());
+  function toggle() {
+    shuttleEnd(false);
+    if (P.on && P.id === U.songId) stop();
+    else play();
+  }
+  // I / O set the loop's first and last bar at the playhead; Option + I, O or X clear its start, end or all of it
+  function inOut(cmd) {
+    const s = score();
+    if (!s || !s.bars.length) return;
+    const L = s.loop && s.loop.to > s.loop.from ? s.loop : null,
+      bi = barAt(s, curTick()),
+      b = s.bars[bi],
+      end = lastTick(s);
+    let from = L ? L.from : 0,
+      to = L ? L.to : end;
+    if (cmd === 'in') from = b.tick;
+    else if (cmd === 'out') to = b.tick + b.len;
+    else if (cmd === 'clearIn') from = 0;
+    else if (cmd === 'clearOut') to = end;
+    else if (cmd === 'clear') {
+      if (!L) return;
+      return MELODY.edit(U.songId, { loop: null }).then(() => {
+        fresh();
+        if (P.on) resync();
+        rerender();
+        toast('Loop cleared');
+      });
+    }
+    if (cmd === 'in' && to <= from) to = b.tick + b.len;
+    if (cmd === 'out' && to <= from) from = b.tick;
+    setLoop(from, to, cmd === 'in' || cmd === 'out' ? true : !!(L && L.on));
+    setTimeout(rerender, 0);
   }
 
   /* ----- actions (data-a="mp…") ----- */
@@ -619,7 +760,6 @@ const MELPLAY = (() => {
     PAT.tone(n.midi);
   }
   Object.assign(SG_ACT, {
-    mpBack: () => back(),
     mpPP: () => {
       if (P.on && P.id === U.songId) stop();
       else play();
@@ -672,21 +812,21 @@ const MELPLAY = (() => {
       if (n.flag === 'fret' || n.flag === 'range' || n.flag === 'jump') return toast('This note was caught as a misread, so it stays silent');
       if (P.on && P.id === U.songId) return resync(n.tick);
       pos[U.songId] = n.tick;
-      PAT.tone(n.midi + 12 * (s.octave || 0) + (s.shift || 0));
+      const m = n.midi + 12 * (s.octave || 0) + (s.shift || 0);
+      PAT.tone(m);
       paintHead();
+      // Q64 a bar's top note: Practise in key (VS-097) from there, in the song's key
+      if (isTop(s, +v)) {
+        const sg = songById(U.songId),
+          bi = barAt(s, n.tick);
+        toastBtn(PITCH.name(m) + ' tops bar ' + barNum(s.bars[bi], bi), 'Practise in key', () => SONGKEY.practiseFrom(sg, m), 4500);
+      }
     },
     mpView: (el, v) => {
       if (v !== 'dots' && v !== 'sheet') return;
       segPick(el);
       prefs().melView = v;
       saveSGP();
-      rerender();
-    },
-    mpSpd: (el, v) => {
-      const p = prefs();
-      p.melSpeed = Math.max(0, Math.min(SPEEDS().length - 1, p.melSpeed + (+v || 0)));
-      saveSGP();
-      if (P.on) resync();
       rerender();
     },
     mpZoom: (el, v) => {
@@ -697,15 +837,89 @@ const MELPLAY = (() => {
     },
   });
 
+  // Q64 the hub's speed changed (the slider, an old pref moved): the guide carries on at it
+  function speedChanged() {
+    if (P.on && !shut) resync();
+  }
+
+  /* ----- Q64 the guide's floating window (window.js): "Playing the guide", play and pause only. It shows while the
+     guide plays away from its hub, and when paused from the window; pausing it in the hub closes it, as the track's. */
+  let fwHeld = false; // paused from the window (or the lock screen): it stays
+  const fwKind = {
+    id: 'melody',
+    active: () => !!P.id && MELODY.has(P.id) && !!songById(P.id) && (P.on || fwHeld),
+    own: () => U.view === 'trk' && U.songId === P.id,
+    info() {
+      const sg = songById(P.id),
+        s = score(P.id),
+        t = P.on ? nowTick() : pos[P.id] || 0,
+        bi = s ? barAt(s, t) : 0;
+      return {
+        k: sg ? songTitle(sg) : 'Sheet music',
+        t: s && s.bars[bi] ? 'Bar ' + barNum(s.bars[bi], bi) : '',
+        p: s ? Math.min(1, t / Math.max(1, lastTick(s))) : 0,
+        on: P.on,
+        open: 'Back to the sheet music',
+        label: 'Playing the guide, ' + (sg ? songTitle(sg) : 'sheet music'),
+      };
+    },
+    toggle() {
+      const id = P.id;
+      if (P.on) {
+        fwHeld = true;
+        stop();
+      } else if (id) {
+        const was = U.songId;
+        U.songId = id; // play() reads the song on screen; the window plays its own
+        play();
+        U.songId = was;
+      }
+      fwUpdate();
+    },
+    close() {
+      fwHeld = false;
+      stop();
+    },
+    open() {
+      const id = P.id;
+      if (!id) return;
+      TRACK.setView(id, 'notes');
+      fwGo(() => {
+        U.tab = 'songs';
+        U.view = 'trk';
+        U.songId = id;
+        U.sheet = null;
+        U.sd = {};
+      }, 0);
+    },
+  };
+  {
+    const i = FW_KINDS.findIndex((k) => k.id === 'track');
+    FW_KINDS.splice(i < 0 ? FW_KINDS.length : i + 1, 0, fwKind);
+  }
+
   return {
     page,
-    bar,
     dock,
     open,
-    back,
     after,
     play,
     stop,
+    // Q64 the hub
+    toggle,
+    shuttle,
+    shuttleEnd,
+    slowEnd: () => shut && shut.slow && shuttleEnd(true),
+    slowing: () => !!(shut && shut.slow),
+    step,
+    bars,
+    lines: linesBy,
+    inOut,
+    speedChanged,
+    topNotes: (id) => {
+      const s = score(id);
+      return s ? s.notes.map((n, i) => i).filter((i) => isTop(s, i)) : [];
+    },
     // for the tests
     state: () => ({
       on: P.on,
