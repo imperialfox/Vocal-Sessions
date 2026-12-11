@@ -33,14 +33,17 @@ INV=r"""(()=>{const p=[];const L=document.getElementById('layer');
  if(!rec&&(document.querySelector('.sgmodes.locked,.recbar')))p.push('song locked or recording bar shown without recording');
  if(!!document.querySelector('#dock .hcap')!==(recallOn()&&!U.sheet&&!rec))p.push('hint capsule shown when it shouldn\'t be, or missing in Recall');
  if(document.querySelector('.hx:not(.zm .hx)')&&!recallOn())p.push('hidden letters outside Recall'); // a zoom's still copy of a Recall page doesn't count
- const fw=document.getElementById('fw'),ae=document.activeElement,typing=ae&&ae.matches&&ae.matches('input,textarea');
+ const fw=document.getElementById('fw'),ae=document.activeElement,typing=KEYS.typing();  // Q63: the app's own check, so the lyrics editor counts
  if(FW.shown){if(U.sheet||Parts.open||L.querySelector('#lyc > *'))p.push('floating window over a sheet');if(rec&&FW.shown!=='rectrack')p.push('floating window while recording');
    if(FW.shown==='session'&&isFlow(U.view))p.push('session window on its own screen');
-   const r=fw.getBoundingClientRect();if(!FW.drag&&!FW.stopSpring&&!FW.tuck&&!fw.getAnimations().length&&(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1))p.push('floating window off screen');}
+   const r=fw.getBoundingClientRect();if(!FW.drag&&!FW.stopSpring&&!FW.swap&&!FW.tuck&&!fw.getAnimations().length&&(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1))p.push('floating window off screen');}
  else if(X&&X.start&&!LAUNCH.busy()&&!FW.shut&&!FW_KINDS.find(k=>k.id==='session').own()&&!U.sheet&&!U.clock&&!Parts.open&&!L.querySelector('#lyc > *')&&!rec&&!U.sFocus&&!typing)p.push('session running but no floating window');
  // Q26: tucked at the edge, its tab is always there to bring it back, and never without a window
  {const tb=document.getElementById('fwtab'),tab=!!tb&&!tb.hidden;if(FW.shown&&FW.tuck&&!tab)p.push('a tucked window with no tab');if(tab&&!(FW.shown&&FW.tuck))p.push('a tab with no tucked window');
   if(tab){const q=tb.getBoundingClientRect();if(q.left<-1||q.right>innerWidth+1||q.top<-1||q.bottom>innerHeight+1)p.push('the tab off screen')}}
+ // Q63: the window on screen is the one fwPick() gives now; reported only once it has been out of step for 500 ms
+ {const k=fwPick(),want=k?k.id:null,have=FW.shown||null,o=window.__fwOut;
+  if(want===have)window.__fwOut=null;else if(!o)window.__fwOut={at:Date.now()};else if(Date.now()-o.at>=500)p.push('floating window out of step with the app');}
  if(FW.ctl&&FW.shown!=='video')p.push('picture-in-picture controls on another kind');
  if(FW.shown&&FW.shown!=='session'&&FW.shown!=='coachpill'&&FW.dis[FW.shown])p.push('a closed sound’s window came back without a play');
  if(FW.shown&&FW.shown!=='session'&&FW.shown!=='coachpill'&&FW.shown!=='rectrack'&&!document.querySelector('#fw [data-a=fwX]'))p.push('a sound’s window without its ✕');
@@ -80,7 +83,7 @@ INV=r"""(()=>{const p=[];const L=document.getElementById('layer');
  if(U.tab==='find'&&!U.view&&!document.getElementById('fq'))p.push('Search without its field');
  if(U.tab==='find'&&!U.view&&!document.querySelector('[data-a=findOpen].on,[data-a=findOpen][aria-current=page],#dock .pk-dock.pk-searching')&&document.querySelector('[data-a=findOpen]'))p.push('Search open but neither its field nor its door selected');
  if(document.querySelector('#dock .pk-dock.pk-searching')&&!(U.tab==='find'&&!U.view)&&!(U.tab==='songs'&&!U.view&&U.sFocus))p.push('the search field open off Search or the Songs search');
- {const c=document.querySelector('#dock .scirc');if(FW.shown&&c&&!FW.drag&&!FW.stopSpring&&!fw.getAnimations().length&&!c.getAnimations().length){const a=fw.getBoundingClientRect(),q=c.getBoundingClientRect();if(!(a.right<=q.left||q.right<=a.left||a.bottom<=q.top||q.bottom<=a.top))p.push('floating window over the search circle')}}
+ {const c=document.querySelector('#dock .scirc');if(FW.shown&&c&&!FW.drag&&!FW.stopSpring&&!FW.swap&&!fw.getAnimations().length&&!c.getAnimations().length){const a=fw.getBoundingClientRect(),q=c.getBoundingClientRect();if(!(a.right<=q.left||q.right<=a.left||a.bottom<=q.top||q.bottom<=a.top))p.push('floating window over the search circle')}}
  if(document.querySelector('#dock .pk-folded'))p.push('the tab bar folded (it never should: D01)');
  if(document.querySelector('.zm.push')&&!ZOOM.busy())p.push('a push layer left behind');
  // Q03 marks: no marks sheet without a selection, no selection outside the Marks side, and every song's marks valid
@@ -94,6 +97,15 @@ INV=r"""(()=>{const p=[];const L=document.getElementById('layer');
  try{JSON.parse(localStorage.getItem('vocalTracker'))}catch(e){p.push('saved data unreadable')}
  const sumOk=Object.keys(D.months).length>=0;
  return p;})()"""
+# Q63: the window's state, printed when a window check fails: what's shown and what the app would pick now and why
+FW_STATE=r"""(()=>{const f=document.getElementById('fw'),L=document.getElementById('layer'),k=fwPick(),r=f?f.getBoundingClientRect():null,B=(()=>{try{return fwBounds()}catch(e){return String(e)}})();
+ const kinds={};for(const x of FW_KINDS){let a,o;try{a=!!x.active()}catch(e){a='error'}try{o=!!x.own()}catch(e){o='error'}kinds[x.id]={active:a,own:o,closed:!!FW.dis[x.id]}}
+ return {shown:FW.shown,hidden:f?f.hidden:null,kindOnEl:f?f.dataset.kind||null:null,pick:k?k.id:null,
+  why:{sheet:U.sheet||null,parts:!!Parts.open,lyrics:!!(L&&L.querySelector('#lyc > *')),clock:!!U.clock,overlay:overlayOpen(),search:!!U.sFocus,typing:KEYS.typing(),recording:!!rec,launch:LAUNCH.busy(),shut:!!FW.shut,noData:!D},
+  kinds,view:U.view||null,tab:U.tab,corner:FW.corner,pos:FW.pos,rect:r&&{l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)},room:B,screen:[innerWidth,innerHeight],
+  dragging:!!FW.drag,springing:!!FW.stopSpring,swapping:!!FW.swap,tucked:FW.tuck||null,hiding:!!FW.hideAnim,anims:f?f.getAnimations().length:0,now:NOW.kind()}})()"""
+WINDOW_CHECKS = ('session running but no floating window', 'a closed sound’s window came back without a play', 'floating window off screen',
+                 'floating window over a sheet', 'floating window over the search circle', 'floating window out of step with the app')
 # with a sheet open, only the sheet is in reach, and the length picker when it pops over the sheet (it lives on <body>)
 # Q59: old tags are cleared first, so a number points at one button only (the page's own buttons kept theirs
 # behind the length picker, and the tap went to the page's button under the picker's dim)
@@ -122,6 +134,7 @@ HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu
 
 def run(b, t):
     found = collections.OrderedDict()
+    state = {}  # Q63: the window's state when a window check first failed
     def note(key, trace):
         if key not in found: found[key] = list(trace)[-12:]
     for seed in SEEDS:
@@ -206,7 +219,9 @@ def run(b, t):
                 for x in errs: note(x, trace)
                 errs.clear()
                 for prob in pg.evaluate(INV):
-                    if prob not in found: pg.screenshot(path=os.path.join(OUT, f'fuzz-{len(found)}.png'))
+                    if prob not in found:
+                        pg.screenshot(path=os.path.join(OUT, f'fuzz-{len(found)}.png'))
+                        if prob in WINDOW_CHECKS: state[prob] = pg.evaluate(FW_STATE)
                     note(prob, trace)
             except Exception as ex:
                 msg = str(ex).split('\n')[0][:120]
@@ -218,3 +233,6 @@ def run(b, t):
     for k, tr in found.items():
         t.ok(False, 'random taps found: ' + k)
         for x in tr: print('        ' + x)
+        if k in state:
+            print('        the window (MAINTAINING › Known test issues › The window’s printed state):')
+            for key, v in state[k].items(): print(f'          {key}: {json.dumps(v, ensure_ascii=False)}')

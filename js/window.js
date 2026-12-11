@@ -269,6 +269,16 @@ function fwClose() {
    stays closed until it's played again. The lock screen's play and pause follow whichever sound started last.
    Q16, the one exception: a recording started with over 'track' keeps the song's track playing under it (`under`).
    Stopping the recording leaves the track as the sound playing; anything else starting stops both. */
+// Q63: one redraw of the window, after the code that started a new sound has finished starting it
+let fwRedrawQueued = false;
+function fwRedrawSoon() {
+  if (fwRedrawQueued) return;
+  fwRedrawQueued = true;
+  setTimeout(() => {
+    fwRedrawQueued = false;
+    fwUpdate();
+  }, 0);
+}
 const NOW = (() => {
   let cur = null; // {kind, id, stop, over?}
   let under = null; // Q16: the track carrying on under a recording made over it
@@ -299,6 +309,10 @@ const NOW = (() => {
       keep = over && c && c.kind === over ? c : null;
     cur = null;
     under = null;
+    // Q63: the sound being stopped is the one the window shows (often paused from the window, so no pause event follows
+    // to redraw it): redraw once, queued so the new sound has started first, or the closed sound's window stays up
+    const shown = FW.shown;
+    if (shown && ((c && c !== keep && !same(c, me) && c.kind === shown) || (u && u.kind === shown))) fwRedrawSoon();
     if (c && c !== keep && !same(c, me)) halt(c, kind);
     if (u) halt(u, kind);
     under = keep;

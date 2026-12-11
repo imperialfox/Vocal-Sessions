@@ -6,7 +6,7 @@ from harness import with_song_practice, SP, until
 from test_layout import SIZES
 from test_sections import LYR, ADD
 
-LAUNCH_ARGS = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
+LAUNCH_ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']  # Q63: redraw() plays the track
 
 SHOWN = "(()=>{const f=document.getElementById('fw');return !!f&&!f.hidden&&!!FW.shown})()"
 TEXT = "(()=>{const f=document.getElementById('fw');return f?f.querySelector('.fwk').textContent+' | '+f.querySelector('.fwt').textContent:''})()"
@@ -254,7 +254,33 @@ def sizes(b, t):
             pg.context.close()
 
 
+def redraw(b, t):
+    """Q63: a new sound stopping the one the window shows redraws the window at once. A session running, the track
+    paused from its window, then a pattern note (PAT.tone): the session's window shows straight away, not the closed
+    track's, which used to wait for the next redraw."""
+    ok = t.ok
+    from test_batch12 import setup_sounds, sounds, PLAYING
+    pg, sid = setup_sounds(b, t)
+    S = sounds(pg)
+    pg.evaluate("newSession();X.start=Date.now()-60000;saveDraft()")
+    pg.evaluate(S['track'])
+    until(pg, PLAYING['track'], 6000)
+    pg.evaluate("go(()=>{U.view=null;U.tab='history'})")
+    ok(until(pg, "FW.shown==='track'&&!document.getElementById('fw').hidden", 4000), 'Q63: away, the track’s window shows over the session’s')
+    pg.wait_for_timeout(700)  # a track shows its window paused only after half a second in
+    pg.click('#fw [data-a=fwToggle]')
+    ok(until(pg, "!TRACK.state().playing", 3000) and not pg.wait_for_timeout(300) and pg.evaluate("FW.shown") == 'track',
+       'Q63: paused from its window, the track’s window stays')
+    pg.evaluate("PAT.tone(60)")
+    ok(until(pg, "FW.shown==='session'&&!document.getElementById('fw').hidden", 300),
+       f'Q63: a pattern note stops the track, and the window shows the session at once '
+       f'({pg.evaluate("JSON.stringify({shown:FW.shown,dis:FW.dis,now:NOW.kind()})")})')
+    pg.evaluate("PAT.toneStop&&PAT.toneStop()")
+    pg.context.close()
+
+
 def run(b, t):
     session(b, t)
     takes(b, t)
     sizes(b, t)
+    redraw(b, t)

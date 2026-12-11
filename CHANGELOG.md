@@ -9,6 +9,21 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.76 · 11 Dec 2026
+*The floating window switches straight away when a new sound stops the one it shows (Q63)*
+<!-- area: fixes -->
+
+**Floating window**
+- Pause a song's track from the floating window while a session runs, then play an exercise or a note: the window now switches to the session at once. Before, the closed track's window stayed up until something else redrew the screen.
+
+**Checks**
+- When a floating window check fails, the random taps now print the window's whole state: what's shown, what the app would show now and why, each kind of sound, where the window sits and whether it's moving.
+- A new random-tap check: the window on screen must be the one the app would show, reported only if it's still out of step half a second later.
+- The random taps now count typing in the lyrics editor as typing, as the app does, and no longer fail a window that is mid-way through changing kind.
+- A new floating window check: a session running, the track paused from its window, then a note: the session's window shows at once.
+
+Screens: VS-093
+
 ## 3.75 · 10 Dec 2026
 *A track started during play-along gets its floating window (Q61)*
 <!-- area: fixes -->
