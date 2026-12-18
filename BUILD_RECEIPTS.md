@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 18 Dec 2026 | Q65 | 3.78 | Light | Light to medium | about 130 | not readable here | not readable here | 1 | Tests (a check for each fix, run on 3.77 and 3.78) |
 | 11 Dec 2026 | Q64 | 3.77 | Medium to heavy | Heavy | about 300 | not readable here | not readable here | 1 | Files and commands (moving the tests onto the hub) |
 | 11 Dec 2026 | Q63 | 3.76 | Light to medium | Light to medium | about 45 | not readable here | not readable here | 1 | Files and commands |
 | 10 Dec 2026 | Q61 | 3.75 | Light | Light | about 45 | not readable here | not readable here | 1 | Files and commands (reading the queue and test setup) |
