@@ -1040,8 +1040,13 @@ document.addEventListener('input', (e) => {
   else if (id === 'edDate' && E) E.dateStr = v;
   else if (id === 'edMins' && E) E.mins = v;
 });
+/* Q65 Escape closes one layer at a time: the kit's own Escape (a bubbling listener added before this one) closes its
+   newest overlay first and has already let go of it by the time this runs, so whether one was open is read on the way
+   down, before any listener */
+let escKit = false;
+document.addEventListener('keydown', (e) => e.key === 'Escape' && (escKit = Parts.open > 0), true);
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || escKit) return;
   if (U.sheet) closeSheet();
   else if (U.clock) SCLOCK.close();
 });

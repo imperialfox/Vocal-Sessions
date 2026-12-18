@@ -1849,7 +1849,7 @@ const PAT = (() => {
     const r = rangeHTML(),
       v = vowelHTML(false);
     return (
-      '<div class="pcard" id="pcCard" style="--pc:' +
+      '<div class="patcard" id="pcCard" style="--pc:' +
       cfg.col +
       '">' +
       '<div class="pvowel" id="pcVowel"' +
@@ -1863,7 +1863,7 @@ const PAT = (() => {
       '<div class="pstat" id="pcStat" aria-live="polite">' +
       statusHTML() +
       '</div>' +
-      '<button class="prange' +
+      '<button class="patrange' +
       (r.bad ? ' bad' : '') +
       '" id="pcRange" data-a="patVoice" data-zk="set:voice" data-push aria-label="Your voice range. Open Your voice">' +
       r.h +

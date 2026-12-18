@@ -547,6 +547,19 @@ def takes(b, t):
     pg.click('.sheet [data-a=tkNameClear]'); pg.click('.sheet [data-a=tkNameDone]'); pg.wait_for_timeout(250)
     ok(pg.evaluate("id=>!(songById(id).takeNotes&&songById(id).takeNotes.k1)", sid) and pg.evaluate("TAKE.nameOf('k1')") == 'Take 2 · Chorus 1',
        'an empty name restores the default')
+    # Q65 Safari on a Mac doesn't focus a clicked button: the field just blurs (copied here for any mousedown the app
+    # leaves alone). A Clear click held 150 ms then still clears the field, with the field kept
+    pg.evaluate("window.__safariClick=e=>{if(!e.defaultPrevented){e.preventDefault();document.activeElement&&document.activeElement.blur()}};addEventListener('mousedown',__safariClick)")
+    pg.click('.sheet [data-a=tkRename]'); pg.wait_for_timeout(200); pg.fill('#tkNameIn', 'Almost')
+    r = pg.locator('.sheet [data-a=tkNameClear]').bounding_box()
+    pg.mouse.move(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(150); pg.mouse.up(); pg.wait_for_timeout(100)
+    ok(pg.locator('#tkNameIn').count() == 1 and pg.input_value('#tkNameIn') == '' and pg.evaluate("document.activeElement.id") == 'tkNameIn',
+       'Q65 Rename’s Clear, clicked as Safari on a Mac does (held 150 ms): it clears the field and keeps it open')
+    r = pg.locator('.sheet [data-a=tkNameDone]').bounding_box()
+    pg.fill('#tkNameIn', 'Almost')
+    pg.mouse.move(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(150); pg.mouse.up(); pg.wait_for_timeout(200)
+    ok(pg.locator('#tkNameIn').count() == 0 and pg.evaluate("TAKE.nameOf('k1')") == 'Almost', 'and Done, clicked the same way, saves it')
+    pg.evaluate("removeEventListener('mousedown',__safariClick)")
     pg.click('.sheet [data-a=tkRename]'); pg.wait_for_timeout(200); pg.fill('#tkNameIn', 'Keeper'); pg.press('#tkNameIn', 'Enter'); pg.wait_for_timeout(200)
     # comments: the time locks on the first character
     pg.evaluate("TAKE.seekTo('k1',2.4)")

@@ -9,6 +9,31 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.78 · 18 Dec 2026
+*Small bug fixes: clicks that were lost, Escape one layer at a time, and safer backups (Q65)*
+<!-- area: fixes -->
+
+**Clicks that were lost (Mac and iPad with a mouse or trackpad)**
+- Clicking a Search result while the search field still has the cursor opens it. Before, a normal click (held down for more than a moment) did nothing, because the results were redrawn between pressing and letting go.
+- Renaming a take: **Clear** and **Done** work with a click on a Mac. Before, Safari closed the name field as the button went down, so Clear's click was lost.
+
+**Escape**
+- Escape closes only the top layer. With an alert over a sheet, the first Escape closes the alert and the sheet stays; the next closes the sheet.
+
+**Looks**
+- The record button's dot is a round 14 pt dot again, as it was designed. The Progress legend's square dots were sharing its name and shrinking it.
+- Progress's range row and arrows look as designed again (blue arrows, a grey one at the end), and the pattern player's voice range line is no longer bold, and pitch charts lose a stray gap above them. Each had been picking up another part's style with the same name.
+
+**Fixes**
+- A song's length rounds to whole seconds first, so 59.6 seconds reads 1:00, not 0:00.
+- Closing **Backup ready** without saving lets go of the backup file it made. Save makes a fresh one next time.
+- A backup whose record names (songs, sessions, takes, exercises, markers) contain anything but letters, digits, _ or -, or are longer than 64, gets new safe names as it's read, with everything that points at them following. Every backup the app makes already passes, so only an edited backup changes.
+
+**Checks**
+- New checks: a Search result held for 150 ms at 1280 × 800, 1024 × 1366 and 390 × 844; Rename's Clear and Done clicked the way Safari does; Escape over a kit alert on a sheet; song lengths near a whole minute; Backup ready's file let go; and a backup with `"><img>` in its record names restored with nothing extra on the page.
+
+Screens: VS-001, VS-006, VS-012, VS-014, VS-017, VS-054, VS-084, VS-096
+
 ## 3.77 · 11 Dec 2026
 *One song player for the track and the sheet music, with one speed and guarded timing (Q64)*
 <!-- area: songs -->

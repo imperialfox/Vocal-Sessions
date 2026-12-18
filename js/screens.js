@@ -573,8 +573,8 @@ function pcardHTML() {
     chartSVG(P) +
     '</div>' +
     '<div class="legend">' +
-    BLK.map(([, nm, c]) => '<span><i class="dot" style="background:var(' + c + ')"></i>' + nm + '</span>').join('') +
-    '<span><i class="dot mx"></i>Filled in at the end</span></div>';
+    BLK.map(([, nm, c]) => '<span><i class="lgdot" style="background:var(' + c + ')"></i>' + nm + '</span>').join('') +
+    '<span><i class="lgdot mx"></i>Filled in at the end</span></div>';
   const brk =
     '<div class="hdr">Breakdown<span class="r">' +
     (k
@@ -588,7 +588,7 @@ function pcardHTML() {
       const v = src[key],
         p = tot ? Math.round((v / tot) * 100) : 0;
       return (
-        '<div class="row"><i class="dot" style="background:var(' +
+        '<div class="row"><i class="lgdot" style="background:var(' +
         c +
         ')"></i><span class="lbl">' +
         nm +
@@ -1167,7 +1167,7 @@ function exHead(spot, col) {
 function exSlides(col) {
   const arc = (d) => '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round"/>';
   return (
-    '<div class="pcard"><svg class="pdraw" viewBox="0 0 300 118" role="img" aria-label="Short, medium and full-range slides"><line x1="0" y1="96" x2="300" y2="96" class="pbase"/>' +
+    '<div class="patcard"><svg class="pdraw" viewBox="0 0 300 118" role="img" aria-label="Short, medium and full-range slides"><line x1="0" y1="96" x2="300" y2="96" class="pbase"/>' +
     arc('M12 96 C30 96 38 66 52 66 C66 66 74 96 92 96') +
     arc('M104 96 C124 96 132 42 147 42 C162 42 170 96 190 96') +
     arc('M202 96 C222 96 230 14 246 14 C262 14 270 96 290 96') +

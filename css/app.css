@@ -2779,14 +2779,14 @@ body.reg .shead {
 .mx {
   background: linear-gradient(90deg, var(--cF), var(--cR), var(--cA));
 }
-.dot {
+.lgdot {
   width: 9px;
   height: 9px;
   border-radius: 3px;
   display: inline-block;
   flex-shrink: 0;
 }
-.dot.mx {
+.lgdot.mx {
   background: linear-gradient(0deg, var(--cF), var(--cR), var(--cA));
 }
 .pcard {
@@ -8770,29 +8770,29 @@ body.apprec #dock {
   font-size: var(--t-footnote);
   color: var(--fg2);
 }
-.pchart {
+.pitchchart {
   display: block;
   width: 100%;
   height: auto;
 }
-.pchart .pg {
+.pitchchart .pg {
   stroke: var(--sep);
   stroke-width: 1;
 }
-.pchart text {
+.pitchchart text {
   font-size: var(--t-caption2);
   fill: var(--fg2);
 }
-.pchart .pt {
+.pitchchart .pt {
   fill: var(--fg3);
 }
-.pchart .pm {
+.pitchchart .pm {
   stroke: var(--fg);
   stroke-width: 1;
   stroke-dasharray: 2 3;
   opacity: 0.5;
 }
-.pchart .pmd {
+.pitchchart .pmd {
   fill: var(--fg);
 }
 .ladchips {
@@ -8999,15 +8999,15 @@ body.apprec #dock {
   margin-top: -4px;
 }
 /* scale lanes on a pitch chart: faint bands at the key's notes, the home note in the accent */
-.pchart .plane {
+.pitchchart .plane {
   fill: var(--fg);
   opacity: 0.06;
 }
-.pchart .plane.home {
+.pitchchart .plane.home {
   fill: var(--accent);
   opacity: 0.2;
 }
-.pchart text.home {
+.pitchchart text.home {
   fill: var(--accent);
   font-weight: 600;
 }
@@ -9109,7 +9109,7 @@ body.apprec #dock {
   margin: 26px 4px 8px;
 }
 /* the drawing card */
-.pcard {
+.patcard {
   background: var(--bg2);
   border-radius: var(--r-card);
   padding: 14px 16px 12px;
@@ -9194,7 +9194,7 @@ body.apprec #dock {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.prange {
+.patrange {
   display: flex;
   gap: 8px;
   align-items: flex-start;
@@ -9206,13 +9206,13 @@ body.apprec #dock {
   width: 100%;
   min-height: 24px;
 }
-.prange.bad {
+.patrange.bad {
   color: var(--warnfg);
   background: var(--warnbg);
   border-radius: var(--r-medium);
   padding: 8px 10px;
 }
-.prange svg {
+.patrange svg {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -9328,7 +9328,7 @@ body.apprec #dock {
   padding: 8px;
   margin-bottom: 10px;
 }
-.pchart .pj {
+.pitchchart .pj {
   fill: var(--warn);
   stroke: var(--bg2);
   stroke-width: 1.5;

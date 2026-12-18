@@ -261,6 +261,7 @@ function closeSheet() {
   if (s === 'edit') E = null;
   if (s === 'how' || s === 'long') U.finHere = false; // Q19: Finish here only counts if the session is saved
   if (s === 'sgTakes' && !takePlaying(playingId)) stopPlayback(); // a playing take carries on, in the floating window
+  if (s === 'exportReady') pendingExport = null; // Q65 closed without saving: let go of the backup file (Save makes it again)
   const r = U.sd && U.sd.ret;
   if (typeof r === 'string') {
     U.sheet = r;

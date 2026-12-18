@@ -335,6 +335,10 @@ const FIND = (() => {
   function update() {
     const l = $('flist');
     if (l) l.innerHTML = listHTML();
+    bar();
+  }
+  // the field's clear button and the bar's look; the results list is left alone (Q65: a blur mid-click mustn't rebuild it)
+  function bar() {
     const i = $('fq'),
       has = !!(U.fq || '').trim(),
       c = i && i.parentElement.querySelector('.sclear'),
@@ -591,7 +595,8 @@ const FIND = (() => {
   });
   document.addEventListener('focusout', (e) => {
     if (e.target.id !== 'fq') return;
-    if (!songs()) setTimeout(update, 0);
+    // Q65 only the bar: rebuilding #flist here swapped the result out from under a click held 30 ms or more
+    if (!songs()) setTimeout(bar, 0);
     // the keyboard is away: a floating window can come back straight away (window.js also checks a moment later)
     if (document.activeElement !== e.target && typeof fwUpdate === 'function') fwUpdate();
   });

@@ -148,6 +148,54 @@ def run(b, t):
     ok(r[0] == ['old1'] and 'undo' in r[1], 'upgrading from 3.5 keeps recordings and adds the undo store')
     pg.context.close()
 
+    # ---- Q65 Backup ready closed without saving lets go of its file
+    pg = t.page(b)
+    pg.evaluate("U.tab='settings';U.view='set';U.setPg='backup';U.sheet=null;render()"); pg.wait_for_timeout(300)
+    pg.click('[data-a=exportPrep]'); pg.wait_for_function("U.sheet==='exportReady'", timeout=10000)
+    pg.click('[data-a=bkGuideFrom]'); pg.wait_for_timeout(300); close(pg)
+    ok(pg.evaluate("U.sheet") == 'exportReady' and pg.evaluate("!!pendingExport"), 'Q65 the folder guide’s Close keeps Backup ready’s file')
+    close(pg)
+    ok(pg.evaluate("U.sheet") is None and pg.evaluate("pendingExport") is None, 'closing Backup ready without saving lets go of the file')
+    pg.context.close()
+
+    # ---- Q65 record IDs from a backup that aren't 1 to 64 letters, digits, _ or - get new safe IDs, with every
+    # reference following them, and nothing extra appears on the page
+    src = json.load(open(fix('backup-3.6.json'), encoding='utf-8'))
+    BAD = '"><img src=x onerror="window.__xss=1">'
+    d = src['data']
+    d['songs'][0]['id'] = 'g' + BAD; d['songs'][0]['takeNotes'] = {'t' + BAD: {'name': 'Keeper'}}
+    d['songs'][0]['markers'] = [{'id': 'm' + BAD, 't': 2}]; d['songs'][0]['track'] = {'name': 'a.m4a', 'dur': 30}
+    d['songs'][0]['loop'] = {'start': 1, 'end': 5, 'mk': 'm' + BAD}
+    d['songSessions'][0].update(id='sp' + BAD, songId='g' + BAD, takes=['t' + BAD])
+    d['sessions'][0]['id'] = 's' + BAD
+    d['custom'][0]['id'] = 'c' + BAD; d['sessions'][1]['rot'] = {'c' + BAD: 2}; d['sessions'][1]['rotNames'] = {'c' + BAD: 'Siren'}
+    d['ex']['c' + BAD] = {'n': 1, 'last': None}
+    d['sessions'][2]['id'] = 'x' * 65  # too long
+    src['takes'][0].update(id='t' + BAD, songId='g' + BAD)
+    del src['checkCode']
+    bad = write('unsafe-ids.json', src)
+    pg = t.page(b, data=None)
+    pg.evaluate("U.tab='settings';U.view='set';U.setPg='backup';render()")
+    pick(pg, 'importPick', bad)
+    ok(pg.evaluate("pendingImport.status") in ('old', 'good') and pg.locator('[data-a=importYes]').count() == 1, 'Q65 a backup with unsafe record IDs can be restored')
+    pg.click('[data-a=importYes]'); pg.wait_for_function("U.sheet===null", timeout=10000); pg.wait_for_timeout(300)
+    r = pg.evaluate("""()=>{const ok=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(x),sg=D.songs[0],sp=D.songSessions[0],tk=TAKES[0];
+      return {ids:[sg.id,sp.id,D.sessions[0].id,D.sessions[2].id,D.custom[0].id,tk.id,sg.markers[0].id].every(ok),
+        song:sp.songId===sg.id&&tk.songId===sg.id,take:sp.takes[0]===tk.id&&Object.keys(sg.takeNotes)[0]===tk.id,
+        mark:sg.loop&&sg.loop.mk===sg.markers[0].id,ex:Object.keys(D.sessions[1].rot)[0]===D.custom[0].id&&!!D.ex[D.custom[0].id]&&D.sessions[1].rotNames[D.custom[0].id]==='Siren',
+        names:sg.name==='Versace on the Floor · bridge'&&D.custom[0].name==='Siren'}}""")
+    ok(r['ids'], 'every record ID is renamed to a safe one (songs, song practice, sessions, a 65-letter ID, custom exercises, takes, markers)')
+    ok(r['song'] and r['take'] and r['mark'] and r['ex'] and r['names'], f'and everything that points at them follows: {r}')
+    imgs = "document.querySelectorAll('img[src=x],img[onerror]').length"
+    seen = []
+    for js in ("go(()=>{U.tab='history';U.view=null})", "go(()=>{U.tab='songs';U.view=null})", "openSong(D.songs[0].id)",
+               "U.sheet='sgTakes';U.sd={k:D.songs[0].id,all:true};rerender()", "U.sheet=null;rerender();FIND.open()"):
+        pg.evaluate(js); pg.wait_for_timeout(350)
+        if js.startswith('U.sheet=null'): pg.fill('#fq', 'keeper'); pg.wait_for_timeout(200)
+        seen.append(pg.evaluate(imgs))
+    ok(seen == [0] * len(seen) and pg.evaluate("window.__xss") is None, f'nothing extra appears on Progress, Songs, the song, its takes or Search ({seen})')
+    pg.context.close()
+
     # a large backup stays quick: 30 recordings, about 20 MB
     pg = t.page(b, data=None)
     pg.evaluate("""async()=>{for(let i=0;i<30;i++){const a=new Uint8Array(500000);crypto.getRandomValues(a.subarray(0,65536));for(let j=65536;j<a.length;j+=65536)a.set(a.subarray(0,Math.min(65536,a.length-j)),j);

@@ -452,7 +452,7 @@ const PITCH = (() => {
         '<circle class="pmd" cx="' + xx + '" cy="' + (T + 4) + '" r="4"/>';
     }
     return (
-      '<svg class="pchart' + (ln.length ? ' laned' : '') + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' +
+      '<svg class="pitchchart' + (ln.length ? ' laned' : '') + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' +
       esc((o.label || 'Pitch lines') + (ln.length ? ', with scale lanes' : '')) + '">' + g + '</svg>'
     );
   }

@@ -416,7 +416,26 @@ def songs_dock(b, t):
     pg.context.close()
 
 
-PARTS = ['circle', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_dock']
+PARTS = ['circle', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_dock', 'held']
+
+def held(b, t):
+    """Q65 a result clicked with the field still focused, held 150 ms as a real mouse or trackpad click is: the field's
+    blur used to rebuild the results between the button going down and coming up, so any press of 30 ms or more was lost."""
+    ok = t.ok
+    for name, w, h in (('mac', 1280, 800), ('ipad', 1024, 1366), ('iphone', 390, 844)):
+        pg = t.page(b, w=w, h=h, **({} if name == 'iphone' else {'ua': None}), data=data())
+        rid = seed(pg)
+        pg.evaluate(OPEN); pg.wait_for_timeout(250)
+        pg.focus('#fq'); typed(pg, 'river')
+        row = pg.locator('#flist [data-fg=songs] .frow').first
+        r = row.bounding_box()
+        before = pg.evaluate("document.activeElement.id")
+        pg.mouse.move(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2)
+        pg.mouse.down(); pg.wait_for_timeout(150); pg.mouse.up()
+        until(pg, "U.songId===" + repr(rid) + "&&U.tab!=='find'", 3000)
+        ok(before == 'fq' and pg.evaluate("U.songId") == rid and pg.evaluate("U.tab") != 'find',
+           f'{name} {w}×{h}: a result held for 150 ms with the field focused opens it')
+        pg.context.close()
 
 
 def run(b, t):

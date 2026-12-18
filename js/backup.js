@@ -184,7 +184,8 @@ async function inspectBackup(text, name, size) {
   }
   const code = p.checkCode ? await checkCode(p) : null;
   CLEAN_DROPPED = 0;
-  const d = cleanData(p.data);
+  const d = cleanData(p.data, { takes: p.takes, draft: p.draft }); // Q65 record IDs made safe, takes and draft too
+  const ids = CLEAN_IDS;
   r.songsBad = CLEAN_DROPPED; // Q11: songs that couldn't be checked, left out on their own
   if (!d || (p.takes != null && !Array.isArray(p.takes))) {
     r.status = 'broken';
@@ -215,6 +216,7 @@ async function inspectBackup(text, name, size) {
   });
   r.sum = sumOf(d, ok);
   r.mel = await MELODY.inspect(p); // Q42: 'none', 'good' or 'damaged' (the rest restores; its text to Rescued data)
+  r.mel.list.forEach((m) => ids.has(m[0]) && (m[0] = ids.get(m[0]))); // Q65 a score follows its song's new ID
   r.newer = (+d.schema || 0) > SCHEMA;
   r.code = !p.checkCode ? 'none' : code == null ? 'unchecked' : code === p.checkCode ? 'match' : 'mismatch';
   r.status =

@@ -41,6 +41,10 @@ def run(b, t):
     ok = t.ok
     pg = t.page(b, touch=True, data=with_song_practice())
 
+    # Q65 a song's length rounds to whole seconds first: 59.6 is 1:00, not 0:00
+    got = pg.evaluate("[59.6,59.4,0,61,119.5,3599.7].map(fmtLen)")
+    ok(got == ['1:00', '0:59', '0:00', '1:01', '2:00', '60:00'], f'Q65 lengths round to whole seconds first: {got}')
+
     # reading a messy paste
     bl = pg.evaluate("l=>splitBlocks(l).map(x=>({l:x.label,g:!!x.guessed,m:x.match,k:x.linked,d:!!x.doubled,t:x.text}))", LYR)
     labels = [x['l'] for x in bl]

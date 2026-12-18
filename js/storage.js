@@ -45,9 +45,69 @@ function load() {
   if (CLEAN_DROPPED) rescueRaw(raw, 'song');
   return out;
 }
-// keep only well-formed data, so a damaged file or storage can't break the app
-function cleanData(d) {
+/* Q65 record IDs from a backup go into the page as they are (data-k="…"), so one that isn't 1 to 64 letters, digits,
+   _ or - gets a new safe ID on import, and everything that points at it is changed to match: sessions, song practice,
+   songs (with their markers), custom exercises and takes, and the draft. Every ID the app makes already passes, so this
+   only ever changes a backup that was edited or made elsewhere. CLEAN_IDS keeps what changed (old ID to new) */
+const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+let CLEAN_IDS = new Map();
+function safeIds(d, takes, draft) {
+  const map = new Map(),
+    arr = (x) => (Array.isArray(x) ? x.filter((r) => r && typeof r === 'object') : []),
+    isObj = (x) => x && typeof x === 'object' && !Array.isArray(x),
+    seen = new Set();
+  let n = 0;
+  const groups = [
+    [arr(d.sessions), 's'],
+    [arr(d.songSessions), 'sp'],
+    [arr(d.songs), 'g_'],
+    [arr(d.custom), 'c_'],
+    [arr(takes), 't'],
+  ];
+  arr(d.songs).forEach((sg) => groups.push([arr(sg.markers), 'm']));
+  groups.forEach(([list]) => list.forEach((r) => typeof r.id === 'string' && SAFE_ID.test(r.id) && seen.add(r.id)));
+  const fresh = (pre) => {
+    let id;
+    do id = pre + 'x' + Date.now().toString(36) + (n++).toString(36);
+    while (seen.has(id));
+    seen.add(id);
+    return id;
+  };
+  for (const [list, pre] of groups)
+    for (const r of list)
+      if (r.id != null && r.id !== '' && !(typeof r.id === 'string' && SAFE_ID.test(r.id))) {
+        if (!map.has(r.id)) map.set(r.id, fresh(pre));
+        r.id = map.get(r.id);
+      }
+  if (!map.size) return map;
+  const swap = (v) => (map.has(v) ? map.get(v) : v),
+    rekey = (o) => {
+      if (!isObj(o)) return o;
+      const out = {};
+      for (const k in o) out[swap(k)] = o[k];
+      return out;
+    },
+    // a session, a song practice or the draft: its song, its takes and its exercises (by ID)
+    fixRun = (x, songKey) => {
+      if (songKey in x) x[songKey] = swap(x[songKey]);
+      if (Array.isArray(x.takes)) x.takes = x.takes.map(swap);
+      ['f', 'rot', 'xn', 'rate', 'rotNames'].forEach((k) => k in x && (x[k] = rekey(x[k])));
+    };
+  arr(d.sessions).concat(arr(d.songSessions)).forEach((x) => fixRun(x, 'songId'));
+  if (isObj(draft)) fixRun(draft, 'song');
+  arr(takes).forEach((t) => 'songId' in t && (t.songId = swap(t.songId)));
+  arr(d.songs).forEach((sg) => {
+    if ('takeNotes' in sg) sg.takeNotes = rekey(sg.takeNotes);
+    if (isObj(sg.loop) && 'mk' in sg.loop) sg.loop.mk = swap(sg.loop.mk);
+  });
+  if ('ex' in d) d.ex = rekey(d.ex);
+  return map;
+}
+// keep only well-formed data, so a damaged file or storage can't break the app. ext ({takes, draft}): a backup being
+// read, whose record IDs are made safe first (Q65)
+function cleanData(d, ext) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  CLEAN_IDS = ext ? safeIds(d, ext.takes, ext.draft) : new Map();
   const arr = (x) => (Array.isArray(x) ? x : []),
     obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   const okS = (x) =>

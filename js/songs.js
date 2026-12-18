@@ -1632,7 +1632,8 @@ function sgLenRow(d) {
   if (!m) h += '<p class="foot sglenf">Add a track later and its length can link to it.</p>';
   return h;
 }
-const fmtLen = (s) => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+// Q65 whole seconds first, so 59.6 reads 1:00, not 0:00
+const fmtLen = (s) => ((s = Math.round(s)), Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
 // Q41 (D09, D10) New song opens at the 45% stop on Add media, and grows to full once a file is picked, Manually is
 // chosen, or it's the lyrics form (adding lyrics to a song, labelling sections)
 function sgNewFull() {

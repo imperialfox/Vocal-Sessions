@@ -919,6 +919,11 @@ const TAKE = (() => {
     if (e.target.id === 'tkNameIn')
       setTimeout(() => renaming && !document.activeElement.closest('.tkrn') && nameDone(), 0);
   });
+  // Q65 Clear and Done keep the field focused: Safari on a Mac doesn't focus a clicked button, so the blur above saved
+  // and redrew the row between the button going down and coming up, and Clear's click was lost
+  document.addEventListener('mousedown', (e) => {
+    if (e.target.closest && e.target.closest('.tkrn button')) e.preventDefault();
+  });
   function post() {
     if (!draft || draft.id !== openId) return;
     const text = draft.text.trim().slice(0, TK_TEXT),

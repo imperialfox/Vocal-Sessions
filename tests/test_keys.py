@@ -107,6 +107,15 @@ def run(b, t):
        'no shortcuts while a sheet is open')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
     ok(pg.evaluate("U.sheet") is None, 'Escape still closes the sheet')
+    # Q65 one layer at a time: a kit alert over a sheet, then Escape closes only the alert
+    pg.evaluate("U.sheet='calendar';U.sd={};U.calMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);rerender()"); pg.wait_for_timeout(250)
+    pg.evaluate("void Parts.confirm({title:'Over the sheet',message:'A test alert',action:'OK'})"); pg.wait_for_timeout(250)
+    ok(pg.evaluate("Parts.open") == 2, 'Q65 a kit alert over a sheet: two layers open')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("U.sheet") == 'calendar' and pg.evaluate("Parts.open") == 1 and pg.locator('#layer .pk-alert:not(.pk-leaving)').count() == 0,
+       'Escape closes only the alert; the sheet stays open')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("U.sheet") is None and pg.evaluate("Parts.open") == 0, 'Escape again closes the sheet')
 
     # ----- 1. a key another control already handled is left alone -----
     pg.evaluate("""()=>{const d=document.createElement('div');d.id='kxh';d.tabIndex=0;document.body.appendChild(d);
