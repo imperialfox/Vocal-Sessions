@@ -191,12 +191,14 @@ def player(b, t):
     # at 1× and at 0.75× (pitch kept)
     for sp in (1, 0.75):
         pg.evaluate("v=>{COACH.el().playbackRate=v}", sp)
-        n0 = len(pg.evaluate("COACH.wraps()"))
+        n0 = len(pg.evaluate("COACH.wraps()")); a0 = pg.evaluate("COACH.wrapArms()")
         pg.evaluate(f"COACH.el().currentTime={CH[4][2] - 0.8}")
         pg.wait_for_function("COACH.el().currentTime<" + str(CH[4][2] - 0.5), timeout=3000)
         pg.evaluate("window.__mx=0;(function f(){const v=COACH.el();if(v&&!v.paused){if(v.currentTime<" + str(CH[4][2] + 1) + ")window.__mx=Math.max(window.__mx,v.currentTime);requestAnimationFrame(f)}})()")
         pg.wait_for_function("n=>COACH.wraps().length>n", arg=n0, timeout=int(6000 / sp))
         W = pg.evaluate("COACH.wraps()")[n0:]
+        arms = pg.evaluate("COACH.wrapArms()") - a0
+        ok(arms <= 3, f'Q66 {sp}×: Loop’s timer isn’t set again every frame ({arms} timers for one jump back)')
         w = W[0]
         over = round(w['t'] - w['end'], 3)
         ok(abs(w['start'] - CH[4][1]) < 1e-6 and abs(w['end'] - CH[4][2]) < 1e-6 and -0.03 <= over <= 0.03,

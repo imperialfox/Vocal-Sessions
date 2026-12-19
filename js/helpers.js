@@ -19,6 +19,24 @@ const hm = (m) => {
   m = Math.round(m);
   return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm';
 };
+// Q66: let go of a media element's recording safely. Its handlers come off first (so nothing it does now redraws
+// anything), then it's paused, its address taken away and the element told to forget it (load()), and only a moment
+// later is the blob URL revoked. Revoking while the element could still be reading it gave Chromium's
+// "Failed to load resource: net::ERR_FILE_NOT_FOUND" (test_ladder's old failure). el or url may be missing
+const MEDIA_ONS = ['onplay', 'onpause', 'onended', 'onerror', 'onloadedmetadata', 'ondurationchange', 'ontimeupdate'];
+function letGoMedia(el, url) {
+  if (el) {
+    MEDIA_ONS.forEach((k) => (el[k] = null));
+    try {
+      el.pause();
+    } catch (e) {}
+    el.removeAttribute('src');
+    try {
+      el.load();
+    } catch (e) {}
+  }
+  if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 const monthKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 const monthMins = () => D.months[monthKey()] || 0;
 // Q49 one formatter per date format, made once and kept: toLocaleDateString built a new one on every call (up to a

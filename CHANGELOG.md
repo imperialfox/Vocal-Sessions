@@ -9,6 +9,28 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.79 · 19 Dec 2026
+*Recording and playback let go of what they hold, save even when the recorder fails, and rest when paused (Q66)*
+<!-- area: recordings -->
+
+**Recording**
+- A take is saved even if the recorder fails, or the microphone goes mid-take (unplugged, or taken by a call). Recording stops and keeps what it heard.
+- Stopping a take closes the microphone only after the recorder has handed over its last audio. If stopping goes wrong, the take is still saved and the microphone is still let go of. Before, the microphone could stay open.
+
+**Playback**
+- A take paused from the floating window no longer redraws 60 times a second, so a paused take doesn't warm the phone.
+- The pattern player's sound rests about 1.5 seconds after its last note fades, and wakes on the next Play.
+- A loop's jump back (the track and the coach video) sets its timer once each time round instead of every frame.
+- Takes and the coach video let go of their audio cleanly when they stop or change.
+
+**Floating window**
+- Song Clock or the sheet music guide paused from the floating window stays the current sound until something else plays. A take started after it now closes its window for good. Before, the clock's window could come back.
+
+**Checks**
+- New checks: five ways a take can end (normally, a stop that throws, no stop event, a failing recorder, the microphone going) each save the take and close the microphone; no frame drawing a second after pausing a take from the window; the clock's window gone after a take starts over it; the pattern player resting after Stop and waking on Play; the loop timers set only a few times a time round. The ladder checks ran 10 times in a row without their old file error.
+
+Screens: VS-009, VS-010, VS-014, VS-054
+
 ## 3.78 · 18 Dec 2026
 *Small bug fixes: clicks that were lost, Escape one layer at a time, and safer backups (Q65)*
 <!-- area: fixes -->

@@ -607,17 +607,26 @@ const TRACK = (() => {
   const r3 = (x) => Math.round(x * 1000) / 1000;
   const WRAP_SOON = 0.3; // seconds of real time before the end that the timer is set
   const WRAP_NEAR = 0.012; // seconds of real time: close enough to the end to jump now
+  // Q66: called every frame and on timeupdate, but the timer is set again only when there's none or the moment it's
+  // for has moved by more than WRAP_KEEP (a seek, a new speed or a moved loop end does that; seek() and setSpeed() also
+  // clear it). Setting it again every frame cost a timer each frame and could push the jump late under load
+  const WRAP_KEEP = 8; // ms
+  let wrapAt = 0, // performance.now() when the timer is due
+    wrapArms = 0; // timers set, for the tests
   function armWrap() {
+    let due = 0;
+    const L = loopNow();
+    if (cur && el && !el.paused && !along && !(drag && drag.kind !== 'handle') && el.readyState >= 1 && pend == null && L && L.on) {
+      const t = el.currentTime,
+        left = (L.end - t) / (el.playbackRate || 1);
+      if (t >= L.start - 0.05 && left > 0 && left <= WRAP_SOON) due = performance.now() + Math.max(0, left * 1000 - 4);
+    }
+    if (wrapT && due && Math.abs(due - wrapAt) <= WRAP_KEEP) return; // the same moment: keep the timer
     clearTimeout(wrapT);
     wrapT = 0;
-    if (!cur || !el || el.paused || along || (drag && drag.kind !== 'handle') || el.readyState < 1 || pend != null)
-      return;
-    const L = loopNow();
-    if (!L || !L.on) return;
-    const t = el.currentTime,
-      rate = el.playbackRate || 1,
-      left = (L.end - t) / rate;
-    if (t < L.start - 0.05 || left <= 0 || left > WRAP_SOON) return;
+    if (!due) return;
+    wrapAt = due;
+    wrapArms++;
     wrapT = setTimeout(
       () => {
         wrapT = 0;
@@ -628,7 +637,7 @@ const TRACK = (() => {
         if ((L2.end - t2) / (el.playbackRate || 1) > WRAP_NEAR) return armWrap(); // the timer came early: once more
         wrapTo(L2, t2, 'timer');
       },
-      Math.max(0, left * 1000 - 4)
+      Math.max(0, due - performance.now())
     );
   }
   document.addEventListener('visibilitychange', () => {
@@ -776,6 +785,9 @@ const TRACK = (() => {
       saveSGP();
     }
     rate();
+    clearTimeout(wrapT); // Q66: a new speed moves the loop's end in real time: its timer is set again now
+    wrapT = 0;
+    armWrap();
     paintSpd();
     if (typeof MELPLAY !== 'undefined') MELPLAY.speedChanged();
     if (!quiet && wave() && locked() && playing()) lockToast();
@@ -3851,6 +3863,7 @@ const TRACK = (() => {
     setBacking,
     mdLoop,
     wraps: () => wraps.map((w) => Object.assign({}, w)),
+    wrapArms: () => wrapArms, // Q66
     jogPos,
     ctx: () => ctxLines(),
     // Q05 the line lane

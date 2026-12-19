@@ -215,7 +215,8 @@ const MELPLAY = (() => {
     P.done = false;
     PAT.guide.fade(P.bus, 0.06);
     P.bus = null;
-    if (!byNow) NOW.ended('melody', P.id);
+    // Q66: paused from the window (fwHeld), it keeps its place in one sound at a time, so a new sound closes its window
+    if (!byNow && !fwHeld) NOW.ended('melody', P.id);
     if (!quiet) {
       paintDock();
       paintHead();

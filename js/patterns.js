@@ -475,8 +475,50 @@ const PAT = (() => {
       try {
         Promise.resolve(AC.resume()).catch(() => {});
       } catch (e) {}
+    restSoon(REST_AFTER);
     return AC;
   }
+  /* Resting (Q66): the sound engine suspends REST_AFTER after its last note has faded, once nothing is playing (no
+     exercise, preview, note, guide or home ending) and nothing listens (Find your bridge, Listen while I sing), and the
+     silent loop pauses with it, so a stopped player costs no battery. The next sound wakes both (audio(), in its tap).
+     ringTo: the context time the last note scheduled has faded by (its length, plus RING for the release and the room) */
+  const REST_AFTER = 1500, // ms of quiet before resting
+    RING = 1.2; // s after a note's length that its release and echo can still be heard
+  let restT = 0,
+    quietAt = 0,
+    ringTo = 0;
+  const soundBusy = () =>
+    S.playing ||
+    S.preview != null ||
+    !!toneNow ||
+    Date.now() < S.homeUntil ||
+    FB.phase === 'listening' ||
+    !!LS ||
+    (typeof MELPLAY !== 'undefined' && MELPLAY.state().on);
+  function restSoon(ms) {
+    clearTimeout(restT);
+    quietAt = 0;
+    restT = setTimeout(restCheck, ms);
+  }
+  function restCheck() {
+    restT = 0;
+    if (!AC || AC.state !== 'running') return;
+    const ring = Math.max(0, ringTo - AC.currentTime) * 1000;
+    if (soundBusy() || ring > 0) return restSoon(Math.max(500, ring));
+    const now = Date.now();
+    if (!quietAt) quietAt = now;
+    if (now - quietAt < REST_AFTER - 20) {
+      restT = setTimeout(restCheck, REST_AFTER - (now - quietAt));
+      return;
+    }
+    quietAt = 0;
+    try {
+      Promise.resolve(AC.suspend()).catch(() => {});
+    } catch (e) {}
+    if (keep) keep.pause();
+    rests++;
+  }
+  let rests = 0; // how many times it has rested, for the tests
   /* The output (Q43): everything goes in at 0.55, through a fast limiter, then a gentle tanh ceiling, so a rolled chord
      can't clip or distort. The room echo (Small) is made from noise at start-up, no file, and goes back into the input.
      made for C, the player's context (or the tests' OfflineAudioContext) */
@@ -705,6 +747,7 @@ const PAT = (() => {
     if (s.id === 'piano' && PIANO.state !== 'ready') s = SOUNDS[0];
     const g = AC.createGain();
     g.connect(out);
+    ringTo = Math.max(ringTo, t + d + RING); // Q66: rests only once this has faded
     const e = snd || (bus && bus.send);
     if (s.echo && e) g.connect(e);
     s.play(hz(m), t, d, g, v || 1, m);
@@ -2890,6 +2933,8 @@ const PAT = (() => {
       favs: favs(),
       opts: Object.keys(DEF).reduce((o, k) => ((o[k] = opt(k)), o), {}),
       ctx: AC ? AC.state : null,
+      rests, // Q66: times the sound engine has rested
+      keepOn: !!(keep && !keep.paused), // Q66: the silent loop is playing
       hud: hudOn,
       runs: runs.slice(),
       key: cfg ? cfg.key : null,

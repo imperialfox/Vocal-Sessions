@@ -7,7 +7,7 @@ page (the card zoom from the pattern pill and back, swipe back, Reduce Motion, g
 hold for what a pattern trains, Back to default), the speed slider, Settings › Your voice and Pattern player, saved
 choices surviving a reload and a backup round trip (and malformed ones dropped, unknown ones kept), the vowel cue, and
 every exercise page at 375 px in light and dark, plus iPad.
-VS_PAT=library,routes,range,drawing,playing,page,zoom,speed,settings,data,sizes runs only those parts."""
+VS_PAT=library,routes,range,drawing,playing,page,zoom,speed,settings,data,sizes,rest runs only those parts."""
 import json, os
 from harness import sample, until, OUT
 from test_window import drag
@@ -472,8 +472,38 @@ def sizes(b, t):
     pg.context.close()
 
 
+def rest(b, t):
+    """Q66: the sound engine rests (its context suspended, the silent loop paused) about 1.5 s after its last note has
+    faded, never while anything plays, and wakes on the next play."""
+    ok = t.ok
+    pg = t.page(b)
+    pg.evaluate("D.prefs.pat={ex:{humming:{p:16}},spd:{16:11},cue:false,ending:'off'}"); pg.evaluate(LV, ['humming', 1])
+    pg.click('#pPlay')
+    ok(until(pg, "PAT.state().runs.length>=2&&PAT.state().ctx==='running'", 12000), 'Q66: the player plays')
+    keep0 = pg.evaluate(ST)['keepOn']
+    pg.wait_for_timeout(2500)
+    ok(pg.evaluate(ST)['ctx'] == 'running' and pg.evaluate(ST)['rests'] == 0, 'Q66: it never rests while it plays')
+    pg.click('#pPlay')
+    pg.wait_for_timeout(600)
+    ok(pg.evaluate(ST)['ctx'] == 'running', 'Q66: just after Stop, the last notes still ring (not resting yet)')
+    ok(until(pg, "PAT.state().ctx==='suspended'", 6000), 'Q66: a few seconds after Stop, the sound engine rests')
+    s = pg.evaluate(ST)
+    ok(s['rests'] == 1 and not s['keepOn'], f'Q66: once, with the silent loop paused (rests {s["rests"]}, loop {s["keepOn"]})')
+    n0 = len(s['runs'])
+    pg.click('#pPlay')
+    ok(until(pg, f"PAT.state().ctx==='running'&&PAT.state().runs.length>{n0}", 3000), 'Q66: the next Play wakes it and the rounds start')
+    if keep0: ok(pg.evaluate(ST)['keepOn'], 'Q66: and the silent loop plays again')
+    # a note button (the ladder's one note, repeating) keeps it awake too
+    pg.click('#pPlay'); pg.wait_for_timeout(100)
+    pg.evaluate("PAT.tone(60,{repeat:true})"); pg.wait_for_timeout(3500)
+    ok(pg.evaluate(ST)['ctx'] == 'running', 'Q66: a repeating note keeps it awake')
+    pg.evaluate("PAT.toneStop()")
+    ok(until(pg, "PAT.state().ctx==='suspended'", 6000), 'Q66: and it rests after the note stops')
+    pg.context.close()
+
+
 PARTS = {'library': library, 'routes': routes, 'range': range_, 'drawing': drawing, 'playing': playing, 'page': page_, 'zoom': zoom,
-         'speed': speed, 'settings': settings, 'data': data, 'sizes': sizes}
+         'speed': speed, 'settings': settings, 'data': data, 'sizes': sizes, 'rest': rest}
 
 
 def run(b, t):

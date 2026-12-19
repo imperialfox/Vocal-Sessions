@@ -377,10 +377,18 @@ async function startRec(target, over) {
     saveDraft();
     SCLOCK.started(true); // Q22: the screen stays on (no chip over the take that's starting)
   }
+  // Q66: everything below holds this recording (r), never the shared rec, which is cleared once the take is saved
+  const r = rec;
   mr.ondataavailable = (e) => {
-    if (e.data && e.data.size) rec && rec.chunks.push(e.data);
+    if (e.data && e.data.size) r.chunks.push(e.data);
   };
-  mr.onstop = saveRec;
+  // the last data has arrived: let go of the microphone, then save. A recorder that stopped by itself (its microphone
+  // gone) goes through stopRec() first, so the timer, meter and NOW are tidied too
+  mr.onstop = () => (r.stopping ? recDone(r) : stopRec());
+  // Q66: a recorder that fails, or a microphone that goes (unplugged, or taken by a call), stops the take and saves
+  // what was recorded. Going to the background mid-take stays as it was (decision A): iOS pauses the page anyway
+  mr.onerror = () => rec === r && stopRec();
+  stream.getAudioTracks().forEach((tr) => tr.addEventListener('ended', () => rec === r && stopRec()));
   mr.start(1000);
   rec.timer = setInterval(() => {
     if (!rec) return;
@@ -499,22 +507,40 @@ function scrollToSec(o) {
     top = bar ? bar.getBoundingClientRect().bottom : 70;
   window.scrollTo({ top: Math.max(0, s.getBoundingClientRect().top + window.scrollY - top - 12), behavior: 'smooth' });
 }
+// Q66, in order: the recorder is asked to stop, and the microphone and mixers are let go of only once it has handed
+// over the last of the audio (onstop → recDone). If it never says so, REC_LETGO later the take is saved from what
+// arrived; if stop() throws, at once. Only the local r is read here: saveRec() clears rec
+const REC_LETGO = 1500;
 function stopRec() {
-  if (!rec || rec.stopping) return;
-  rec.stopping = true;
+  const r = rec;
+  if (!r || r.stopping) return;
+  r.stopping = true;
   NOW.ended('rec');
-  if (rec.app && rec.over) APPL.quietPause(); // Q20: the track was for this take; it stops with it
-  clearInterval(rec.timer);
-  if (rec.meterOff) rec.meterOff();
-  if (rec.lineOff) rec.lineOff();
+  if (r.app && r.over) APPL.quietPause(); // Q20: the track was for this take; it stops with it
+  clearInterval(r.timer);
+  if (r.meterOff) r.meterOff();
+  if (r.lineOff) r.lineOff();
+  r.letGoT = setTimeout(() => recDone(r), REC_LETGO);
   try {
-    rec.mr.stop();
+    if (r.mr.state === 'inactive') throw new Error('stopped already'); // a failed recorder sends no stop
+    r.mr.stop();
   } catch (e) {
-    saveRec();
+    recDone(r);
   }
-  rec.stream.getTracks().forEach((t) => t.stop());
-  if (rec.mono && rec.mono.close) rec.mono.close();
-  if (rec.mic) rec.mic.close(); // Q16: lets go of the shared context, which rests once nothing listens
+}
+// the recording is over: the microphone and mixers let go of (once), then the take saved (once)
+function recDone(r) {
+  if (r.done) return;
+  r.done = true;
+  clearTimeout(r.letGoT);
+  try {
+    r.stream.getTracks().forEach((t) => t.stop());
+  } catch (e) {}
+  try {
+    if (r.mono && r.mono.close) r.mono.close();
+  } catch (e) {}
+  if (r.mic) r.mic.close(); // Q16: lets go of the shared context, which rests once nothing listens
+  saveRec(r);
 }
 // 3.20: the microphone mixed down to one channel before it's encoded (a headset can give the voice on one side only).
 // Anything that doesn't work falls back to the microphone as it is, so a take is never lost to this. Q16: through the
@@ -539,10 +565,11 @@ async function monoStream(stream, mic) {
     return plain;
   }
 }
-async function saveRec() {
-  const r = rec;
-  rec = null;
-  if (!r) return;
+async function saveRec(r) {
+  r = r || rec;
+  if (!r || r.saved) return;
+  r.saved = true;
+  if (rec === r) rec = null;
   const type = (r.mr && r.mr.mimeType) || (r.chunks[0] && r.chunks[0].type) || 'audio/mp4';
   const blob = new Blob(r.chunks, { type });
   const len = Math.max(1, Math.round((Date.now() - r.started) / 1000));
@@ -660,8 +687,7 @@ function stopPlayback() {
   if (player) {
     const p = player;
     player = null; // first, so its pause doesn't redraw the window
-    p.pause();
-    URL.revokeObjectURL(p.src);
+    letGoMedia(p, p.src); // Q66: handlers off, paused, its address let go of, the blob URL revoked a moment later
   }
   if (playingId) NOW.ended('take', playingId);
   playingId = null;
@@ -722,8 +748,11 @@ function playTake(id, at) {
   if (typeof TAKE !== 'undefined' && TAKE.inPlace()) TAKE.paint();
   else if (APPL.inPlace()) APPL.paint();
   else rerender();
-  const tick = () => {
-    if (player !== p) return;
+  // Q66: the frame loop runs only while the take plays. Paused (from the window, or anywhere), it stops, so a paused
+  // take costs nothing; playing again starts it, and a seek while paused draws once
+  let ticking = false;
+  const draw1 = () => {
+    if (player !== p) return false;
     const el = $('pg-' + id),
       d = isFinite(p.duration) && p.duration > 0 ? p.duration : t.len || 1;
     if (el) el.style.width = Math.min(100, (p.currentTime / d) * 100) + '%';
@@ -731,13 +760,27 @@ function playTake(id, at) {
     if (!p.paused && !isFinite(p.duration) && t.len && p.currentTime > t.len + 0.5) {
       stopPlayback();
       rerender();
-      return;
+      return false;
     }
     if (typeof TAKE !== 'undefined') TAKE.frame(p);
     if (FW.shown === 'take') fwTick();
+    return true;
+  };
+  const tick = () => {
+    if (!draw1() || p.paused) {
+      ticking = false;
+      return;
+    }
     requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  const run = () => {
+    if (ticking || player !== p) return;
+    ticking = true;
+    requestAnimationFrame(tick);
+  };
+  p.addEventListener('play', run);
+  p.addEventListener('seeked', () => p.paused && draw1());
+  run();
 }
 function downloadFile(file) {
   const a = document.createElement('a');

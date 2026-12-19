@@ -916,7 +916,9 @@ function ckPause() {
   ckHalt(CK.pc);
   TRACK.alongPause();
   ckWake();
-  NOW.ended('clock');
+  // Q66: paused from the window (or the lock screen), it keeps its place in one sound at a time, so a new sound stops
+  // it properly and its window goes (Q63's redraw) instead of coming back
+  if (!fwFromWin()) NOW.ended('clock');
   fwPaused('clock'); // 3.20: paused anywhere but the window (or lock screen): no window follows
   if (!ckHere()) return fwUpdate();
   rerender();

@@ -191,10 +191,11 @@ const COACH = (() => {
     el.mozPreservesPitch = true;
   }
   function setSrc(blob) {
-    const v = video();
-    if (url) URL.revokeObjectURL(url);
+    const v = video(),
+      old = url;
     url = URL.createObjectURL(blob);
     v.src = url;
+    if (old) letGoMedia(null, old); // Q66: the old address revoked a moment after the new one is in, never before
     v.playbackRate = prefs.speed;
   }
   // remember where you got to (every few seconds while playing, and on pause)
@@ -335,14 +336,24 @@ const COACH = (() => {
     prevT = t;
     return false;
   }
+  // Q66: as the track's (track.js armWrap): set again only when there's no timer or its moment moved by more than
+  // WRAP_KEEP; a seek, a new speed or another level moves it
+  const WRAP_KEEP = 8; // ms
+  let wrapAt = 0, // performance.now() when the timer is due
+    wrapArms = 0; // timers set, for the tests
   function armWrap() {
+    let due = 0;
+    if (looping() && !el.paused && el.readyState >= 1) {
+      const t = el.currentTime,
+        left = (cur.e - t) / (el.playbackRate || 1);
+      if (t >= cur.s - 0.3 && left > 0 && left <= WRAP_SOON) due = performance.now() + Math.max(0, left * 1000 - 4);
+    }
+    if (wrapT && due && Math.abs(due - wrapAt) <= WRAP_KEEP) return; // the same moment: keep the timer
     clearTimeout(wrapT);
     wrapT = 0;
-    if (!looping() || el.paused || el.readyState < 1) return;
-    const t = el.currentTime,
-      rate = el.playbackRate || 1,
-      left = (cur.e - t) / rate;
-    if (t < cur.s - 0.3 || left <= 0 || left > WRAP_SOON) return;
+    if (!due) return;
+    wrapAt = due;
+    wrapArms++;
     wrapT = setTimeout(
       () => {
         wrapT = 0;
@@ -352,7 +363,7 @@ const COACH = (() => {
         if ((cur.e - t2) / (el.playbackRate || 1) > WRAP_NEAR) return armWrap(); // the timer came early: once more
         wrapTo(t2, 'timer');
       },
-      Math.max(0, left * 1000 - 4)
+      Math.max(0, due - performance.now())
     );
   }
   function tick(by) {
@@ -726,15 +737,13 @@ const COACH = (() => {
     return new Promise((res) => {
       const v = document.createElement('video'),
         u = URL.createObjectURL(blob);
-      let done = false;
+      let done = false,
+        late = 0;
       const fin = (d) => {
         if (done) return;
         done = true;
-        URL.revokeObjectURL(u);
-        v.removeAttribute('src');
-        try {
-          v.load();
-        } catch (e) {}
+        clearTimeout(late); // Q66: the 15 s fallback goes once it's answered
+        letGoMedia(v, u); // Q66: handlers off, address let go of, then the URL revoked a moment later
         res(d);
       };
       v.preload = 'metadata';
@@ -748,7 +757,7 @@ const COACH = (() => {
         }
       };
       v.onerror = () => fin(0);
-      setTimeout(() => fin(isFinite(v.duration) ? v.duration : 0), 15000);
+      late = setTimeout(() => fin(isFinite(v.duration) ? v.duration : 0), 15000);
       v.src = u;
     });
   }
@@ -804,7 +813,7 @@ const COACH = (() => {
         el.load();
       } catch (e) {}
     }
-    if (url) URL.revokeObjectURL(url);
+    if (url) letGoMedia(null, url); // Q66: revoked a moment after the video has let go of it
     url = null;
     prefs.t = 0;
     savePrefs();
@@ -1173,5 +1182,6 @@ const COACH = (() => {
     where: () => (where ? Object.assign({}, where) : null),
     here,
     wraps: () => wraps.map((w) => Object.assign({}, w)), // Q16 tests
+    wrapArms: () => wrapArms, // Q66
   };
 })();

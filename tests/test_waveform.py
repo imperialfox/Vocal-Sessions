@@ -691,18 +691,21 @@ def q09_loop(b, t):
     pg.evaluate("id=>{songById(id).loop={start:4,end:5,on:true};save()}", sid)
     for sp in (1, 0.8, 0.5):  # Q64: the hub's speed stops (0.75 became 0.8)
         pg.evaluate("v=>TRACK.setSpeed(v,true)", sp)
-        pg.evaluate("TRACK.seek(4)"); n0 = len(pg.evaluate("TRACK.wraps()"))
+        pg.evaluate("TRACK.seek(4)"); n0 = len(pg.evaluate("TRACK.wraps()")); a0 = pg.evaluate("TRACK.wrapArms()")
         pg.evaluate("TRACK.play()"); pg.wait_for_function("TRACK.state().playing", timeout=5000)
         # watch the playhead every frame: it never runs past the end
         pg.evaluate("window.__mx=0;(function f(){const v=TRACK.el();if(v&&!v.paused){window.__mx=Math.max(window.__mx,v.currentTime);requestAnimationFrame(f)}})()")
         pg.wait_for_function("n=>TRACK.wraps().length>=n", arg=n0 + 3, timeout=int(9000 / sp))
         W = pg.evaluate("TRACK.wraps()")[n0:]
+        arms = pg.evaluate("TRACK.wrapArms()") - a0
         st = pg.evaluate("[TRACK.el().playbackRate,TRACK.el().preservesPitch!==false,window.__mx]")
         pg.evaluate("TRACK.pause()"); pg.wait_for_timeout(100)
         over = [round(w['t'] - w['end'], 3) for w in W]
         ok(len(W) >= 3 and all(w['start'] == 4 for w in W), f'{sp}×: it wrapped every time round ({len(W)} wraps)')
         ok(all(-0.03 <= o <= 0.03 * max(1, sp) for o in over), f'{sp}×: each jump back was within a few ms of the end ({over}, {[w["by"] for w in W]})')
         ok(st[0] == sp and st[1] and st[2] < 5.06, f'{sp}×: pitch kept at this speed, and the playhead never ran past the end ({st})')
+        # Q66: the timer is set once or twice a time round, not again every frame (about 18 frames a time round at 1×)
+        ok(arms <= 3 * len(W) + 2, f'Q66 {sp}×: the loop’s timer isn’t set again every frame ({arms} timers for {len(W)} wraps)')
     pg.context.close()
 
 

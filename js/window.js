@@ -249,8 +249,10 @@ function fwPick() {
 // 3.20: the window shows a sound while it plays, and when it was paused from the window itself (or the lock screen).
 // Paused anywhere else (its own screen, a song row, the takes sheet), you've seen it stop, so no window follows
 function fwPaused(id) {
-  if (Date.now() - (FW.winAt || 0) > 800) FW.dis[id] = true;
+  if (!fwFromWin()) FW.dis[id] = true;
 }
+// a pause or play that came from the window (or the lock screen) just now
+const fwFromWin = () => Date.now() - (FW.winAt || 0) <= 800;
 // 3.20: ✕ on the window, for every kind of sound: stops it, and nothing brings the window back but an explicit play
 function fwClose() {
   const k = fwKindNow();

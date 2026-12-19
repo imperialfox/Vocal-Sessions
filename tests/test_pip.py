@@ -8,6 +8,8 @@ Stage 3, behaviour: room at the end of every page for the window in a bottom cor
 cross-fade between kinds, the press, the lift while dragging, and a steady VoiceOver label.
 Stage 4: the coach video as picture in picture (a clean picture, controls on a tap that fade after 3 s, L1 L2 L3, three
 sizes by pinch and double-tap, remembered), and tucking every kind of window at either edge.
+Q66 (held): a take paused from the window stops drawing, and a clock paused from the window keeps its place in one sound
+at a time, so a new sound closes its window for good.
 Every fixture is synthetic (tones and a made-up video). No real music, recordings or course media are used."""
 import time
 from harness import until
@@ -560,7 +562,47 @@ def along(b, t):
        'Q61: a track you pause yourself on its own screen still leaves no window (3.20)')
 
 
-PARTS = ['clean', 'look', 'room', 'reduced', 'swap', 'touch', 'voiceover', 'pip', 'tucking', 'along']
+# counts requestAnimationFrame callbacks that run, from now on
+RAF_COUNT = """(()=>{if(!window.__rafN){const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>r(t=>{window.__rafN.n++;f(t)});window.__rafN={n:0}}window.__rafN.n=0;return 0})()"""
+
+
+def held(b, t):
+    """Q66: a take paused from the window stops drawing (its frame loop runs only while it plays), and a clock paused
+    from the window keeps its place in one sound at a time, so a new sound closes its window for good."""
+    ok = t.ok
+    pg, sid = setup_sounds(b, t)
+    S = sounds(pg)
+    ok(show(pg, 'take', S['take']), 'Q66: the take’s window shows')
+    pg.click('#fw [data-a=fwToggle]')
+    ok(until(pg, "!!player&&player.paused&&FW.shown==='take'", 3000), 'Q66: the take pauses from its window, which stays')
+    pg.wait_for_timeout(300)
+    pg.evaluate(RAF_COUNT); pg.wait_for_timeout(1000)
+    n = pg.evaluate("window.__rafN.n")
+    ok(n == 0, f'Q66: a take paused from the window draws nothing: no frame callbacks a second later (got {n})')
+    pg.click('#fw [data-a=fwToggle]')
+    ok(until(pg, PLAYING['take'], 3000), 'Q66: playing it again from the window carries on')
+    pg.evaluate("window.__rafN.n=0"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("window.__rafN.n") > 5, 'Q66: and its frame loop runs again')
+    p0 = pg.evaluate("player.currentTime"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("player.currentTime") > p0, 'Q66: the take’s time moves on after playing again')
+    pg.evaluate("NOW.stop()"); pg.wait_for_timeout(300)
+    # the clock paused from its window, then a take: the clock's window goes and doesn't come back
+    ok(show(pg, 'clock', S['clock']), 'Q66: the clock’s window shows')
+    pg.click('#fw [data-a=fwToggle]')
+    ok(until(pg, "!CLOCK.state().run&&FW.shown==='clock'", 3000), 'Q66: the clock pauses from its window, which stays')
+    ok(pg.evaluate("NOW.kind()") == 'clock', f'Q66: paused from the window, the clock keeps its place in one sound at a time (NOW: {pg.evaluate("NOW.kind()")})')
+    pg.evaluate(S['take'])
+    ok(until(pg, PLAYING['take'], 4000), 'Q66: a take starts')
+    ok(until(pg, "FW.shown!=='clock'", 3000), 'Q66: the clock’s window goes')
+    pg.wait_for_timeout(1200)
+    seen = pg.evaluate("FW.shown")
+    ok(seen != 'clock' and pg.evaluate("!!FW.dis.clock"), f'Q66: and doesn’t come back (shown: {seen})')
+    pg.evaluate("playTake('w1')"); pg.wait_for_timeout(300)  # the take stops (its own button again)
+    pg.evaluate(AWAY); pg.wait_for_timeout(800)
+    ok(pg.evaluate("FW.shown") != 'clock', 'Q66: with the take stopped too, the clock’s window still stays away')
+
+
+PARTS = ['clean', 'look', 'room', 'reduced', 'swap', 'touch', 'voiceover', 'pip', 'tucking', 'along', 'held']
 
 
 def run(b, t):
