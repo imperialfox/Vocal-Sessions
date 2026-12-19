@@ -301,7 +301,8 @@ def controls(b, t):
 INSTR = """(()=>{window.__td=[];window.__fr=[];let t0=0;
 addEventListener('pointerdown',()=>{t0=performance.now()},true);
 addEventListener('pointerdown',()=>{__td.push(performance.now()-t0)},false);
-let last=0;(function f(n){if(last)__fr.push(n-last);last=n;requestAnimationFrame(f)})(0);})();0"""
+let last=0;(function f(n){if(last)__fr.push(n-last);last=n;requestAnimationFrame(f)})(0);
+window.__lt=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push(Math.round(e.duration)))).observe({type:'longtask'})}catch(e){}})();0"""
 
 
 def tabtap(b, t):
@@ -317,6 +318,7 @@ def tabtap(b, t):
 
     def taps(pg):
         drops, tds = [], []
+        pg.evaluate("__lt.length=0;0")
         for v in TABS:
             r = pg.locator(f'#dock .pk-tab[data-v={v}]').bounding_box()
             pg.evaluate("__fr.length=0;0")
@@ -347,12 +349,17 @@ def tabtap(b, t):
     pg = t.page(b, 390, 844, 'light', touch=True, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
     pg.evaluate("document.getElementById('dock').classList.add('glass-solid');0")
     pg.evaluate(INSTR)
+    # GitHub's machines (no graphics chip, shared) now and then hold a frame for reasons outside the page, so a round
+    # passes when no long task of the page's own (over 50 ms) ran and at most one tap of eight lost frames
+    good = lambda drops, lt: not lt and sum(1 for d in drops if d) <= 1
     drops, tds = taps(pg)
-    print(f'  tab taps (the same motion, CSS bubble): touch-down {tds} ms, dropped {drops}')
-    if sum(drops) > 1:  # (as above: one more round on a busy machine)
+    lt = pg.evaluate("__lt.slice()")
+    print(f'  tab taps (the same motion, CSS bubble): touch-down {tds} ms, dropped {drops}, long tasks {lt}')
+    if not good(drops, lt):  # (as above: one more round on a busy machine)
         drops, tds = taps(pg)
-        print(f'  again: touch-down {tds} ms, dropped {drops}')
-    ok(sum(drops) <= 1, f'Q69: tab taps drop no frames of the page\'s own work ({drops})')
+        lt = pg.evaluate("__lt.slice()")
+        print(f'  again: touch-down {tds} ms, dropped {drops}, long tasks {lt}')
+    ok(good(drops, lt), f'Q69: tab taps drop no frames of the page\'s own work (dropped {drops}, long tasks {lt})')
     pg.context.close()
 
     # a page opened from Search: a tab keeps the bar, so the bubble carries on
