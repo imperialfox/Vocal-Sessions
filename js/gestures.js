@@ -253,6 +253,47 @@ window.addEventListener(
   { passive: true }
 );
 window.addEventListener('scrollend', scrolled, { passive: true });
+/* Q69 (decision B) Today's shapes settle: they drift for TG_SETTLE ms after Today appears, then hold still where they
+   are (body.tg-settled; app.css pauses them), so the glass over them isn't blurred again every frame at rest. A redraw
+   of Today carries their drift on from where it was (a negative animation-delay from the old shapes' time) instead
+   of starting again, and keeps them still once settled. Leaving Today and coming back drifts again. Time paused under
+   a sheet or while scrolling (Q44) doesn't count. */
+const TG_SETTLE = 20000;
+const TGR = (() => {
+  let at = null,
+    timer = 0;
+  const shapes = () => [...document.querySelectorAll('#app .tgrad i')];
+  const time = () => {
+    const a = shapes().flatMap((i) => i.getAnimations())[0];
+    // the drift's own time: the animation's clock less its delay (a carried-on drift starts with a negative one)
+    return a && a.currentTime != null ? a.currentTime - (a.effect.getTiming().delay || 0) : null;
+  };
+  const settle = (on) => document.body.classList.toggle('tg-settled', on);
+  function check() {
+    clearTimeout(timer);
+    const t = time();
+    if (t == null) return;
+    if (t >= TG_SETTLE) return settle(true);
+    timer = setTimeout(check, TG_SETTLE - t + 50);
+  }
+  return {
+    // before #app is drawn again: how long the shapes on screen have drifted (null when Today isn't there)
+    before() {
+      at = shapes().length ? (time() ?? 0) : null;
+    },
+    after() {
+      const s = shapes();
+      if (!s.length) {
+        clearTimeout(timer);
+        return settle(false);
+      }
+      const t = at == null ? 0 : Math.min(at, TG_SETTLE);
+      if (at == null) settle(false);
+      if (t > 0) s.forEach((i) => (i.style.animationDelay = -t + 'ms'));
+      check();
+    },
+  };
+})();
 // iOS pauses the mic when you leave the app, so stop and save the take, then say so on return
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

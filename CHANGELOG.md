@@ -9,6 +9,32 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.82 · 19 Dec 2026
+*Tapping between tabs is quick again (Q69)*
+<!-- area: look -->
+
+Changing tabs had felt slower since the Liquid Glass bubble arrived in 3.72. The bubble looks and moves the same; it just does far less work.
+
+**The tab bar**
+- The bubble's picture of the tabs is made once, not on every tap. Measured at iPhone size, the work as your finger lands went from about 4 to 7 ms per tap to about 1 ms.
+- The first tap after opening the app is quick too: the bubble gets ready while the app is idle, instead of on your first touch (it took about 20 ms of work before, now under 3).
+- If iOS interrupts a drag (a call, a swipe from the edge), the bar goes back to the tab you were on, instead of the highlight sitting on another tab.
+- A quick flick lands on the tab under your finger.
+- The bubble no longer gets stuck on its plainer look after iOS frees up graphics memory; it comes back as soon as it can.
+- The bubble goes away cleanly if the phone turns, the app goes to the background, or Search opens under your finger.
+- Leaving a page you opened from Search by tapping a tab keeps the bar, so the bubble carries on to the tab instead of the bar being drawn again half way.
+- A second finger landing on the bar no longer steals the first finger's tap.
+
+**Also**
+- Today's soft background shapes drift for about 20 seconds after Today appears, then settle and stay still, so the glass over them isn't redrawn every frame while you're not doing anything. A redraw of Today carries them on from where they were instead of starting again.
+- The top bar's icon cross-fade now plays on the tap that changes the icon (it was skipped on exactly that tap).
+- A fading dim behind a closing sheet or menu no longer catches a tap meant for the page, and Escape on an iPad or Mac keyboard closes one thing at a time.
+
+**Behind the scenes**
+- The app now uses Parts kit 1.5.0. The copy is the kit's release, unchanged, and its checksums match.
+
+Screens: VS-001, VS-006, VS-008, VS-013, VS-017
+
 ## 3.81 · 19 Dec 2026
 *UG's Download PDFs read every note and word, as the Safari prints do (Q68)*
 <!-- area: songs -->

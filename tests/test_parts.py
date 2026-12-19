@@ -3,7 +3,7 @@ decision's line), the kit running the motion (D18: speed, slow motion and forced
 the app's own animations, and survive a reload; only the kit writes the motion variables and classes), the list of
 differences from the kit (only the sheet settings, no motion), and the parts the app now takes from the kit: toasts, alerts, action sheets, menus,
 sheets, switches, the segmented control, the speed slider, the tab bar and rows (MAINTAINING › Parts kit).
-VS_PARTS=pin,motion,diff,popups,controls,looks runs only those parts."""
+VS_PARTS=pin,motion,diff,popups,controls,looks,tabtap runs only those parts (tabtap: Q69's tab tap, Search page and top bar)."""
 import os, re, hashlib
 import harness
 from harness import until
@@ -298,6 +298,102 @@ def controls(b, t):
     pg.context.close()
 
 
+INSTR = """(()=>{window.__td=[];window.__fr=[];let t0=0;
+addEventListener('pointerdown',()=>{t0=performance.now()},true);
+addEventListener('pointerdown',()=>{__td.push(performance.now()-t0)},false);
+let last=0;(function f(n){if(last)__fr.push(n-last);last=n;requestAnimationFrame(f)})(0);})();0"""
+
+
+def tabtap(b, t):
+    """Q69 (Parts kit 1.5): a tab tap at full speed. Its touch-down work stays under 4 ms, the first tap after launch too
+    (the kit warms the lens up while the page is idle), the bar's picture is made once and never again going to and
+    from Today, and the taps drop no frames of the page's own work. Frames are counted with the kit's CSS bubble: the
+    same motion with no WebGL, because this headless Chromium has no graphics chip and copies a WebGL canvas back every
+    frame (about 10 ms), which an iPhone doesn't do. Then a tab tap from a page opened from Search keeps the bar, a
+    second finger doesn't take a tab tap over, and the top bar's icon cross-fade plays on the tap that changes it."""
+    ok = t.ok
+    BAR = "document.querySelector('#dock .pk-tabbar')"
+    TABS = ['exercises', 'today', 'songs', 'today', 'history', 'today', 'exercises', 'today']
+
+    def taps(pg):
+        drops, tds = [], []
+        for v in TABS:
+            r = pg.locator(f'#dock .pk-tab[data-v={v}]').bounding_box()
+            pg.evaluate("__fr.length=0;0")
+            pg.mouse.move(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(70); pg.mouse.up()
+            until(pg, f"U.tab==='{v}'", 3000); pg.wait_for_timeout(800)
+            fr = pg.evaluate("__fr.slice(0,45)")
+            drops.append(sum(max(0, round(x / 16.67) - 1) for x in fr))
+            tds.append(round(pg.evaluate("__td[__td.length-1]"), 2))
+        return drops, tds
+    pg = t.page(b, 390, 844, 'light', touch=True, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
+    ok(until(pg, f"Parts.bubble.state({BAR}).warm>=1", 5000), 'Q69: once the app is idle after launch, the lens is warmed up for the tab bar')
+    pg.evaluate(INSTR + ";Parts.lens.stats({reset:true});0")
+    drops, tds = taps(pg)
+    print(f'  tab taps (WebGL): touch-down {tds} ms, dropped {drops}')
+    quick = lambda tds: sum(1 for x in tds if x >= 4) <= 1
+    first = tds[0]
+    if not quick(tds):  # the suite runs files side by side: a busy machine gets one more round before it counts
+        drops, tds = taps(pg)
+        print(f'  again: touch-down {tds} ms, dropped {drops}')
+    st = pg.evaluate(f"Parts.bubble.state({BAR})")
+    ok(first < 4, f'Q69: the first tab tap after launch does under 4 ms of touch-down work ({first} ms)')
+    ok(quick(tds), f'Q69: a tab tap\'s touch-down work stays under 4 ms ({tds})')
+    ok(st['builds'] == 1, f"Q69: the bar's picture is made once, not again going to and from Today ({st['builds']} builds)")
+    ok(st['mode'] == 'webgl', f"Q69: the taps used the Liquid Glass lens ({st['mode']})")
+    lens = pg.evaluate("Parts.lens.stats()")
+    ok(lens['frames'] > 40 and lens['worst'] == 1 and lens['avg'] < 2, f"Q69: the bubble draws once a frame, its script under 2 ms ({lens})")
+    pg.context.close()
+    pg = t.page(b, 390, 844, 'light', touch=True, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
+    pg.evaluate("document.getElementById('dock').classList.add('glass-solid');0")
+    pg.evaluate(INSTR)
+    drops, tds = taps(pg)
+    print(f'  tab taps (the same motion, CSS bubble): touch-down {tds} ms, dropped {drops}')
+    if sum(drops) > 1:  # (as above: one more round on a busy machine)
+        drops, tds = taps(pg)
+        print(f'  again: touch-down {tds} ms, dropped {drops}')
+    ok(sum(drops) <= 1, f'Q69: tab taps drop no frames of the page\'s own work ({drops})')
+    pg.context.close()
+
+    # a page opened from Search: a tab keeps the bar, so the bubble carries on
+    pg = t.page(b, 390, 844, 'light', touch=True, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
+    pg.evaluate("go(()=>{U.tab='find';U.view='lyr';U.songId='g_1'})"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("document.querySelector('#dock .dockrow').classList.contains('vs-notab')") and pg.locator('#dock .pk-search-circle.on').count() == 1,
+       'Q69: a page opened from Search marks no tab (.vs-notab), the search circle instead')
+    h = pg.evaluate_handle(BAR)
+    r = pg.locator('#dock .pk-tab[data-v=songs]').bounding_box()
+    pg.mouse.move(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(60); pg.mouse.up()
+    ok(until(pg, "U.tab==='songs'&&!U.view"), 'Q69: a tab from that page opens it')
+    ok(pg.evaluate(f"(o)=>{BAR}===o&&o.isConnected", h) and pg.evaluate(f"Parts.bubble.state({BAR}).up"),
+       'Q69: and keeps the bar, so the bubble carries on travelling (it isn\'t drawn again)')
+    ok(not pg.evaluate("document.querySelector('#dock .dockrow').classList.contains('vs-notab')") and pg.locator('#dock .pk-search-circle.on').count() == 0
+       and pg.evaluate("document.querySelector('#dock .pk-tab[data-v=songs]').getAttribute('aria-current')") == 'page', 'Q69: the tab is marked again, not the search circle')
+    css = src('css/app.css')
+    ok('.dockrow.vs-notab > .pk-tabbar > .pk-tab.on' in css and not re.search(r'\.dockrow\.vs-notab \.pk-tab\.on', css),
+       "Q69: the no-tab colour is only for the real bar's tabs (the kit's CSS bubble copies keep the accent)")
+    until(pg, f"!Parts.bubble.state({BAR}).up", 5000)
+    # a second finger landing on the bar doesn't take the first finger's tap over (no click reaches a tab here, as
+    # while the bubble hides them, so the app's click bridge does the tap)
+    pg.evaluate("go(()=>{U.tab='today';U.view=null})"); pg.wait_for_timeout(200)
+    two = pg.evaluate("""(()=>{const tb=document.querySelector('#dock .pk-tabbar'),a=tb.querySelector('[data-v=history]'),z=tb.querySelector('[data-v=songs]');
+      const at=(el)=>{const r=el.getBoundingClientRect();return {clientX:r.left+r.width/2,clientY:r.top+r.height/2}};
+      const ev=(el,k,id,p,o)=>el.dispatchEvent(new PointerEvent(k,Object.assign({bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',isPrimary:p,button:0,buttons:k==='pointerup'?0:1},o)));
+      ev(a,'pointerdown',71,true,at(a)); ev(z,'pointerdown',72,false,at(z)); ev(document,'pointerup',72,false,at(z)); ev(document,'pointerup',71,true,at(a));
+      return 0})()""")
+    ok(until(pg, "U.tab==='history'", 3000), f"Q69: a second finger on the bar doesn't take over the first finger's tap ({pg.evaluate('U.tab')})")
+    pg.context.close()
+
+    # the top bar: a button just tapped (the kit's press classes on it) still cross-fades to its new icon
+    pg = t.page(b, 390, 844, 'light', touch=True, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
+    r = pg.evaluate("""(()=>{const o=document.querySelector('#barR [data-a=openSettings]');o.classList.add('pk-press','pk-pressed');
+      const keep=ICON.gear;ICON.gear=ICON.plus;renderBar();ICON.gear=keep;
+      const n=document.querySelector('#barR [data-a=openSettings]');
+      return {same:n===o,ico:n.querySelectorAll(':scope > .pk-ico').length,anim:[...n.querySelectorAll('.pk-ico')].some(i=>i.getAnimations().length>0),press:n.classList.contains('pk-press')}})()""")
+    ok(r['same'] and r['ico'] >= 1 and r['anim'], f"Q69: the top bar's icon cross-fades on the tap that changes it (the button just pressed is kept: {r})")
+    ok(r['press'], "Q69: and keeps the kit's own press classes")
+    pg.context.close()
+
+
 SIZES = [(375, 812, False), (390, 844, False), (402, 874, False), (820, 1180, True)]
 
 
@@ -327,6 +423,6 @@ def looks(b, t):
 
 
 def run(b, t):
-    for name, fn in (('pin', pin), ('motion', motion), ('diff', diff), ('popups', popups), ('controls', controls), ('looks', looks)):
+    for name, fn in (('pin', pin), ('motion', motion), ('diff', diff), ('popups', popups), ('controls', controls), ('looks', looks), ('tabtap', tabtap)):
         if want(name):
             fn(b, t)

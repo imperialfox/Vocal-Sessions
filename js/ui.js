@@ -17,6 +17,14 @@ function pillText() {
 /* Q41 the top bar's buttons changing in place (the parts kit's Parts.bar.swap, measured): when a side of the bar is
    drawn again with the same buttons and one of them shows a new icon, that button stays, its old icon blurs out and the
    new one blurs in while the circle swells up to 22%. Push, zoom and swipe back stay as they are */
+// Q69 the kit's own press and swap classes (pk-press…, pk-pressed, pk-swap) aren't the button's: a button just tapped
+// carries them, and that's the tap that changes its icon, so they're left out of the comparison and the old button
+// (which goes back in) keeps its own
+const barCls = (el) =>
+  el.className
+    .split(/\s+/)
+    .filter((c) => c && !/^pk-press/.test(c) && c !== 'pk-swap')
+    .join(' ');
 function renderBar() {
   const was = ['barL', 'barR'].map((id) => [...$(id).children]);
   renderBar0();
@@ -29,7 +37,7 @@ function renderBar() {
       const n = now[i];
       const icos = o.querySelectorAll(':scope > .pk-ico'),
         shown = icos.length ? icos[icos.length - 1].innerHTML : o.innerHTML;
-      if (o.tagName !== 'BUTTON' || n.tagName !== 'BUTTON' || o.className !== n.className || shown === n.innerHTML) return;
+      if (o.tagName !== 'BUTTON' || n.tagName !== 'BUTTON' || barCls(o) !== barCls(n) || shown === n.innerHTML) return;
       if (o.textContent.trim() || n.textContent.trim()) return; // icons only: a text button changes at once
       // the old button goes back in, its icon wrapped for the kit, then takes the new one's labels and icon
       const ico = document.createElement('span');
@@ -279,10 +287,14 @@ function renderDock() {
   }
   const d = $('dock'),
     row = d.querySelector('.dockrow');
-  if (html === dockKey && row) return FIND.dock(row); // Q45 search opens and closes in place
+  if (html === dockKey && row) return noTab(row), FIND.dock(row); // Q45 search opens and closes in place
   // Q58 when only the picked tab changed, the bar stays and the pick moves on it, so the kit's Liquid Glass bubble
   // carries on travelling to the tab (a new bar would drop it half way)
-  const unpick = (h) => h.replace(/ on" data-a="tab"/g, '" data-a="tab"').replace(/ aria-current="(page|false)"/g, '');
+  // (Q69: the search circle too, marked while a page opened from Search is on screen)
+  const unpick = (h) =>
+    h
+      .replace(/ on" data-a="(tab|findOpen)"/g, '" data-a="$1"')
+      .replace(/ aria-current="(page|false)"/g, '');
   const kept = row && dockKey !== null && unpick(html) === unpick(dockKey) && row.querySelector(':scope > .pk-tabbar');
   if (kept) {
     const t = document.createElement('template');
@@ -293,6 +305,13 @@ function renderDock() {
     if (i >= 0 && nu.length === its.length) {
       dockKey = html;
       its.forEach((b, j) => b.setAttribute('aria-current', nu[j].getAttribute('aria-current')));
+      const sc = row.querySelector('.pk-search-circle'),
+        sn = t.content.querySelector('.pk-search-circle');
+      if (sc && sn) {
+        sc.classList.toggle('on', sn.classList.contains('on'));
+        sc.setAttribute('aria-current', sn.getAttribute('aria-current'));
+      }
+      noTab(row);
       Parts.select(kept, i);
       return FIND.dock(row);
     }
@@ -302,6 +321,7 @@ function renderDock() {
   const old = d.querySelector('.pk-tabbar'),
     from = old ? old.style.getPropertyValue('--pk-i') : '';
   d.innerHTML = html;
+  noTab(d.querySelector('.dockrow'));
   FIND.dock(d.querySelector('.dockrow'));
   const bar = d.querySelector('.pk-tabbar');
   if (!bar || from === '') return;
@@ -313,6 +333,10 @@ function renderDock() {
   void bar.offsetWidth;
   bar.style.setProperty('--pk-i', i);
 }
+// Q69 on a page opened from Search no tab is the page (.vs-notab, its highlight steps back). The class is set on the row
+// in place, not written into its markup, so leaving that page by a tab keeps the bar and the bubble carries on
+let dockNoTab = false;
+const noTab = (row) => row && row.classList.toggle('vs-notab', dockNoTab);
 function renderDock1() {
   if (U.sheet) {
     $('dock').innerHTML = '';
@@ -387,6 +411,7 @@ function renderDock1() {
     return null;
   }
   const cur = tabOf(FIND.dockTab());
+  dockNoTab = cur === 'find';
   // Q41 (D01, D02) the parts kit's tab bar: its highlight slides on a spring and can be dragged; it never folds, and
   // the search circle sits 8 pt from it (tabBar.searchGap)
   const nav =
@@ -412,9 +437,7 @@ function renderDock1() {
   // field and ✕ beside it, shown in the bar's place on Search (FIND.field, FIND.dock)
   // on a page opened from Search no tab is the page: the kit always keeps one tab marked, so its highlight steps back
   return (
-    '<div class="dockrow pk-dock pk-inline' +
-    (cur === 'find' ? ' vs-notab' : '') +
-    '">' +
+    '<div class="dockrow pk-dock pk-inline">' +
     nav +
     FIND.circle() +
     FIND.field() +
@@ -1258,6 +1281,7 @@ function render(keepScroll) {
   }
   const v = U.view;
   COACH.park(); // the coach video waits outside #app while it's redrawn, so it keeps playing (coach.js)
+  TGR.before(); // Q69 Today's shapes: how long they've drifted (gestures.js)
   $('app').innerHTML =
     v === 'log'
       ? scrLog()
@@ -1340,6 +1364,7 @@ function render(keepScroll) {
   DET.dockSwap(dk);
   DET.play();
   DET.after();
+  TGR.after(); // Q69 Today's shapes carry their drift on, and settle after 20 s
   SCR.screen(); // Q36 the screen's ID and part names, from the register (register.js)
 }
 const rerender = () => render(true);
@@ -1948,23 +1973,27 @@ function segPick(el) {
 (() => {
   let down = null;
   const BARS = '.seg.pk-seg, #dock .pk-tabbar';
+  // Q69 one finger, by pointerId: a second finger landing while the first is down (not a new first finger, which
+  // means the old one is gone) is left alone, so it doesn't take over the first one's tap
+  const mine = (e) => down && e.pointerId === down.id;
   document.addEventListener(
     'pointerdown',
     (e) => {
+      if (down && down.live && e.pointerId !== down.id && !e.isPrimary) return;
       const bar = e.button > 0 ? null : e.target.closest && e.target.closest(BARS);
-      down = bar ? { bar, b: e.target.closest('button'), x: e.clientX, clicked: false, moved: false } : null;
+      down = bar ? { bar, id: e.pointerId, live: true, b: e.target.closest('button'), x: e.clientX, clicked: false, moved: false } : null;
     },
     true
   );
   // the kit follows the finger from the page's pointer events, so letting go of its hold changes nothing for a drag,
   // and a tap's click lands on its button straight away
   window.addEventListener('pointerdown', (e) => {
-    if (!down || !down.b) return;
+    if (!mine(e) || !down.b) return;
     try {
       if (down.bar.hasPointerCapture(e.pointerId)) down.bar.releasePointerCapture(e.pointerId);
     } catch (er) {}
   });
-  document.addEventListener('pointermove', (e) => down && Math.abs(e.clientX - down.x) > 6 && (down.moved = true), true);
+  document.addEventListener('pointermove', (e) => mine(e) && Math.abs(e.clientX - down.x) > 6 && (down.moved = true), true);
   document.addEventListener(
     'click',
     (e) => {
@@ -1974,7 +2003,9 @@ function segPick(el) {
   );
   const up = (e) => {
     const d = down;
+    if (d && e.pointerId !== d.id) return;
     if (!d || e.type === 'pointercancel') return (down = null);
+    d.live = false;
     setTimeout(() => {
       if (down === d) down = null;
       if (d.clicked) return;

@@ -3036,10 +3036,12 @@ html.motion-reduced *::after {
   width: 26px;
   height: 26px;
 }
-.dockrow.vs-notab .pk-tab-ind {
+/* Q69 only the real bar's tabs: the kit's CSS bubble puts copies of the tabs beside the bar, and its accent copy keeps
+   the accent */
+.dockrow.vs-notab > .pk-tabbar > .pk-tab-ind {
   opacity: 0;
 }
-.dockrow.vs-notab .pk-tab.on {
+.dockrow.vs-notab > .pk-tabbar > .pk-tab.on {
   color: var(--fg);
 }
 .dockrow .scirc {
@@ -7120,11 +7122,13 @@ html.motion-off .tgrad i {
 }
 /* Q44 Today rests: the shapes hold still (where they are) while a sheet is open, a zoom or push is on screen, the page
    is scrolling, or they're scrolled out of view, so the glass over them isn't blurred again every frame while
-   something else moves. They carry on from there afterwards */
+   something else moves. They carry on from there afterwards. Q69 (decision B): about 20 s after Today appears they
+   settle and hold still (body.tg-settled, gestures.js › TGR) */
 body.sheet-open .tgrad i,
 body:has(> .zm) .tgrad i,
 body.scrolling .tgrad i,
-body.tg-away .tgrad i {
+body.tg-away .tgrad i,
+body.tg-settled .tgrad i {
   animation-play-state: paused;
 }
 /* in a zoom's or a push's still copy the wash sits behind the copied page, not behind the whole layer */

@@ -609,6 +609,24 @@ def rests(b, t):
     ok(away and pg.evaluate(STATE) == PAUSED, f'scrolled out of view, they stay still (scrolled {pg.evaluate("scrollY")} of {pg.evaluate("document.documentElement.scrollHeight")})')
     pg.evaluate("scrollTo(0,0)")
     ok(until(pg, f"!document.body.classList.contains('tg-away')&&{STATE}==='{RUN}'", 3000), 'back in view, they drift again')
+    pg.evaluate("document.getElementById('app').style.paddingBottom=''")
+    # Q69 (decision B): a redraw carries the drift on instead of starting again, and 20 s after Today appears they settle
+    TIME = "(()=>{const a=document.querySelector('#app .tgrad i').getAnimations()[0];return a.currentTime-(a.effect.getTiming().delay||0)})()"
+    SET = "t=>document.querySelectorAll('#app .tgrad i').forEach(i=>i.getAnimations().forEach(a=>a.currentTime=t))"
+    pg.evaluate(SET, 6000); pg.evaluate("rerender()")
+    t1 = pg.evaluate(TIME)
+    ok(6000 <= t1 < 7500 and pg.evaluate(STATE) == RUN, f'Q69: a redraw of Today carries the drift on from where it was ({t1:.0f} ms)')
+    ok(not pg.evaluate("document.body.classList.contains('tg-settled')"), 'Q69: before 20 s they still drift')
+    pg.evaluate(SET, 19990); pg.evaluate("rerender()")  # (a redraw at 19.99 s looks again 50 ms after 20 s, as the timer would)
+    ok(until(pg, f"document.body.classList.contains('tg-settled')&&{STATE}==='{PAUSED}'", 3000), 'Q69: about 20 s after Today appears they settle and hold still')
+    pg.evaluate("rerender()")
+    t2 = pg.evaluate(TIME)
+    ok(pg.evaluate(STATE) == PAUSED and 19990 <= t2 <= 20100, f'Q69: a redraw keeps them still, where they settled ({t2:.0f} ms)')
+    pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(100)
+    ok(not pg.evaluate("document.body.classList.contains('tg-settled')"), 'Q69: leaving Today lets go of the settle')
+    pg.evaluate("go(()=>{U.tab='today';U.view=null})")
+    t3 = pg.evaluate(TIME)
+    ok(until(pg, f"{STATE}==='{RUN}'", 3000) and t3 < 1500, f'Q69: coming back to Today, they drift again from the start ({t3:.0f} ms)')
     pg.context.close()
 
     # VS-014's glow
