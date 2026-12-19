@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**794 rows: 173 toasts, 87 alerts and action sheets, 12 empty states, 263 button labels, 230 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
+**796 rows: 174 toasts, 87 alerts and action sheets, 12 empty states, 264 button labels, 230 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
 
 ## Toasts
 
@@ -89,6 +89,7 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Sheet ready [Open] | Toast | `melody.js` |  | In use |
 | Couldn’t save the sheet music. Storage may be full. | Toast | `melody.js` |  | In use |
 | Sheet music saved | Toast | `melody.js` |  | In use |
+| The print isn’t on this {deviceName}. | Toast | `melody.js` |  | In use |
 | Prints removed. Scores kept. | Toast | `melody.js` |  | In use |
 | Couldn’t remove the prints | Toast | `melody.js` |  | In use |
 | Sheet music deleted | Toast | `melody.js` |  | In use |
@@ -385,6 +386,7 @@ The words on a button (<button>…</button>), icons left out.
 | Minor | Button | `key.js` |  | In use |
 | Key · {chev} | Button | `key.js` |  | In use |
 | Not set · {chev} | Button | `melody.js` |  | In use |
+| Read again | Button | `melody.js` |  | In use |
 | Replace with a new print… | Button | `melody.js` |  | In use |
 | Show all {list} | Button | `melody.js` |  | In use |
 | Save sheet music | Button | `melody.js` | VS-100 | In use |

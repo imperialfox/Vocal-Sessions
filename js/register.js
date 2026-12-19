@@ -115,6 +115,7 @@ const SCREENS = {
     { name: 'sheet-settings-button', sel: '[data-a="melInfo"]', status: 'Retired in 3.77' }, // Q64 the circle went: one ⋯ (VS-066)
     { name: 'key-row', sel: '[data-a="melKey"]' },
     { name: 'replace-row', sel: '[data-a="melReplaceAsk"]' },
+    { name: 'read-again-row', sel: '[data-a="melAgain"]' }, // Q68
     { name: 'add-anyway-button', sel: '[data-a="melSameGo"]' },
     { name: 'open-button', sel: '[data-a="melSameOpen"]' },
     { name: 'save-button', sel: '[data-a="melSave"]' },
@@ -1372,6 +1373,7 @@ const SCREENS = {
         { name: 'octave-picker', sel: '.meloct' },
         { name: 'tempo-field', sel: '#melTempoIn' },
         { name: 'key-row', sel: '[data-a="melKey"]' },
+        { name: 'read-again-row', sel: '[data-a="melAgain"]' }, // Q68
         { name: 'replace-row', sel: '[data-a="melReplaceAsk"]' },
       ],
     },

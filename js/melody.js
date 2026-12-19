@@ -19,7 +19,8 @@ const MELODY = (() => {
     HI = 96,
     MB = 1048576,
     MAX_MB = 30,
-    DAYS = 30;
+    DAYS = 30,
+    SCORE_READER = 3; // Q68 READER in js/melodyread.js (the page doesn't load it): a score-pdf score read before this offers Read again
   const MDB = IDB.define('vocalMelodies', 1, { melodies: null, prints: null, undo: null });
   const scores = new Map(); // song id → its score (cleaned), once loaded
   const prints = new Map(); // song id → {name, size, pages, ug, at}: prints on this device (their bytes stay in IndexedDB)
@@ -908,6 +909,11 @@ const MELODY = (() => {
       held = null;
       return rerender();
     }
+    // Q68 Read again: the same print on the same song, so none of the questions; its tempo and octave carry over
+    if (h.target.again && h.step < 3) {
+      h.step = 3;
+      if (scores.has(sg.id)) h.tempo = scores.get(sg.id).tempo || h.tempo;
+    }
     if (h.step < 1) {
       h.step = 1;
       const other = sameOn(h.r, sg.id);
@@ -1035,6 +1041,8 @@ const MELODY = (() => {
   const busyText = () => (!job ? '' : job.lines ? 'Reading line ' + job.line + ' of ' + job.lines : 'Opening the print');
 
   /* ----- screens ----- */
+  // Q68 a Download PDF's score read by an older reader offers Read again (never automatic; the print must be here)
+  const again = (sc) => !!sc && sc.fmt === 'score-pdf' && (sc.reader || 0) < SCORE_READER;
   // Q64 VS-099's rows, now the Sheet music group of the one ⋯ (VS-066 · Song player menu, track.js): the score's
   // summary, octave and tempo, the song's key, the to-check list, the print and Replace. Names kept (VS-099 merged)
   function menuBody(id, all) {
@@ -1052,7 +1060,9 @@ const MELODY = (() => {
       '<div class="hdr">To check</div>' + checkList(checks(sc), all) +
       '<div class="hdr">Print</div><div class="grp"><div class="row"><span class="lbl">' +
       (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on this device<small>The score is kept; the print isn’t</small>') +
-      '</span></div><button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>'
+      '</span></div>' +
+      (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The reader is better now and may find notes it missed</small></span></button>' : '') +
+      '<button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>'
     );
   }
   // Q64 the song page's one Track row (track.js) says what sheet music there is
@@ -1303,6 +1313,16 @@ const MELODY = (() => {
       pick({ id: k });
     },
     melReplaceYes: () => next(),
+    // Q68 read the kept print again with this version's reader; VS-100 opens with the new read, Save replaces the score
+    melAgain: async (el, v, k) => {
+      U.sheet = null;
+      U.sd = {};
+      rerender();
+      const rec = await MDB.tx('prints', 'readonly', (st) => st.get(k)).catch(() => null);
+      if (!rec || !rec.blob) return toast('The print isn’t on this ' + deviceName() + '.');
+      const file = new File([rec.blob], rec.name || 'Sheet music.pdf', { type: 'application/pdf' });
+      start(file, { id: k, again: true }, true);
+    },
     melKey: (el, v, k) => {
       const s = scores.get(k),
         sg = songById(k);
@@ -1365,6 +1385,8 @@ const MELODY = (() => {
     get: (id) => (scores.has(id) ? JSON.parse(JSON.stringify(scores.get(id))) : null),
     has: (id) => scores.has(id),
     hasPrint: (id) => prints.has(id),
+    readAgain: (id) => prints.has(id) && again(scores.get(id)), // Q68
+    SCORE_READER,
     print: (id) => (prints.has(id) ? Object.assign({}, prints.get(id)) : null),
     line,
     drawn,

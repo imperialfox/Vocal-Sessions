@@ -166,6 +166,61 @@
    "here"
   ]
  },
+ "score-harbour-steps.pdf": {
+  "title": "Harbour Steps",
+  "artist": "The Invented Quartet",
+  "key": 0,
+  "time": [
+   4,
+   4
+  ],
+  "tempo": 84,
+  "tempos": [
+   [
+    1,
+    84
+   ]
+  ],
+  "bars": [
+   "1:8|E3/2 G3/2 A3/0.667 G3/0.667 E3/0.667 G3/2|",
+   "2:8|B3/3 A3/1 G3/2|r2",
+   "3:8|A3/1 A3/1 B3/2 F#3/4|r2",
+   "4:8|C4/0.287 B3/0.283 A3/0.287 G3/0.283 F#3/0.287 E3/0.283 D3/0.287 E3/4|",
+   "5:8|G3/2 A3/2 D4/2 A3/2|",
+   "6:8|B3/0.667 A3/0.667 G3/0.667 G3/6|"
+  ],
+  "words": [
+   "Up",
+   "the",
+   "old",
+   "sea",
+   "steps",
+   "we",
+   "climb",
+   "a-",
+   "gain",
+   "salt",
+   "on",
+   "the",
+   "wind",
+   "ro-",
+   "ling",
+   "in",
+   "from",
+   "the",
+   "far",
+   "sea",
+   "now",
+   "Lights",
+   "go",
+   "down",
+   "slow",
+   "and",
+   "the",
+   "boats",
+   "home"
+  ]
+ },
  "score-guitar-part.pdf": {
   "title": "Strum Along",
   "artist": "The Imaginary Guitars",

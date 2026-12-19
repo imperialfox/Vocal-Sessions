@@ -6,15 +6,28 @@ test reader can read them too and its numbers can be compared with the app's.
 
     python3 tools/make_score_fixtures.py     writes tests/fixtures/melody/score-*.pdf and score.json
 
-Needs PyMuPDF and the DejaVu fonts (for the words and marks). Leland is in tools/fonts/ with its OFL licence
+Needs PyMuPDF and the DejaVu fonts (for the words and marks; the oblique one is in fonts-dejavu-extra). Leland is in tools/fonts/ with its OFL licence
 (tools/fonts/Leland-OFL.txt). Its output is committed, so the tests need none of these. Every tune, word and title here
 is made up: no real music.
 
 score.json holds what each print should read as, worked out here from the tune itself (not from any reader), in the
-tests' bar format: "n:eighths|notes (name/eighths)|rests|flags".
+tests' bar format: "n:eighths|notes (name/eighths)|rests|flags". Lengths are whole ticks (480 to a beat), each from its
+rounded start and end in the bar, as the app counts them (Q68).
+
+Q68 added Harbour Steps, the cases found on real Download PDFs: text blocks that don't set their font again (the font
+set once, `fontonce`), a spread-out last page (`spread`), tuplet numbers printed as text with level and slanted
+brackets (`texttup`, `t3s(`), a 7-note run (`t7(`), X noteheads, stacked dots in a chord, a slur over repeated notes,
+a sharp tied over a barline and a stray digit above a bar with notes.
 """
 import json, os, re
 import pymupdf
+
+TPB = 480  # ticks to a beat, as the app
+
+
+def ticks(a, b):
+    """a length from a to b eighths into its bar, in eighths, from their rounded ticks"""
+    return (round(b * TPB / 2) - round(a * TPB / 2)) / (TPB / 2)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -61,19 +74,24 @@ def base_of(d):
 
 def parse_bar(s):
     """A bar of tokens. Note: PITCH:EIGHTHS with ~ (tie on), =syl (a word; end it with - when the word goes on),
-    chords as TOP+LOWER:d, [ ] beam groups, t3( ) a triplet, g:PITCH a grace note before the next note; r:d a rest;
+    chords as TOP+LOWER:d, ^ after the length for no tab number, [ ] beam groups, t3( ) a triplet (t7( a 7-note run; t3s( with a slanted bracket), s( s) a
+    slur, xPITCH:d an X notehead (spoken: a rest of its length), g:PITCH a grace note before the next note; r:d a rest;
     m:N a multi-bar rest. Bar marks: T3/4 (a time signature here), Q120 (a tempo mark), E1 (a first ending), :| (a
-    repeat sign at its end), C (a coda sign)."""
-    bar = {'ev': [], 'time': None, 'tempo': None, 'ending': None, 'repeat': False, 'coda': False}
-    beam, tup, grace = None, None, None
+    repeat sign at its end), C (a coda sign), fing7 (a stray music-font digit above the bar)."""
+    bar = {'ev': [], 'time': None, 'tempo': None, 'ending': None, 'repeat': False, 'coda': False, 'stray': None, 'slurs': []}
+    beam, tup, grace, slur = None, None, None, None
     for tok in s.split():
         if tok.startswith('T') and '/' in tok: bar['time'] = tuple(int(v) for v in tok[1:].split('/')); continue
         if re.fullmatch(r'Q\d+', tok): bar['tempo'] = int(tok[1:]); continue
         if re.fullmatch(r'E\d', tok): bar['ending'] = int(tok[1:]); continue
         if tok == ':|': bar['repeat'] = True; continue
         if tok == 'C': bar['coda'] = True; continue
-        if tok == 't3(': tup = len(bar['ev']); continue
-        if tok == ')': bar['ev'][-1]['tup_end'] = True; bar['ev'][tup]['tup_start'] = True; tup = None; continue
+        m_ = re.fullmatch(r't(\d)(s?)\(', tok)
+        if m_: tup = len(bar['ev']); tupn, tups = int(m_.group(1)), bool(m_.group(2)); continue
+        if tok == ')': bar['ev'][-1]['tup_end'] = True; bar['ev'][tup].update({'tup_start': True, 'tupn': tupn, 'slant': tups}); tup = None; continue
+        if re.fullmatch(r'fing\d', tok): bar['stray'] = int(tok[4:]); continue
+        if tok == 's(': slur = len(bar['ev']); continue
+        if tok == 's)': bar['slurs'].append((slur, len(bar['ev']) - 1)); slur = None; continue
         if tok.startswith('g:'): grace = tok[2:]; continue
         if tok.startswith('m:'): bar['ev'].append({'t': 'M', 'n': int(tok[2:])}); continue
         start = tok.startswith('[')
@@ -83,11 +101,13 @@ def parse_bar(s):
         syl = None
         if '=' in tok: tok, syl = tok.split('=', 1)
         tie = tok.endswith('~'); tok = tok.rstrip('~')
+        notab = tok.endswith('^'); tok = tok.rstrip('^')  # Q68 no tab number under it (not a held note)
         what, d = tok.split(':')
         d = float(d)
         if what == 'r': ev = {'t': 'R', 'd': d}
-        else: ev = {'t': 'N', 'p': what.split('+'), 'd': d, 'tie': tie, 'syl': syl}
-        if tup is not None: ev['tup'] = True
+        elif what.startswith('x'): ev = {'t': 'N', 'p': [what[1:]], 'd': d, 'tie': False, 'syl': syl, 'xh': True}
+        else: ev = {'t': 'N', 'p': what.split('+'), 'd': d, 'tie': tie, 'syl': syl, 'notab': notab}
+        if tup is not None: ev['tup'] = tupn
         if grace: ev['grace'] = grace; grace = None
         if start: beam = []
         if beam is not None: beam.append(ev); ev['beam'] = beam
@@ -152,13 +172,14 @@ def engrave(spec):
             staves.append(('other', top)); top += 4 * SP + 7 * SP
         vocal = top
         staves.append(('vocal', vocal))
-        tabtop = vocal + 4 * SP + 6 * SP
+        tabtop = vocal + 4 * SP + (14 if spec.get('spread') and li == len(lines) - 1 else 6) * SP  # Q68 a spread-out last page
         if tab: staves.append(('tab', tabtop))
         bottom = tabtop + 5 * TSP if tab else vocal + 4 * SP
         for kind, t0 in staves:
             n, gap = (6, TSP) if kind == 'tab' else (5, SP)
             for i in range(n): pg.line((X0, t0 + i * gap), (X1, t0 + i * gap), 8)
-        if len(staves) > 1: pg.line((X0, staves[0][1]), (X0, bottom), 10)  # the system's left line
+        spread = spec.get('spread') and li == len(lines) - 1
+        if len(staves) > 1 and not spread: pg.line((X0, staves[0][1]), (X0, bottom), 10)  # the system's left line (none on a spread-out last line, as MuseScore)
         nl = [vocal + i * SP for i in range(5)]
         tl = [tabtop + i * TSP for i in range(6)]
         # the head of the line: clef, key, the first line's time signature
@@ -184,9 +205,10 @@ def engrave(spec):
             bw = avail * wgt / sum(weights)
             a, b = bx, bx + bw
             bx = b
+            if spread and tab: pg.line((b, nl[0]), (b, tl[5]), 10)  # one bar line through both staves, as MuseScore draws it
             for kind, t0 in staves:
                 n, gap = (6, TSP) if kind == 'tab' else (5, SP)
-                pg.line((b, t0), (b, t0 + (n - 1) * gap), 10)
+                if not (spread and tab): pg.line((b, t0), (b, t0 + (n - 1) * gap), 10)
                 if B['repeat'] and kind != 'tab':
                     pg.line((b - 0.4 * SP, t0), (b - 0.4 * SP, t0 + 4 * SP), 40)
                     pg.sym(0xE044, b - 1.3 * SP, t0 + 1.5 * SP); pg.sym(0xE044, b - 1.3 * SP, t0 + 2.5 * SP)
@@ -195,6 +217,7 @@ def engrave(spec):
                 pg.line((a + 0.3 * SP, nl[0] - 3.2 * SP), (a + 0.3 * SP, nl[0] - 2.2 * SP), 10)
                 pg.text('%d.' % B['ending'], a + 0.7 * SP, nl[0] - 2.4 * SP, 170, 'sans')
             if B['coda']: pg.sym(0xE048, b - 2 * SP, nl[0] - 2.5 * SP, MUS * 0.7)
+            if B['stray']: pg.sym(0xE080 + B['stray'], (a + b) / 2, nl[0] - 1.2 * SP)  # Q68 a digit above a bar with notes
             x = a + 1.2 * SP
             if B['time']:
                 cur_time = B['time']
@@ -234,10 +257,12 @@ def engrave(spec):
             carried = {}
             heads = []  # drawn notes, for beams, ties, tuplets, lyrics
             only_whole_rest = len(evs) == 1 and evs[0]['t'] == 'R' and evs[0]['d'] == 8
+            acc = 0  # where in the bar, in eighths
             for e in evs:
                 step = e['_step']
                 ex = x + min(step * 0.3, 1.5 * SP)
-                k = 2 / 3 if e.get('tup') else 1
+                k = {3: 2 / 3, 7: 4 / 7}[e['tup']] if e.get('tup') else 1
+                tl_ = ticks(acc, acc + (target if only_whole_rest and e['t'] == 'R' else e['d'] * k)); acc += (target if only_whole_rest and e['t'] == 'R' else e['d'] * k)
                 if e['t'] == 'R':
                     d = target if only_whole_rest else e['d']
                     base, dots = base_of(e['d'])
@@ -245,7 +270,7 @@ def engrave(spec):
                     ry = nl[1] if base == 8 else nl[2]
                     pg.sym(REST[base], rx, ry)
                     if dots: pg.sym(0xE1E7, rx + 1.6 * SP, nl[2] - 0.5 * SP)
-                    row['rests'].append(round(d * k, 3))
+                    row['rests'].append(tl_)
                     e['x'] = rx
                     x += step
                     continue
@@ -264,6 +289,18 @@ def engrave(spec):
                     if tab:
                         s, fret = fret_of(gm + sung_off)
                         pg.text(str(fret), gx + 0.2 * SP, tl[s] + 0.35 * 110, 110, 'sans')
+                if e.get('xh'):
+                    # Q68 an X notehead: no pitch, its time kept as a rest; its word isn't one of the sung words
+                    hy = nl[4] - (idx - 30) * SP / 2
+                    pg.sym(0xE0A9, ex, hy)
+                    if tab: pg.text('X', ex + 0.2 * SP, tl[2] + 0.35 * 150, 150, 'sans')
+                    row['rests'].append(tl_)
+                    e.update({'x': ex, 'y': hy, 'ylo': hy, 'yhi': hy, 'up': idx < 34, 'hw': hw, 'base': base})
+                    heads.append(e)
+                    if e['syl']: pg.text(e['syl'], ex + hw / 2, nl[4] + 3.6 * SP, 200, 'sans', True)
+                    ties_open = None
+                    x += step
+                    continue
                 ys = []
                 for (pi, pa, pm) in ps:
                     hy = nl[4] - (pi - 30) * SP / 2
@@ -271,13 +308,14 @@ def engrave(spec):
                     nmn = NAMES[pi % 7]
                     want = pa
                     have = carried.get((nmn, pi // 7), (1 if nmn in keyset and key > 0 else -1 if nmn in keyset else 0))
-                    if want != have and not (ties_open and pm == ties_open['m']):
+                    held = ties_open and pm == ties_open['m']
+                    if want != have and not held:
                         pg.sym({1: 0xE262, -1: 0xE260, 0: 0xE261}[want], ex - 1.2 * SP, hy)
-                    carried[(nmn, pi // 7)] = want
+                    if not held: carried[(nmn, pi // 7)] = want  # a tied note's accidental doesn't carry to later notes
                     pg.sym(HEAD.get(base, 0xE0A4), ex, hy)
                     for li2 in ledger(pi): pg.line((ex - 0.4 * SP, nl[4] - (li2 - 30) * SP / 2), (ex + hw + 0.4 * SP, nl[4] - (li2 - 30) * SP / 2), 9)
                     if dots: pg.sym(0xE1E7, ex + hw + 0.4 * SP, hy - (SP / 2 if pi % 2 == 0 else 0))
-                    if tab and not (ties_open and pm == ties_open['m'] and pi == idx):
+                    if tab and not (ties_open and pm == ties_open['m'] and pi == idx) and not e.get('notab'):
                         s, fret = fret_of(pm + sung_off)
                         txt = str(fret)
                         pg.text(txt, ex + hw / 2 - len(txt) * 0.3 * 150, tl[s] + 0.35 * 150, 150, 'sans')
@@ -285,11 +323,11 @@ def engrave(spec):
                 # sung pitch, tie into the previous note
                 sung = midi + sung_off
                 if ties_open and ties_open['m'] == midi:
-                    ties_open['row']['notes'][ties_open['i']][1] += round(e['d'] * k, 3)
+                    ties_open['row']['notes'][ties_open['i']][1] += tl_
                     pg.tie(ties_open['x'] + 0.9 * SP, ex + 0.4 * SP, ties_open['y'] + (0.7 * SP if ties_open['up'] else -0.7 * SP), not ties_open['up'])
                     nref = None
                 else:
-                    row['notes'].append([nm(sung), round(e['d'] * k, 3)])
+                    row['notes'].append([nm(sung), tl_])
                     nref = (row, len(row['notes']) - 1)
                     words.append(e['syl'])
                 ties_open = None
@@ -341,24 +379,61 @@ def engrave(spec):
                         else: continue
                         t = 0.5 * SP * (1 if up else -1)
                         pg.fill([(xa, ya), (xb, yb), (xb, yb + t), (xa, ya + t)])
-            # a triplet: its number and bracket above
+            # a tuplet: its number and bracket above. Q68: the number as text (as MuseScore prints it, `texttup`), the
+            # bracket slanted (t3s(): its halves aren't level, only its hooks upright), starting over the first stem
             for i, e in enumerate(B['ev']):
                 if not e.get('tup_start'): continue
                 j = next(k for k in range(i, len(B['ev'])) if B['ev'][k].get('tup_end'))
                 g = [B['ev'][k] for k in range(i, j + 1)]
+                n_ = e['tupn']
                 xa, xb = g[0]['x'] - 0.2 * SP, g[-1]['x'] + 1.5 * SP
+                if spec.get('texttup'): xa = g[0]['x'] + 0.7 * SP  # over the first up-stem, right of the head's left edge
                 ty = min(min(f.get('yhi', nl[2]) for f in g) - 5.2 * SP, nl[0] - 1.6 * SP)
                 cx = (xa + xb) / 2
-                pg.sym(0xE883, cx - 0.5 * SP, ty + 0.5 * SP, MUS * 0.75)
-                pg.line((xa, ty), (cx - 0.9 * SP, ty), 8); pg.line((cx + 0.9 * SP, ty), (xb, ty), 8)
-                pg.line((xa, ty), (xa, ty + 0.6 * SP), 8); pg.line((xb, ty), (xb, ty + 0.6 * SP), 8)
+                if spec.get('texttup'): pg.text(str(n_), cx, ty + 0.35 * 133, 133, 'sansi', True)
+                else: pg.sym(0xE880 + n_, cx - 0.5 * SP, ty + 0.5 * SP, MUS * 0.75)
+                rise = 0.5 * SP if e.get('slant') else 0
+                ya, yb = ty + rise, ty - rise
+                ym = lambda xx: ya + (yb - ya) * (xx - xa) / (xb - xa)
+                pg.line((xa, ya), (cx - 0.9 * SP, ym(cx - 0.9 * SP)), 8); pg.line((cx + 0.9 * SP, ym(cx + 0.9 * SP)), (xb, yb), 8)
+                pg.line((xa, ya), (xa, ya + 0.6 * SP), 8); pg.line((xb, yb), (xb, yb + 0.6 * SP), 8)
+            # Q68 slurs: a curve from the first note to the last, over the notes between (not a tie)
+            for i0, i1 in B['slurs']:
+                fa, fb = B['ev'][i0], B['ev'][i1]
+                pg.tie(fa['x'] + 0.9 * SP, fb['x'] + 0.4 * SP, min(fa['y'], fb['y']) - 0.9 * SP, True)
             # word dashes
             for e, f in zip(heads, heads[1:]):
                 if e.get('dash') and f.get('sx0'): pg.text('-', (e['sx1'] + f['sx0']) / 2, nl[4] + 3.6 * SP, 200, 'sans', True)
             barno += 1
         y = bottom + 7 * SP + (2 * SP if spec.get('parts') else 0)
+    if spec.get('fontonce'): font_once(doc)
     doc.subset_fonts()
     return doc, expect, words
+
+
+def font_once(doc):
+    """Q68 UG's Download PDFs set a font once and then start new text blocks without setting it again. Here: text in
+    the page's most used font and size loses its q/Q and every Tf after the first; text in any other font keeps its q/Q
+    and Tf, so the font set once comes back after it (q/Q save the text state)."""
+    for page in doc:
+        xrefs = page.get_contents()
+        src = page.read_contents().decode('latin-1')
+        blocks = list(re.finditer(r'q\nBT\n(1 0 0 1 [^\n]+ Tm)\n(/\S+ [\d.]+ Tf) ', src))
+        if not blocks: continue
+        tally = {}
+        for m in blocks: tally[m.group(2)] = tally.get(m.group(2), 0) + 1
+        base = max(tally, key=tally.get)
+        out, pos, seen = [], 0, False
+        for m in blocks:
+            if m.group(2) != base: continue
+            end = src.index('ET\nQ', m.end())
+            out.append(src[pos:m.start()])
+            out.append('BT\n' + m.group(1) + '\n' + ('' if seen else m.group(2) + ' ') + src[m.end():end] + 'ET\n')
+            pos = end + len('ET\nQ')
+            seen = True
+        out.append(src[pos:])
+        doc.update_stream(xrefs[0], ''.join(out).encode('latin-1'))
+        for x in xrefs[1:]: doc.update_stream(x, b'')
 
 
 def ledger(idx):
@@ -423,6 +498,15 @@ PRINTS = [
     {'file': 'score-no-tab.pdf', 'title': 'Quiet Kitchen', 'artist': 'Made Up Trio', 'key': 1, 'time': [3, 4], 'tempo': 72, 'tab': False,
      'lines': [['Q72 D4:2=Ket- G4:2=tle B4:2=sings', 'A4:3=soft- G4:1=ly F#4:2=it', 'G4:6=hums'],
                ['B4:2=Plates [A4:1=are G4:1=stacked] F#4:2=up', 'E4:2=Spoons D4:4=rest', 'G4:6=here']]},
+    {'file': 'score-harbour-steps.pdf', 'title': 'Harbour Steps', 'artist': 'The Invented Quartet', 'key': 0, 'time': [4, 4], 'tempo': 84,
+     'fontonce': True, 'spread': True, 'texttup': True,
+     'lines': [
+         ['Q84 E4:2=Up G4:2=the t3s( [A4:1=old G4:1=sea E4:1=steps] ) G4:2=we',
+          'B4+G4:3=climb A4:1=a- G4:2=gain r:2',
+          's( A4:1=salt A4:1=on B4:2=the s) xG4:2=hey F#4:2~=wind',
+          'F#4:2 t7( [C5:0.5=ro- B4:0.5=ling A4:0.5=in G4:0.5=from F#4:0.5=the E4:0.5=far D4:0.5=sea] ) E4:4=now'],
+         ['fing7 G4:2=Lights A4:2=go D5:2^=down A4:2=slow', 't3( [B4:1=and A4:1=the G4:1=boats] ) G4:6=home'],
+     ]},
     {'file': 'score-guitar-part.pdf', 'title': 'Strum Along', 'artist': 'The Imaginary Guitars', 'key': 0, 'time': [4, 4], 'tempo': 110,
      'lines': [['Q110 E4+C4:2 G4+E4:2 A4+F4:2 G4+E4:2', 'C5+G4:4 B4+G4:4', 'A4+F4:2 G4+E4:2 F4+D4:2 E4+C4:2']]},
 ]

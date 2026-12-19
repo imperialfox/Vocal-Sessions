@@ -11,7 +11,7 @@
    'fail' | 'nopdf' | 'cut' | 'cutfail'}. */
 (function (root) {
   'use strict';
-  const READER = 2; // the reader's version (2: Q57, both readers): a score keeps the version that read it, so a better one can offer Read again
+  const READER = 3; // the reader's version (2: Q57, both readers; 3: Q68, score-pdf's real-file fixes): a score keeps the version that read it, so a better one can offer Read again
   const TUNE = [64, 59, 55, 50, 45, 40];
   const SP_TAB = 28.8;
   const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF', NAMES = 'CDEFGAB';
@@ -702,16 +702,17 @@
   const median = a => { if (!a.length) return null; const b = a.slice().sort((p, q) => p - q); return b[b.length >> 1]; };
   // the catcher: unreadable fret numbers, notes far outside the song's own range, and one-note spikes of 10 semitones or
   // more are muted (flag 'fret', 'range', 'jump'); notes where the tab and the notation disagree play, marked 'unsure'.
-  // notes: [{midi, bad, sure}] in order; sets each one's flag
-  function catchNotes(notes) {
+  // notes: [{midi, bad, sure}] in order; sets each one's flag. o.rangeJump false (Q68, score-pdf): no 'range' or 'jump'
+  function catchNotes(notes, o) {
+    const rj = !o || o.rangeJump !== false;
     for (const e of notes) if (e.bad) e.flag = 'fret';
     const pool = notes.filter(e => !e.flag).map(e => e.midi).sort((p, q) => p - q);
-    if (pool.length >= 8) {
+    if (rj && pool.length >= 8) {
       const lo = pool[Math.max(1, Math.floor(pool.length * 0.02))], hi = pool[Math.min(pool.length - 2, Math.floor(pool.length * 0.98))];
       for (const e of notes) if (!e.flag && (e.midi < lo - 7 || e.midi > hi + 7)) e.flag = 'range';
     }
     const live = notes.filter(e => !e.flag);
-    for (let i = 1; i + 1 < live.length; i++) {
+    for (let i = 1; rj && i + 1 < live.length; i++) {
       const a = live[i].midi - live[i - 1].midi, b = live[i].midi - live[i + 1].midi;
       if (Math.abs(a) >= 10 && Math.abs(b) >= 10 && Math.sign(a) === Math.sign(b)) live[i].flag = 'jump';
     }
@@ -766,7 +767,7 @@
   // dh}. A note may carry syl (a word), a bar tempo (a tempo mark in it); the picture reader has neither, so its
   // results are as they were.
   function assemble(raw) {
-    const { bars, lns, nsh, shift, off, view, stacks, tabCount, dh } = raw;
+    const { bars, lns, nsh, shift, off, view, stacks, tabCount, dh, catcher } = raw;
     // a head with no tab number is a held (tied) note: if its read pitch jumps away from the note before, use that note's pitch
     let prevNote = null;
     for (const B of bars) for (const e of B.ev) {
@@ -810,8 +811,9 @@
         if (e.kind === 'multi') { rests.push({ tick: t0, len: Math.round(len * E) }); acc = len; continue; }
         const L = e.len === 'bar' ? target : e.len;
         if (typeof L !== 'number' || !(L > 0)) continue;
-        if (e.t === 'N') { const o = { tick: t0, len: Math.round(L * E), midi: e.midi, tie: e.tie || e.extra, bad: e.bad, sure: e.sure, bar: out.length - 1 }; if (e.syl) o.syl = e.syl; notes.push(o); }
-        else rests.push({ tick: t0, len: Math.round(L * E) });
+        const dl = Math.round(tick + (acc + L) * E) - t0; // Q68 from the rounded start and end, so 7- and 9-note groups don't overlap (MN-03)
+        if (e.t === 'N') { const o = { tick: t0, len: dl, midi: e.midi, tie: e.tie || e.extra, bad: e.bad, sure: e.sure, bar: out.length - 1 }; if (e.syl) o.syl = e.syl; notes.push(o); }
+        else rests.push({ tick: t0, len: dl });
         acc += L;
       }
       tick += len * E;
@@ -830,7 +832,7 @@
       if (e.tie && P && P.midi === e.midi && P.tick + P.len === e.tick) { P.len += e.len; continue; }
       joined.push(e);
     }
-    catchNotes(joined);
+    catchNotes(joined, catcher);
     const notesOut = joined.map(e => { const o = { tick: e.tick, len: e.len, midi: e.midi }; if (e.flag) o.flag = e.flag; if (e.syl) o.syl = e.syl; return o; });
     const repeats = lns.reduce((p, l) => p + l.repeats + l.endings + l.coda, 0);
     const r = {
@@ -920,7 +922,9 @@
   // naturals with their carry, multi-bar rests, words, more than one part and prints with no tab. Every measure is in
   // staff spaces (sp), so the page's own units don't matter.
   const SMUFL = /Leland|Bravura|Petaluma|Sebastian|Maestro/i;
-  const S_HEADS = { 0xE0A2: 8, 0xE0A3: 4, 0xE0A4: 2 };
+  const S_HEADS = { 0xE0A2: 8, 0xE0A3: 4, 0xE0A4: 2, 0xE0A7: 8, 0xE0A8: 4, 0xE0A9: 2 };
+  const S_XHEAD = { 0xE0A7: 1, 0xE0A8: 1, 0xE0A9: 1 }; // Q68 X noteheads (spoken): they keep their time and are saved as rests (MN-08)
+  const S_BLACK = { 0xE0A4: 1, 0xE0A9: 1 }, S_STEMMED = { 0xE0A3: 1, 0xE0A4: 1, 0xE0A8: 1, 0xE0A9: 1 };
   const S_RESTS = { 0xE4E3: 'whole', 0xE4E4: 'half', 0xE4E5: 'quarter', 0xE4E6: 'eighth', 0xE4E7: 'sixteenth', 0xE4E8: 'thirtysecond' };
   const S_FLAGS = { 0xE240: 1, 0xE241: 1, 0xE242: 2, 0xE243: 2, 0xE244: 3, 0xE245: 3, 0xE246: 4, 0xE247: 4 };
   const S_ACC = { 0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2 };
@@ -942,8 +946,13 @@
     const out = { W, H, glyphs: [], text: [], hl: [], vl: [], fills: [], curves: [], pics: 0 };
     const fontName = id => { try { const f = page.commonObjs.has(id) ? page.commonObjs.get(id) : null; return f ? { name: String(f.name || ''), fm: f.fontMatrix || [0.001, 0, 0, 0.001, 0, 0], vertical: !!f.vertical } : null; } catch (e) { return null; } };
     let ctm = vt.transform.slice(), stack = [], path = null;
-    let T = null; // the text state
+    // the text state. Q68: BT resets only the text position; the font, size and spacing carry on from one text block to
+    // the next (UG's PDFs set the font once), and are saved with q/Q and forms, as the graphics state is (MN-07a)
+    let T = null;
     const ts = () => (T = T || { m: [1, 0, 0, 1, 0, 0], x: 0, y: 0, lx: 0, ly: 0, lead: 0, cs: 0, ws: 0, hs: 1, rise: 0, font: null, size: 0, f: '' });
+    const TSAVE = ['lead', 'cs', 'ws', 'hs', 'rise', 'font', 'size'];
+    const push = () => { const t = ts(), k = {}; for (const n of TSAVE) k[n] = t[n]; stack.push({ ctm: ctm.slice(), k }); };
+    const pop = () => { const g = stack.pop(); if (!g) return; ctm = g.ctm; Object.assign(ts(), g.k); };
     const fonts = new Map();
     let runs = 0; // each text-showing command is a run: words drawn as their own runs never join (Q57)
     const paint = (stroke, fill) => {
@@ -999,21 +1008,21 @@
     for (let i = 0; i < ops.fnArray.length; i++) {
       const fn = ops.fnArray[i], a = ops.argsArray[i];
       switch (fn) {
-        case O.save: stack.push(ctm.slice()); break;
-        case O.restore: ctm = stack.pop() || ctm; break;
+        case O.save: push(); break;
+        case O.restore: pop(); break;
         case O.transform: ctm = mul6(ctm, a); break;
-        case O.paintFormXObjectBegin: stack.push(ctm.slice()); if (a && a[0]) ctm = mul6(ctm, a[0]); break;
-        case O.paintFormXObjectEnd: ctm = stack.pop() || ctm; break;
+        case O.paintFormXObjectBegin: push(); if (a && a[0]) ctm = mul6(ctm, a[0]); break;
+        case O.paintFormXObjectEnd: pop(); break;
         case O.constructPath: path = path ? [path[0].concat(a[0]), path[1].concat(a[1])] : [a[0], a[1]]; break;
         case O.stroke: case O.closeStroke: paint(true, false); break;
         case O.fill: case O.eoFill: paint(false, true); break;
         case O.fillStroke: case O.eoFillStroke: case O.closeFillStroke: case O.closeEOFillStroke: paint(true, true); break;
         case O.endPath: path = null; break;
-        case O.beginText: T = null; ts(); break;
+        case O.beginText: { const t = ts(); t.m = [1, 0, 0, 1, 0, 0]; t.x = t.y = t.lx = t.ly = 0; break; }
         case O.setFont: { const t = ts(); if (!fonts.has(a[0])) fonts.set(a[0], fontName(a[0])); t.font = fonts.get(a[0]); t.size = a[1]; break; }
         case O.setTextMatrix: { const t = ts(); t.m = a.slice(0, 6); t.x = t.y = t.lx = t.ly = 0; break; }
         case O.moveText: { const t = ts(); t.x = t.lx += a[0]; t.y = t.ly += a[1]; break; }
-        case O.setLeadingMoveText: { const t = ts(); t.lead = -a[1]; t.x = t.lx += a[0]; t.y = t.ly += a[1]; break; }
+        case O.setLeadingMoveText: { const t = ts(); t.lead = a[1]; /* TD sets TL to -ty; lead keeps -TL (MN-14b) */ t.x = t.lx += a[0]; t.y = t.ly += a[1]; break; }
         case O.nextLine: { const t = ts(); t.x = t.lx += 0; t.y = t.ly += t.lead; break; }
         case O.setLeading: ts().lead = -a[0]; break;
         case O.setCharSpacing: ts().cs = a[0]; break;
@@ -1058,6 +1067,7 @@
     return groups.filter(g => g.ys.length === 5 || g.ys.length === 6).map(g => Object.assign(g, { sp: (g.ys[g.ys.length - 1] - g.ys[0]) / (g.ys.length - 1) }));
   }
   // staves into systems: joined by the system's line at the left edge, or a tab staff right under a notation staff
+  // (under 20 staff spaces below it, Q68)
   function systemsOf(it) {
     const G = staffGroups(it), out = [];
     for (const g of G) {
@@ -1066,7 +1076,8 @@
         const sp = sys.find(s => s.ys.length === 5) ? sys.find(s => s.ys.length === 5).sp : last.sp;
         const top = sys[0].ys[0], bot = g.ys[g.ys.length - 1];
         const joined = it.vl.some(v => Math.abs(v.x - g.x0) < sp && v.y0 <= top + 0.3 * sp && v.y1 >= bot - 0.3 * sp);
-        const tabUnder = last.ys.length === 5 && g.ys.length === 6 && g.ys[0] - last.ys[4] < 12 * last.sp;
+        // Q68: a spread-out last page puts 12 to 16 sp between them; staves come in order, so nothing sits between
+        const tabUnder = last.ys.length === 5 && g.ys.length === 6 && g.ys[0] - last.ys[4] < 20 * last.sp;
         if (joined || tabUnder) { sys.push(g); continue; }
       }
       out.push([g]);
@@ -1160,7 +1171,8 @@
         else { cur = { s, txt: t.ch, x0: t.x, x1: t.x + t.w }; tabn.push(cur); }
       }
       for (const n of tabn) { n.x = (n.x0 + n.x1) / 2; n.midi = TUNE[n.s] + +n.txt; }
-      tabn.forEach((n, i) => { if (tabn.some((m, j) => j !== i && Math.abs(m.x - n.x) < 0.4 * sp)) stacks++; });
+      // Q68 as the picture reader counts them: each number after the first in a stack (a 2-note stack is 1)
+      tabn.forEach((n, i) => { if (tabn.some((m, j) => j < i && Math.abs(m.x - n.x) < 0.4 * sp)) stacks++; });
     }
     // notes: heads grouped into chords (the top note is the melody), pitch from the staff step, the key and the
     // accidentals (carried to the end of the bar), length from the head, beams, flags, dots and tuplets
@@ -1171,7 +1183,7 @@
       if (used.has(i)) continue;
       const h = heads[i], chord = [h];
       for (let j = i + 1; j < heads.length && heads[j].x - h.x < 0.4 * sp; j++) { chord.push(heads[j]); used.add(j); }
-      if (chord.length > 1) inChords += chord.length;
+      if (chord.length > 1) inChords += chord.length - 1; // Q68 the extra heads only, as stacks are counted
       const hd = chord.reduce((a, b) => (b.y < a.y ? b : a));
       while (bi < bars.length && hd.x > bars[bi]) { bi++; carry = new Map(); }
       const idx = base + Math.round((nl[4] - hd.y) / (sp / 2)), name = NAMES[((idx % 7) + 7) % 7], octv = Math.floor(idx / 7);
@@ -1183,10 +1195,10 @@
       const written = 12 * (octv + 1) + STEP[name] + alter;
       let len = S_HEADS[hd.c], nb = 0;
       const hx0 = hd.x, hx1 = hd.x + hd.w, ylo = Math.max(...chord.map(c => c.y)), yhi = Math.min(...chord.map(c => c.y));
-      if (hd.c === 0xE0A4 || hd.c === 0xE0A3) {
+      if (S_STEMMED[hd.c]) {
         const sm = stems.filter(s => (Math.abs(s.x - hx1) < 0.35 * sp || Math.abs(s.x - hx0) < 0.35 * sp) && s.y0 - sp <= hd.y && hd.y <= s.y1 + sp)
           .sort((p, q) => Math.min(Math.abs(p.x - hx1), Math.abs(p.x - hx0)) - Math.min(Math.abs(q.x - hx1), Math.abs(q.x - hx0)))[0];
-        if (sm && hd.c === 0xE0A4) {
+        if (sm && S_BLACK[hd.c]) {
           const up = Math.abs(sm.y1 - ylo) < Math.abs(sm.y0 - yhi), end = up ? sm.y0 : sm.y1;
           // beams crossing the stem near its far end; two pieces of one beam meeting at this stem count once
           const spans = it.fills.map(f => (f.x1 - f.x0 < 0.8 * sp ? null : spanAt(f, sm.x)))
@@ -1199,25 +1211,54 @@
         }
       }
       len = len / 2 ** nb;
-      const dots = G.filter(g => g.c === S_DOT && g.x - hx1 > 0 && g.x - hx1 < 2.2 * sp && Math.abs(g.y - hd.y) < 0.8 * sp && g.y > bandTop);
-      if (dots.length) len *= dots.length === 1 ? 1.5 : 1.75;
-      evs.push({ x: hd.x, cx: hd.x + hd.w / 2, y: hd.y, t: 'N', written, len, chord: chord.length });
+      // dots by column (Q68): a chord's dots sit one above the other, so a second dot counts only further right
+      const dots = G.filter(g => g.c === S_DOT && g.x - hx1 > 0 && g.x - hx1 < 2.2 * sp && Math.abs(g.y - hd.y) < 0.8 * sp && g.y > bandTop).sort((p, q) => p.x - q.x);
+      let cols = 0, lastX = -Infinity;
+      for (const d of dots) if (d.x - lastX > 0.3 * sp) { cols++; lastX = d.x; }
+      if (cols) len *= cols === 1 ? 1.5 : 1.75;
+      if (S_XHEAD[hd.c]) { evs.push({ x: hd.x, x1: hx1, cx: hd.x + hd.w / 2, y: hd.y, t: 'R', kind: 'x', len }); continue; } // Q68 spoken: a rest of its length
+      evs.push({ x: hd.x, x1: hx1, cx: hd.x + hd.w / 2, y: hd.y, t: 'N', written, len, chord: chord.length, idx, acc: !!acc });
     }
     // rests (U+E4E3 to U+E4E8), with dots
     for (const g of G) {
       if (!S_RESTS[g.c] || g.y < nl[0] - 1.5 * sp || g.y > nl[4] + 1.5 * sp) continue;
       const kind = S_RESTS[g.c];
       const dot = G.some(d => d.c === S_DOT && d.x - (g.x + g.w) > 0 && d.x - (g.x + g.w) < 2 * sp && Math.abs(d.y - g.y) < 1.2 * sp);
-      evs.push({ x: g.x, t: 'R', kind, len: REST_LEN[kind] * (dot ? 1.5 : 1) });
+      evs.push({ x: g.x, x1: g.x + g.w, t: 'R', kind, len: REST_LEN[kind] * (dot ? 1.5 : 1) });
     }
-    // tuplets: the number (U+E880 to U+E889) and its bracket scale the notes under it
-    for (const g of G.filter(g => isTuplet(g.c))) {
-      const n = g.c - 0xE880, k = S_TUPLET[n]; if (!k) continue;
-      const cy = g.y - 0.5 * sp, cx = g.x + g.w / 2;
+    // tuplets: the number (U+E880 to U+E889) and its bracket scale the notes under it. Q68: MuseScore's Download PDFs
+    // print the number as text (one digit over or under the notes, not on the tab); one counts when its bracket's two
+    // halves meet it, or the bracket's end hooks sit either side of it with it in the middle. Bar numbers have neither.
+    const tupText = new Set();
+    const tups = G.filter(g => isTuplet(g.c)).map(g => ({ n: g.c - 0xE880, cx: g.x + g.w / 2, cy: g.y - 0.5 * sp, smufl: true }));
+    {
+      const tx = it.text.filter(t => !t.space && inX(t.x) && t.y >= top && t.y <= bandBot + 2 * sp);
+      const tabTop = tl ? tl[0] - 0.5 * sp : Infinity;
+      for (const t of tx) {
+        if (!/^[2-9]$/.test(t.ch) || !S_TUPLET[+t.ch]) continue;
+        const cy = t.y - 0.35 * t.s, cx = t.x + t.w / 2;
+        if (cy > tabTop || (cy > nl[0] - 0.5 * sp && cy < nl[4] + 0.5 * sp)) continue; // on the tab or the staff: not a tuplet
+        if (tx.some(u => u !== t && Math.abs(u.y - t.y) < 0.3 * t.s && Math.abs(u.x - t.x) < 1.5 * t.s)) continue; // part of a word or number
+        tups.push({ n: +t.ch, cx, cy, t });
+      }
+    }
+    for (const g of tups) {
+      const n = g.n, k = S_TUPLET[n]; if (!k) continue;
+      const cy = g.cy, cx = g.cx;
       const left = it.hl.filter(l => Math.abs(l.y - cy) < 0.8 * sp && l.b <= cx && cx - l.b < 2 * sp).sort((p, q) => p.a - q.a)[0];
       const right = it.hl.filter(l => Math.abs(l.y - cy) < 0.8 * sp && l.a >= cx && l.a - cx < 2 * sp).sort((p, q) => q.b - p.b)[0];
+      // a slanted bracket's halves aren't horizontal: its hooks (short upright ends) are found instead
+      const hook = side => it.vl.filter(v => v.y1 - v.y0 < 1.5 * sp && (side < 0 ? v.x < cx - 0.3 * sp : v.x > cx + 0.3 * sp) && Math.abs(v.x - cx) < 10 * sp && (Math.abs(v.y0 - cy) < 1.5 * sp || Math.abs(v.y1 - cy) < 1.5 * sp))
+        .sort((p, q) => Math.abs(p.x - cx) - Math.abs(q.x - cx))[0];
+      const hl0 = hook(-1), hr0 = hook(1);
+      const hooks = hl0 && hr0 && Math.abs((hl0.x + hr0.x) / 2 - cx) < 1.5 * sp ? [hl0.x, hr0.x] : null;
       let under;
-      if (left && right) under = evs.filter(e => e.x >= left.a - 0.5 * sp && e.x <= right.b + 0.2 * sp);
+      // Q68 a bracket over up-stems starts near the first stem, so a head counts from its right edge
+      const inside = (a, b) => evs.filter(e => (e.x1 != null ? e.x1 : e.x) >= a - 0.5 * sp && e.x <= b + 0.2 * sp);
+      if (left && right) under = inside(left.a, right.b);
+      else if (hooks) under = inside(hooks[0], hooks[1]);
+      else if (!g.smufl) continue; // text with no bracket: left alone (it could be a bar number)
+      if (g.t) tupText.add(g.t); // a tuplet number isn't an ending's number
       else {
         // no bracket: the n notes or rests whose middle is nearest the number
         const row = evs.slice().sort((p, q) => p.x - q.x);
@@ -1247,16 +1288,20 @@
       const bpm = Math.round(+v[1] * S_METNOTE[m.c] * (dotted ? 1.5 : 1));
       if (bpm >= 20 && bpm <= 300) tempos.push({ x: m.x, bpm });
     }
-    const endings = rows.filter(r => /^\d\.?$/.test(r.str) && r.x0 > bars[0] + 2 * sp).length;
+    const endings = rows.filter(r => /^\d\.?$/.test(r.str) && r.x0 > bars[0] + 2 * sp && !r.chars.some(c => tupText.has(c))).length;
     const coda = G.filter(g => S_SIGNS.includes(g.c)).length + rowsOf(it.text.filter(t => inX(t.x) && t.y >= aboveTop && t.y <= nl[4] + 6 * sp)).filter(r => /\b(D\.\s?S\.|D\.\s?C\.|Coda|Fine)\b/.test(r.str)).length;
     const dots = G.filter(g => (g.c === 0xE044 || g.c === 0xE043) && g.y > nl[0] - 0.5 * sp && g.y < nl[4] + 0.5 * sp);
     const repeats = [];
     for (const d of dots) { const b = bars.reduce((p, q) => (Math.abs(q - d.x) < Math.abs(p - d.x) ? q : p)); if (Math.abs(b - d.x) < 2.5 * sp && !repeats.includes(b)) repeats.push(b); }
-    // ties: a curve from one head to the next head of the same pitch
+    // ties: a curve from one head that ends at the next head on the same staff step (Q68: a slur over more notes isn't a
+    // tie, MN-02); the tied note keeps the first one's accidental, over a barline too (MN-05)
     const ns = evs.filter(e => e.t === 'N').sort((p, q) => p.x - q.x);
     for (let i = 0; i + 1 < ns.length; i++) {
       const a = ns[i], b = ns[i + 1];
-      if (a.written === b.written && it.curves.some(r => r.x0 < a.x + 1.5 * sp && r.x1 > b.x - 0.5 * sp && r.x0 > a.x - sp && Math.abs((r.y0 + r.y1) / 2 - a.y) < 3 * sp)) b.tie = true;
+      if (a.idx === b.idx && it.curves.some(r => r.x0 < a.x + 1.5 * sp && r.x1 > b.x - 0.5 * sp && r.x1 < b.x + 1.8 * sp && r.x0 > a.x - sp && Math.abs((r.y0 + r.y1) / 2 - a.y) < 3 * sp)) {
+        b.tie = true;
+        if (!b.acc) b.written = a.written;
+      }
     }
     // the tab under each head (a held note has none)
     for (const n of ns) {
@@ -1275,8 +1320,10 @@
         if (cur && t.x - cur.x1 < 0.25 * sp && !(t.run !== cur.run && t.rn > 1 && cur.rn > 1)) { cur.s += t.ch; cur.x1 = t.x + t.w; }
         else { cur = { s: t.ch, x0: t.x, x1: t.x + t.w, run: t.run, rn: t.rn }; out.push(cur); }
       }
+      const sx = ns.concat(evs.filter(e => e.kind === 'x')); // Q68 a spoken (X) note's word stays with it, unsaved
       for (const w of out) {
-        const cx = (w.x0 + w.x1) / 2, nn = ns.reduce((b, n) => (!b || Math.abs(n.cx - cx) < Math.abs(b.cx - cx) ? n : b), null);
+        const cx = (w.x0 + w.x1) / 2, nn = sx.reduce((b, n) => (!b || Math.abs(n.cx - cx) < Math.abs(b.cx - cx) ? n : b), null);
+        if (nn && nn.kind === 'x') { nn.syl = nn.syl || w.s; continue; }
         if (nn && Math.abs(nn.cx - cx) < 4 * sp && !nn.syl) { nn.syl = w.s + (w.dash ? '-' : ''); syls++; }
       }
     }
@@ -1287,7 +1334,8 @@
       const ev = evs.filter(e => e.x > a && e.x < b).sort((p, q) => p.x - q.x);
       const mdig = multis.filter(g => g.x > a && g.x < b).sort((p, q) => p.x - q.x);
       const hb = hbars.some(f => f.x0 > a && f.x1 < b + sp);
-      if (mdig.length || (hb && !ev.length)) ev.unshift({ x: a + sp, t: 'R', kind: 'multi', n: mdig.length ? +mdig.map(g => g.c - 0xE080).join('') : null });
+      // a multi-bar rest: its digits, or an H-bar in an empty bar; Q68 never in a bar with notes (MN-04)
+      if (!ev.some(e => e.t === 'N') && (mdig.length || (hb && !ev.length))) ev.unshift({ x: a + sp, t: 'R', kind: 'multi', n: mdig.length ? +mdig.map(g => g.c - 0xE080).join('') : null });
       if (!ev.length && b - a < 4 * sp) continue;
       const tm = tempos.filter(q => q.x < b && (q.x > a || k === 0)).pop();
       out.push({ x0: a, x1: b, ev, repeat: repeats.some(x => Math.abs(x - b) < 0.5 * sp || (k === 0 && Math.abs(x - a) < 0.5 * sp)), metre: metres.find(m => m.x > a && m.x < b) || null, tempo: tm ? tm.bpm : null });
@@ -1341,14 +1389,14 @@
           const sung = hasTab ? (e.tab != null ? e.tab : e.written - off) : e.written;
           const m = sung + shift;
           if (m < LO || m > HI) return { x: e.x, t: 'R', len: e.len, kind: 'misread' };
-          return { x: e.x, t: 'N', midi: m, len: e.len, tie: !!e.tie, extra: hasTab && e.tab == null, bad: false, sure: e.tab == null || e.written - e.tab === off, syl: e.syl };
+          return { x: e.x, t: 'N', midi: m, len: e.len, tie: !!e.tie, extra: false /* Q68 ties only from drawn curves (MN-01) */, bad: false, sure: e.tab == null || e.written - e.tab === off, syl: e.syl };
         });
         if (ev.length === 1 && ev[0].t === 'R' && ev[0].kind === 'whole') ev[0].len = 'bar';
         bars.push({ line: lns.length, x0: B.x0, x1: B.x1, ev, repeat: B.repeat, metre: B.metre, tempo: B.tempo });
       }
       lns.push({ index: li, num: L.num, endings: L.endings, coda: L.coda, repeats: L.repeats });
     });
-    const r = assemble({ bars, lns, nsh: st.nsh, shift, off, view, stacks, tabCount, dh: 0 });
+    const r = assemble({ bars, lns, nsh: st.nsh, shift, off, view, stacks, tabCount, dh: 0, catcher: { rangeJump: false } }); // Q68 (Ivan): no 'range' or 'jump' mutes here
     r.lineBoxes = lines.map(L => ({ p: L.p, x0: Math.round(L.box.x0), y0: Math.round(L.box.y0), x1: Math.round(L.box.x1), y1: Math.round(L.box.y1) }));
     r.chordShare = heads ? inChords / heads : 0;
     r.parts = parts;

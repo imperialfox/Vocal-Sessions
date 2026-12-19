@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 384 names by action, 237 parts named on their screens. 253 of 647 in use read from the app.**
+**35 shared parts, 385 names by action, 238 parts named on their screens. 253 of 649 in use read from the app.**
 
 ## Shared
 
@@ -115,6 +115,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `sheet-settings-button` | `[data-a="melInfo"]` |  | — | — | — |  | Retired · 3.77 |
 | `key-row` | `[data-a="melKey"]` |  | — | — | — |  | In use |
 | `replace-row` | `[data-a="melReplaceAsk"]` |  | — | — | — |  | In use |
+| `read-again-row` | `[data-a="melAgain"]` |  | — | — | — |  | In use |
 | `add-anyway-button` | `[data-a="melSameGo"]` |  | — | — | — |  | In use |
 | `open-button` | `[data-a="melSameOpen"]` |  | — | — | — |  | In use |
 | `save-button` | `[data-a="melSave"]` |  | — | — | — |  | In use |
@@ -938,6 +939,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `octave-picker` | `.meloct` |  | — | — | — |  | In use |  |
 | `tempo-field` | `#melTempoIn` |  | — | — | — |  | In use |  |
 | `key-row` | `[data-a="melKey"]` |  | — | — | — |  | In use |  |
+| `read-again-row` | `[data-a="melAgain"]` |  | — | — | — |  | In use |  |
 | `replace-row` | `[data-a="melReplaceAsk"]` |  | — | — | — |  | In use |  |
 
 ### VS-067 · Remove the track
@@ -1176,7 +1178,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (394)</summary>
+<details><summary>Not reached (396)</summary>
 
 - `undo-button`
 - `note-field`
@@ -1229,6 +1231,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `cancel-button` (by action: `[data-a="melDrop"]`)
 - `key-row` (by action: `[data-a="melKey"]`)
 - `replace-row` (by action: `[data-a="melReplaceAsk"]`)
+- `read-again-row` (by action: `[data-a="melAgain"]`)
 - `add-anyway-button` (by action: `[data-a="melSameGo"]`)
 - `open-button` (by action: `[data-a="melSameOpen"]`)
 - `save-button` (by action: `[data-a="melSave"]`)
@@ -1534,6 +1537,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-066 › octave-picker`
 - `VS-066 › tempo-field`
 - `VS-066 › key-row`
+- `VS-066 › read-again-row`
 - `VS-066 › replace-row`
 - `VS-092 › pause-button`
 - `VS-092 › main-button`

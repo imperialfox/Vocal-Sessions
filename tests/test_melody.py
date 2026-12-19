@@ -117,7 +117,7 @@ def part_read(b, t, ok):
     got = pg.evaluate(BARS, 'g_1')
     ok(got == PAPER, 'Paper Lanterns reads as written: the pickup, the 4-bar rest, a tie across a bar line, the triplet, dots and double dots, a sixteenth rest, two-digit frets past a bend label, the grace note left out, the slide, the harmony stack’s top note, the 2/4 bar (%s)' % [g for g, w in zip(got, PAPER) if g != w])
     s = pg.evaluate("MELODY.get('g_1')")
-    ok(s['key'] == 2 and s['time'] == [4, 4] and s['shift'] == 0 and s['reader'] == 2 and s['v'] == 1 and s['src'] == 'sheet' and s['fmt'] == 'ug-print', 'its key (2 sharps), time (4/4), shift, reader and shape versions, and the reader that made it (Q57: reader 2, fmt ug-print)')
+    ok(s['key'] == 2 and s['time'] == [4, 4] and s['shift'] == 0 and s['reader'] == 3 and s['v'] == 1 and s['src'] == 'sheet' and s['fmt'] == 'ug-print', 'its key (2 sharps), time (4/4), shift, reader and shape versions, and the reader that made it (Q68: reader 3, fmt ug-print)')
     ok(all(isinstance(n['tick'], int) and isinstance(n['len'], int) for n in s['notes']) and s['bars'][1]['tick'] == 480, 'everything is in whole ticks, 480 a beat (the one-beat pickup is 480)')
     ok(s['ug'] == {'id': '9000001', 'title': 'Paper Lanterns', 'artist': 'The Made Up Band'}, 'the title, artist and tab id come from the UG footer')
     ok(pg.evaluate("JSON.stringify(songById('g_1').ext.melody)").startswith('{"ug":"9000001","at":'), 'the song carries only the note {ug, at}')
@@ -507,7 +507,7 @@ def part_score(b, t, ok):
     pg.evaluate(NAME, 'Lantern Walk'); pg.evaluate(SONG); pg.wait_for_timeout(200)
     def last(): return (pg.evaluate("window.__toasts") or [''])[-1]
     WORDS = "id=>MELODY.get(id).notes.map(n=>n.syl||null)"
-    sids = {'score-lantern-walk.pdf': 'g_1', 'score-ferry-lights.pdf': 'g_f', 'score-two-voices.pdf': 'g_t', 'score-no-tab.pdf': 'g_k'}
+    sids = {'score-lantern-walk.pdf': 'g_1', 'score-ferry-lights.pdf': 'g_f', 'score-two-voices.pdf': 'g_t', 'score-no-tab.pdf': 'g_k', 'score-harbour-steps.pdf': 'g_h'}
     for name, sid in sids.items():
         want = SCORE[name]
         if sid != 'g_1': pg.evaluate("([id,n])=>{D.songs.push({id,name:n,added:Date.now()});save()}", [sid, want['title']])
@@ -516,11 +516,12 @@ def part_score(b, t, ok):
         ok(got == want['bars'], f'{name} reads as written ({[(g, w) for g, w in zip(got, want["bars"]) if g != w]}{"" if len(got) == len(want["bars"]) else " bars %d of %d" % (len(got), len(want["bars"]))})')
         ok(pg.evaluate(WORDS, sid) == want['words'], f'{name}: every word on its note, as printed ({pg.evaluate(WORDS, sid)})')
         sc = pg.evaluate("id=>MELODY.get(id)", sid)
-        ok(sc['fmt'] == 'score-pdf' and sc['reader'] == 2 and sc['key'] == want['key'] and sc['time'] == want['time'], f'{name}: read by the score reader (fmt score-pdf), with its key and time')
+        ok(sc['fmt'] == 'score-pdf' and sc['reader'] == 3 and sc['key'] == want['key'] and sc['time'] == want['time'], f'{name}: read by the score reader (fmt score-pdf), with its key and time')
         ok(sc['ug'] == {'id': None, 'title': want['title'], 'artist': want['artist']}, f'{name}: the title and artist from the top two lines of page 1; no UG id')
         ok(sc['tempo'] == want['tempo'] and [[x['n'], x['bpm']] for x in sc['tempos']] == want['tempos'], f'{name}: the tempo offered and saved, and every tempo mark with its bar ({sc.get("tempos")})')
         ok(len(sc['boxes']) == len(set(b_['ln'] for b_ in sc['bars'])) and all(b_['pi'] == b_['ln'] for b_ in sc['bars']), f'{name}: each line keeps its place on the PDF (boxes), for the sheet view')
         ok(blips(pg, sid) == 0, f'blip test: no one-note spike in what plays of {name}')
+        ok(pg.evaluate("id=>{const n=MELODY.get(id).notes;return n.every((x,i)=>!i||n[i-1].tick+n[i-1].len<=x.tick)}", sid), f'{name}: no two notes overlap (Q68: lengths from rounded ticks)')
     # what lantern-walk shows: sixteenths, beams of two and three, triplets, a grace note, a multi-bar rest, a chord's top note
     ok(pg.evaluate("JSON.stringify(songById('g_1').ext.melody)").startswith('{"ug":null,"at":') and len(pg.evaluate("songById('g_1').ext.melody.sha")) == 64,
        'no UG footer: accepted, and the song\'s note keeps the file\'s SHA-256 instead of a tab id')
@@ -531,6 +532,29 @@ def part_score(b, t, ok):
     ok('* More than one part on this print; the vocal line was guessed.' in pg.evaluate("MELODY.checks(MELODY.get('g_t')).map(c=>(c.n==null?'*':c.n)+' '+c.why)"), 'two parts: the staff with the words is read, and "to check" says it was guessed')
     ok(pg.evaluate("MELODY.get('g_k').notes.length") == 14, 'no tab: a score PDF reads from its notation alone')
     ok(pg.evaluate("MELODY.get('g_1').notes.every(n=>n.flag!=='unsure')"), 'the tab agrees with the notation everywhere (nothing marked unsure)')
+    # Q68 what Harbour Steps shows (the cases from real Download PDFs; each bar and word is checked above): the font set
+    # once, a spread-out last line, tuplet numbers as text (level and slanted brackets), a 7-note run, an X notehead (a
+    # rest), stacked dots, a slur over repeated notes, a sharp tied over a barline, a stray digit and a note with no tab
+    ok(pg.evaluate("MELODY.checks(MELODY.get('g_h')).length") == 0, 'Harbour Steps: every bar adds up, nothing to check (%s)' % pg.evaluate("MELODY.checks(MELODY.get('g_h')).map(c=>c.why)"))
+    ok(pg.evaluate("MELODY.get('g_h').bars.length") == 6 and pg.evaluate("MELODY.get('g_h').notes.filter(n=>n.syl).length") == 29, 'Harbour Steps: the spread-out last line is read, and every sung word (not the spoken one) (%s)' % pg.evaluate("[MELODY.get('g_h').bars.length,MELODY.get('g_h').notes.filter(n=>n.syl).length]"))
+    # Q68 Read again: a Download PDF's score from an older reader offers it on VS-066; the print is read again with no
+    # questions, VS-100 opens on the new read, and Save keeps the score's tempo and octave
+    pg.evaluate("id=>MELODY.edit(id,{reader:2,tempo:70,notes:MELODY.get(id).notes.slice(0,5)})", 'g_h'); pg.wait_for_timeout(200)
+    ok(pg.evaluate("MELODY.readAgain('g_h')") and 'data-a="melAgain"' in pg.evaluate("MELODY.menuBody('g_h')"), 'a score-pdf score read by reader 2 offers Read again (VS-066 › read-again-row)')
+    ok(not pg.evaluate("MELODY.readAgain('g_1')") and 'melAgain' not in pg.evaluate("MELODY.menuBody('g_1')"), 'a score read by this reader doesn’t')
+    pg.evaluate("id=>MELODY.edit(id,{reader:2,fmt:'ug-print'})", 'g_k'); pg.wait_for_timeout(200)
+    ok(not pg.evaluate("MELODY.readAgain('g_k')"), 'a Safari print’s score doesn’t (its reader didn’t change)')
+    pg.evaluate("id=>MELODY.edit(id,{reader:3,fmt:'score-pdf'})", 'g_k'); pg.wait_for_timeout(200)
+    pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id;U.sheet=null})", 'g_h')
+    pg.evaluate("id=>SG_ACT.melAgain(null,null,id)", 'g_h')
+    ok(until(pg, "U.sheet==='melRead'", 20000) and pg.evaluate("MELODY.get('g_h').reader") == 2, 'Read again reads the kept print and opens Sheet music read (VS-100), with no questions and nothing saved yet')
+    ok(pg.evaluate("document.querySelector('#melTempoIn').value") == '70', 'VS-100 keeps the score’s own tempo')
+    pg.evaluate("SG_ACT.melSave()")
+    nwant = sum(len(b_.split('|')[1].split()) for b_ in SCORE['score-harbour-steps.pdf']['bars'])
+    ok(until(pg, "MELODY.get('g_h').reader===3", 8000) and pg.evaluate("MELODY.get('g_h').notes.length") == nwant and pg.evaluate("MELODY.get('g_h').tempo") == 70,
+       'Save: the score has every note again, reader 3, the same tempo')
+    ok(not pg.evaluate("MELODY.readAgain('g_h')") and pg.evaluate("SAFE.list().some(m=>m.key.startsWith('melody:g_h:'))"), 'Read again is gone, and the old score is in the safety copies')
+    pg.evaluate("U.sheet=null;U.sd={};rerender()")
     # the guards that changed
     def go(name, opt=None):
         pg.evaluate("window.__toasts=[]")

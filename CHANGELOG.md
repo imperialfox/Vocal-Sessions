@@ -9,6 +9,30 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.81 · 19 Dec 2026
+*UG's Download PDFs read every note and word, as the Safari prints do (Q68)*
+<!-- area: songs -->
+
+Tested on real Download PDFs, the reader was losing a third to two thirds of the notes and nearly all the words. It now finds about as many notes as the Safari print of the same song, and the words come with them.
+
+**Reading a Download PDF**
+- The tab numbers and the words are read on every line. UG's PDFs set their lettering once and the reader was skipping everything after that, so with no tab under them, repeated notes were merged and leaps were overwritten.
+- A last page with only a few lines, spread out down the page, keeps each line's notation and tab together, so the last bars are there and in time.
+- Triplets and other tuplets printed as numbers in ordinary lettering are read, so their bars add up. A bar number isn't mistaken for one, or for a repeat ending.
+- Spoken notes (X noteheads) keep their time and are silent, so their bars don't come out short.
+- Two notes of a chord that both have a dot are read as one dotted note, not a double dot.
+- A slur over repeated notes no longer joins them into one; a tie over a barline keeps its sharp or flat; a 7- or 9-note run no longer overlaps; a bar with notes is never read as rests.
+- A song from a Download PDF no longer has notes muted for being far from the song's range or for a big leap. Safari prints keep those checks.
+- A Download PDF with chords on the vocal line is counted the way a Safari print is, so it isn't refused as a guitar part when the Safari print of the same song is fine.
+
+**Songs you've already added**
+- A song read from a Download PDF before this version offers **Read again** in the song player's ⋯, under Print. It reads the kept PDF again and shows the new read; Save replaces the score, keeping its tempo and octave, and the old one stays in the safety copies for 30 days. Nothing changes until you tap it.
+
+**Checks**
+- A new made-up print, Harbour Steps, holds every case found on the real files (lettering set once, a spread-out last line, tuplet numbers in lettering with level and slanted brackets, a 7-note run, an X notehead, stacked dots, a slur, a sharp tied over a barline, a stray digit and a note with no tab number), and each fix is needed for it to read right. No two notes overlap in any test print. Read again is offered only for older Download PDF scores, opens with no questions, and keeps the tempo. Safari prints read exactly as before.
+
+Screens: VS-066
+
 ## 3.80 · 19 Dec 2026
 *A restore can't lose recordings, and making a backup uses half the memory (Q67)*
 <!-- area: backup -->
