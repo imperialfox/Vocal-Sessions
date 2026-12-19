@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 19 Dec 2026 | Q68 | 3.81 | Medium | Medium to heavy | about 150 | not readable here | not readable here | 2 (GitHub: one re-run for two timing flukes outside the reader) | Tests (the real-file check, a fixture case for every fix and checking each one is needed) |
 | 19 Dec 2026 | Q67 | 3.80 | Light | Light to medium | about 60 | not readable here | not readable here | 1 | Tests (full-phone checks run on 3.79 and 3.80; peak memory measured 3× each) |
 | 19 Dec 2026 | Q66 | 3.79 | Light to medium | Medium | about 110 | not readable here | not readable here | 1 | Tests (five ways a take ends, the paused take, resting, loop timers; ladder 10× and waveform 5× under load) |
 | 18 Dec 2026 | Q65 | 3.78 | Light | Light to medium | about 130 | not readable here | not readable here | 1 | Tests (a check for each fix, run on 3.77 and 3.78) |
