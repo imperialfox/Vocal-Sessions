@@ -711,6 +711,7 @@ window.SHEETS = {
       {"k": "Toasts", "s": [], "g": "Toasts", "st": "In use", "c": ["Backup downloaded", "Toast", "`backup.js`", ""]},
       {"k": "Toasts", "s": [], "g": "Toasts", "st": "In use", "c": ["Backup saved", "Toast", "`backup.js`", ""]},
       {"k": "Toasts", "s": [], "g": "Toasts", "st": "In use", "c": ["Couldn’t read that file", "Toast", "`backup.js`", ""]},
+      {"k": "Toasts", "s": [], "g": "Toasts", "st": "In use", "c": ["Couldn’t keep a copy to undo with. Nothing was changed.", "Toast", "`backup.js`", ""]},
       {"k": "Toasts", "s": [], "g": "Toasts", "st": "In use", "c": ["Couldn’t restore that backup", "Toast", "`backup.js`", ""]},
       {"k": "Toasts", "s": [], "g": "Toasts", "st": "In use", "c": ["Nothing to undo", "Toast", "`backup.js`", ""]},
       {"k": "Toasts", "s": [], "g": "Toasts", "st": "In use", "c": ["Restore undone", "Toast", "`backup.js`", ""]},

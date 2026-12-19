@@ -9,6 +9,23 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.80 · 19 Dec 2026
+*A restore can't lose recordings, and making a backup uses half the memory (Q67)*
+<!-- area: backup -->
+
+**Restoring a backup**
+- A restore only goes ahead once a copy to undo with is saved. If the phone can't keep that copy (it's full, say), the restore stops before changing anything and says "Couldn't keep a copy to undo with. Nothing was changed." Before, it carried on without a way back.
+- Recordings are swapped in one go: the phone either keeps every old recording or gets every recording in the backup. Before, a phone that filled up part-way could be left with the old recordings cleared and only some of the new ones written. Undo last restore works the same way.
+
+**Making a backup**
+- The file is built one recording at a time instead of as one huge piece of text, and that copy is let go of before the file is checked. A backup of 60 MB of recordings now peaks at about half the memory it did, and is quicker to make.
+- The file is the same as before (format 2), so older versions still read new backups, and old backups still restore.
+
+**Checks**
+- New checks: an Undo copy that can't be saved (recordings or sheet music) stops the restore with nothing changed and an earlier restore's Undo kept; recordings that can't all be written leave every old one in place; the same for Undo last restore; and a backup, restore and Undo round trip keeps everything, recordings byte for byte.
+
+Screens: none
+
 ## 3.79 · 19 Dec 2026
 *Recording and playback let go of what they hold, save even when the recorder fails, and rest when paused (Q66)*
 <!-- area: recordings -->

@@ -606,6 +606,13 @@ const allTakes = () =>
 const putTake = (t) => tx('readwrite', (s) => s.put(t));
 const delTake = (id) => tx('readwrite', (s) => s.delete(id));
 const clearTakes = () => tx('readwrite', (s) => s.clear()).catch(() => {});
+// Q67 every recording swapped in one transaction (restore and its Undo): if the phone is full, it aborts and the
+// old recordings stay as they were, rather than some cleared and only part of the new ones written
+const replaceTakes = (list) =>
+  tx('readwrite', (s) => {
+    s.clear();
+    for (const t of list) s.put(t);
+  });
 // the copy of your data kept for 30 days after a restore, so it can be undone
 const getUndo = () =>
   tx('readonly', (s) => s.get('last'), 'undo')

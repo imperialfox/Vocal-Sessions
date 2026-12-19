@@ -49,16 +49,23 @@ function addLog(e) {
     localStorage.setItem(BLOG, JSON.stringify(a.slice(0, 24)));
   } catch (x) {}
 }
-// check code: a SHA-256 fingerprint of everything in the backup, so a cut-off or edited file is spotted
+// check code: a SHA-256 fingerprint of everything in the backup, so a cut-off or edited file is spotted.
+// It covers JSON.stringify({data, draft, takes}). Q67: the text goes in as pieces, one per recording, gathered
+// by the browser as a Blob, so no one huge string (and its encoded copy) is ever made.
 async function checkCode(p) {
-  if (!(window.crypto && crypto.subtle && window.TextEncoder)) return null;
+  const parts = [];
+  for (const t of p.takes || []) parts.push(new Blob([JSON.stringify(t)]));
+  return codeOf(p.data, p.draft, parts);
+}
+// takeParts: each recording's JSON as a string or a Blob, in order
+async function codeOf(data, draft, takeParts) {
+  if (!(window.crypto && crypto.subtle && window.Blob)) return null;
   try {
-    const buf = await crypto.subtle.digest(
-      'SHA-256',
-      new TextEncoder().encode(
-        JSON.stringify({ data: p.data, draft: p.draft == null ? null : p.draft, takes: p.takes || [] })
-      )
-    );
+    const head = JSON.stringify({ data, draft: draft == null ? null : draft });
+    const all = [head.slice(0, -1) + ',"takes":['];
+    takeParts.forEach((x, i) => all.push(i ? ',' : '', x));
+    all.push(']}');
+    const buf = await crypto.subtle.digest('SHA-256', await new Blob(all).arrayBuffer());
     return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
   } catch (e) {
     return null;
@@ -110,22 +117,35 @@ function readmeLines(now, s, noRec) {
     'Please don’t edit this file. The check code at the end confirms nothing is missing or changed.',
   ];
 }
-function backupText(p) {
-  return (
-    '{\n' +
-    Object.keys(p)
-      .map(
-        (k) =>
-          '  ' +
-          JSON.stringify(k) +
-          ': ' +
-          (k === 'README' || k === 'summary'
-            ? JSON.stringify(p[k], null, 2).replace(/\n/g, '\n  ')
-            : JSON.stringify(p[k]))
-      )
-      .join(',\n') +
-    '\n}\n'
-  );
+// the backup file's text as pieces for a File; takeParts are the recordings, one piece each (Q67)
+function backupParts(p, takeParts) {
+  const out = ['{\n'];
+  Object.keys(p).forEach((k, i) => {
+    out.push((i ? ',\n' : '') + '  ' + JSON.stringify(k) + ': ');
+    if (k === 'takes') {
+      out.push('[');
+      takeParts.forEach((x, j) => out.push(j ? ',' : '', x));
+      out.push(']');
+    } else
+      out.push(
+        k === 'README' || k === 'summary' ? JSON.stringify(p[k], null, 2).replace(/\n/g, '\n  ') : JSON.stringify(p[k])
+      );
+  });
+  out.push('\n}\n');
+  return out;
+}
+// Q67 one recording as its piece of the file: its fields as JSON with its sound last, as a data URL, held by the
+// browser as a Blob, so the file never needs every recording as text at once
+async function takePart(t) {
+  const c = Object.assign({}, t);
+  delete c.blob;
+  delete c.data;
+  const url = await blobToDataURL(t.blob);
+  const at = url.indexOf(',') + 1;
+  const m = JSON.stringify(c);
+  // the address's base64 needs no escaping; its "data:type;base64," head goes through JSON as it is
+  const headJSON = JSON.stringify(url.slice(0, at));
+  return new Blob([m.slice(0, -1), m.length > 2 ? ',' : '', '"data":', headJSON.slice(0, -1), url.slice(at), '"}']);
 }
 function readmeText() {
   const now = new Date();
@@ -177,6 +197,7 @@ async function inspectBackup(text, name, size) {
       : 'This file isn’t a Vocal Sessions backup.';
     return r;
   }
+  text = null; // Q67 the file's text isn't needed once read, so a backup being checked isn't held twice
   if (p.app !== 'vocal-sessions' || !p.data) {
     r.status = 'broken';
     r.why = 'This file isn’t a Vocal Sessions backup.';
@@ -244,15 +265,13 @@ async function prepareExport(noRec, quiet) {
   rerender();
   try {
     const takes = noRec ? [] : await allTakes();
-    const out = [];
-    for (const t of takes) {
-      const c = Object.assign({}, t);
-      delete c.blob;
-      c.data = await blobToDataURL(t.blob);
-      out.push(c);
-    }
+    if (!takes) throw new Error('recordings unreadable');
+    // Q67 each recording becomes its own piece of the file
+    let parts = [];
+    for (const t of takes) parts.push(await takePart(t));
     const now = new Date(),
-      sm = sumOf(D, out);
+      sm = sumOf(D, takes);
+    takes.length = 0; // let go of the recordings themselves: their pieces hold what the file needs
     const p = Object.assign(
       {
         README: readmeLines(now, sm, noRec),
@@ -266,14 +285,15 @@ async function prepareExport(noRec, quiet) {
         draft: X && X.start ? X : null,
       },
       noRec ? { recordingsExcluded: true } : {},
-      { takes: out }
+      { takes: null }
     );
-    p.checkCode = await checkCode(p);
+    p.checkCode = await codeOf(p.data, p.draft, parts);
     // Q42 sheet music scores: their own field and check code, so older versions still call the file good
     await MELODY.load();
     p.melodies = MELODY.all();
     p.melodiesCode = await MELODY.code(p.melodies);
-    const file = new File([backupText(p)], backupName(now), { type: 'application/json' });
+    const file = new File(backupParts(p, parts), backupName(now), { type: 'application/json' });
+    parts = null; // the bulky copy goes before the read-back check: the file holds it now
     // read the finished file back and check it before offering to save it
     const back = await inspectBackup(await file.text(), file.name, file.size);
     const okBack =
@@ -364,8 +384,9 @@ async function restoreImport() {
     // the recordings here now: if they can't be read, stop, rather than replace ones that couldn't be copied (Q11)
     const here = r.noRec ? [] : await allTakes();
     if (!here) throw new Error('recordings unreadable');
-    // keep a copy of what's here now, so the restore can be undone
-    let undoOK = true;
+    // keep a copy of what's here now, so the restore can be undone. Q67: no copy, no restore. Nothing has
+    // been changed yet, so stop here (an earlier restore's copy stays as it was, unless this one replaced it)
+    let kept = false;
     try {
       await putUndo({
         id: 'last',
@@ -377,14 +398,22 @@ async function restoreImport() {
         from: r.name || '',
         keptTakes: !!r.noRec,
       });
+      kept = true;
       await MELODY.putUndo(); // Q42: the device's sheet music scores, so Undo puts them back
     } catch (e) {
-      undoOK = false;
-      await clearUndo();
+      if (kept) await clearUndo(); // half a copy can't undo anything
+      await refreshUndo();
+      throw new Error('no undo copy');
     }
+    // Q67 the recordings are swapped in one go: a full phone keeps every old one or gets every new one
     if (!r.noRec) {
-      await clearTakes();
-      for (const c of ready) await putTake(c);
+      try {
+        await replaceTakes(ready);
+      } catch (e) {
+        await clearUndo(); // nothing was restored, so there's nothing to undo
+        await refreshUndo();
+        throw e;
+      }
     }
     D = cleanData(p.data) || {};
     migrate();
@@ -400,16 +429,14 @@ async function restoreImport() {
     U = freshU();
     window.scrollTo(0, 0);
     render();
-    const msg = !undoOK
-      ? 'Backup restored. Undo isn’t available: not enough space.'
-      : r.noRec
-        ? 'Backup restored. Your recordings were kept.'
-        : 'Backup restored';
+    const msg = r.noRec ? 'Backup restored. Your recordings were kept.' : 'Backup restored';
     LAUNCH.replay(() => toast(msg)); // Today replays the launch ripple (3.13), then the toast shows
   } catch (e) {
     U.sheet = null;
     rerender();
-    toast('Couldn’t restore that backup');
+    if (e && e.message === 'no undo copy')
+      toast('Couldn’t keep a copy to undo with. Nothing was changed.', 4000, 'long');
+    else toast('Couldn’t restore that backup');
   }
 }
 async function undoRestore() {
@@ -428,10 +455,7 @@ async function undoRestore() {
     stopPlayback();
     if (rec) stopRec();
     // a restore that kept the recordings didn't change them, so neither does undoing it
-    if (!u.keptTakes) {
-      await clearTakes();
-      for (const t of u.takes || []) await putTake(t);
-    }
+    if (!u.keptTakes) await replaceTakes(u.takes || []); // Q67 in one go, like the restore
     D = cleanData(u.data) || {};
     migrate();
     save();

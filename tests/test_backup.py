@@ -203,3 +203,64 @@ def run(b, t):
     ms = pg.evaluate("(async()=>{const s=performance.now();await prepareExport();return performance.now()-s})()")
     ok(pg.evaluate("U.sheet") == 'exportReady' and ms < 20000, f'a 20 MB backup is prepared and verified ({ms / 1000:.1f}s)')
     pg.context.close()
+
+    # ---- Q67 restore safety: no restore without an Undo copy, recordings replaced in one go, and a round trip
+    # that keeps everything, takes included. FULL makes the database stop (abort) a save, as a full phone does:
+    # window.__full = {db, store, after}: the `after`-th put into that store aborts its transaction
+    FULL = """(()=>{const P=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(v,k){const r=P.call(this,v,k),f=window.__full;
+      if(f&&this.name===f.store&&this.transaction.db.name===f.db&&++f.n>=f.after){window.__full=null;this.transaction.abort()}return r}})()"""
+    SNAP = """(async()=>{const h=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+      await refreshTakes();const db=await allTakes();const tk=[];for(const t of db.sort((a,b)=>a.id<b.id?-1:1))tk.push([t.id,t.blob.size,t.blob.type,await h(t.blob),t.note&&t.note.t]);
+      return {s:D.sessions.map(x=>x.id),sp:D.songSessions.map(x=>x.id),songs:D.songs.map(x=>x.id),tk}})()"""
+    TOAST = "(document.querySelector('.pk-toast')||{}).textContent||''"
+    def full(db, store, after=1): pg.evaluate(f"window.__full={{db:'{db}',store:'{store}',after:{after},n:0}};0")
+    def restore(path):
+        pg.evaluate("U.tab='settings';U.view='set';U.setPg='backup';U.sheet=null;render()"); pg.wait_for_timeout(200)
+        pick(pg, 'importPick', path); pg.click('[data-a=importYes]'); pg.wait_for_function("U.sheet===null", timeout=15000); pg.wait_for_timeout(300)
+    def undo():
+        pg.evaluate("U.tab='settings';U.view='set';U.setPg='backup';U.sheet=null;render()"); pg.wait_for_timeout(200)
+        pg.click('[data-v=undoRestore]'); pg.wait_for_timeout(300); pg.click('[data-a=undoYes]'); pg.wait_for_function("U.sheet===null", timeout=15000); pg.wait_for_timeout(300)
+    pg = t.page(b, init=FULL)
+    pg.evaluate("""async()=>{for(let i=1;i<=3;i++){const b=new Blob([new Uint8Array(4000*i).map((_,j)=>(j*i+7)%251)],{type:'audio/mp4'});
+      await putTake({id:'t'+i,songId:'g_1',created:Date.now()-i*864e5,len:12,size:b.size,type:'audio/mp4',blob:b,star:i===2,note:{w:[],t:'take '+i}});}await refreshTakes();0}""")
+    O = pg.evaluate(SNAP)
+    pg.evaluate("U.tab='settings';U.view='set';U.setPg='backup';U.sheet=null;render()"); pg.click('[data-a=exportPrep]'); pg.wait_for_function("U.sheet==='exportReady'", timeout=10000)
+    ok(pg.evaluate("pendingExport.verified"), 'Q67 a backup built from pieces is read back and verified')
+    q67 = write('q67.json', raw=pg.evaluate("pendingExport.file.text()")); close(pg)
+    P = json.load(open(q67, encoding='utf-8'))
+    ok([k for k in P] == ['README', 'app', 'format', 'appVersion', 'exportedAt', 'device', 'summary', 'data', 'draft', 'takes', 'checkCode', 'melodies', 'melodiesCode']
+       and P['format'] == 2 and [x['id'] for x in P['takes']] == ['t1', 't2', 't3'] and all(list(x)[-1] == 'data' for x in P['takes']),
+       'the file keeps format 2, its fields in order, and each recording with its sound last')
+    ok(pg.evaluate("p=>checkCode(p)", P) == P['checkCode'], 'its check code is the one worked out from the file as written')
+    # the device changes after the backup: a session added, a take deleted and one recorded
+    pg.evaluate("""async()=>{D.sessions.push({id:'snew',date:new Date().toISOString(),mins:22,f:{},rot:{},xn:{},rate:{},takes:[],how:[],howNote:''});save();
+      await delTake('t2');const b=new Blob([new Uint8Array(5000).map((_,j)=>j%13)],{type:'audio/mp4'});
+      await putTake({id:'t4',songId:'g_1',created:Date.now(),len:5,size:b.size,type:'audio/mp4',blob:b,star:false,note:{w:[],t:'take 4'}});await refreshTakes();0}""")
+    A = pg.evaluate(SNAP)
+    full('vocalTakes', 'undo'); restore(q67)
+    ok(pg.evaluate(TOAST) == 'Couldn’t keep a copy to undo with. Nothing was changed.', 'Q67 an Undo copy that can’t be saved stops the restore, and says so')
+    ok(pg.evaluate(SNAP) == A and pg.evaluate("UNDO") is None, 'nothing was changed: sessions, songs and every recording as they were')
+    pg.reload(); ready(pg); ok(pg.evaluate(SNAP) == A, 'and still so after reopening the app')
+
+    restore(q67)
+    ok(pg.evaluate(SNAP) == O and pg.evaluate("TAKES.length") == 3, 'a restore brings back the backup exactly, recordings byte for byte')
+    at = pg.evaluate("UNDO&&UNDO.at")
+    pg.evaluate("D.sessions.push({id:'safter',date:new Date().toISOString(),mins:10,f:{},rot:{},xn:{},rate:{},takes:[],how:[],howNote:''});save();0")
+    B = pg.evaluate(SNAP)
+    full('vocalTakes', 'undo'); restore(q67)
+    ok(pg.evaluate(SNAP) == B and pg.evaluate("UNDO&&UNDO.at") == at, 'a stopped restore leaves the earlier restore’s Undo copy as it was')
+    full('vocalMelodies', 'undo'); restore(q67)
+    ok('Nothing was changed' in pg.evaluate(TOAST) and pg.evaluate(SNAP) == B and pg.evaluate("UNDO") is None,
+       'the sheet music part of the copy failing stops it too, and the half copy isn’t kept')
+    full('vocalTakes', 'takes', 2); restore(q67)
+    ok(pg.evaluate(TOAST) == 'Couldn’t restore that backup' and pg.evaluate(SNAP) == B,
+       'recordings that can’t all be written leave every old one in place (one transaction)')
+    ok(pg.evaluate("UNDO") is None, 'and no Undo is offered for a restore that didn’t happen')
+
+    restore(q67); ok(pg.evaluate(SNAP) == O, 'restoring again works once there’s room')
+    full('vocalTakes', 'takes', 2); undo()
+    ok(pg.evaluate(TOAST) == 'Couldn’t undo the restore' and pg.evaluate(SNAP) == O and pg.evaluate("!!UNDO"),
+       'Undo restore that can’t write every recording changes nothing and can be tried again')
+    undo()
+    ok(pg.evaluate(SNAP) == B and pg.evaluate("UNDO") is None, 'Undo restore puts back everything, takes included')
+    pg.context.close()
