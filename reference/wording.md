@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**796 rows: 174 toasts, 87 alerts and action sheets, 12 empty states, 264 button labels, 230 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
+**797 rows: 176 toasts, 87 alerts and action sheets, 13 empty states, 262 button labels, 230 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
 
 ## Toasts
 
@@ -124,6 +124,8 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Recording isn’t supported in this browser | Toast | `session.js` |  | In use |
 | Microphone access was blocked. Allow it in Settings, then try again. | Toast | `session.js` |  | In use |
 | That take was empty. Try again. | Toast | `session.js` |  | In use |
+| {short} saved [Listen] | Toast | `session.js` |  | In use |
+| {short} saved · {occLabel} [Listen] | Toast | `session.js` |  | In use |
 | Couldn’t save the take. Storage may be full. [Retry] | Toast | `session.js` |  | In use |
 | Couldn’t save {n} takes. Storage may be full. [Retry] | Toast | `session.js` |  | In use |
 | Still couldn’t save the take. Storage may be full. [Retry] | Toast | `session.js` |  | In use |
@@ -295,6 +297,7 @@ What a list says when it has nothing in it (class="empty").
 | This exercise was removed. | Empty | `screens.js` | VS-014 | In use |
 | No sessions with this exercise yet. | Empty | `screens.js` | VS-014 | In use |
 | No sessions with this exercise yet. Practice from before {UPDATE_DAY} wasn’t saved session by session, so it can’t be shown here. | Empty | `screens.js` | VS-014 | In use |
+| This song was deleted. | Empty | `takes.js` |  | In use |
 | No practice this day. | Empty | `ui.js` | VS-111 | In use |
 | Nothing yet today. | Empty | `ui.js` | VS-111 | In use |
 
@@ -509,8 +512,6 @@ The words on a button (<button>…</button>), icons left out.
 | Unpin{unpin} | Button | `songs.js` |  | In use |
 | {trash}Delete ({n}) | Button | `songs.js` |  | In use |
 | {unpin}Unpin | Button | `songs.js` |  | In use |
-| {label} · {n} take | Button | `takes.js` |  | In use |
-| {label} · {n} takes | Button | `takes.js` |  | In use |
 | {STAR}Star | Button | `takes.js` |  | In use |
 | {STAR}Unstar | Button | `takes.js` |  | In use |
 | +1 s | Button | `takes.js` |  | In use |
@@ -744,7 +745,7 @@ What VoiceOver reads for a part (aria-label).
 | Show more | Label | `songs.js` |  | In use |
 | Starred | Label | `takes.js` |  | In use |
 | {cm} comments | Label | `takes.js` |  | In use |
-| {nameOf}, {replace}. Tap to play | Label | `takes.js` |  | In use |
+| {nameOf}, {sub}. Tap to play | Label | `takes.js` |  | In use |
 | Add a comment at the playhead | Label | `takes.js` |  | In use |
 | Back 5 seconds | Label | `takes.js` |  | In use |
 | Clear | Label | `takes.js` |  | In use |

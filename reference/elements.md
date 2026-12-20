@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 385 names by action, 238 parts named on their screens. 253 of 649 in use read from the app.**
+**35 shared parts, 385 names by action, 241 parts named on their screens. 253 of 651 in use read from the app.**
 
 ## Shared
 
@@ -22,7 +22,7 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 | `exercises-tab` | `[data-a="tab"][data-v="exercises"]` | 1 Glass, 4 Tab bar | none | none | none |  | In use |
 | `search-button` | `[data-a="findOpen"]` | 1 Glass, 6 Tab bar search, 12 Glass button | Glass, grows | circle | `--ease-out`, `pill` |  | In use |
 | `settings-button` | `[data-a="openSettings"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
-| `back-button` | `#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
+| `back-button` | `#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="tkBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
 | `close-button` | `.shbtn[data-a="close"], .pk-sheet-close` | 12 Glass button | Glass, grows | circle | none |  | In use |
 | `done-button` | `[data-a="close"][data-v="done"]` |  | none | none | none | A plain text button; the kit has no plain text button | In use |
 | `cancel-button` | `[data-a="close"][data-v="cancel"], .pk-alert-btn[data-a="no"], .pk-action.pk-cancel` | 1 Glass, 47 Action sheet, 48 Alert | none | capsule · none | none |  | In use |
@@ -440,8 +440,8 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `edit-comment-button` | `[data-a="tkCEdit"]` |  | — | — | — |  | In use |
 | `comment-chip` | `[data-a="tkCJump"]` |  | — | — | — |  | In use |
 | `collapse-button` | `[data-a="tkCollapse"]` |  | — | — | — |  | In use |
-| `delete-take-button` | `[data-a="tkDel"]` |  | none | none | none | A take's own controls, drawn with its row in the takes list | In use |
-| `fold-button` | `[data-a="tkFold"]` |  | — | — | — |  | In use |
+| `delete-take-button` | `[data-a="tkDel"]` | 39 Swipe actions | none | none | none |  | In use |
+| `fold-button` | `[data-a="tkFold"]` |  | — | — | — |  | Retired · 3.83 |
 | `rename-take-button` | `[data-a="tkMenuRename"]` |  | — | — | — |  | In use |
 | `clear-name-button` | `[data-a="tkNameClear"]` |  | — | — | — |  | In use |
 | `done-button` | `[data-a="tkNameDone"]` |  | — | — | — |  | In use |
@@ -451,9 +451,9 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `rename-take-button` | `[data-a="tkRename"]` |  | — | — | — |  | In use |
 | `delete-old-take-button` | `[data-a="tkRvDel"]` |  | none | capsule | none | A take's own controls, drawn with its row in the takes list | In use |
 | `timestamp-chip` | `[data-a="tkStamp"]` |  | — | — | — |  | In use |
-| `star-button` | `[data-a="tkStar"]` |  | none | none | none | A take's own controls, drawn with its row in the takes list | In use |
+| `star-button` | `[data-a="tkStar"]` | 39 Swipe actions | none | none | none |  | In use |
 | `takes-tab` | `[data-a="tkTab"]` |  | — | — | — |  | In use |
-| `take-row` | `[data-a="tkTap"]` |  | none | none | none | A take's own controls, drawn with its row in the takes list | In use |
+| `take-row` | `[data-a="tkTap"]` |  | — | — | — |  | In use |
 | `skip-back-button` | `[data-a="tkSkip"][data-v="-5"]` |  | — | — | — |  | In use |
 | `skip-forward-button` | `[data-a="tkSkip"][data-v="5"]` |  | — | — | — |  | In use |
 
@@ -1174,11 +1174,19 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 |---|---|---|---|---|---|---|---|---|
 | `apply-button` | `[data-a="ckPrevApply"]` |  | — | — | — |  | In use |  |
 
+### VS-115 · Takes
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
+|---|---|---|---|---|---|---|---|---|
+| `takes-tab` | `[data-a="tkTab"]` |  | — | — | — |  | In use |  |
+| `take-row` | `[data-a="tkTap"]` |  | none | none | none | A take's own controls, drawn with its row in the takes list | In use |  |
+| `record-again-button` | `[data-a="tkAgain"]` |  | — | — | — |  | In use |  |
+
 ## Not reached
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (396)</summary>
+<details><summary>Not reached (398)</summary>
 
 - `undo-button`
 - `note-field`
@@ -1453,7 +1461,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `edit-comment-button` (by action: `[data-a="tkCEdit"]`)
 - `comment-chip` (by action: `[data-a="tkCJump"]`)
 - `collapse-button` (by action: `[data-a="tkCollapse"]`)
-- `fold-button` (by action: `[data-a="tkFold"]`)
 - `rename-take-button` (by action: `[data-a="tkMenuRename"]`)
 - `clear-name-button` (by action: `[data-a="tkNameClear"]`)
 - `done-button` (by action: `[data-a="tkNameDone"]`)
@@ -1462,6 +1469,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `rename-take-button` (by action: `[data-a="tkRename"]`)
 - `timestamp-chip` (by action: `[data-a="tkStamp"]`)
 - `takes-tab` (by action: `[data-a="tkTab"]`)
+- `take-row` (by action: `[data-a="tkTap"]`)
 - `skip-back-button` (by action: `[data-a="tkSkip"][data-v="-5"]`)
 - `skip-forward-button` (by action: `[data-a="tkSkip"][data-v="5"]`)
 - `show-all-button` (by action: `[data-a="melAll"]`)
@@ -1576,5 +1584,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-111 › session-row`
 - `VS-113 › allow-button`
 - `VS-114 › apply-button`
+- `VS-115 › takes-tab`
+- `VS-115 › record-again-button`
 
 </details>

@@ -9,6 +9,29 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.83 · 20 Dec 2026
+*A song's takes have their own page (Q70)*
+<!-- area: songs -->
+
+A song's takes used to open in a sheet over the song. Now they have a page of their own, so there's room to listen, compare and comment.
+
+**The Takes page**
+- **Takes · n** beside a song's title, or a section's takes, slides the page in from the right on iPhone (it zooms open on iPad and Mac). Back, or a swipe from the left edge, returns to the song.
+- "River Song · 6 takes" sits under the large title. Opened from a section, a switch moves between that section's takes and All takes.
+- All takes shows a heading for each section, in song order, with the newest take first under each and takes with no section last. Nothing folds away any more.
+- Swipe a take left for **Star** and **Delete** (Delete still asks first), or hold it for Star, Rename and Delete. A swipe right no longer stars a take straight away.
+- Playing a take, scrubbing, ±5 s, names and comments work as before.
+- **Record again** sits at the bottom of a section's takes and records that section.
+- If a take is playing when you leave the page, it carries on in the floating window; a paused one stops. Tapping the window brings you back to the page with the take open.
+
+**After recording a section**
+- You stay on the lyrics. A note says "Take 4 saved · Verse 1", and **Listen** opens the page with that take ready.
+
+**Also**
+- Search, Today's Latest take and the floating window open a take on its song's Takes page.
+
+Screens: VS-009, VS-054, VS-115
+
 ## 3.82 · 19 Dec 2026
 *Tapping between tabs is quick again (Q69)*
 <!-- area: look -->

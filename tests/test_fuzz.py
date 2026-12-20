@@ -121,7 +121,8 @@ VIS=r"""(()=>{document.querySelectorAll('[data-fz]').forEach(e=>e.removeAttribut
  return els.map((e,i)=>{e.setAttribute('data-fz',i);return {i,a:e.dataset.a||e.tagName.toLowerCase(),v:e.dataset.v||'',k:e.dataset.k||'',id:e.id||'',type:e.type||''};});})()"""
 # no microphone here: Record shows on a selected section, but recording itself is covered by test_recording and test_sections
 SKIP = {'importPick', 'checkPick', 'exportSave', 'saveReadme', 'rec', 'sgRec', 'apSing', 'coachAdd', 'coachFS', 'trkAdd', 'trkReplace', 'sgAddPick', 'ckAddTrack',
-        'melAdd', 'sgAddPdf', 'melReplaceAsk'}  # Q42: the sheet music file pickers, like the track's
+        'melAdd', 'sgAddPdf', 'melReplaceAsk',  # Q42: the sheet music file pickers, like the track's
+        'tkAgain'}  # Q70: the Takes page's Record again records, as sgRec does
 HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu','sgSetHint','sgRMenu','sgOrder','sgAnywhere','sgEdit','sgWord','sgEditMode','mkLayer','mkPick','mkOpt','mkText','mkRm','mkKeep','mkClear','sgOMove','sgORemove','sgNew','sgSplit','sgSave','sgSearch','sgListEdit','sgToggle','sgCue','sgUnlink','start','songStart','resume','cta','ring','rcue','rown','flowOpen','flowDone','rSort','rSortPick','finHere','wTog','saveHow','skipHow','editSess','saveEdit','exNote','takeNote','addWord','saveWord',
          'openNote','longOk','pauseToggle','fwOpen','fwToggle','clock','sheet','calDay','calSession','eflv','input','textarea',
          # 3.18 Song Clock
@@ -131,7 +132,7 @@ HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu
          # 3.19 the track player
          'trkOpen','trkPP','trkLoop','trkSet','trkLevel','trkRow','trkToStart','trkMenu','trkBack',
          # 3.20 songs, takes and markers
-         'sgRowPlay','fwX','fwVTap','fwSkip','fwLv','fwTab','tkOpenAll','tkTab','tkTap','tkPlay','tkSkip','tkStar','tkCollapse','tkRename','tkNameDone','tkPost','tkStamp','tkNudge','tkCJump','tkDel','tkReview',
+         'sgRowPlay','fwX','fwVTap','fwSkip','fwLv','fwTab','tkOpenAll','tkTab','tkTap','tkPlay','tkSkip','tkStar','tkCollapse','tkRename','tkNameDone','tkPost','tkStamp','tkNudge','tkCJump','tkDel','tkReview','tkBack',
          'sgAddMode','sgAddLen','sgLenUnlinkYes','sgLenRelinkYes','ckRelink','trkMkAdd','trkChip','trkChipLoop','trkEndHere','trkMkMove','trkMkDel',
          # 3.22 Search
          'findOpen','findMore','findLyr','findTake','findRecent','findRmRecent','findClear','findCancel','findClose',

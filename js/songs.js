@@ -1151,7 +1151,9 @@ function sgSection(sg, idx) {
       '">' +
       SGI.mic +
       'Record</button>' +
-      (n ? '<button class="sgpill" data-a="sgTakes" data-k="' + o + '">' + nTakes(n) + '</button>' : '') +
+      (n
+        ? '<button class="sgpill" data-zk="tk:' + o + '" data-push data-a="sgTakes" data-k="' + o + '">' + nTakes(n) + '</button>'
+        : '') + // Q70 pushes the Takes page on that section (zooms on iPad and Mac)
       '<button class="sgpill" data-a="sgMarks" data-k="' +
       o +
       '">' +
@@ -1484,7 +1486,6 @@ function songSheet(s) {
   }
   // Q04 Key for this song: only the marks this song uses (the general key became the Marks guide's home)
   if (s === 'sgKey') return MKG.keySheet();
-  if (s === 'sgTakes') return TAKE.sheet(sd);
   if (s === 'sgTakeMenu' || s === 'sgTakeDel' || s === 'sgReview' || s === 'sgCmtMenu') return TAKE.sheet(sd, s);
   // 3.20 the length linked to the song's track
   if (s === 'sgLenUnlink')
@@ -2471,13 +2472,6 @@ const SG_ACT = {
   },
   sgStop() {
     stopRec();
-  },
-  sgTakes(el, v, k) {
-    const sg = songShown();
-    if (!sg || rec) return;
-    U.sheet = 'sgTakes';
-    U.sd = { k: sg.id, o: k };
-    rerender();
   },
   sgMode(el, v) {
     if (rec) return;

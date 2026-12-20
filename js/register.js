@@ -25,7 +25,7 @@ const SCREENS = {
     { name: 'exercises-tab', sel: '[data-a="tab"][data-v="exercises"]' },
     { name: 'search-button', sel: '[data-a="findOpen"]' },
     { name: 'settings-button', sel: '[data-a="openSettings"]' },
-    { name: 'back-button', sel: '#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]' },
+    { name: 'back-button', sel: '#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="tkBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]' },
     { name: 'close-button', sel: '.shbtn[data-a="close"], .pk-sheet-close' },
     // Q48 standard roles: the parts kit's own buttons (by their pk- class) and the app's text Close buttons
     { name: 'done-button', sel: '[data-a="close"][data-v="done"]' },
@@ -401,7 +401,7 @@ const SCREENS = {
     { name: 'comment-chip', sel: '[data-a="tkCJump"]' },
     { name: 'collapse-button', sel: '[data-a="tkCollapse"]' },
     { name: 'delete-take-button', sel: '[data-a="tkDel"]' },
-    { name: 'fold-button', sel: '[data-a="tkFold"]' },
+    { name: 'fold-button', sel: '[data-a="tkFold"]', status: 'Retired in 3.83' }, // Q70 All takes has a header per section
     { name: 'rename-take-button', sel: '[data-a="tkMenuRename"]' },
     { name: 'clear-name-button', sel: '[data-a="tkNameClear"]' },
     { name: 'done-button', sel: '[data-a="tkNameDone"]' },
@@ -1226,10 +1226,10 @@ const SCREENS = {
       name: 'Takes',
       area: 'Songs',
       kind: 'Sheet',
-      key: 'sheet:sgTakes',
-      aliases: ['Sheet:sgTakes'],
+      key: 'retired:sgTakes',
+      aliases: ['sheet:sgTakes', 'Sheet:sgTakes'],
       docs: 'MAINTAINING.md#recordings',
-      status: 'Live',
+      status: 'Retired in 3.83', // Q70 became the Takes page, VS-115
       parts: [],
     },
     {
@@ -1998,6 +1998,21 @@ const SCREENS = {
       docs: 'MAINTAINING.md#the-timing-guard-377-q64',
       status: 'Live',
       parts: [{ name: 'apply-button', sel: '[data-a="ckPrevApply"]' }],
+    },
+    {
+      id: 'VS-115',
+      name: 'Takes', // Q70 a song's takes on their own pushed page (was the VS-054 sheet)
+      area: 'Songs',
+      kind: 'Screen',
+      key: 'view:sgtakes',
+      aliases: ['Screen:sgtakes'],
+      docs: 'MAINTAINING.md#recordings',
+      status: 'Live',
+      parts: [
+        { name: 'takes-tab', sel: '[data-a="tkTab"]' },
+        { name: 'take-row', sel: '[data-a="tkTap"]' },
+        { name: 'record-again-button', sel: '[data-a="tkAgain"]' },
+      ],
     },
   ],
   flows: [

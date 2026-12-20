@@ -387,17 +387,7 @@ const DET = (() => {
     );
   }
   const dockKids = () => (on() ? [...document.querySelectorAll('#dock > *')].map((c) => c.outerHTML) : null);
-  // a new take slides in at the top of the takes sheet, and a starred one pops
-  function takeIn() {
-    if (!on()) return;
-    const row = document.querySelector('#layer .newtake');
-    if (row)
-      MOTION.animate(row, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], {
-        spring: 'gentle',
-        delay: MOTION.dur('gentle') * 0.5,
-        fill: 'backwards',
-      });
-  }
+  // a starred take pops (Q70: a new take no longer slides into a sheet; you stay on the lyrics)
   function starPop(el) {
     if (!on() || !el) return;
     MOTION.animate(el, [{ transform: 'scale(0.6)' }, { transform: 'none' }], { spring: 'ripple' });
@@ -425,7 +415,6 @@ const DET = (() => {
     colourEase,
     dockKids,
     dockSwap,
-    takeIn,
     starPop,
   };
 })();

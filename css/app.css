@@ -6341,92 +6341,40 @@ button.lnk.off {
 .sgph .sgtkb {
   margin-left: auto;
 }
-/* the takes sheet */
+/* Q70 the Takes page (VS-115): the song and count under the large title, the switch, then the kit's grouped lists
+   (36), one per section, with the kit's swipe rows (39) */
+.tksub {
+  margin: 2px 0 0;
+  color: var(--fg2);
+  font-size: var(--t-body);
+}
 .tkseg {
-  margin: 2px 0 12px;
+  margin: 16px 0 4px;
 }
-.tkgrp {
-  overflow: visible;
+.tkgh {
+  margin-top: 24px;
 }
-.tkr {
-  position: relative;
-  overflow: hidden;
-  touch-action: pan-y;
+.tkempty {
+  margin-top: 24px;
 }
-/* Q10 All takes as fold-out rows: a section's row with its count and a blue chevron that turns down when open;
-   its takes sit below on the darker grey used for anything inside a card */
-.tkfh .mut {
-  font-variant-numeric: tabular-nums;
+.tkfoot {
+  margin-bottom: 16px;
 }
-.tkchev {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  color: var(--accent);
-  transition: transform var(--dur-gentle, 0.45s) var(--ease-gentle, ease-out);
-}
-.tkchev svg.i {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.6;
-}
-.tkfold.open .tkchev {
-  transform: rotate(90deg);
-}
-.tkfin {
-  border-top: 0.5px solid var(--sep);
-  background: var(--bg3);
-}
-.tkfin .tkfg {
-  background: var(--bg3);
-}
-.tkr + .tkr {
-  border-top: 0.5px solid var(--sep);
-}
-.tkacts {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: space-between;
-}
-.tkacts button {
-  width: 84px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  color: var(--on-accent);
-  font-size: var(--t-footnote);
-  font-weight: 500;
-  visibility: hidden;
-}
-.tkacts svg.i {
-  width: 20px;
-  height: 20px;
-}
-.tkacts .tkas {
-  background: var(--star);
-}
-.tkacts .tkad {
-  background: var(--danger);
-  margin-left: auto;
-}
-/* only the side being swiped shows its colour */
-.tkr.sr .tkas,
-.tkr.sl .tkad {
-  visibility: visible;
-}
-.tkr.sr .tkacts {
-  background: var(--star); /* past the button, the colour fills the whole row on its own side */
-}
-.tkr.sl .tkacts {
-  background: var(--danger);
+.tkr.open {
+  background: var(--surface);
 }
 .tkfg {
-  position: relative;
   background: var(--surface);
-  transition: transform var(--dur-gentle) var(--ease-gentle);
+}
+.tkagain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.tkagain svg.i {
+  width: 20px;
+  height: 20px;
 }
 .tkhead {
   display: flex;

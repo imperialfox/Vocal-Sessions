@@ -82,10 +82,10 @@ def run(b, t):
             if not pg.evaluate(INSIDE, '.recbar'): bad.append('recording bar off screen')
             if not pg.evaluate("(()=>{const r=document.querySelector('.rechead');return !!r&&r.getBoundingClientRect().width>20&&r.scrollWidth<=r.clientWidth+1})()"): bad.append('recording label missing or cut off')
             check('song-recording')
-            pg.evaluate("rec=null;const s=songById(U.songId);U.sheet='sgTakes';U.sd={k:s.id,o:s.order[1].o,fresh:'lt3'};render()"); pg.wait_for_timeout(500)
-            if not pg.evaluate(INSIDE, '.sheet') or pg.locator('.sheet .tkr.open').count() != 1: bad.append('takes sheet off screen')
+            pg.evaluate("rec=null;const s=songById(U.songId);TAKE.open(s.id,s.order[1].o,'lt3',{fresh:'lt3'})"); pg.wait_for_timeout(500)
+            if not pg.evaluate("(()=>{const r=document.querySelector('#app .tkr.open').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+0.5})()") or pg.locator('#app .tkr.open').count() != 1: bad.append('Takes page off screen')
             check('song-takes')
-            pg.evaluate("U.sheet=null;U.sd={};U.sSec=null;render()"); pg.wait_for_timeout(300)
+            pg.evaluate("go(()=>{U.view=split()?null:'lyr'});U.sSec=null;render()"); pg.wait_for_timeout(300)
             # Recall, with the hint level menu open
             pg.evaluate("U.sMode='recall';U.sHint=2;SG.hMenu=true;render()"); pg.wait_for_timeout(400)
             if not pg.evaluate(INSIDE, '.hcap'): bad.append('hint capsule off screen')

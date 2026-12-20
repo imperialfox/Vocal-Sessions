@@ -1,8 +1,10 @@
 /* Vocal Sessions · takes.js
-   3.20: a song's takes in one sheet. A switch between the section's takes and All takes; each take expands to a
-   waveform scrubber, ±5 s, its name (renamed in place) and timestamped comments that pop up as the playhead passes.
-   Swipe a row right to star it, left to delete it, or hold it for both. Every take is kept: nothing is removed
-   automatically, and Settings › Storage › Review old takes lists the ones that are safe to clear.
+   3.20: a song's takes; Q70: on their own pushed page, Takes (VS-115, U.view 'sgtakes'), instead of the VS-054 sheet.
+   From a section, a switch between its takes and All takes; All takes lists every section under its own header, in
+   song order. Each take expands to a waveform scrubber, ±5 s, its name (renamed in place) and timestamped comments that
+   pop up as the playhead passes. Swipe a row left for Star and Delete, or hold it for its menu (the parts kit's swipe
+   actions and long-press). Every take is kept: nothing is removed automatically, and Settings › Storage › Review old
+   takes lists the ones that are safe to clear.
    Names and comments live with the song (sg.takeNotes), so they're in every backup, even with Exclude recordings.
    On this device only (vocalTakeExtras): each take's waveform peaks, read once, and for an older take whose voice is
    on one side only, a copy made for both ears. The original recording is never changed.
@@ -52,15 +54,13 @@ const TAKE = (() => {
   const mono = new Map(); // take id → a both-ears copy (Blob), for a take whose voice is on one side
   const reading = new Set();
   let openId = null; // the expanded take
-  let tab = null; // the sheet's switch: 'sec' or 'all'
-  let folds = null; // Q10 All takes: the sections folded open (their occurrence ids), set when the sheet opens
+  let tab = null; // the page's switch: 'sec' or 'all'
   const pos = {}; // where each take's playhead was left (not playing)
   let prevT = 0; // the last frame's time, so a comment pops up only when playback passes it
   let pop = null; // {text, until}
   let draft = null; // the comment being typed: {id, text, t, edit: index|null, nudge}
   let renaming = null; // the take being renamed in place
   let scrub = null;
-  let sw = null; // a row being swiped or held
   let C = null;
 
   /* ----- stored on the device: waveform peaks and both-ears copies (never in backups) ----- */
@@ -286,78 +286,56 @@ const TAKE = (() => {
       '<svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">5</text></svg>',
     FWD5 =
       '<svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">5</text></svg>';
-  function listFor(sd) {
-    const all = songTakes(sd.k),
-      sec = sd.o ? all.filter((t) => t.o === sd.o) : null,
-      on = tab || (sd.all || !sd.o ? 'all' : 'sec');
+  // the page's place (U.tkp): {o?} the section it was opened from, if any; the song is U.songId
+  const P = () => U.tkp || {};
+  function listFor(sid, o) {
+    const all = songTakes(sid),
+      sec = o ? all.filter((t) => t.o === o) : null,
+      on = tab || (o ? 'sec' : 'all');
     return { all, sec, on: sec ? on : 'all', list: (sec && on === 'sec' ? sec : all).slice().reverse() };
   }
-  // Q10 All takes as fold-out rows: one row per section with takes (in song order), and any takes without a section
-  // last. Returns null when there's only one group, so a short list stays a plain list
-  // a take's group: its section's occurrence id, or '' for takes from no section (or one that's gone)
-  const foldOf = (sg, t) => (t.o && hasLyrics(sg) && occIdx(sg, t.o) >= 0 ? t.o : '');
+  // Q70 All takes: one group per section with takes (in song order), and any takes without a section last ("Other
+  // takes"). A take's group is its section's occurrence id, or '' for takes from no section (or one that's gone)
+  const groupOf = (sg, t) => (t.o && hasLyrics(sg) && occIdx(sg, t.o) >= 0 ? t.o : '');
   function groupsFor(sg, list) {
-    if (!sg || !hasLyrics(sg)) return null;
     const by = new Map();
     list.forEach((t) => {
-      const k = foldOf(sg, t),
+      const k = groupOf(sg, t),
         i = k ? occIdx(sg, k) : -1;
       if (!by.has(k)) by.set(k, { o: k, i, label: i < 0 ? 'Other takes' : occLabel(sg, i), takes: [] });
       by.get(k).takes.push(t);
     });
-    if (by.size < 2) return null;
     return [...by.values()].sort((a, b) => (a.i < 0 ? 1e9 : a.i) - (b.i < 0 ? 1e9 : b.i));
   }
-  function foldHTML(sg, g) {
-    const open = folds.has(g.o),
-      n = g.takes.length,
-      id = 'tkf' + (g.o || 'x');
-    return (
-      '<div class="tkfold' +
-      (open ? ' open' : '') +
-      '" data-fold="' +
-      esc(g.o) +
-      '"><button class="row tkfh" data-a="tkFold" data-v="' +
-      esc(g.o) +
-      '" aria-expanded="' +
-      open +
-      '" aria-controls="' +
-      id +
-      '"><span class="lbl">' +
-      esc(g.label) +
-      '</span><span class="mut">' +
-      n +
-      (n === 1 ? ' take' : ' takes') +
-      '</span><span class="tkchev" aria-hidden="true">' +
-      ICON.fwd +
-      '</span></button>' +
-      (open
-        ? '<div class="tkfin" id="' + id + '">' + g.takes.map((t) => rowHTML(sg, t, false)).join('') + '</div>'
-        : '') +
-      '</div>'
-    );
-  }
-  function rowHTML(sg, t, showWhere) {
+  const nTk = (n) => n + (n === 1 ? ' take' : ' takes');
+  // Q70 a row is the parts kit's swipe row (39): swipe the front left for Star (orange) and Delete (red), tap one to
+  // act; hold the front (46) for the take's menu (VS-055). An expanded take neither swipes nor holds
+  function rowHTML(sg, t) {
     const open = openId === t.id,
       cm = comments(sg, t.id),
       on = isOn(t.id),
-      w = where(sg, t),
-      sub = takeWhen(t.created) + ' · ' + mmss(Math.round(lenOf(t))) + (showWhere && w ? ' · ' + esc(w) : '');
+      sub = takeWhen(t.created) + ' · ' + mmss(Math.round(lenOf(t)));
     let h =
-      '<div class="tkr' +
+      '<div class="tkr pk-swipe' +
       (open ? ' open' : '') +
       '" data-tk="' +
       t.id +
-      '" data-own-gesture><div class="tkacts" aria-hidden="true"><button class="tkas" tabindex="-1" data-a="tkStar" data-k="' +
-      t.id +
-      '">' +
-      STAR +
-      (t.star ? 'Unstar' : 'Star') +
-      '</button><button class="tkad" tabindex="-1" data-a="tkDel" data-k="' +
-      t.id +
-      '">' +
-      ICON.trash +
-      'Delete</button></div><div class="tkfg">';
+      '" data-own-gesture>' + // a swipe back never starts on a take (MAINTAINING › Motion › Card zoom)
+      (open
+        ? ''
+        : '<div class="pk-swipe-actions"><button class="pk-orange tkas" tabindex="-1" data-a="tkStar" data-k="' +
+          t.id +
+          '">' +
+          STAR +
+          (t.star ? 'Unstar' : 'Star') +
+          '</button><button class="pk-red tkad" tabindex="-1" data-a="tkDel" data-k="' +
+          t.id +
+          '">' +
+          ICON.trash +
+          'Delete</button></div>') +
+      '<div class="tkfg' +
+      (open ? '' : ' pk-swipe-front pk-hold') +
+      '">';
     if (!open)
       h +=
         '<div class="tkhead" data-a="tkTap" data-k="' +
@@ -365,7 +343,7 @@ const TAKE = (() => {
         '" role="button" tabindex="0" aria-expanded="false" aria-label="' +
         esc(nameOf(sg, t)) +
         ', ' +
-        sub.replace(/<[^>]+>/g, '') +
+        sub +
         '. Tap to play"><span class="tktx"><b>' +
         esc(nameOf(sg, t)) +
         '</b><small>' +
@@ -506,8 +484,7 @@ const TAKE = (() => {
     );
   }
   function sheet(sd, which) {
-    which = which || 'sgTakes';
-    if (which === 'sgReview') return reviewSheet();
+        if (which === 'sgReview') return reviewSheet();
     const sg = songById(sd.k);
     if (!sg) return '';
     if (which === 'sgTakeMenu' || which === 'sgTakeDel' || which === 'sgCmtMenu') {
@@ -554,16 +531,19 @@ const TAKE = (() => {
         'Comment options'
       );
     }
-    // a take just recorded opens expanded, ready to play
-    if (sd.fresh && !sd.seen) {
-      sd.seen = true;
-      openId = sd.fresh;
-      tab = 'sec';
-    }
-    const L = listFor(sd),
-      secName = sd.o && hasLyrics(sg) && occIdx(sg, sd.o) >= 0 ? occLabel(sg, occIdx(sg, sd.o)) : null,
-      fresh = sd.fresh && L.all.find((t) => t.id === sd.fresh);
-    let h = '';
+    return '';
+  }
+  // Q70 the Takes page (VS-115): its large title, "River Song · 6 takes", from a section the kit's segmented control
+  // (23), then the takes: a section's own list, or All takes under one header per section (kit 36 and 35)
+  function page() {
+    const sg = songById(U.songId);
+    if (!sg) return '<h1>Takes</h1><div class="grp"><div class="empty">This song was deleted.</div></div>';
+    const o = P().o,
+      L = listFor(sg.id, o),
+      secName = o && hasLyrics(sg) && occIdx(sg, o) >= 0 ? occLabel(sg, occIdx(sg, o)) : null,
+      fresh = P().fresh && L.all.find((t) => t.id === P().fresh);
+    let h =
+      '<h1 class="pk-large-title">Takes</h1><p class="tksub">' + esc(songTitle(sg)) + ' · ' + nTk(L.all.length) + '</p>';
     if (L.sec && secName)
       h +=
         '<div class="seg pk-seg wide tkseg" role="tablist"><span class="pk-seg-ind" aria-hidden="true"></span><button role="tab" data-a="tkTab" data-v="sec" class="' +
@@ -581,44 +561,48 @@ const TAKE = (() => {
         '">All takes · ' +
         L.all.length +
         '</button></div>';
-    const G = L.on === 'all' ? groupsFor(sg, L.list) : null;
-    if (G && !folds) {
-      // opens with the expanded take's section folded open (from Search, say), or the section the sheet came from
-      const ot = openId && L.list.find((t) => t.id === openId),
-        want = ot ? G.find((g) => g.takes.includes(ot)) : G.find((g) => g.o && g.o === sd.o);
-      folds = new Set(want ? [want.o] : []);
-    }
-    if (G && openId) {
-      const og = G.find((g) => g.takes.some((t) => t.id === openId));
-      if (og) folds.add(og.o);
-    }
-    if (L.list.length)
-      h +=
-        '<div class="grp tkgrp' +
-        (G ? ' tkfolds' : '') +
-        '">' +
-        (G ? G.map((g) => foldHTML(sg, g)).join('') : L.list.map((t) => rowHTML(sg, t, L.on === 'all')).join('')) +
-        '</div>' +
-        '<p class="foot">' +
-        (fresh ? 'Fresh ears help. Try listening again tomorrow. ' : '') +
-        'Every take is kept. Swipe right to star, left to delete, or hold a take for both.</p>';
+    if (!L.list.length)
+      return (
+        h +
+        '<p class="note tkempty">' +
+        (L.on === 'sec' ? 'No takes for this section yet.' : 'No takes yet. Tap a section of the lyrics to record it.') +
+        '</p>'
+      );
+    const list = (ts) => '<div class="pk-list tklist">' + ts.map((t) => rowHTML(sg, t)).join('') + '</div>';
+    if (L.on === 'sec') h += '<div class="pk-section-head tkgh">' + nTk(L.list.length) + '</div>' + list(L.list);
     else
-      h +=
-        '<p class="note">' +
-        (L.on === 'sec'
-          ? 'No takes for this section yet.'
-          : 'No takes yet. Tap a section of the lyrics to record it.') +
-        '</p>';
-    if (sd.o && secName)
-      h +=
-        '<div class="sgagain"><button class="sgpill" data-a="sgRec" data-k="' +
-        sd.o +
-        '">' +
-        SGI.mic +
-        (L.sec.length ? 'Record again' : 'Record') +
-        '</button></div>';
-    const title = L.on === 'sec' && secName ? esc(secName) : 'Takes';
-    return sheetWrap(title, h, 'Takes for ' + songTitle(sg));
+      groupsFor(sg, L.list).forEach((g) => {
+        h +=
+          '<div class="pk-section-head tkgh" data-o="' +
+          esc(g.o) +
+          '">' +
+          esc(g.label) +
+          ' · ' +
+          nTk(g.takes.length) +
+          '</div>' +
+          list(g.takes);
+      });
+    return (
+      h +
+      '<p class="pk-section-foot tkfoot">' +
+      (fresh ? 'Fresh ears help. Try listening again tomorrow. ' : '') +
+      'Every take is kept. Swipe a take left to star or delete it, or hold it for more.</p>'
+    );
+  }
+  // Q70 the page's dock: in a section's view, Record again (the app's tinted glass capsule, the kit's press: parts 12, 13)
+  function dock() {
+    const sg = songById(U.songId),
+      o = P().o;
+    if (!sg || !o || !hasLyrics(sg) || occIdx(sg, o) < 0 || listFor(sg.id, o).on !== 'sec') return '';
+    const n = songTakes(sg.id).filter((t) => t.o === o).length;
+    return (
+      '<button class="cta glass tinted tkagain" data-a="tkAgain" data-k="' +
+      o +
+      '">' +
+      SGI.mic +
+      (n ? 'Record again' : 'Record') +
+      '</button>'
+    );
   }
   function reviewSheet() {
     const list = TAKES.filter((t) => !t.star && !comments(songById(t.songId), t.id).length).sort(
@@ -661,11 +645,14 @@ const TAKE = (() => {
         '</div>'
     );
   }
-  // the Takes button beside a song's title (shown by default; opens All takes)
+  // the Takes button beside a song's title (shown by default; opens All takes). Q70: a door that pushes the Takes
+  // page on iPhone (zooms on iPad and Mac, MAINTAINING › Motion › The door rule)
   function headBtn(sg) {
     const n = songTakes(sg.id).length;
     return (
-      '<button class="sgtkb" data-a="tkOpenAll" data-k="' +
+      '<button class="sgtkb" data-zk="tk:' +
+      sg.id +
+      '" data-push data-a="tkOpenAll" data-k="' +
       sg.id +
       '" aria-label="Takes, ' +
       n +
@@ -694,8 +681,9 @@ const TAKE = (() => {
   }
 
   /* ----- drawing in place (nothing is redrawn while it plays) ----- */
-  const shown = () => U.sheet === 'sgTakes' && !!openId && !!$('tkC');
-  const inPlace = () => U.sheet === 'sgTakes' && !!document.querySelector('#layer .tkr');
+  const onPage = () => U.view === 'sgtakes';
+  const shown = () => onPage() && !!openId && !!$('tkC');
+  const inPlace = () => onPage() && !!document.querySelector('#app .tkr');
   function colours() {
     const cs = getComputedStyle(document.documentElement),
       g = (k, d) => cs.getPropertyValue(k).trim() || d;
@@ -775,7 +763,7 @@ const TAKE = (() => {
         pp.setAttribute('aria-label', on ? 'Pause' : 'Play');
       }
     }
-    document.querySelectorAll('#layer .tkhead .tkpp').forEach((b) => {
+    document.querySelectorAll('#app .tkhead .tkpp').forEach((b) => {
       const on = isOn(b.dataset.k);
       if (b.classList.contains('on') === on) return;
       b.classList.toggle('on', on);
@@ -813,41 +801,87 @@ const TAKE = (() => {
     paint();
     setTimeout(paint, ms + 50);
   }
-  // 3.22 Search: the takes sheet on All takes with this take expanded, not playing. For a comment, the playhead
-  // goes to its time and the comment shows for a few seconds
-  function openAt(id, at) {
-    const t = TAKES.find((x) => x.id === id);
-    if (!t) return;
-    U.sheet = 'sgTakes';
-    U.sd = { k: t.songId, all: true };
-    tab = 'all';
-    openId = id;
-    folds = null;
+  // Q70 open the Takes page (VS-115) on a song: from a section (o) on that section's view, else on All takes; with a
+  // take expanded (id), not playing. Doors with a card push (or zoom) from it; Search, Today's Latest take and the
+  // floating window land on the page pushed over the song page, so Back goes to the song page
+  function open(sid, o, id, more) {
+    const sg = songById(sid);
+    if (!sg) return;
+    more = more || {};
+    tab = o && !more.all ? 'sec' : 'all';
+    openId = id || null;
     renaming = null;
     draft = null;
-    rerender();
+    if (more.push && !MQ.reg.matches && U.view !== 'sgtakes') ZOOM.armPush('tk:' + sid);
+    if (U.sEdit) sgEndEdit(true);
+    go(() => {
+      if (more.sRet !== undefined) U.sRet = more.sRet;
+      if (U.songId !== sid) {
+        U.sSec = null;
+        U.sMode = 'practise';
+      }
+      U.tab = 'songs';
+      U.songId = sid;
+      U.view = 'sgtakes';
+      U.sheet = null;
+      U.sd = {};
+      U.tkp = { o: o || null, fresh: more.fresh || null };
+    });
+    if (more.y != null) window.scrollTo(0, more.y);
+    if (id)
+      requestAnimationFrame(() => {
+        const r = document.querySelector('#app .tkr.open');
+        if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
+      });
+  }
+  // 3.22 Search (Q70: and Today's Latest take): the Takes page on All takes with this take expanded, not playing. For a
+  // comment, the playhead goes to its time and the comment shows for a few seconds
+  function openAt(id, at, from) {
+    const t = TAKES.find((x) => x.id === id);
+    if (!t || !songById(t.songId)) return;
+    open(t.songId, null, id, { push: from !== 'find', sRet: from || null }); // Search's row zooms (its own card)
     if (at != null && isFinite(at)) {
       seekTo(id, at);
       const c = comments(songById(t.songId), id).find((x) => Math.abs(x.t - at) < 0.05);
       if (c) show(fmt(c.t) + '  ' + c.text, 3500);
     }
-    requestAnimationFrame(() => {
-      const r = document.querySelector('#layer .tkr.open');
-      if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
-    });
   }
-  // after every redraw: the expanded take's waveform, and the field being typed in
+  // Q70 Back (and swipe back) from the page: the song page, where it was (the push's stack keeps its scroll)
+  function leave(then) {
+    const sid = U.songId;
+    go(() => {
+      U.tab = 'songs';
+      U.view = split() ? null : 'lyr';
+      U.songId = sid;
+      U.sheet = null;
+      U.sd = {};
+    });
+    if (then) then();
+  }
+  // where the page is, for the floating window to come back to (window.js)
+  const place = () => ({ tkp: Object.assign({}, P()), tab, open: openId });
+  function back2(p) {
+    if (!p) return;
+    tab = p.tab || null;
+    openId = p.open || null;
+  }
+  // after every redraw: the expanded take's waveform, and the field being typed in. Q70: leaving the page lets go of
+  // what it held, and a paused take stops (a playing one carries on, in the floating window)
+  let was = false;
   function after() {
-    if (U.sheet !== 'sgTakes') {
-      if (U.sheet !== 'sgTakeMenu' && U.sheet !== 'sgTakeDel' && U.sheet !== 'sgCmtMenu') {
+    if (!onPage()) {
+      if (was) {
+        was = false;
         openId = null;
         tab = null;
-        folds = null;
         renaming = null;
         draft = null;
+        if (playingId != null && !takePlaying(playingId)) stopPlayback();
       }
       return;
     }
+    was = true;
+    if (U.sheet) return;
     colours();
     paint();
     if (renaming) {
@@ -895,7 +929,7 @@ const TAKE = (() => {
     const st = $('tkStamp'),
       hi = $('tkHint'),
       nu = $('tkNudge'),
-      po = document.querySelector('#layer [data-a=tkPost]'),
+      po = document.querySelector('#app [data-a=tkPost]'),
       on = !!(draft && draft.t != null);
     if (st) {
       st.hidden = !on;
@@ -997,141 +1031,59 @@ const TAKE = (() => {
     seekTo(openId, (Math.max(0, Math.min(r.width, x - r.left)) / Math.max(1, r.width)) * lenOf(t));
   }
   document.addEventListener('pointerdown', (e) => {
-    if (U.sheet !== 'sgTakes' || e.button > 0) return;
+    if (!onPage() || U.sheet || e.button > 0) return;
     const wv = e.target.closest && e.target.closest('#tkWave');
-    if (wv) {
-      e.preventDefault();
-      scrub = { id: e.pointerId };
-      try {
-        wv.setPointerCapture(e.pointerId);
-      } catch (x) {}
-      wv.classList.add('drag');
-      scrubAt(e.clientX); // follows the finger at once
-      return;
-    }
-    const row = e.target.closest && e.target.closest('.tkr');
-    if (!row || row.classList.contains('open') || e.target.closest('.tkacts') || e.target.closest('input')) return;
-    closeRows(row);
-    sw = {
-      row,
-      id: row.dataset.tk,
-      pid: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      dx: 0,
-      base: +(row.dataset.x || 0),
-      on: false,
-      held: false,
-      open: row.classList.contains('open'),
-      t: setTimeout(() => {
-        if (!sw || sw.on || sw.row !== row) return;
-        sw.held = true;
-        U.sheet = 'sgTakeMenu';
-        U.sd = { k: (TAKES.find((x) => x.id === row.dataset.tk) || {}).songId, t: row.dataset.tk, ret: retHere() };
-        rerender();
-      }, 500),
-    };
+    if (!wv) return;
+    e.preventDefault();
+    scrub = { id: e.pointerId };
+    try {
+      wv.setPointerCapture(e.pointerId);
+    } catch (x) {}
+    wv.classList.add('drag');
+    scrubAt(e.clientX); // follows the finger at once
   });
   document.addEventListener('pointermove', (e) => {
-    if (scrub && e.pointerId === scrub.id) return scrubAt(e.clientX);
-    if (!sw || e.pointerId !== sw.pid) return;
-    const dx = e.clientX - sw.x,
-      dy = e.clientY - sw.y;
-    if (!sw.on) {
-      if (Math.hypot(dx, dy) > 10) clearTimeout(sw.t);
-      // the row claims a sideways move; an up-and-down one scrolls the sheet. An expanded take doesn't swipe
-      if (sw.open || Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) {
-        if (Math.abs(dy) > 10) sw = null;
-        return;
-      }
-      sw.on = true;
-      sw.row.classList.add('swiping');
-      try {
-        sw.row.setPointerCapture(e.pointerId);
-      } catch (x) {}
-    }
-    sw.dx = dx;
-    setX(sw.row, sw.base + dx, true);
+    if (scrub && e.pointerId === scrub.id) scrubAt(e.clientX);
   });
   const endPtr = (e) => {
-    if (scrub && e.pointerId === scrub.id) {
-      scrub = null;
-      document.querySelectorAll('#tkWave.drag').forEach((w) => w.classList.remove('drag'));
-      return;
-    }
-    if (!sw || e.pointerId !== sw.pid) return;
-    const s = sw;
-    sw = null;
-    clearTimeout(s.t);
-    if (s.held) heldAt = Date.now(); // the release after a hold isn't a tap on the menu that opened
-    if (!s.on) return;
-    s.row.classList.remove('swiping');
-    rowMoved = Date.now();
-    const x = s.base + s.dx,
-      w = s.row.getBoundingClientRect().width;
-    if (e.type === 'pointercancel') return setX(s.row, 0);
-    if (x > w / 2) {
-      setX(s.row, 0);
-      star(s.id).then(rerender);
-    } else if (x < -w / 2) {
-      setX(s.row, 0);
-      askDel(s.id);
-    } else if (x > 40) setX(s.row, 84);
-    else if (x < -40) setX(s.row, -84);
-    else setX(s.row, 0);
+    if (!scrub || e.pointerId !== scrub.id) return;
+    scrub = null;
+    document.querySelectorAll('#tkWave.drag').forEach((w) => w.classList.remove('drag'));
   };
   document.addEventListener('pointerup', endPtr);
   document.addEventListener('pointercancel', endPtr);
-  let rowMoved = 0,
-    heldAt = 0;
-  // a swipe or a hold isn't also a tap
+  // Q70 hold a take (the parts kit's long-press, 46: it lifts from 200 ms, pk:hold at 700 ms, and the kit keeps the
+  // hold from also being a tap): Star or Unstar · Rename · Delete (VS-055)
+  document.addEventListener('pk:hold', (e) => {
+    const row = e.target.closest && e.target.closest('#app .tkr');
+    if (!row || !onPage() || U.sheet) return;
+    const t = TAKES.find((x) => x.id === row.dataset.tk);
+    if (!t) return;
+    U.sheet = 'sgTakeMenu';
+    U.sd = { k: t.songId, t: t.id };
+    rerender();
+  });
+  let heldAt = 0;
+  // the release after holding a comment isn't a tap on the menu that opened
   document.addEventListener(
     'click',
     (e) => {
       if (Date.now() - heldAt < 400) {
         e.stopPropagation();
         e.preventDefault();
-        return;
-      }
-      if (!(e.target.closest && e.target.closest('#layer .tkr'))) return;
-      if (Date.now() - rowMoved < 350 && !e.target.closest('.tkacts')) {
-        e.stopPropagation();
-        e.preventDefault();
       }
     },
     true
   );
-  // only the side being swiped shows its colour: right is Star (orange), left is Delete (red)
-  function setX(row, x, live) {
-    const w = row.getBoundingClientRect().width;
-    x = Math.max(-w, Math.min(w, x));
-    row.dataset.x = x;
-    const fg = row.querySelector('.tkfg');
-    if (fg) {
-      fg.style.transition = live ? 'none' : '';
-      fg.style.transform = x ? 'translateX(' + x + 'px)' : '';
-    }
-    row.classList.toggle('sr', x > 0);
-    row.classList.toggle('sl', x < 0);
-  }
-  function closeRows(except) {
-    document.querySelectorAll('#layer .tkr[data-x]').forEach((r) => {
-      if (r !== except && +r.dataset.x) setX(r, 0);
-    });
-  }
-  const retHere = () => ({ sheet: 'sgTakes', sd: Object.assign({}, U.sd || {}) });
   function askDel(id) {
     const t = TAKES.find((x) => x.id === id);
     if (!t) return;
-    const r =
-      U.sheet === 'sgTakes' || U.sheet === 'sgReview'
-        ? { sheet: U.sheet, sd: Object.assign({}, U.sd || {}) }
-        : (U.sd || {}).ret;
+    const r = U.sheet === 'sgReview' ? { sheet: U.sheet, sd: Object.assign({}, U.sd || {}) } : null;
     U.sheet = 'sgTakeDel';
     U.sd = { k: t.songId, t: id, ret: r };
     rerender();
   }
-  // the sheet a menu or confirmation came from
+  // the sheet a menu or confirmation came from (on the page: none, back to the page)
   function back() {
     const r = (U.sd || {}).ret;
     if (r && r.sheet) {
@@ -1146,65 +1098,28 @@ const TAKE = (() => {
 
   /* ----- actions (data-a="tk…") ----- */
   Object.assign(SG_ACT, {
+    // Q70 the doors on the song page: Takes · n beside the title (All takes) and a section's "3 takes" pill (VS-009)
     tkOpenAll(el, v, k) {
       if (rec) return toast('Stop recording first');
-      U.sheet = 'sgTakes';
-      U.sd = { k: k || U.songId, all: true };
-      tab = 'all';
-      openId = null;
-      folds = null;
-      rerender();
+      open(k || U.songId, null);
     },
-    // Q10 a section's row in All takes folds its takes open or shut. The chevron turns and the takes arrive (or
-    // leave) on the shared springs; a section with the expanded take in it collapses that take as it shuts
-    tkFold(el, v) {
-      if (!folds) folds = new Set();
-      const o = v || '',
-        open = !folds.has(o),
-        box = el.closest('.tkfold');
-      if (open) folds.add(o);
-      else {
-        folds.delete(o);
-        const t = openId && TAKES.find((x) => x.id === openId),
-          sg = songById((U.sd || {}).k);
-        if (t && sg && foldOf(sg, t) === o) openId = null;
-      }
-      const leaving = !open && box && box.querySelector('.tkfin');
-      const go = () => {
-        rerender();
-        const nb = document.querySelector('#layer .tkfold[data-fold="' + CSS.escape(o) + '"]');
-        if (!nb) return;
-        const ch = nb.querySelector('.tkchev');
-        if (ch)
-          MOTION.animate(
-            ch,
-            [{ transform: 'rotate(' + (open ? 0 : 90) + 'deg)' }, { transform: 'rotate(' + (open ? 90 : 0) + 'deg)' }],
-            {
-              spring: 'gentle',
-            }
-          );
-        if (open)
-          nb.querySelectorAll('.tkfin > .tkr').forEach((r, i) =>
-            MOTION.animate(
-              r,
-              [
-                { opacity: 0, transform: 'translateY(-6px)' },
-                { opacity: 1, transform: 'none' },
-              ],
-              {
-                spring: 'gentle',
-                delay: MOTION.stagger(i, 'row'),
-                fade: true,
-              }
-            )
-          );
-      };
-      // shutting: the takes fade out quickly first (exits are quicker than entrances), then the list closes up
-      const a = leaving
-        ? MOTION.animate(leaving, [{ opacity: 1 }, { opacity: 0 }], { ms: MOTION.ms('close'), easing: MOTION.EASE.accel, fill: 'forwards' })
-        : null;
-      if (a && a.finished) a.finished.then(go, go);
-      else go();
+    sgTakes(el, v, k) {
+      const sg = songShown();
+      if (!sg || rec) return;
+      open(sg.id, k);
+    },
+    tkBack() {
+      leave();
+    },
+    // Record again (a section's view): back to the song page with that section selected, and the take starts there
+    tkAgain(el, v, k) {
+      const sid = U.songId,
+        o = k;
+      if (!songById(sid) || rec) return;
+      U.sSec = o;
+      leave(() => {
+        if (songShown() && songShown().id === sid) startRec({ songId: sid, o });
+      });
     },
     tkTab(el, v) {
       tab = v === 'sec' ? 'sec' : 'all';
@@ -1220,7 +1135,7 @@ const TAKE = (() => {
       if (!isOn(k)) play(k);
       rerender();
       requestAnimationFrame(() => {
-        const r = document.querySelector('#layer .tkr.open');
+        const r = document.querySelector('#app .tkr.open');
         if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
       });
     },
@@ -1235,7 +1150,7 @@ const TAKE = (() => {
       play(k);
     },
     tkCollapse() {
-      // collapsing doesn't stop it; the window's rules apply once the sheet closes
+      // collapsing doesn't stop it; the window's rules apply once you leave the page
       openId = null;
       renaming = null;
       draft = null;
@@ -1250,7 +1165,7 @@ const TAKE = (() => {
       star(k).then(() => {
         if (wasMenu) back();
         else rerender();
-        const b = document.querySelector('#layer .tkr[data-tk="' + k + '"] .tkstb.on');
+        const b = document.querySelector('#app .tkr[data-tk="' + k + '"] .tkstb.on');
         if (b) DET.starPop(b);
       });
     },
@@ -1343,7 +1258,7 @@ const TAKE = (() => {
   // hold a comment: Edit · Delete
   let ch = null;
   document.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest && e.target.closest('#layer .tkcm');
+    const b = e.target.closest && e.target.closest('#app .tkcm');
     if (!b) return;
     const t = TAKES.find((x) => x.id === openId);
     if (!t) return;
@@ -1354,7 +1269,7 @@ const TAKE = (() => {
       t: setTimeout(() => {
         ch.done = true;
         U.sheet = 'sgCmtMenu';
-        U.sd = { k: t.songId, t: t.id, c: +b.dataset.ci, ret: retHere() };
+        U.sd = { k: t.songId, t: t.id, c: +b.dataset.ci };
         rerender();
       }, 500),
     };
@@ -1381,6 +1296,11 @@ const TAKE = (() => {
     analyse,
     blobFor,
     sheet,
+    page,
+    dock,
+    open,
+    place,
+    back2,
     headBtn,
     storageRows,
     after,

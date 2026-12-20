@@ -53,6 +53,7 @@ function fwHere() {
     sd,
     sMode: U.sMode,
     sSec: U.sSec,
+    tk: U.view === 'sgtakes' && typeof TAKE !== 'undefined' ? TAKE.place() : null, // Q70 the Takes page, its open take
     y: window.scrollY,
   };
 }
@@ -115,8 +116,10 @@ const FW_KINDS = [
     open() {
       const t = TAKES.find((x) => x.id === playingId);
       let p = FW.take && FW.take.id === playingId ? FW.take.place : null;
-      if (!p || (isFlow(p.view) && !X))
-        p = { tab: 'songs', view: t && hasLyrics(songById(t.songId)) ? 'lyr' : null, songId: t && t.songId, y: 0 };
+      // Q70 with no place to go back to: the take's song, its Takes page with the take open
+      if (t && (!p || (isFlow(p.view) && !X)))
+        p = { tab: 'songs', view: 'sgtakes', songId: t.songId, tk: { tkp: { o: null }, tab: 'all' }, y: 0 };
+      if (!p) return;
       fwGo(() => {
         U.tab = p.tab;
         U.view = p.view;
@@ -125,18 +128,23 @@ const FW_KINDS = [
         if (p.sSec !== undefined) U.sSec = p.sSec;
         U.sheet = p.sheet || null;
         U.sd = p.sd || {};
+        if (p.view === 'sgtakes') {
+          U.tkp = Object.assign({}, (p.tk && p.tk.tkp) || {});
+          TAKE.back2(Object.assign({}, p.tk || {}, { open: playingId })); // the take open, as you left it
+        }
       }, p.y);
     },
   },
   {
     id: 'session',
     active: () => !!(X && X.start),
-    // 3.20: song practice's own screen includes the song's page, where its takes are recorded
+    // 3.20: song practice's own screen includes the song's page, where its takes are recorded (Q70: and its Takes page)
     // Q62 Today's Session card shows the step and its live time, so Today is the session's own screen too
     own: () =>
       isFlow(U.view) ||
       (!U.view && U.tab === 'today' && !isSong()) ||
-      !!(isSong() && songShown() && songShown().id === X.song),
+      !!(isSong() && songShown() && songShown().id === X.song) ||
+      !!(isSong() && U.view === 'sgtakes' && U.songId === X.song),
     // Q22: the session clock's ring, small, beside the step and its time. Q26: the step's name first, in the text
     // colour after a dot in the step's colour (the ring keeps its colours), and its time below; no "Paused ·"
     info() {

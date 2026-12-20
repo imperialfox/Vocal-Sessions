@@ -285,12 +285,11 @@ def done(b, t):
     ok(pg.inner_text('#dock [data-a=cta]').strip() == 'Finish session', 'Finish session')
     pg.click(f'{CARD} [data-a=apReopen]'); pg.wait_for_timeout(100)
     ok(pg.evaluate("APPL.state().sung") == ['trill', 'words'], 'Edit opens the ladder where it was')
-    # ladder takes are ordinary takes: the song's takes sheet, Star and Compare as now
+    # ladder takes are ordinary takes: the song's Takes page (Q70), Star and Compare as now
     pg.evaluate("TAKES.find(t=>t.id==='d2').star=true;putTake(TAKES.find(t=>t.id==='d2'))")
-    pg.evaluate("([id,o])=>{go(()=>{U.tab='songs';U.view='lyr';U.songId=id});U.sheet='sgTakes';U.sd={k:id,o};rerender()}", [sid, ch])
-    ok(until(pg, "!!document.querySelector('.sheet')"), 'the song’s takes sheet opens')
-    ok('Ladder · Lip trill' in pg.inner_text('.sheet') and 'Ladder · Words' in pg.inner_text('.sheet'), 'with the ladder takes, named by their rung')
-    pg.evaluate("U.sheet=null;rerender()")
+    pg.evaluate("([id,o])=>TAKE.open(id,o)", [sid, ch])
+    ok(until(pg, "U.view==='sgtakes'&&!!document.querySelector('#app .tkr')"), 'the song’s Takes page opens')
+    ok('Ladder · Lip trill' in pg.inner_text('#app') and 'Ladder · Words' in pg.inner_text('#app'), 'with the ladder takes, named by their rung')
     pg.evaluate("go(()=>{U.tab='today';U.view='app'})"); pg.wait_for_timeout(150)
     pg.click(f'{CARD} [data-a=apDone]'); until(pg, "APPL.state().st==='done'")
     pg.evaluate("startFinish()"); pg.wait_for_timeout(400)

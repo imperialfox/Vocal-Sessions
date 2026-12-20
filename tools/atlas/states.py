@@ -202,10 +202,11 @@ ROOTS = [
                                               HOLD('#mksheet .mkb[data-v="peak"]'), UNTIL("!!document.getElementById('mkpeek')", 'the peek card didn’t show'),
                                               T('VS-095 › learn-more-button[data-v="peak"]')], setup=['track', 'takes']),
     # takes
-    dict(id='vs-054', screen='VS-054', steps=TAKES, setup=['track', 'takes']),
-    dict(id='vs-055', screen='VS-055', steps=TAKES + [HOLD(IN('VS-054', '[data-name="take-row"]'))], setup=['track', 'takes']),
-    dict(id='vs-056', screen='VS-056', steps=TAKES + [SWIPE(IN('VS-054', '[data-name="take-row"]')), T('VS-054 › delete-take-button')], setup=['track', 'takes']),
-    dict(id='vs-058', screen='VS-058', steps=TAKES + [T('VS-054 › take-row'), HOLD('#layer .tkcm')], setup=['track', 'takes', 'take-comment']),
+    # Q70 the Takes page (VS-115) took the VS-054 sheet's place: its rows are the kit's swipe rows, held by the kit's long-press
+    dict(id='vs-115', screen='VS-115', steps=TAKES, setup=['track', 'takes']),
+    dict(id='vs-055', screen='VS-055', steps=TAKES + [HOLD('#app .tkr .pk-hold', 900)], setup=['track', 'takes']),
+    dict(id='vs-056', screen='VS-056', steps=TAKES + [SWIPE('#app .tkr .pk-swipe-front'), T('VS-115 › delete-take-button')], setup=['track', 'takes']),
+    dict(id='vs-058', screen='VS-058', steps=TAKES + [T('VS-115 › take-row'), HOLD('#app .tkcm')], setup=['track', 'takes', 'take-comment']),
     # the track player and its sheets
     dict(id='vs-010', screen='VS-010', steps=TRACK, setup=['track', 'takes']),
     dict(id='vs-066', screen='VS-066', steps=TRACK + [T('VS-010 › track-settings-button')], setup=['track', 'takes']),

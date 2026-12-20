@@ -3,7 +3,7 @@
 with the app's own colours pointing at them (marker numbers tinted so their labels pass 4.5:1), 3 background layers
 (a box inside a card is the darker grey with no outline; an empty value shows a faint dash), 4 the marker tiles
 following their own side's width (three, two or one across), 5 a soft fade on whichever edge of a sideways row has
-more behind it, 6 selected text in a wash of the accent, 7 All takes as fold-out section rows, 8 hover hints on
+more behind it, 6 selected text in a wash of the accent, 7 All takes under a header per section (Q70; fold-out rows before), 8 hover hints on
 icon-only buttons with a mouse or trackpad only.
 VS_HIG=sizes,colours,layers,adaptive,fade,select,fold,hints runs only those parts."""
 import os, re
@@ -160,49 +160,40 @@ def select(b, t):
 TK = """(async()=>{const s=songById(U.songId),b=new Blob([new Uint8Array(3000)],{type:'audio/mp4'});let n=0;
  for(const [oi,k] of [[0,2],[1,3],[2,1]]) for(let j=0;j<k;j++){n++;await putTake({id:'q'+n,songId:s.id,o:s.order[oi].o,created:Date.now()-n*864e5,len:15,size:3000,type:'audio/mp4',blob:b,star:false});}
  await refreshTakes();render();})()"""
-HEADS = "[...document.querySelectorAll('#layer .tkfh')].map(b=>b.querySelector('.lbl').textContent+'|'+b.querySelector('.mut').textContent+'|'+b.getAttribute('aria-expanded'))"
+HEADS = "[...document.querySelectorAll('#app .tkgh')].map(h=>h.textContent)"
 
 
 def fold(b, t):
+    """Q70 (was Q10's fold-out rows): All takes on the Takes page lists every section under its own header, no folding."""
     ok = t.ok
     pg = t.page(b, 390, 844, touch=True)
     pg.evaluate(SONG); pg.evaluate(TK); pg.wait_for_timeout(300)
     pg.evaluate("SG_ACT.tkOpenAll(null,null,U.songId)"); pg.wait_for_timeout(400)
-    ok(pg.evaluate(HEADS) == ['Verse|2 takes|false', 'Chorus 1|3 takes|false', 'Chorus 2|1 take|false'],
-       f'All takes: a row per section in song order, with its count, all folded ({pg.evaluate(HEADS)})')
-    ok(pg.locator('#layer .tkr').count() == 0, 'folded: no takes showing')
-    pg.click('#layer .tkfh >> nth=1'); pg.wait_for_timeout(400)
-    ok(pg.evaluate(HEADS)[1].endswith('|true') and pg.locator('#layer .tkfin .tkr').count() == 3, 'tapping Chorus 1 folds its three takes open')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#layer .tkfold.open .tkchev')).transform") != 'none', 'its chevron turns down')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#layer .tkfold:not(.open) .tkchev')).color") == pg.evaluate(RES, '--accent'), 'the chevron is tinted')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#layer .tkfin .tkfg')).backgroundColor") == pg.evaluate(RES, '--bg3'),
-       'the takes inside sit on the darker grey')
-    # a take inside plays and expands as before
-    pg.click('#layer .tkfin .tkr >> nth=0 >> .tkhead'); pg.wait_for_timeout(400)
-    ok(pg.locator('#layer .tkr.open').count() == 1, 'a take inside expands')
-    pg.click('#layer .tkfh >> nth=0'); pg.wait_for_timeout(400)
-    ok(pg.evaluate(HEADS)[0].endswith('|true') and pg.evaluate(HEADS)[1].endswith('|true'), 'more than one section can be open')
-    pg.click('#layer .tkfh >> nth=1'); pg.wait_for_timeout(500)
-    ok(pg.evaluate(HEADS)[1].endswith('|false') and pg.locator('#layer .tkr.open').count() == 0, 'folding a section shut collapses its expanded take')
-    # from a section: All takes opens with that section folded open; the section's own tab is a plain list
-    pg.evaluate("U.sheet=null;rerender()"); pg.wait_for_timeout(300)
-    pg.evaluate("const s=songById(U.songId);U.sheet='sgTakes';U.sd={k:s.id,o:s.order[2].o};rerender()"); pg.wait_for_timeout(400)
-    ok(pg.locator('#layer .tkfh').count() == 0 and pg.locator('#layer .tkr').count() == 1, 'a section’s own tab stays a plain list')
-    pg.click('#layer [data-a=tkTab][data-v=all]'); pg.wait_for_timeout(400)
-    ok(pg.evaluate(HEADS)[2].endswith('|true') and sum(h.endswith('|true') for h in pg.evaluate(HEADS)) == 1,
-       f'switching to All takes opens the section it came from ({pg.evaluate(HEADS)})')
-    # Search opens a take: its section is open and the take expanded
-    pg.evaluate("U.sheet=null;rerender()"); pg.wait_for_timeout(300)
+    ok(pg.evaluate(HEADS) == ['Verse · 2 takes', 'Chorus 1 · 3 takes', 'Chorus 2 · 1 take'],
+       f'All takes: a header per section in song order, with its count ({pg.evaluate(HEADS)})')
+    ok(pg.locator('#app .tkr').count() == 6 and pg.locator('#app .pk-list.tklist').count() == 3, 'every take shows, one grouped list per section')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .tkgh')).textTransform") == 'uppercase', 'the headers are the kit’s section headers')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .tkfg')).backgroundColor") == pg.evaluate(RES, '--surface'),
+       'the rows sit on the list’s surface')
+    pg.click('#app .tkr >> nth=3 >> .tkhead'); pg.wait_for_timeout(400)
+    ok(pg.locator('#app .tkr.open').count() == 1, 'a take expands in place')
+    # from a section: its own list, and All takes keeps every header
+    pg.evaluate("const s=songById(U.songId);TAKE.open(s.id,s.order[2].o)"); pg.wait_for_timeout(400)
+    ok(pg.evaluate(HEADS) == ['1 take'] and pg.locator('#app .tkr').count() == 1, 'a section’s own view is one list')
+    pg.click('#app [data-a=tkTab][data-v=all]'); pg.wait_for_timeout(400)
+    ok(len(pg.evaluate(HEADS)) == 3 and pg.locator('#app .tkr').count() == 6, f'switching to All takes shows every section ({pg.evaluate(HEADS)})')
+    # Search opens a take: it's expanded under its section
+    pg.evaluate("go(()=>{U.view=null;U.tab='today'})"); pg.wait_for_timeout(300)
     pg.evaluate("TAKE.openAt('q2')"); pg.wait_for_timeout(500)
-    ok(pg.evaluate(HEADS)[0].endswith('|true') and pg.locator('#layer .tkr.open[data-tk=q2]').count() == 1, 'a take opened from Search shows inside its open section')
+    ok(pg.locator('#app .tkr.open[data-tk=q2]').count() == 1 and pg.evaluate("U.view") == 'sgtakes', 'a take opened from Search is expanded on the page')
     pg.close()
-    # a song whose takes are all in one section: a plain list, as before
+    # takes from one section, and takes from no section: "Other takes" last
     pg = t.page(b, 390, 844, touch=True)
     pg.evaluate(SONG)
     pg.evaluate("""(async()=>{const s=songById(U.songId),b=new Blob([new Uint8Array(3000)],{type:'audio/mp4'});
-      for(const id of ['p1','p2']) await putTake({id,songId:s.id,o:s.order[1].o,created:Date.now()-864e5,len:12,size:3000,type:'audio/mp4',blob:b});await refreshTakes();render()})()""")
+      for(const [id,o] of [['p1',s.order[1].o],['p2',s.order[1].o],['p3',null]]) await putTake(Object.assign({id,songId:s.id,created:Date.now()-864e5,len:12,size:3000,type:'audio/mp4',blob:b},o?{o}:{}));await refreshTakes();render()})()""")
     pg.wait_for_timeout(300); pg.evaluate("SG_ACT.tkOpenAll(null,null,U.songId)"); pg.wait_for_timeout(400)
-    ok(pg.locator('#layer .tkfh').count() == 0 and pg.locator('#layer .tkr').count() == 2, 'takes from one section only: a plain list')
+    ok(pg.evaluate(HEADS) == ['Chorus 1 · 2 takes', 'Other takes · 1 take'], f'takes from no section come last, as Other takes ({pg.evaluate(HEADS)})')
     pg.close()
 
 

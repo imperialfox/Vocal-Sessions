@@ -1,5 +1,5 @@
 """Recording a section of a song with a fake microphone: selecting a section, the screen locked while recording,
-takes saved to their place in the song, the takes sheet, stars and keeping every take (3.20), unlinking and
+takes saved to their place in the song, the Takes page (Q70), stars and keeping every take (3.20), unlinking and
 reordering, leaving mid-take, and backups made with Exclude recordings."""
 import json
 from harness import with_song_practice
@@ -82,37 +82,43 @@ def run(b, t):
     ok(opts.get('audioBitsPerSecond') == 96000, 'about 96 kbps')
     ok(pg.evaluate("pickMime()") != '' , 'a recording format is picked: ' + pg.evaluate("pickMime()"))
     t.shot(pg, 'recording')
-    pg.click('[data-a=sgStop]'); pg.wait_for_function("U.sheet==='sgTakes'", timeout=5000); pg.wait_for_timeout(300)
+    pg.click('[data-a=sgStop]'); pg.wait_for_function("!rec&&TAKES.length===1&&!!document.querySelector('.pk-toast')", timeout=5000); pg.wait_for_timeout(300)
     tk = pg.evaluate("TAKES.map(t=>({id:t.id,o:t.o,s:t.songId,star:t.star}))")
     ok(len(tk) == 1 and tk[0]['o'] == o4 and tk[0]['s'] == S['id'], 'stopping saves the take with its place in the song')
     ok(pg.evaluate("Date.now()-songById(U.songId).practised") < 10000, 'recording a take marks the song as practised')
-    txt = pg.text_content('.sheet')
-    ok('Chorus 2 · 1' in txt and 'All takes · 1' in txt and pg.locator('.sheet .tkr.open').count() == 1 and 'Fresh ears help' in txt,
-       '3.20: the takes sheet opens over the song on this section, with the new take expanded')
-    ok(pg.evaluate("U.view") == 'lyr' and pg.locator('#app .sgsong').count() == 1, 'it’s layered on the same screen')
-    ok(pg.locator('.sheet [data-a=sgRec]').inner_text().strip() == 'Record again', 'with Record again')
+    ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate("U.sheet") is None and pg.locator('#app .sgsong').count() == 1,
+       'Q70: you stay on the lyrics after a take')
+    ok('Take 1 saved · Chorus 2' in pg.inner_text('.pk-toast') and pg.inner_text('.pk-toast .pk-toast-undo').strip() == 'Listen',
+       'Q70: the toast says the take is saved, with Listen: ' + pg.inner_text('.pk-toast'))
+    ok(pg.locator(sec(o4) + ' [data-a=sgTakes]').inner_text().strip() == '1 take', 'Q70: the section’s pill counts the new take')
     ok(pg.evaluate("isSong()&&X.song===U.songId&&X.start>0&&X.takes.length===1"), '3.20: a take on the song page starts song practice for that song, timed from it')
-    t.shot(pg, 'review-sheet')
+    pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtakes'", timeout=5000); pg.wait_for_timeout(300)
+    txt = pg.text_content('#app')
+    ok('Chorus 2 · 1' in txt and 'All takes · 1' in txt and pg.locator('#app .tkr.open').count() == 1 and 'Fresh ears help' in txt,
+       'Q70: Listen opens the Takes page on this section, with the new take expanded')
+    ok(pg.evaluate("playingId") is None, 'not playing yet')
+    ok(pg.locator('#dock [data-a=tkAgain]').inner_text().strip() == 'Record again', 'with Record again in the dock')
+    t.shot(pg, 'takes-page')
 
-    pg.click('.sheet #tkPP'); pg.wait_for_timeout(900)
+    pg.click('#app #tkPP'); pg.wait_for_timeout(900)
     ok(pg.evaluate("playingId") == tk[0]['id'], 'the new take plays')
     ok(pg.evaluate(f"TAKE.now('{tk[0]['id']}')") > 0, 'with its progress showing')
-    pg.click('.sheet #tkPP'); pg.wait_for_timeout(150)
-    pg.click('.sheet .tkr.open .tkstb'); pg.wait_for_timeout(400)
-    ok(pg.evaluate("TAKES[0].star") is True and pg.locator('.sheet .tkr.open .tkstb.on').count() == 1, 'starring the new take')
+    pg.click('#app #tkPP'); pg.wait_for_timeout(150)
+    pg.click('#app .tkr.open .tkstb'); pg.wait_for_timeout(400)
+    ok(pg.evaluate("TAKES[0].star") is True and pg.locator('#app .tkr.open .tkstb.on').count() == 1, 'starring the new take')
 
-    pg.click('.sheet [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
-    ok(pg.evaluate("U.sheet") is None, 'Record again closes the sheet and records')
-    pg.click('[data-a=sgStop]'); pg.wait_for_function("U.sheet==='sgTakes'&&TAKES.length===2", timeout=5000); pg.wait_for_timeout(200)
+    pg.click('#dock [data-a=tkAgain]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
+    ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate("U.sSec") == o4 and pg.evaluate("rec.o") == o4,
+       'Q70: Record again goes back to the song page, that section selected, and records there')
+    pg.click('[data-a=sgStop]'); pg.wait_for_function("!rec&&TAKES.length===2", timeout=5000); pg.wait_for_timeout(200)
     a = pg.evaluate("AUDIO.state()")
     ok(a['made'] == 1 and a['users'] == 0 and a['frames'] == 0, f'Q16: the second take reused the same audio context, let go of when it stopped ({a})')
-    ok(pg.locator('.sheet .tkr').count() == 2 and pg.locator('.sheet .tkr .tkstar').count() == 1, 'the starred take is listed under the new one')
-    pg.click('.sheet .xbtn'); pg.wait_for_timeout(300)
     ok(pg.locator(sec(o4) + ' [data-a=sgTakes]').inner_text().strip() == '2 takes', 'the selected section shows "2 takes"')
-    pg.click(sec(o4) + ' [data-a=sgTakes]'); pg.wait_for_timeout(300)
-    ok(pg.evaluate("U.sheet") == 'sgTakes' and pg.locator('.sheet .tkr').count() == 2 and pg.locator('.sheet .tkr.open').count() == 0,
-       'the takes pill opens the same sheet on this section, nothing expanded')
-    pg.click('.sheet .xbtn'); pg.wait_for_timeout(200)
+    pg.click(sec(o4) + ' [data-a=sgTakes]'); pg.wait_for_function("U.view==='sgtakes'", timeout=5000); pg.wait_for_timeout(300)
+    ok(pg.locator('#app .tkr').count() == 2 and pg.locator('#app .tkr.open').count() == 0 and pg.locator('#app .tkr .tkstar').count() == 1,
+       'Q70: the takes pill pushes the Takes page on this section, nothing expanded, the starred take under the new one')
+    pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate("U.sSec") == o4, 'Q70: Back returns to the song page')
     pg.click(sec(o4) + ' .sglab'); pg.wait_for_timeout(200)
     ok('2 takes' in pg.inner_text(sec(o4) + ' .sghead') and pg.locator(sec(o2) + ' .shared').count() == 0,
        'deselected, its header says "2 takes"; the linked Chorus 1 keeps its own (none)')
@@ -121,22 +127,20 @@ def run(b, t):
     for _ in range(3):
         select(o1)
         pg.click(sec(o1) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
-        pg.click('[data-a=sgStop]'); pg.wait_for_function("U.sheet==='sgTakes'", timeout=5000); pg.wait_for_timeout(150)
-        pg.click('.sheet .xbtn'); pg.wait_for_timeout(200)
+        n = pg.evaluate("TAKES.length")
+        pg.click('[data-a=sgStop]'); pg.wait_for_function(f"!rec&&TAKES.length==={n + 1}", timeout=5000); pg.wait_for_timeout(150)
     loose = pg.evaluate(f"TAKES.filter(t=>t.songId==='{S['id']}'&&!t.star).map(t=>t.o)")
     ok(len(loose) == 4 and loose.count(o1) == 3, 'every take is kept: nothing is removed automatically')
     ok(pg.evaluate("TAKES.filter(t=>t.star).length") == 1 and pg.evaluate(f"TAKES.find(t=>t.star).o") == o4, 'the starred take is kept')
     select(o1); pg.click(sec(o1) + ' [data-a=sgTakes]'); pg.wait_for_timeout(300)
-    txt = pg.text_content('.sheet')
-    ok('Verse 1 · 3' in txt and 'All takes · 5' in txt and pg.locator('.sheet .tkr').count() == 3,
-       'the sheet switches between this section’s takes and all of them: ' + txt.replace('\n', ' | ')[:120])
-    pg.click('.sheet [data-a=tkTab][data-v=all]'); pg.wait_for_timeout(250)
-    ok(pg.locator('.sheet .tkr').count() == 3 and pg.get_attribute('.sheet .tkfh >> nth=0', 'aria-expanded') == 'true',
-       'All takes opens with this section folded open (Q10)')
-    pg.evaluate("""[...document.querySelectorAll('.sheet .tkfh[aria-expanded=false]')].map(b=>b.dataset.v).forEach(v=>SG_ACT.tkFold(document.querySelector('.sheet .tkfh[data-v=\"'+v+'\"]'),v))"""); pg.wait_for_timeout(200)
-    ok(pg.locator('.sheet .tkr').count() == 5 and 'Chorus 2' in pg.text_content('.sheet .tkfold:last-child .tkfh'),
-       'All takes lists every take, under its section')
-    pg.click('.sheet .xbtn'); pg.wait_for_timeout(200)
+    txt = pg.text_content('#app')
+    ok('Verse 1 · 3' in txt and 'All takes · 5' in txt and pg.locator('#app .tkr').count() == 3,
+       'the page switches between this section’s takes and all of them: ' + txt.replace('\n', ' | ')[:120])
+    pg.click('#app [data-a=tkTab][data-v=all]'); pg.wait_for_timeout(250)
+    heads = pg.evaluate("[...document.querySelectorAll('#app .tkgh')].map(h=>h.textContent)")
+    ok(pg.locator('#app .tkr').count() == 5 and heads == ['Verse 1 · 3 takes', 'Chorus 2 · 2 takes'],
+       f'Q70: All takes lists every take under its section’s header, in song order ({heads})')
+    pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(200)
 
     # older takes without a place belong to the whole song, and still show in song practice
     pg.evaluate(f"""(async()=>{{const b=new Blob([new Uint8Array(3000)],{{type:'audio/mp4'}});
@@ -163,22 +167,20 @@ def run(b, t):
     ok(pg.evaluate(f"TAKES.filter(t=>t.o==='{o4}').length") == 2 and '2 takes' in pg.inner_text('.sgsec >> nth=0'),
        'its takes moved with it')
     select(o4); pg.click(sec(o4) + ' [data-a=sgTakes]'); pg.wait_for_timeout(300)
-    ok('Chorus' in pg.inner_text('.sheet h2') and pg.locator('.sheet .tkr').count() == 2, 'and its sheet still lists them')
-    pg.click('.sheet .xbtn'); pg.wait_for_timeout(200)
+    ok('Chorus' in pg.inner_text('#app .tkseg') and pg.locator('#app .tkr').count() == 2, 'and its Takes page still lists them')
+    pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(200)
 
-    # leaving the app mid-take saves it, and the sheet is waiting on return
+    # leaving the app mid-take saves it, and you're still on the lyrics on return
     select(o3); pg.click(sec(o3) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
     pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1000)
     pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(800)
-    ok(pg.evaluate("!rec") and pg.evaluate(f"TAKES.some(t=>t.o==='{o3}')") and pg.evaluate("U.sheet") == 'sgTakes'
-       and 'saved when you left' in pg.inner_text('.pk-toast'), 'leaving the app stops and saves the take, with the sheet waiting')
-    pg.click('.sheet .xbtn'); pg.wait_for_timeout(200)
+    ok(pg.evaluate("!rec") and pg.evaluate(f"TAKES.some(t=>t.o==='{o3}')") and pg.evaluate("U.view") == 'lyr'
+       and 'saved when you left' in pg.inner_text('.pk-toast'), 'leaving the app stops and saves the take, on the lyrics')
 
     # recording stops at the time limit, and when leaving the song
     pg.click(sec(o3) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
     pg.evaluate("rec.started=Date.now()-(MAX_TAKE+1)*1000"); pg.wait_for_function("!rec", timeout=4000); pg.wait_for_timeout(500)
-    ok(pg.evaluate("U.sheet") == 'sgTakes', 'recording stops by itself at the time limit')
-    pg.click('.sheet .xbtn'); pg.wait_for_timeout(200)
+    ok(pg.evaluate("U.view") == 'lyr' and 'saved' in pg.inner_text('.pk-toast'), 'recording stops by itself at the time limit')
     pg.click(sec(o3) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
     ids = pg.evaluate("TAKES.map(t=>t.id)")
     pg.evaluate("go(()=>{U.view=null;U.tab='today'})"); pg.wait_for_function("!rec", timeout=4000); pg.wait_for_timeout(400)

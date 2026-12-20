@@ -477,14 +477,14 @@ const FIND = (() => {
       top = bar ? bar.getBoundingClientRect().bottom : 70;
     window.scrollTo(0, Math.max(0, s.getBoundingClientRect().top + window.scrollY - top - 12));
   }
-  // a take or a comment: its song, the takes sheet on All takes with the take expanded (and for a comment, the
-  // playhead at its time with the comment showing)
+  // a take or a comment: its song's Takes page (Q70, VS-115) pushed over the song page, on All takes with the take
+  // expanded (and for a comment, the playhead at its time with the comment showing); Back goes to the song page, and
+  // its Back to the results
   function openTake(id, at) {
     const tk = TAKES.find((t) => t.id === id);
     if (!tk || !songById(tk.songId)) return;
     if (rec) return toast('Stop recording first');
-    openSong(tk.songId, 'find');
-    TAKE.openAt(id, at);
+    TAKE.openAt(id, at, 'find');
   }
 
   /* ----- actions (data-a="find…") ----- */

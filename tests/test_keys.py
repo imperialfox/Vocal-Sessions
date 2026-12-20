@@ -134,8 +134,8 @@ def run(b, t):
     pg.keyboard.press('Meta+e'); pg.keyboard.press('Meta+n'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.sEdit") is None and not pg.evaluate("U.sDraft"), 'no other shortcuts while recording')
     pg.click('#dock [data-a=sgStop]'); pg.wait_for_function("!rec", timeout=5000); pg.wait_for_timeout(300)
-    ok(pg.evaluate("U.sheet") == 'sgTakes', 'the take saves (its takes sheet opens)')
-    pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
+    pg.wait_for_function("TAKES.length>0&&!!document.querySelector('.pk-toast-undo')", timeout=5000)
+    ok(pg.evaluate("U.sheet") is None, 'the take saves (Q70: the Listen toast, and you stay on the lyrics)')
     pg.context.close()
 
     # ----- 4. elsewhere (Linux, Windows): Ctrl, as before, and Cmd does nothing -----

@@ -189,7 +189,7 @@ def run(b, t):
     imgs = "document.querySelectorAll('img[src=x],img[onerror]').length"
     seen = []
     for js in ("go(()=>{U.tab='history';U.view=null})", "go(()=>{U.tab='songs';U.view=null})", "openSong(D.songs[0].id)",
-               "U.sheet='sgTakes';U.sd={k:D.songs[0].id,all:true};rerender()", "U.sheet=null;rerender();FIND.open()"):
+               "TAKE.open(D.songs[0].id)", "U.sheet=null;rerender();FIND.open()"):
         pg.evaluate(js); pg.wait_for_timeout(350)
         if js.startswith('U.sheet=null'): pg.fill('#fq', 'keeper'); pg.wait_for_timeout(200)
         seen.append(pg.evaluate(imgs))

@@ -92,6 +92,11 @@ function renderBar1() {
     } else $('barT').textContent = 'All takes';
     $('barL').innerHTML = '<button class="circ glass" data-a="takesBack" aria-label="Back">' + ICON.back + '</button>';
     $('barR').innerHTML = '';
+  } else if (U.view === 'sgtakes') {
+    // Q70 a song's Takes page (VS-115), pushed from the song page: Back to it
+    $('barT').textContent = 'Takes';
+    $('barL').innerHTML = '<button class="circ glass" data-a="tkBack" aria-label="Back">' + ICON.back + '</button>';
+    $('barR').innerHTML = '';
   } else if (U.view === 'log') {
     if (tabsMode) {
       bar.classList.add('tabsmode');
@@ -363,6 +368,14 @@ function renderDock1() {
   if (tk) {
     $('dock').innerHTML = tk;
     return null;
+  }
+  // Q70 the Takes page: a section's view has Record again in the dock
+  if (U.view === 'sgtakes') {
+    const td = TAKE.dock();
+    if (td || MQ.reg.matches) {
+      $('dock').innerHTML = td;
+      return null;
+    }
   }
   // Recall: the hint capsule takes the place of the tab bar
   if (recallOn()) {
@@ -1301,6 +1314,8 @@ function render(keepScroll) {
           ? scrAll()
         : v === 'takes'
           ? scrTakes() // Q62 All takes
+        : v === 'sgtakes'
+          ? TAKE.page() // Q70 a song's Takes page (takes.js)
           : v === 'lyr'
             ? scrSongView()
             : v === 'ckCheck'
@@ -1335,6 +1350,7 @@ function render(keepScroll) {
     v === 'saved' ||
     v === 'pat' ||
     v === 'keyp' ||
+    v === 'sgtakes' ||
     (v === 'ex' && !split())
       ? ' narrow'
       : '');
@@ -1353,7 +1369,7 @@ function render(keepScroll) {
   TRACK.after(); // 3.19 the track player: its waveform, and letting go of a deleted song's track
   MELODY.after(); // Q42: a big or long PDF's question closed without Read it anyway stops the read
   MELPLAY.after(); // Q47 the guide stops when its page goes; the playhead and the sheet view's pictures put back
-  TAKE.after(); // 3.20 the takes sheet: the expanded take's waveform and the field being typed in
+  TAKE.after(); // 3.20 (Q70: the Takes page) the expanded take's waveform, the field being typed in, letting go on leaving
   FIND.after(); // 3.22 Search: the field focused when the page is opened from its circle
   MKG.after(); // Q04 the peek card goes with its marks sheet
   OP.after(); // Q19 the one-page session: the coach video cued, the pull put back

@@ -260,7 +260,6 @@ function closeSheet() {
   }
   if (s === 'edit') E = null;
   if (s === 'how' || s === 'long') U.finHere = false; // Q19: Finish here only counts if the session is saved
-  if (s === 'sgTakes' && !takePlaying(playingId)) stopPlayback(); // a playing take carries on, in the floating window
   if (s === 'exportReady') pendingExport = null; // Q65 closed without saving: let go of the backup file (Save makes it again)
   const r = U.sd && U.sd.ret;
   if (typeof r === 'string') {
@@ -607,15 +606,20 @@ async function saveRec(r) {
   if (saved && UNSAVED.length) retryUnsaved(); // there's room again: save any take still waiting
   await refreshTakes(); // 3.20: every take is kept; nothing is removed automatically
   if (saved) analyseTake(t);
-  // straight to the review sheet, layered over the song, if it's still on screen
+  // Q70 you stay on the lyrics: a toast says it's saved, and its Listen pushes the Takes page on that take
   const sh = saved && r.o && !r.app && songShown();
-  if (sh && sh.id === r.songId && !U.sheet) {
-    U.sheet = 'sgTakes';
-    U.sd = { k: r.songId, o: r.o, fresh: t.id };
-  }
   rerender();
-  if (U.sd && U.sd.fresh === t.id) DET.takeIn();
+  if (sh && sh.id === r.songId) takeSavedToast(t);
   if (saved && r.app) APPL.arrived(t.id);
+}
+// Q70 "Take 4 saved · Verse 1", with Listen: the Takes page on that section, the new take open (not playing)
+function takeSavedToast(t) {
+  const sg = songById(t.songId),
+    i = sg && t.o && hasLyrics(sg) ? occIdx(sg, t.o) : -1;
+  toastBtn(TAKE.short(t.id) + ' saved' + (i >= 0 ? ' · ' + occLabel(sg, i) : ''), 'Listen', () => {
+    if (rec || !songById(t.songId) || !TAKES.some((x) => x.id === t.id)) return;
+    TAKE.open(t.songId, t.o, t.id, { push: true, fresh: t.id });
+  });
 }
 // a saved take joins its practice (if that's still the one running) and marks its song as practised
 function tookTake(t, r, xs) {

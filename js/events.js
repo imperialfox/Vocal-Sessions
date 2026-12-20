@@ -201,11 +201,10 @@ document.addEventListener('click', (e) => {
       });
       break;
     case 'tdTakeSong': {
-      // Q62 the Latest take's song: the takes sheet on its song's page with the take open, as Search opens it
+      // Q62 the Latest take's song: (Q70) its Takes page over its song page with the take open, as Search opens it
       const tk = TAKES.find((t) => t.id === k);
       if (!tk || !songById(tk.songId)) break;
       if (rec) return toast('Stop recording first');
-      openSong(tk.songId);
       TAKE.openAt(k);
       break;
     }
