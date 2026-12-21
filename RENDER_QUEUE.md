@@ -98,7 +98,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q71 | Songs: Song Hub Phase 2a | Shipped 3.84 | Medium to heavy | Play together; song hub phase 2 Recon (11 Dec 2026), Gemini's phase 2 research and its vetting, and the Song hub phase 2a Blueprint draft 1, 18 Dec 2026 (M5 of the Sheet Music Reader Blueprint, first half) |
 | Q72 | Tests: Faster Runs | Shipped 3.85 | Light to medium | The same audit and Vetted fixes Blueprint, item 5 |
 | Q73 | Interface: New App Icon | Approved — awaiting Build | Light | The coral icon options and two Gemini-made icons (19 Dec 2026); Ivan picked the ribbon wave, made iOS-ready, and the New App Icon Blueprint, 19 Dec 2026 |
-| Q74 | Interface: Friendly Look | Approved — awaiting Build | Medium | Gemini's warm "Unedo-inspired" redesign Blueprint and its vetting, the friendly look Recon and the three-then-four-look look-book (21 Dec 2026), and the Friendly Look Blueprint, 21 Dec 2026 |
+| Q74 | Interface: Friendly Look | Retired | Medium | Gemini's warm "Unedo-inspired" redesign Blueprint and its vetting, the friendly look Recon and the three-then-four-look look-book (21 Dec 2026), and the Friendly Look Blueprint, 21 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -118,7 +118,6 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
 1. Q73 — ready: needs nothing unshipped; the new ribbon-wave app icon, the launch screen's logo and all 50 launch screens redrawn to match, `icon.png?v=4` (Ivan, 19 Dec 2026)
-2. Q74 — needs Q73 (both touch the 50 launch screens; Q74 repaints only their backgrounds); the friendly look on the system font: warm colours, coral accent, livelier Today cards, sentence-case headers, 8 lines of wording (Ivan, 21 Dec 2026)
 
 ### Any time
 
@@ -318,7 +317,7 @@ Nothing is waiting here right now.
 
 ## Q74 · Interface: Friendly Look
 
-**Status:** Approved — awaiting Build. **Render:** 21 Dec 2026, 16:36 ("okay im happy with that, render"), for the Friendly Look Blueprint, every *Default if unanswered* taken; fonts stay the system font (Ivan, 16:33). **Build:** awaiting. The build handoff is in Ivan's project notes as `q74_interface_friendly_look_handoff.md`.
+**Status:** Retired (21 Dec 2026, 23:38: Ivan chose to replace it with the Opus 5.6 redesign, which gets its own Blueprint; nothing was built). **Render:** 21 Dec 2026, 16:36 ("okay im happy with that, render"), for the Friendly Look Blueprint, every *Default if unanswered* taken; fonts stay the system font (Ivan, 16:33). **Build:** awaiting. The build handoff is in Ivan's project notes as `q74_interface_friendly_look_handoff.md`.
 
 - **Goal:** Vocal Sessions feels warmer and friendlier: a warm page, coral as the main colour, livelier Today cards, on the app's own system font. Vocal Sessions only.
 - **Scope:**
