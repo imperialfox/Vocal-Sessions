@@ -459,6 +459,21 @@ const SCREENS = {
     { name: 'storage-protection-row', sel: '[data-a="sheet"][data-v="persist"]' },
     { name: 'delete-copy-button', sel: '[data-a="sheet"][data-v="rescueDel"]' },
     { name: 'undo-restore-row', sel: '[data-a="sheet"][data-v="undoRestore"]' },
+    // Q71 · Song Hub Phase 2a: lining up the sheet with the track, and playing together
+    { name: 'line-up-row', sel: '[data-a="luOpen"]' },
+    { name: 'clear-line-up-row', sel: '[data-a="luClear"]' },
+    { name: 'guide-level-option', sel: '[data-a="luLevel"]' },
+    { name: 'use-on-track-chip', sel: '[data-a="mpUseTrack"]' },
+    { name: 'use-on-sheet-chip', sel: '[data-a="trkUseSheet"]' },
+    { name: 'point-chip', sel: '[data-a="luPoint"]' },
+    { name: 'earlier-bar-button', sel: '[data-a="luBar"][data-v="-1"]' },
+    { name: 'later-bar-button', sel: '[data-a="luBar"][data-v="1"]' },
+    { name: 'nudge-button', sel: '[data-a="luNudge"]' },
+    { name: 'play-track-button', sel: '[data-a="luPlay"]' },
+    { name: 'now-button', sel: '[data-a="luNow"]' },
+    { name: 'hear-it-button', sel: '[data-a="luHear"]' },
+    { name: 'add-point-button', sel: '[data-a="luAdd"]' },
+    { name: 'remove-point-button', sel: '[data-a="luDrop"]' },
   ],
   screens: [
     {
@@ -2012,6 +2027,20 @@ const SCREENS = {
         { name: 'takes-tab', sel: '[data-a="tkTab"]' },
         { name: 'take-row', sel: '[data-a="tkTap"]' },
         { name: 'record-again-button', sel: '[data-a="tkAgain"]' },
+      ],
+    },
+    {
+      id: 'VS-116',
+      name: 'Line up with the track', // Q71 lining a song's sheet music up with its track (song hub phase 2a)
+      area: 'Songs',
+      kind: 'Sheet',
+      key: 'sheet:luSheet',
+      aliases: ['Sheet:luSheet'],
+      docs: 'MAINTAINING.md#playing-together-384-q71',
+      status: 'Live',
+      parts: [
+        { name: 'position-slider', sel: '#luStrip' },
+        { name: 'done-button', sel: '[data-a="luDone"]' },
       ],
     },
   ],

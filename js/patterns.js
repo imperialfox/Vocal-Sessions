@@ -981,13 +981,21 @@ const PAT = (() => {
      The guide (MELPLAY, melodyplay.js) borrows only the player's sounds and output, so the app keeps one set of sounds
      (H2). It makes its own bus, schedules its own notes and keeps its own state under NOW kind 'melody'; nothing here
      knows it's playing, so the pattern player's page rules never stop it. */
-  function guideBus() {
+  // Q71 (H10, G4) g: the guide's level (Off 0 · Quiet · Full 1, LINEUP.gain()), on the bus and its echo send
+  function guideBus(g) {
     if (!AC) return null;
     const b = AC.createGain();
+    b.gain.value = g == null ? 1 : g;
     b.connect(master);
     b.send = AC.createGain();
+    b.send.gain.value = g == null ? 1 : g;
     b.send.connect(room);
     return b;
+  }
+  function guideLevel(b, g) {
+    if (!AC || !b) return;
+    b.gain.setTargetAtTime(g, AC.currentTime, 0.03);
+    if (b.send) b.send.gain.setTargetAtTime(g, AC.currentTime, 0.03);
   }
   function guideFade(b, tc) {
     if (!AC || !b) return;
@@ -1005,6 +1013,7 @@ const PAT = (() => {
     ctx: () => AC,
     bus: guideBus,
     fade: guideFade,
+    level: guideLevel,
     note: (m, t, d, b, v) => note(m, t, d, b, opt('sound'), v || 1, b && b.send),
     sound: () => soundOf(opt('sound')).name,
   };

@@ -34,7 +34,9 @@ const MELPLAY = (() => {
     timer: 0,
     raf: 0,
     tps: 0, // ticks a second, at the speed
+    tog: null, // Q71 playing together with the track (below)
   };
+  const bus = () => PAT.guide.bus(LINEUP.gain()); // Q71 a bus at the guide's level
   const pos = {}; // song id → the tick the playhead rests at
   let pick = null, // choosing a loop: {step: 1 | 2, a}
     sheet = { id: null, state: 'none', lines: [], urls: [] }, // the sheet view's lines, last song only
@@ -101,6 +103,7 @@ const MELPLAY = (() => {
   /* ----- the guide ----- */
   function nowTick() {
     const ac = PAT.guide.ctx();
+    if (P.on && P.tog) return togTick0(ac);
     if (!P.on || !ac || !P.seg.length) return pos[P.id] || 0;
     const t = ac.currentTime;
     let sg = P.seg[0];
@@ -150,6 +153,8 @@ const MELPLAY = (() => {
   function play(t) {
     const s = score();
     if (!s) return;
+    // Q71 a lined-up song: the guide with the track under it, the track leading the time
+    if (LINEUP.ready(U.songId)) return together(U.songId, t != null ? t : pos[U.songId] || 0);
     if (rec) return toast('Finish the take first');
     const ac = PAT.guide.audio();
     if (!ac) return toast('Sound isn’t available on this device');
@@ -167,7 +172,7 @@ const MELPLAY = (() => {
     P.s = s;
     P.notes = MELODY.line(s);
     P.tps = tpsOf(s);
-    P.bus = PAT.guide.bus();
+    P.bus = bus();
     P.endAt = null;
     const at = ac.currentTime + 0.06;
     P.cur = { tick: from, time: at };
@@ -183,11 +188,12 @@ const MELPLAY = (() => {
     const ac = PAT.guide.ctx(),
       s = score(P.id);
     if (!P.on || !ac || !s) return;
+    if (P.tog) return togResync(t, s);
     const from = t != null ? t : nowTick();
     P.s = s;
     P.notes = MELODY.line(s);
     PAT.guide.fade(P.bus, 0.02);
-    P.bus = PAT.guide.bus();
+    P.bus = bus();
     P.tps = tpsOf(s);
     P.endAt = null;
     const at = ac.currentTime + 0.04,
@@ -202,7 +208,15 @@ const MELPLAY = (() => {
   function stop(byNow, quiet) {
     if (!P.on) return;
     const t = nowTick(),
-      s = score(P.id);
+      s = score(P.id),
+      T = P.tog;
+    if (T) {
+      // Q71 together: the track stops with it (one sound, never one alone)
+      clearTimeout(T.wrapT);
+      P.tog = null;
+      if (TRACK.following() === T.id) TRACK.alongPause();
+      if (TRACK.el() && TRACK.el().ended) P.done = true;
+    }
     clearInterval(P.timer);
     cancelAnimationFrame(P.raf);
     P.timer = 0;
@@ -223,7 +237,262 @@ const MELPLAY = (() => {
       fwUpdate();
     }
   }
-  document.addEventListener('visibilitychange', () => document.hidden && stop());
+  // Q71 (H13, decision 2): locking the phone pauses both, and coming back shows them paused at the same bar (the
+  // window stays, as when paused from it)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    if (P.on && P.tog) fwHeld = true;
+    stop();
+  });
+
+  /* ----- Q71 playing together (song hub phase 2a, B): the guide planned from the track's time -----
+     The track leads (R4, Gemini 3A option 1): it plays through TRACK.along with the guide as its owner, and the guide
+     reads its currentTime every TOG_EVERY ms through the map (MAP, lineup.js). A gap under TOG_JUMP is nudged out a
+     part at a time; a gap of TOG_JUMP or more (a seek, a loop wrap, a stall) starts the plan again from the track's
+     time. Nothing is planned until the track is really moving (G11), and only TOG_AHEAD ahead. While together only
+     octave moves apply (H11): the score's key move is kept but paused. The loop is the one of the view you're in,
+     in track seconds; at its end the track jumps and the guide waits for it to land, then plans again. */
+  const TOG_EVERY = 25, // ms between checks
+    TOG_JUMP = 0.08, // s of real time: a fresh plan
+    TOG_PULL = 0.25, // the part of a smaller gap taken out at each check
+    TOG_AHEAD = 0.18; // s planned ahead
+  // the notes as sung under the track: octave moves only, each with its start and end in track seconds
+  function togNotes(id, s) {
+    const sh = s.shift || 0;
+    return MELODY.line(s).map((n) => ({ tick: n.tick, len: n.len, midi: n.midi - sh, tt: MAP.toTrack(id, n.tick), te: MAP.toTrack(id, n.tick + n.len) }));
+  }
+  // the loop in force, in track seconds: Notes' loop on Notes, the track's on Waveform (E18: the view you're in)
+  function liveLoop(id) {
+    if (TRACK.view(id) === 'notes') {
+      const L = loopOf(score(id));
+      return L ? { start: MAP.toTrack(id, L.a), end: MAP.toTrack(id, L.b) } : null;
+    }
+    const sg = songById(id),
+      l = sg && sg.loop;
+    return l && l.on && l.end > l.start ? { start: l.start, end: l.end } : null;
+  }
+  // where the guide is, in ticks: the track's time as the guide's clock has it
+  function togTick0(ac) {
+    const T = P.tog;
+    if (!T.started || !ac) return T.wait != null ? MAP.toTick(T.id, T.wait) : T.from;
+    if (T.wait != null) return MAP.toTick(T.id, T.wait);
+    return MAP.toTick(T.id, T.tt0 + (ac.currentTime - T.ac0) * T.rate);
+  }
+  // start both from tick `from` (in a tap). tryout: Hear it on the Line up sheet (the sheet's working map)
+  function together(id, from, tryout) {
+    const s = score(id);
+    if (!s || !TRACK.has(id)) return;
+    if (rec) return toast('Finish the take first');
+    const ac = PAT.guide.audio();
+    if (!ac) return toast('Sound isn’t available on this device');
+    stop(false, true);
+    fwHeld = false;
+    NOW.start('melody', id, () => stop(true));
+    const end = lastTick(s);
+    if (from == null || from >= end || from < 0) from = 0;
+    let t0 = Math.max(0, MAP.toTrack(id, from));
+    const L = liveLoop(id);
+    if (L && (t0 < L.start - 0.01 || t0 >= L.end - 0.01)) t0 = L.start;
+    P.id = id;
+    P.on = true;
+    P.s = s;
+    P.notes = MELODY.line(s);
+    P.tps = tpsOf(s);
+    P.bus = bus();
+    P.endAt = null;
+    P.cur = { tick: from, time: ac.currentTime };
+    P.seg = [{ tick: from, time: ac.currentTime }];
+    const T = (P.tog = {
+      id,
+      tryout: !!tryout,
+      nt: togNotes(id, s),
+      from: MAP.toTick(id, t0),
+      started: false,
+      first: null,
+      wait: null,
+      ac0: ac.currentTime,
+      tt0: t0,
+      rate: TRACK.rate(),
+      next: 0,
+      wrapT: 0,
+      replans: 0,
+      nudges: 0,
+      log: [], // the last notes planned, for the tests: {tick, at}
+    });
+    TRACK.along(id, () => t0, false, () => P.tog === T && stop(), true).then((ok) => {
+      if (!ok && P.tog === T) stop();
+    });
+    P.timer = setInterval(togCheck, TOG_EVERY);
+    frame();
+    paintDock();
+    media();
+    fwUpdate();
+  }
+  function togCheck() {
+    const T = P.tog,
+      ac = PAT.guide.ctx();
+    if (!P.on || !T || !ac) return;
+    const tt = TRACK.alongNow(T.id);
+    if (tt == null) return; // not moving yet, or stalled: nothing is planned
+    const rate = TRACK.rate();
+    if (!T.started) {
+      // G11: only once the track is really moving
+      if (T.first == null) return void (T.first = tt);
+      if (Math.abs(tt - T.first) < 1e-4) return;
+      T.started = true;
+      return replan(tt, rate);
+    }
+    if (T.wait != null) {
+      // a jump or a loop wrap: wait for the track to land there
+      if (Math.abs(tt - T.wait) < 0.3) {
+        T.wait = null;
+        replan(tt, rate);
+      }
+      return;
+    }
+    const L = liveLoop(T.id);
+    if (L && tt >= L.end - 0.004) return wrap(L);
+    const pred = T.tt0 + (ac.currentTime - T.ac0) * T.rate,
+      gap = (tt - pred) / rate;
+    if (Math.abs(rate - T.rate) > 1e-6 || Math.abs(gap) >= TOG_JUMP) return replan(tt, rate);
+    T.tt0 = pred + (tt - pred) * TOG_PULL;
+    T.ac0 = ac.currentTime;
+    T.nudges++;
+    plan();
+    // the loop's end, as close as a timer gets (the track can't wrap on its own while the guide owns it)
+    if (L && !T.wrapT) {
+      const left = (L.end - tt) / rate;
+      if (left > 0 && left < (TOG_EVERY * 2) / 1000)
+        T.wrapT = setTimeout(() => {
+          T.wrapT = 0;
+          const L2 = P.tog === T && liveLoop(T.id);
+          if (L2 && Math.abs(L2.end - L.end) < 1e-3 && T.wait == null) wrap(L2);
+        }, Math.max(0, left * 1000 - 3));
+    }
+  }
+  function replan(tt, rate) {
+    const T = P.tog,
+      ac = PAT.guide.ctx();
+    if (!T || !ac) return;
+    T.replans++;
+    PAT.guide.fade(P.bus, 0.02);
+    P.bus = bus();
+    T.ac0 = ac.currentTime;
+    T.tt0 = tt;
+    T.rate = rate;
+    T.next = T.nt.findIndex((n) => n.tt >= tt + 0.005);
+    if (T.next < 0) T.next = T.nt.length;
+    plan();
+  }
+  function plan() {
+    const T = P.tog,
+      ac = PAT.guide.ctx();
+    if (!T || !ac) return;
+    const until = ac.currentTime + TOG_AHEAD,
+      L = liveLoop(T.id);
+    while (T.next < T.nt.length) {
+      const n = T.nt[T.next],
+        at = T.ac0 + (n.tt - T.tt0) / T.rate;
+      if (L && n.tt >= L.end - 1e-3) break;
+      if (at > until) break;
+      T.next++;
+      if ((L && n.tt < L.start - 1e-3) || at < ac.currentTime - 0.01) continue;
+      const d = Math.max(0.06, ((Math.min(n.te, L ? L.end : Infinity) - n.tt) / T.rate) * 0.96);
+      PAT.guide.note(n.midi, at, d, P.bus, 1);
+      T.log.push({ tick: n.tick, at, rate: T.rate });
+      if (T.log.length > 600) T.log.splice(0, 100);
+    }
+  }
+  // the loop's end: the track jumps back (it can't wrap without a gap) and the guide waits for it to land
+  function wrap(L) {
+    const T = P.tog;
+    if (!T) return;
+    clearTimeout(T.wrapT);
+    T.wrapT = 0;
+    PAT.guide.fade(P.bus, 0.02);
+    P.bus = bus();
+    T.wait = L.start;
+    T.wraps = (T.wraps || 0) + 1;
+    TRACK.seek(L.start);
+  }
+  // a jump (t, in ticks), a new speed or a changed loop or score while together
+  function togResync(t, s) {
+    const T = P.tog;
+    P.s = s;
+    P.notes = MELODY.line(s);
+    T.nt = togNotes(T.id, s);
+    if (t != null) {
+      let x = Math.max(0, MAP.toTrack(T.id, t));
+      const L = liveLoop(T.id);
+      if (L && (x < L.start || x >= L.end)) x = L.start;
+      PAT.guide.fade(P.bus, 0.02);
+      P.bus = bus();
+      T.wait = x;
+      TRACK.seek(x);
+      return;
+    }
+    T.rate = -1; // the next check plans again
+  }
+  // the map changed (the Line up sheet, Done, Clear): the notes' track times are worked out again
+  function mapChanged() {
+    fresh();
+    const T = P.tog;
+    if (T) {
+      const s = score(T.id);
+      if (!s || (!T.tryout && !LINEUP.ready(T.id))) stop();
+      else togResync(null, s);
+    }
+    TRACK.redraw();
+    if (here()) rerender();
+  }
+  function levelChanged() {
+    if (P.bus) PAT.guide.level(P.bus, LINEUP.gain());
+  }
+  // a place on Notes from elsewhere (the hub's switch on a lined-up song: one playhead)
+  function place(id, tick) {
+    if (P.on && P.id === id) return;
+    const s = score(id);
+    if (!s || !isFinite(tick)) return;
+    pos[id] = Math.max(0, Math.min(tick, lastTick(s)));
+  }
+  // H30, G5 the lock screen and AirPods while together: pause stops both, a seek moves the track (the guide follows),
+  // play starts both again. The track playing alone takes them back (its play event)
+  function media() {
+    if (!('mediaSession' in navigator) || !P.tog) return;
+    const ms = navigator.mediaSession,
+      on = (a, f) => {
+        try {
+          ms.setActionHandler(a, f);
+        } catch (e) {}
+      },
+      id = P.id,
+      seekTo = (t) => {
+        if (!P.tog) return;
+        PAT.guide.fade(P.bus, 0.02);
+        P.bus = bus();
+        P.tog.wait = Math.max(0, t);
+        TRACK.seek(t);
+      };
+    on('play', () => {
+      if (P.on || !LINEUP.ready(id)) return;
+      FW.winAt = Date.now();
+      together(id, pos[id] || 0);
+    });
+    on('pause', () => {
+      if (!P.on) return;
+      FW.winAt = Date.now();
+      fwHeld = true;
+      stop();
+      fwUpdate();
+    });
+    on('seekbackward', (d) => seekTo(TRACK.now() - ((d && d.seekOffset) || 5)));
+    on('seekforward', (d) => seekTo(TRACK.now() + ((d && d.seekOffset) || 5)));
+    on('seekto', (d) => d && isFinite(d.seekTime) && seekTo(d.seekTime));
+    const sg = songById(id);
+    try {
+      if (window.MediaMetadata) ms.metadata = new MediaMetadata({ title: sg ? songTitle(sg) : 'Song', artist: 'Track and guide', album: 'Vocal Sessions' });
+    } catch (e) {}
+  }
 
   /* ----- the playhead ----- */
   function frame() {
@@ -309,8 +578,16 @@ const MELPLAY = (() => {
       beats = (Bt - A) / TPB,
       L = loopOf(s),
       notes = MELODY.drawn(s, A, Bt);
+    // Q71 (E18) the track's loop, faintly, on a lined-up song
+    const sg = songById(U.songId),
+      TL = sg && sg.loop && sg.loop.end > sg.loop.start && LINEUP.ready(U.songId) ? [MAP.toTick(U.songId, sg.loop.start), MAP.toTick(U.songId, sg.loop.end)] : null;
     const under = (x, y, box) => {
       let g = '';
+      if (TL && TL[1] > A && TL[0] < Bt) {
+        const xa = x((Math.max(A, TL[0]) - A) / TPB),
+          xb = x((Math.min(Bt, TL[1]) - A) / TPB);
+        g += '<rect class="mptrkloop" x="' + xa.toFixed(1) + '" y="' + box.T + '" width="' + Math.max(1, xb - xa).toFixed(1) + '" height="' + (box.H - box.T - box.B) + '"><title>The track’s loop</title></rect>';
+      }
       for (let i = a; i <= b; i++) {
         const bar = s.bars[i],
           x0 = x((bar.tick - A) / TPB),
@@ -541,8 +818,14 @@ const MELPLAY = (() => {
         b = barAt(s, L.to - 1);
       strip =
         '<div class="mploop' + (L.on ? ' on' : '') + '"><span>' + (L.on ? 'Looping' : 'Loop off') + ' · bars ' + barNum(s.bars[a], a) + (b !== a ? '–' + barNum(s.bars[b], b) : '') +
-        '</span><button class="mpchip" data-a="mpPick">Change</button></div>';
+        '</span>' + (LINEUP.ready(U.songId) ? '<button class="mpchip" data-a="mpUseTrack">Use on the track</button>' : '') + '<button class="mpchip" data-a="mpPick">Change</button></div>';
     }
+    // Q71 the line-up: lined up (and the track's loop in Waveform, when there is one), or what's in the way
+    const lu = LINEUP.check(U.songId)
+      ? '<p class="foot mplu red">The track changed length. Check the line-up in the ⋯ menu to play them together again.</p>'
+      : LINEUP.ready(U.songId) && s.shift
+      ? '<p class="foot mplu">Key moves are paused while the track plays under the guide; octave moves still apply.</p>'
+      : '';
     return (
       '<div class="mp">' +
       '<div class="mpctl"><div class="seg pk-seg mpview" role="group" aria-label="Notes view"><span class="pk-seg-ind" aria-hidden="true"></span>' +
@@ -557,7 +840,8 @@ const MELPLAY = (() => {
           '<button class="shbtn glass" data-a="mpZoom" data-v="1" aria-label="More bars a line"' + (perLine() >= 8 ? ' disabled' : '') + '>+</button></div>'
         : '') +
       '</div>' +
-      '<p class="foot mpsub">' + esc(['Sheet music', bars + ' bars', 'tempo ' + (s.tempo || 100)].join(' · ')) + '</p>' +
+      '<p class="foot mpsub">' + esc(['Sheet music', bars + ' bars', 'tempo ' + (s.tempo || 100)].concat(LINEUP.ready(U.songId) ? ['lined up with the track'] : []).join(' · ')) + '</p>' +
+      lu +
       strip +
       '<div id="mpBody" class="mpbody ' + p.melView + '">' + (p.melView === 'sheet' ? sheetView(s) : dotsView(s)) + '<div id="mpHead" class="mphead" aria-hidden="true"></div></div>' +
       '</div>'
@@ -610,6 +894,7 @@ const MELPLAY = (() => {
     lastLn = -1;
     if (prefs().melView === 'sheet') watchPictures();
     paintHead();
+    if (!U.sheet) LINEUP.offer(U.songId); // Q71 offered once on a song with both
   }
   // Q64 2a: a score PDF's sheet view is drawn at #mpBody's width, read once it's on screen; turning the phone draws it
   // again only when that width changed
@@ -779,6 +1064,17 @@ const MELPLAY = (() => {
         b = Math.min(s.bars.length - 1, a + n - 1);
       setLoop(s.bars[a].tick, s.bars[b].tick + s.bars[b].len, true);
     },
+    // Q71 (E18) the Notes loop onto the track, through the map
+    mpUseTrack: () => {
+      const s = score(),
+        L = s && s.loop,
+        id = U.songId;
+      if (!L || !(L.to > L.from) || !LINEUP.ready(id)) return;
+      if (TRACK.loopTo(id, MAP.toTrack(id, L.from), MAP.toTrack(id, Math.min(L.to, lastTick(s))))) {
+        rerender();
+        toast('The track loops these bars too');
+      }
+    },
     mpPick: () => {
       pick = { step: 1 };
       rerender();
@@ -917,6 +1213,12 @@ const MELPLAY = (() => {
     lines: linesBy,
     inOut,
     speedChanged,
+    // Q71 playing together
+    together,
+    mapChanged,
+    levelChanged,
+    place,
+    togLog: () => (P.tog ? P.tog.log.map((x) => Object.assign({}, x)) : []),
     topNotes: (id) => {
       const s = score(id);
       return s ? s.notes.map((n, i) => i).filter((i) => isTop(s, i)) : [];
@@ -934,6 +1236,12 @@ const MELPLAY = (() => {
       pick: pick ? Object.assign({}, pick) : null,
       sheet: { id: sheet.id, state: sheet.state, lines: sheet.lines.length },
       kind: NOW.kind ? NOW.kind() : null,
+      together: !!P.tog, // Q71
+      tryout: !!(P.tog && P.tog.tryout),
+      started: !!(P.tog && P.tog.started),
+      replans: P.tog ? P.tog.replans : 0,
+      wraps: P.tog ? P.tog.wraps || 0 : 0,
+      waiting: !!(P.tog && P.tog.wait != null),
     }),
   };
 })();

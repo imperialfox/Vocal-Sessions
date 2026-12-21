@@ -541,6 +541,7 @@ function renderSheet() {
   else if (s === 'ckPrev') h = ckPrevSheet(); // Q64 the timing guard's preview
   else if (s && /^trk/.test(s)) h = TRACK.sheet(s);
   else if (s && /^mel[A-Z]/.test(s)) h = MELODY.sheet(s); // Q42 sheet music
+  else if (s === 'luSheet') h = LINEUP.sheet(); // Q71 Line up with the track (VS-116)
   else if (s === 'how' && X) {
     h =
       '<div class="scrim" data-a="close"><div class="sheet glass" role="dialog" aria-modal="true" aria-label="How did it go?"><div class="shead"><div class="grab"></div><div class="shtop"><button class="shbtn glass" data-a="skipHow" aria-label="Skip and save">' +

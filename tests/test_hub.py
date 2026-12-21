@@ -1,7 +1,7 @@
 """Q64 · Songs: Song Hub Phase 1. The song player (VS-010): Waveform · Notes, one speed, the timing guard, J/K/L.
 
 Made-up songs and tunes only (the tests' own lyrics, tones and score), no real music.
-Parts (VS_HUB=doors,speed,sheet,guard,writers,keys):
+Parts (VS_HUB=doors,speed,sheet,guard,writers,keys,together):
 - doors: every door lands on its view (the song page's Track row, TRACK.open with a view, the old Sheet music page's
   address, Retime, the Song controls' Track tile, adding a track, the floating window's track and guide); the view is
   kept per song; switching views pauses what plays; never two sounds
@@ -15,7 +15,14 @@ Parts (VS_HUB=doors,speed,sheet,guard,writers,keys):
   input at a time; Undo is kept on the device
 - writers: only the door writes sg.timing (a static read of js/, with the writers allowed by name)
 - keys: the J/K/L keymap in both views: L forward and faster, J back, K stops and puts the speed back, K held + tap
-  for a fine step, K held + L for slow, held keys cleared on blur, nothing while typing; the shortcuts sheet (VS-112)"""
+  for a fine step, K held + L for slow, held keys cleared on blur, nothing while typing; the shortcuts sheet (VS-112)
+- together (Q71 · Song Hub Phase 2a): a made-up click track and a matching score with a tempo change, lined up from two
+  anchors: the map (MAP) both ways, one anchor and the held rate outside; the anchors' load check and the backup round
+  trip; the guide within 50 ms of the track at 0.5×, 0.8×, 1× and 1.2× across the tempo change (each planned note's
+  time against the track's time at that moment); one sound, one window; pause, a jump, a loop wrap, a view switch, J,
+  the window, the lock screen's buttons, hiding the page and a recording leave both playing or both stopped; a track of
+  another length marks Check line-up; Line up with the track (VS-116) sets and saves points; the bar lane and its cache
+  key; loops across the views; the guide's level; random taps across both views while together"""
 import os, re, glob
 from harness import ready, until
 from test_track import track, loaded
@@ -23,7 +30,7 @@ from test_waveform import lyric_song, with_track, TL, LAUNCH_ARGS  # noqa: F401 
 from test_melpage import SCORE
 from test_melody import fresh, read_save
 
-PARTS = set((os.environ.get('VS_HUB') or 'doors,speed,sheet,guard,writers,keys').split(','))
+PARTS = set((os.environ.get('VS_HUB') or 'doors,speed,sheet,guard,writers,keys,together').split(','))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SONG = "id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id;U.sheet=null;U.sd={}})"
 HUB = "([id,v])=>U.view==='trk'&&U.songId===id&&TRACK.view()===v&&document.querySelector('#app .hub')&&document.querySelector('#app .hub').dataset.view===v"
@@ -349,6 +356,318 @@ def keys(b, t):
     pg.close()
 
 
+# ----- Q71 playing together -----
+BAR = 1920
+OFF, STRETCH = 2.0, 1.02  # the click track: the first note 2 s in, and played 2% slower than the print's tempo marks
+
+
+def sheet_sec(tick):  # the print: 8 bars at 120, then 8 at 90
+    return tick / 480 * 0.5 if tick <= 8 * BAR else 16 + (tick - 8 * BAR) / 480 * (60 / 90)
+
+
+def true_t(tick): return OFF + sheet_sec(tick) * STRETCH
+
+
+def click_track():
+    import wave, struct, math
+    from harness import OUT
+    p = os.path.join(OUT, 'Click Lines.wav')
+    if os.path.exists(p): return p
+    rate, secs = 8000, 42
+    on = set()
+    for k in range(64):
+        a = int(true_t(k * 480) * rate)
+        on.update(range(a, a + int(0.03 * rate)))
+    fr = bytearray()
+    for i in range(rate * secs):
+        fr += struct.pack('<h', int(12000 * math.sin(2 * math.pi * 1000 * i / rate)) if i in on else 0)
+    with wave.open(p, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(bytes(fr))
+    return p
+
+
+TOG_SCORE = """async(A)=>{const n=[];for(let k=0;k<64;k++)n.push({tick:k*480,len:400,midi:60+(k%5)});
+const bars=[];for(let b=0;b<16;b++)bars.push({tick:b*1920,len:1920,n:b+1});
+await MELODY._put('g_1',{v:1,rev:1,at:5,tempo:120,time:[4,4],key:0,octave:0,shift:0,bars,notes:n,rests:[],anchors:A||[],loop:null,
+  tempos:[{tick:0,bpm:120},{tick:8*1920,bpm:90}],ug:{id:'78'}},0);
+const sg=songById('g_1');sg.ext=Object.assign({},sg.ext,{melody:{ug:'78',at:5}});save();await MELODY._reloadAll();rerender()}"""
+LINE_UP = """async A=>{const m=TRACK.meta('g_1');await MELODY.edit('g_1',{anchors:A.map(a=>Object.assign({dur:m.dur,size:m.size},a))});MELPLAY.mapChanged()}"""
+TWO_A = [{'tick': 0, 't': OFF}, {'tick': 12 * BAR, 't': round(true_t(12 * BAR), 4)}]
+SAMPLE = """async(ms)=>{const S=[];const t0=performance.now();while(performance.now()-t0<ms){const el=TRACK.el(),ac=PAT.guide.ctx();
+  if(ac&&el&&!el.paused)S.push([ac.currentTime,el.currentTime]);await new Promise(r=>setTimeout(r,4))}
+  const log=MELPLAY.togLog();return {S,log,map:log.map(x=>MAP.toTrack('g_1',x.tick)),st:MELPLAY.state()}}"""
+
+
+def gaps(r):
+    """Each planned note's time against the track's time at that moment (a line fitted to the samples around it), in
+    real seconds. Returns the list of gaps and the ticks they cover."""
+    S, out, ticks = r['S'], [], []
+    for x, mt in zip(r['log'], r['map']):
+        W = [s for s in S if abs(s[0] - x['at']) < 0.25]
+        if len(W) < 5 or x['at'] > S[-1][0]: continue
+        n = len(W); mx = sum(s[0] for s in W) / n; my = sum(s[1] for s in W) / n
+        vx = sum((s[0] - mx) ** 2 for s in W) or 1e-9
+        k = sum((s[0] - mx) * (s[1] - my) for s in W) / vx
+        if abs(k - x['rate']) > 0.2: continue  # a jump inside the window: not a steady stretch
+        out.append((my + k * (x['at'] - mx) - mt) / x['rate']); ticks.append(x['tick'])
+    return out, ticks
+
+
+def tog_page(t, b, anchors=TWO_A):
+    pg = fresh(t, b)
+    pg.evaluate(TOG_SCORE, [])
+    pg.evaluate("TRACK.open('g_1',{view:'wave'})"); on(pg, 'g_1', 'wave')
+    with pg.expect_file_chooser() as fc: pg.click('#app [data-a=trkAdd]')
+    fc.value.set_files(click_track()); loaded(pg)
+    if anchors: pg.evaluate(LINE_UP, anchors)
+    return pg
+
+
+def together(b, t):
+    ok = t.ok
+    pg = tog_page(t, b, None)
+    # the offer, once, on Notes of a song with both and no line-up
+    pg.click('#app [data-a=hubView][data-v=notes]'); on(pg, 'g_1', 'notes')
+    ok(until(pg, "(window.__toasts||[]).some(x=>/Line them up/.test(x))||/Line them up/.test(document.body.innerText)", 3000), 'Notes offers Line up once, on a song with both and no line-up')
+    pg.evaluate("TRACK.open('g_1',{view:'wave'})"); on(pg, 'g_1', 'wave')
+    ok(not pg.evaluate("LINEUP.ready('g_1')") and not pg.evaluate("MAP.count('g_1')"), 'not lined up yet: it plays as in 3.77')
+    pg.evaluate("TRACK.play()"); until(pg, "TRACK.state().playing")
+    ok(not pg.evaluate("MELPLAY.state().on"), 'not lined up: Play on Waveform plays the track alone')
+    pg.evaluate("TRACK.pause()")
+    # VS-116 · Line up with the track, from the ⋯
+    pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
+    ok(pg.locator('#layer [data-name="guide-level-option"]').count() == 3, 'the ⋯ has the guide’s level: Off · Quiet · Full')
+    pg.click('#layer [data-a=luOpen]')
+    ok(until(pg, "U.sheet==='luSheet'&&document.querySelector('#layer .sheet').dataset.screen==='VS-116'"), 'Line up with the track opens (VS-116)')
+    st = pg.evaluate("LINEUP.state()")
+    ok(st['list'][0]['tick'] == 0 and 'first sung note' in pg.inner_text('#luStep'), 'step 1 is the first sung note')
+    pg.click('#layer [data-a=luPlay]'); until(pg, "TRACK.state().playing")
+    pg.wait_for_function("TRACK.now()>1.2"); pg.click('#layer [data-a=luNow]')
+    t1 = pg.evaluate("LINEUP.state().list[0].t")
+    ok(1.0 < t1 < 2.5, f'Now takes the track’s time ({t1:.2f} s)')
+    pg.click('#layer [data-a=luPlay]'); until(pg, "!TRACK.state().playing")
+    pg.evaluate("LINEUP._setT(1.95)")
+    pg.click('#layer [data-a=luNudge][data-v="50"]')
+    ok(abs(pg.evaluate("LINEUP.state().list[0].t") - 2.0) < 1e-6, 'a nudge moves it by 50 ms')
+    # drag the strip: dragging left moves the point later
+    box = pg.locator('#luStrip').bounding_box()
+    pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + 20); pg.mouse.down(); pg.mouse.move(box['x'] + box['width'] / 2 - box['width'] / 6, box['y'] + 20, steps=4); pg.mouse.up()
+    t2 = pg.evaluate("LINEUP.state().list[0].t")
+    ok(abs(t2 - 3.0) < 0.05, f'dragging the waveform moves the point (a sixth of the strip: 1 s, {t2:.2f})')
+    pg.evaluate("LINEUP._setT(2.0)")
+    pg.click('#layer [data-a=luAdd]')
+    st = pg.evaluate("LINEUP.state()")
+    late = pg.evaluate("LINEUP.lateBar('g_1')")
+    ok(len(st['list']) == 2 and st['at'] == 1 and st['list'][1]['tick'] == late * BAR and 'starts' in pg.inner_text('#luStep'), f'Next: a late bar, about 80% in (bar {late + 1}): "Tap when this bar starts"')
+    pg.click('#layer [data-a=luBar][data-v="-1"]')
+    ok(pg.evaluate("LINEUP.state().list[1].tick") == (late - 1) * BAR, '‹ picks the bar before')
+    pg.evaluate("n=>{for(let i=0;i<n;i++)document.querySelector('#layer [data-a=luBar][data-v=\"-1\"]').click()}", late - 1 - 12)
+    until(pg, "LINEUP.state().list[1].tick===12*1920")
+    pg.evaluate("t=>LINEUP._setT(t)", TWO_A[1]['t'])
+    # Hear it: both together from 2 bars before, on the sheet's working points
+    pg.click('#layer [data-a=luHear]')
+    ok(until(pg, "MELPLAY.state().on&&MELPLAY.state().tryout&&TRACK.state().playing&&TRACK.state().along==='g_1'"), 'Hear it plays the track and the guide together')
+    tk = pg.evaluate("MELPLAY.state().tick")
+    ok(abs(tk - 10 * BAR) < BAR * 1.2, f'from 2 bars before the point ({tk})')
+    pg.click('#layer [data-a=luHear]'); until(pg, "!MELPLAY.state().on")
+    ok(not pg.evaluate("TRACK.state().playing"), 'Hear it again stops both')
+    pg.click('#layer [data-a=luDone]'); until(pg, "!U.sheet&&MELODY.get('g_1').anchors.length===2")
+    A = pg.evaluate("MELODY.get('g_1').anchors")
+    ok(len(A) == 2 and A[0]['tick'] == 0 and abs(A[0]['t'] - 2) < 1e-6 and A[1]['tick'] == 12 * BAR and A[0]['dur'] == pg.evaluate("TRACK.meta('g_1').dur"),
+       'Done saves the points in score.anchors, with the track’s length')
+    ok(pg.evaluate("LINEUP.ready('g_1')"), 'the song is lined up')
+    # the map
+    m = pg.evaluate("[0,8*1920,12*1920,16*1920].map(k=>MAP.toTrack('g_1',k))")
+    ok(all(abs(a - true_t(k)) < 0.002 for a, k in zip(m, [0, 8 * BAR, 12 * BAR, 16 * BAR])), f'MAP.toTrack follows both tempo marks and the stretch ({[round(x, 3) for x in m]})')
+    back = pg.evaluate("[5,18.32,29.2,40].map(t=>MAP.toTrack('g_1',MAP.toTick('g_1',t)))")
+    ok(all(abs(a - x) < 1e-6 for a, x in zip(back, [5, 18.32, 29.2, 40])), 'MAP.toTick is its inverse')
+    one = pg.evaluate("MAP.try('g_1',[{tick:1920,t:5}]);const r=[MAP.toTrack('g_1',1920),MAP.toTrack('g_1',3840)];MAP.try(null);r")
+    ok(abs(one[0] - 5) < 1e-6 and abs(one[1] - 7) < 1e-6, 'one anchor shifts')
+    out = pg.evaluate("MAP.try('g_1',[{tick:0,t:0},{tick:1920,t:3}]);const r=MAP.toTrack('g_1',3840);MAP.try(null);r")
+    ok(abs(out - (3 + 2 * 1.1)) < 1e-6, f'outside the anchors it carries on at the nearest stretch’s rate, held at 1.1 ({out:.2f})')
+    # the bar lane: in the strip's cache key, redrawn when the anchors change
+    k1 = pg.evaluate("MAP.key('g_1')")
+    ok(len(pg.evaluate("MAP.bars('g_1')")) == 16, 'the bar lane has a line for every bar')
+    pg.evaluate("TRACK.open('g_1',{view:'wave'})"); on(pg, 'g_1', 'wave')
+    # sync at each speed, across the tempo change (bar 8 → 9)
+    pg.click('#app [data-a=hubView][data-v=notes]'); on(pg, 'g_1', 'notes')
+    for sp, ms in ((1, 4500), (0.5, 6000), (0.8, 5000), (1.2, 4500)):
+        pg.evaluate("s=>TRACK.setSpeed(s,true)", sp)
+        pg.evaluate("MELPLAY.place('g_1',7*1920)")
+        pg.click('#mpPP')
+        r = pg.evaluate(SAMPLE, ms)
+        pg.click('#mpPP'); until(pg, "!MELPLAY.state().on")
+        g, ticks = gaps(r)
+        worst = max(map(abs, g)) * 1000 if g else 999
+        cross = any(k >= 8 * BAR for k in ticks) and any(k < 8 * BAR for k in ticks)
+        ok(len(g) >= 4 and worst < 50 and cross, f'at {sp}× the guide stays within 50 ms of the track across the tempo change ({len(g)} notes, worst {worst:.1f} ms)')
+    pg.evaluate("TRACK.setSpeed(1,true)")
+    # one transport: Play in Notes plays both, one sound, the guide's
+    pg.evaluate("MELPLAY.place('g_1',2*1920)")
+    pg.click('#mpPP')
+    ok(until(pg, "MELPLAY.state().on&&MELPLAY.state().started&&TRACK.state().playing&&NOW.kind()==='melody'&&TRACK.following()==='g_1'"), 'Play in Notes plays the guide with the track under it, one sound in NOW')
+    # the view switch keeps both playing, at the same place
+    tk = pg.evaluate("MELPLAY.state().tick")
+    pg.click('#app [data-a=hubView][data-v=wave]'); on(pg, 'g_1', 'wave')
+    ok(pg.evaluate(TWO) and abs(pg.evaluate("MAP.toTick('g_1',TRACK.now())") - tk) < 1920, 'switching to Waveform keeps both playing at the same place')
+    # pause on Waveform stops both
+    pg.click('#trkPP')
+    ok(until(pg, "!MELPLAY.state().on&&!TRACK.state().playing"), 'Pause on Waveform stops both')
+    # Play on Waveform plays both
+    pg.click('#trkPP')
+    ok(until(pg, "MELPLAY.state().on&&MELPLAY.state().together&&TRACK.state().playing"), 'Play on Waveform plays the track with the guide under it')
+    # leaving: one window, the guide's
+    pg.evaluate(SONG, 'g_1')
+    ok(until(pg, "FW.shown==='melody'") and pg.locator('#fw').count() == 1 and pg.evaluate("FW_KINDS.filter(k=>k.active()&&!k.own()).map(k=>k.id).join()") == 'melody', 'leaving: one window, the guide’s')
+    pg.evaluate("fwPick().toggle()")
+    ok(until(pg, "!MELPLAY.state().on&&!TRACK.state().playing"), 'its pause stops both')
+    pg.evaluate("fwPick().toggle()")
+    ok(until(pg, "MELPLAY.state().on&&TRACK.state().playing"), 'its play starts both')
+    # the lock screen's buttons
+    pg.evaluate("window.__ms={};const o=navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);navigator.mediaSession.setActionHandler=(a,f)=>{window.__ms[a]=f;o(a,f)};0")
+    pg.evaluate("fwPick().toggle()"); until(pg, "!MELPLAY.state().on"); pg.evaluate("fwPick().toggle()"); until(pg, "MELPLAY.state().on&&MELPLAY.state().started")
+    pg.evaluate("__ms.pause()")
+    ok(until(pg, "!MELPLAY.state().on&&!TRACK.state().playing"), 'the lock screen’s pause stops both')
+    pg.evaluate("__ms.play()")
+    ok(until(pg, "MELPLAY.state().on&&TRACK.state().playing&&MELPLAY.state().together"), 'its play starts both again')
+    until(pg, "MELPLAY.state().started")
+    pg.evaluate("__ms.seekto({seekTime:20})")
+    ok(until(pg, "MELPLAY.state().started&&!MELPLAY.state().waiting&&Math.abs(MAP.toTrack('g_1',MELPLAY.state().tick)-TRACK.now())<0.1&&TRACK.now()>19.9&&TRACK.now()<22"), 'a seek moves the track and the guide follows')
+    # hiding the page (locking the phone) pauses both
+    pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))")
+    ok(until(pg, "!MELPLAY.state().on&&!TRACK.state().playing"), 'hiding the page (locking the phone) pauses both')
+    pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))")
+    # another sound stops both: never one alone
+    pg.evaluate("fwPick().toggle()"); until(pg, "MELPLAY.state().on&&TRACK.state().playing")
+    pg.evaluate("PAT.tone(60)"); pg.wait_for_timeout(100)
+    pg.evaluate("TRACK.playSong&&TRACK.playSong('g_1')"); until(pg, "TRACK.state().playing&&!MELPLAY.state().on", 5000)
+    ok(not pg.evaluate("MELPLAY.state().on") and pg.evaluate("NOW.kind()") == 'track' and pg.evaluate("TRACK.state().along") is None, 'the track alone from a song row stops the guide and plays alone (one sound)')
+    pg.evaluate("TRACK.pause()")
+    # a jump, a loop wrap
+    pg.evaluate("TRACK.open('g_1',{view:'notes'})"); on(pg, 'g_1', 'notes')
+    pg.evaluate("MELODY.edit('g_1',{loop:{from:2*1920,to:3*1920,on:true}})"); pg.wait_for_timeout(200)
+    pg.evaluate("MELPLAY.place('g_1',2*1920)"); pg.click('#mpPP')
+    ok(until(pg, "MELPLAY.state().wraps>=2&&!MELPLAY.state().waiting", 8000), 'a Notes loop wraps the track, and the guide waits for it to land')
+    r = pg.evaluate(SAMPLE, 2500)
+    g, ticks = gaps(r)
+    ok(len(g) >= 3 and max(map(abs, g)) < 0.05 and all(2 * BAR <= k < 3 * BAR for k in ticks), f'and stays with it inside the loop ({len(g)} notes, worst {max(map(abs, g or [9])) * 1000:.1f} ms)')
+    ok(abs(pg.evaluate("TRACK.now()") - (true_t(2 * BAR) + true_t(3 * BAR)) / 2) < 1.2, 'the track plays the same bars')
+    pg.evaluate("MELODY.edit('g_1',{loop:null})"); pg.wait_for_timeout(200)
+    pg.locator('#app .mpbarbg[data-v="10"]').dispatch_event('click')
+    ok(until(pg, "!MELPLAY.state().waiting&&Math.abs(TRACK.now()-MAP.toTrack('g_1',10*1920))<0.6&&MELPLAY.state().on"), 'tapping a bar while playing moves both there')
+    # J while together: both stop and the guide runs back alone; L starts both from there
+    pg.evaluate("document.activeElement&&document.activeElement.blur()")
+    pg.keyboard.press('j'); pg.wait_for_timeout(400)
+    ok(not pg.evaluate("TRACK.state().playing") and not pg.evaluate("MELPLAY.state().on"), 'J pauses the track; the guide runs back alone')
+    pg.keyboard.press('l')
+    ok(until(pg, "MELPLAY.state().on&&MELPLAY.state().together&&TRACK.state().playing"), 'L starts both again from there')
+    pg.keyboard.press('k'); until(pg, "!MELPLAY.state().on")
+    ok(not pg.evaluate("TRACK.state().playing"), 'K stops both')
+    # a recording stops both cleanly
+    pg.click('#mpPP'); until(pg, "MELPLAY.state().on&&TRACK.state().playing")
+    pg.evaluate("NOW.start('rec','x',()=>{})"); pg.wait_for_timeout(200)
+    ok(not pg.evaluate("MELPLAY.state().on") and not pg.evaluate("TRACK.state().playing"), 'a recording started while both play stops both')
+    pg.evaluate("NOW.ended('rec')")
+    # loops across the views
+    pg.evaluate("MELODY.edit('g_1',{loop:{from:4*1920,to:6*1920,on:true}})"); pg.wait_for_timeout(200); pg.evaluate("rerender()")
+    pg.click('#app [data-a=mpUseTrack]'); pg.wait_for_timeout(200)
+    L = pg.evaluate("songById('g_1').loop")
+    ok(L and abs(L['start'] - true_t(4 * BAR)) < 0.02 and abs(L['end'] - true_t(6 * BAR)) < 0.02 and L['on'], f'Use on the track copies the Notes loop across through the map ({L})')
+    ok(pg.locator('#app .mptrkloop').count() >= 1, 'Notes shows the track’s loop, faintly')
+    pg.evaluate("TRACK.open('g_1',{view:'wave'})"); on(pg, 'g_1', 'wave')
+    pg.evaluate("TRACK.loopTo('g_1',MAP.toTrack('g_1',9*1920+200),MAP.toTrack('g_1',11*1920-200))"); pg.evaluate("rerender()")
+    pg.click('#app [data-a=trkUseSheet]'); pg.wait_for_timeout(300)
+    SL = pg.evaluate("MELODY.get('g_1').loop")
+    ok(SL['from'] == 9 * BAR and SL['to'] == 11 * BAR and SL['on'], f'Use on the sheet copies the track’s loop to the bars it covers ({SL})')
+    pg.click('#trkPP')
+    ok(until(pg, "MELPLAY.state().wraps>=1&&!MELPLAY.state().waiting", 12000) and pg.evaluate(TWO), 'on Waveform the track’s own loop wraps both')
+    pg.click('#trkPP'); until(pg, "!MELPLAY.state().on")
+    # the guide's level
+    pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
+    pg.click('#layer [data-a=luLevel][data-v=off]')
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('vocalSongPrefs')).guideLevel") == 'off' and pg.evaluate("LINEUP.gain()") == 0, 'the level is kept on this device (Off)')
+    pg.evaluate("U.sheet=null;rerender()")
+    pg.click('#trkPP'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("TRACK.state().playing") and not pg.evaluate("MELPLAY.state().on"), 'guide Off: Play on Waveform plays the track alone')
+    pg.evaluate("TRACK.pause();LINEUP.setLevel('quiet')")
+    ok(pg.evaluate("LINEUP.gain()") == 0.35, 'Quiet plays the guide more softly')
+    pg.evaluate("LINEUP.setLevel('full')")
+    # the bar lane redraws when the anchors change
+    pg.evaluate("TRACK.setLevel(0)"); pg.wait_for_timeout(200)
+    pg.evaluate("MAP.try('g_1',[{tick:0,t:2.5}])")
+    k2 = pg.evaluate("MAP.key('g_1')"); pg.evaluate("MAP.try(null)")
+    ok(k1 != k2, 'the bar lane’s cache key changes with the anchors (G8)')
+    # the track replaced with another length: Check line-up, and playing together is off until Done
+    pg.evaluate("TRACK.expect('g_1')"); pg.set_input_files('#trackIn', track()); loaded(pg)
+    ok(pg.evaluate("LINEUP.check('g_1')") and not pg.evaluate("LINEUP.ready('g_1')") and len(pg.evaluate("MELODY.get('g_1').anchors")) == 2, 'a track of another length keeps the line-up, marked Check line-up')
+    pg.click('#trkPP'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("TRACK.state().playing") and not pg.evaluate("MELPLAY.state().on"), 'and the track plays alone until it’s checked')
+    pg.evaluate("TRACK.pause()")
+    pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
+    ok('Check line-up' in pg.inner_text('#layer'), 'the ⋯ says Check line-up')
+    pg.click('#layer [data-a=luOpen]'); until(pg, "U.sheet==='luSheet'")
+    pg.click('#layer [data-a=luDone]'); until(pg, "!U.sheet")
+    ok(until(pg, "LINEUP.ready('g_1')&&!LINEUP.check('g_1')"), 'Done there plays them together again')
+    # Clear line-up, with Undo
+    pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
+    pg.click('#layer [data-a=luClear]')
+    ok(until(pg, "!LINEUP.ready('g_1')&&MELODY.get('g_1').anchors.length===0"), 'Clear line-up removes the points')
+    pg.click('.pk-toast-undo')
+    ok(until(pg, "MELODY.get('g_1').anchors.length===2"), 'and Undo puts them back')
+    pg.close()
+    # the anchors' load check and the backup round trip
+    from test_melody import export, importing
+    pg = tog_page(t, b, None)
+    bad = [{'tick': 0, 't': 2}, {'tick': 960, 't': 1}, {'tick': -5, 't': 3}, {'tick': 1920, 't': float('nan')}, 'x', None,
+           {'tick': 3840, 't': 9, 'dur': 'long'}, {'tick': 3840, 't': 10}, {'tick': 5760, 't': 12, 'dur': 42, 'size': 5, 'ext': 'kept'}]
+    pg.evaluate("async A=>{A[3].t=NaN;await MELODY._put('g_1',Object.assign(MELODY.get('g_1'),{anchors:A,rev:2}),1);await MELODY._reloadAll()}", bad)
+    got = pg.evaluate("MELODY.get('g_1').anchors")
+    ok([(a['tick'], a['t']) for a in got] == [(0, 2), (3840, 9), (5760, 12)] and 'dur' not in got[1] and got[2].get('ext') == 'kept',
+       f'loading drops bad anchors, one by one (not rising, negative, not numbers), and keeps fields it doesn’t know ({got})')
+    pg.evaluate(LINE_UP, TWO_A)
+    txt = export(pg)
+    import json
+    p = json.loads(txt)
+    ok([(a['tick'], a['t']) for a in p['melodies'][0].get('anchors', [])] == [(x['tick'], x['t']) for x in TWO_A], 'a backup carries the anchors')
+    pg.evaluate("async()=>{await MELODY._put('g_1',Object.assign(MELODY.get('g_1'),{anchors:[],rev:99}),MELODY.get('g_1').rev);await MELODY._reloadAll()}")
+    good = os.path.join(os.path.dirname(click_track()), 'with-lineup.json'); open(good, 'w').write(txt)
+    importing(pg, good); pg.click('[data-a=importYes]'); until(pg, "U.sheet===null", 10000)
+    ok(until(pg, "MELODY.has('g_1')&&MELODY.get('g_1').anchors.length===2&&LINEUP.ready('g_1')"), 'restoring it brings the line-up back')
+    pg.close()
+    # random taps across both views while together: never one sound alone, never two windows
+    pg = tog_page(t, b)
+    import random
+    rnd = random.Random(71)
+    pg.evaluate("TRACK.open('g_1',{view:'notes'})"); on(pg, 'g_1', 'notes')
+    bad_steps = []
+    for i in range(70):
+        act = rnd.choice(['play', 'play', 'view', 'view', 'bar', 'leave', 'win', 'back', 'seek', 'level', 'speed'])
+        if act == 'play':
+            sel = '#mpPP' if pg.locator('#mpPP').count() else '#trkPP'
+            if pg.locator(sel).count(): pg.click(sel)
+        elif act == 'view':
+            v = rnd.choice(['wave', 'notes'])
+            if pg.locator(f'#app [data-a=hubView][data-v={v}]').count(): pg.click(f'#app [data-a=hubView][data-v={v}]')
+        elif act == 'bar':
+            n = pg.locator('#app .mpbarbg').count()
+            if n: pg.locator('#app .mpbarbg').nth(rnd.randrange(n)).dispatch_event('click')
+        elif act == 'leave': pg.evaluate(SONG, 'g_1')
+        elif act == 'win': pg.evaluate("fwPick()&&fwPick().toggle()")
+        elif act == 'back': pg.evaluate("TRACK.open('g_1',{view:TRACK.view('g_1')})")
+        elif act == 'seek': pg.evaluate("t=>TRACK.state().along&&TRACK.seek(t)", rnd.uniform(0, 38))
+        elif act == 'level': pg.evaluate("v=>LINEUP.setLevel(v)", rnd.choice(['off', 'quiet', 'full']))
+        elif act == 'speed': pg.evaluate("v=>TRACK.setSpeed(v,true)", rnd.choice([0.5, 0.8, 1, 1.2]))
+        pg.wait_for_timeout(rnd.choice([30, 120, 400]))
+        st = pg.evaluate("(()=>{const g=MELPLAY.state(),tr=TRACK.state();return {g:g.on,tog:g.together,tr:tr.playing,al:tr.along,fw:[...document.querySelectorAll('#fw')].filter(e=>e.offsetParent!==null||getComputedStyle(e).display!=='none').length}})()")
+        if st['g'] and st['tog'] and not st['tr'] and pg.evaluate("MELPLAY.state().started"):
+            pg.wait_for_timeout(300)
+            if pg.evaluate("MELPLAY.state().on&&MELPLAY.state().started&&!TRACK.state().playing"): bad_steps.append((i, act, 'guide alone'))
+        if st['tr'] and st['al'] and not st['g']: bad_steps.append((i, act, 'track owned by a stopped guide'))
+        if st['fw'] > 1: bad_steps.append((i, act, 'two windows'))
+    ok(not bad_steps, f'70 random taps across both views while together: never the guide alone or a stopped owner, never two windows ({bad_steps[:4]})')
+    pg.close()
+
+
 def run(b, t):
-    for name in ('doors', 'speed', 'sheet', 'guard', 'writers', 'keys'):
+    for name in ('doors', 'speed', 'sheet', 'guard', 'writers', 'keys', 'together'):
         if name in PARTS: globals()[name](b, t)

@@ -10215,6 +10215,96 @@ html.motion-reduced .pt.held {
   fill: var(--trk-loop);
   fill-opacity: 0.28;
 }
+/* Q71 the track's loop, faintly, on a lined-up song (E18) */
+.mpsvg .mptrkloop {
+  fill: var(--trk-sec);
+  fill-opacity: 0.1;
+  pointer-events: none;
+}
+.mploop .mpchip + .mpchip {
+  margin-left: -10px;
+}
+.mploop span {
+  flex: 1;
+}
+.mplu {
+  margin: -4px 0 12px;
+}
+.mplu.red {
+  color: var(--sys-red);
+}
+/* Q71 VS-116 · Line up with the track */
+.lu .lustep {
+  margin: 4px 0 10px;
+  font-size: var(--t-body);
+  font-weight: 600;
+  text-align: center;
+}
+.lu .lupoints,
+.lu .lunudge {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.lu .lunudge {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.lu .lunudge .cvpill {
+  min-width: 56px;
+  justify-content: center;
+}
+.lu .lunl {
+  color: var(--fg2);
+  font-size: var(--t-footnote);
+}
+.lu .lupoints .cvpill.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lu .lubar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 0 10px;
+}
+.lu .lut {
+  min-width: 84px;
+  text-align: center;
+  font-size: var(--t-title3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lu .lustrip {
+  position: relative;
+  height: 92px;
+  margin: 0 0 12px;
+  border-radius: var(--r-medium);
+  background: var(--fill);
+  overflow: hidden;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.lu .lustrip canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lu .luplay {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.lu .luplay > * {
+  flex: 1;
+  margin: 0;
+}
+.lulevel {
+  margin: 0 0 6px;
+}
 .mpsvg .mpbl {
   stroke: var(--fg3);
   stroke-width: 1;

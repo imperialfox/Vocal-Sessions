@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**797 rows: 176 toasts, 87 alerts and action sheets, 13 empty states, 262 button labels, 230 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
+**832 rows: 189 toasts, 87 alerts and action sheets, 13 empty states, 275 button labels, 239 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
 
 ## Toasts
 
@@ -80,6 +80,15 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Choose the song’s key first | Toast | `key.js` |  | In use |
 | No pattern in the library reaches {nameIn} in this key | Toast | `key.js` |  | In use |
 | Song key · {label} | Toast | `key.js` |  | In use |
+| Play the track first, then tap Now when you hear it | Toast | `lineup.js` |  | In use |
+| That bar already has a point | Toast | `lineup.js` |  | In use |
+| No bar left to add a point to | Toast | `lineup.js` |  | In use |
+| Those points cross each other. Move one and try again | Toast | `lineup.js` |  | In use |
+| A point that crossed another was left out | Toast | `lineup.js` |  | In use |
+| Lined up with one point · add a late bar for a better fit | Toast | `lineup.js` |  | In use |
+| Lined up · Play plays both together | Toast | `lineup.js` |  | In use |
+| Line-up cleared [Undo] | Toast | `lineup.js` |  | In use |
+| This song has a track too. Line them up to play together [Line up] | Toast | `lineup.js` |  | In use |
 | Sheet music changed in another window. Showing the latest. | Toast | `melody.js` |  | In use |
 | Couldn’t save that. Storage may be full. | Toast | `melody.js` |  | In use |
 | Print not saved; storage is full | Toast | `melody.js` |  | In use |
@@ -96,6 +105,7 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Sound isn’t available on this device | Toast | `melodyplay.js` |  | In use |
 | Loop cleared | Toast | `melodyplay.js`, `track.js` |  | In use |
 | No notes after here | Toast | `melodyplay.js` |  | In use |
+| The track loops these bars too | Toast | `melodyplay.js` |  | In use |
 | This note was caught as a misread, so it stays silent | Toast | `melodyplay.js` |  | In use |
 | {name} tops bar {barNum} [Practise in key] | Toast | `melodyplay.js` |  | In use |
 | Set a level for each exercise you picked | Toast | `onepage.js` |  | In use |
@@ -181,7 +191,10 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Tap a marker to loop it | Toast | `track.js` |  | In use |
 | That section isn’t in the song | Toast | `track.js` |  | In use |
 | Still reading the last track | Toast | `track.js` |  | In use |
+| Check line-up: the new track is a different length | Toast | `track.js` |  | In use |
 | Track removed | Toast | `track.js` |  | In use |
+| The sheet loops bars {bars} | Toast | `track.js` |  | In use |
+| The sheet loops bars {bars}–{bars} | Toast | `track.js` |  | In use |
 | Marker deleted | Toast | `track.js` |  | In use |
 | Markers cleared | Toast | `track.js` |  | In use |
 | Backing sound off | Toast | `track.js` |  | In use |
@@ -310,7 +323,7 @@ The words on a button (<button>…</button>), icons left out.
 | Add song | Button | `application.js`, `screens.js`, `ui.js` | VS-045 | In use |
 | {line} · Edit | Button | `application.js` |  | In use |
 | – · {line} · Edit | Button | `application.js` |  | In use |
-| Done | Button | `application.js`, `backup.js`, `clock.js`, `patterns.js`, `saved.js`, `sclock.js`, `screens.js`, `songs.js`, `takes.js`, `ui.js` | VS-011, VS-033, VS-038, VS-048, VS-077, VS-085 | In use |
+| Done | Button | `application.js`, `backup.js`, `clock.js`, `lineup.js`, `patterns.js`, `saved.js`, `sclock.js`, `screens.js`, `songs.js`, `takes.js`, `ui.js` | VS-011, VS-033, VS-038, VS-048, VS-077, VS-085 | In use |
 | ↻ Again | Button | `application.js`, `screens.js` |  | In use |
 | ♪ Sing over the track | Button | `application.js` |  | In use |
 | Change section | Button | `application.js` |  | In use |
@@ -388,6 +401,17 @@ The words on a button (<button>…</button>), icons left out.
 | Major | Button | `key.js` |  | In use |
 | Minor | Button | `key.js` |  | In use |
 | Key · {chev} | Button | `key.js` |  | In use |
+| Check line-up · {chev} | Button | `lineup.js` |  | In use |
+| Line up with the track · {chev} | Button | `lineup.js` |  | In use |
+| Clear line-up | Button | `lineup.js` |  | In use |
+| Add another | Button | `lineup.js` |  | In use |
+| Hear it | Button | `lineup.js` |  | In use |
+| Next: a late bar | Button | `lineup.js` |  | In use |
+| Now | Button | `lineup.js` |  | In use |
+| Pause | Button | `lineup.js` |  | In use |
+| Play the track | Button | `lineup.js` |  | In use |
+| Remove this point | Button | `lineup.js` |  | In use |
+| Bar {barNum} | Button | `lineup.js` |  | In use |
 | Not set · {chev} | Button | `melody.js` |  | In use |
 | Read again | Button | `melody.js` |  | In use |
 | Replace with a new print… | Button | `melody.js` |  | In use |
@@ -400,6 +424,7 @@ The words on a button (<button>…</button>), icons left out.
 | Remove prints, keep scores | Button | `melody.js` |  | In use |
 | {title} · Delete | Button | `melody.js` |  | In use |
 | Add sheet music | Button | `melodyplay.js` |  | In use |
+| Use on the track | Button | `melodyplay.js` |  | In use |
 | Just Foundation today? Finish here | Button | `onepage.js` |  | In use |
 | Use this bridge | Button | `patterns.js` |  | In use |
 | Set it by feel | Button | `patterns.js` |  | In use |
@@ -534,6 +559,7 @@ The words on a button (<button>…</button>), icons left out.
 | Practise in {label} | Button | `track.js` |  | In use |
 | Set end | Button | `track.js` |  | In use |
 | Set start | Button | `track.js` |  | In use |
+| Use on the sheet | Button | `track.js` |  | In use |
 | {MKI}Marker | Button | `track.js` |  | In use |
 | {sound} · Backing Sound | Button | `track.js` |  | In use |
 | {TILE} · Track · {chev} | Button | `track.js` |  | In use |
@@ -641,6 +667,15 @@ What VoiceOver reads for a part (aria-label).
 | Stop {replace} | Label | `key.js` |  | In use |
 | Home note | Label | `key.js` |  | In use |
 | Major or minor | Label | `key.js` |  | In use |
+| Guide level | Label | `lineup.js` |  | In use |
+| Bar | Label | `lineup.js` |  | In use |
+| Earlier bar | Label | `lineup.js` |  | In use |
+| Later bar | Label | `lineup.js` |  | In use |
+| Nudge, in milliseconds | Label | `lineup.js` |  | In use |
+| Points | Label | `lineup.js` |  | In use |
+| Where this point is on the track | Label | `lineup.js` |  | In use |
+| Earlier by {abs} milliseconds | Label | `lineup.js` |  | In use |
+| Later by {abs} milliseconds | Label | `lineup.js` |  | In use |
 | chain | Label | `marks.js` |  | In use |
 | {toLowerCase} breath | Label | `marks.js` |  | In use |
 | carry | Label | `marks.js` |  | In use |

@@ -166,7 +166,20 @@ const MELODY = (() => {
         o.notes.push(n);
       }
       o.rests = Array.isArray(x.rests) ? x.rests.filter(span).map((r) => Object.assign({}, r)).sort((a, b) => a.tick - b.tick) : [];
-      o.anchors = Array.isArray(x.anchors) ? x.anchors.filter((a) => a && typeof a === 'object') : [];
+      // Q71 the line-up's anchors (G10): each with a finite tick and time from 0, ticks and times both rising; a bad one
+      // is dropped, not the score. dur and size (the track they were set on) are kept when they're numbers
+      o.anchors = [];
+      (Array.isArray(x.anchors) ? x.anchors : [])
+        .filter((a) => a && typeof a === 'object' && typeof a.tick === 'number' && isFinite(a.tick) && a.tick >= 0 && typeof a.t === 'number' && isFinite(a.t) && a.t >= 0)
+        .map((a) => Object.assign({}, a))
+        .sort((a, b) => a.tick - b.tick)
+        .forEach((a) => {
+          const p = o.anchors[o.anchors.length - 1];
+          if (p && (a.tick <= p.tick || a.t <= p.t)) return;
+          if (a.dur != null && !(typeof a.dur === 'number' && isFinite(a.dur) && a.dur >= 0)) delete a.dur;
+          if (a.size != null && !(typeof a.size === 'number' && isFinite(a.size) && a.size >= 0)) delete a.size;
+          o.anchors.push(a);
+        });
       o.loop = x.loop && typeof x.loop === 'object' && !Array.isArray(x.loop) ? x.loop : null;
       if (x.ug != null && (typeof x.ug !== 'object' || Array.isArray(x.ug))) delete o.ug;
       // Q57: which reader made it (unknown values kept, for a newer version's readers), every tempo mark, more than
@@ -1383,6 +1396,7 @@ const MELODY = (() => {
     load,
     loaded: () => loaded,
     get: (id) => (scores.has(id) ? JSON.parse(JSON.stringify(scores.get(id))) : null),
+    raw: (id) => scores.get(id) || null, // Q71 the kept score itself, read only (MAP reads it every frame)
     has: (id) => scores.has(id),
     hasPrint: (id) => prints.has(id),
     readAgain: (id) => prints.has(id) && again(scores.get(id)), // Q68

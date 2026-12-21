@@ -105,7 +105,9 @@ const TRACK = (() => {
   const pos = {}; // where each track was left, this time the app is open
   let mkCur = null; // 3.20: the chip last tapped, outlined: {id: song id, mk: marker id}
   let mkHold = null; // holding a chip for its menu
-  let along = null; // Q02: Song Clock's play-along is driving this audio ({id}); play-along owns the sound
+  let along = null; // Q02: Song Clock's play-along is driving this audio ({id, onStop}); play-along owns the sound.
+  // Q71 (H8, G2): it has an owner, whose stop is called when the audio stops from outside it (the lock screen, another
+  // sound, its end): Song Clock passes ckAlongStopped, the guide playing together passes its own (guide: true)
   let alongEnd = false; // a play-along reached the track's end (its pause came before the ended event)
   let alongOff = false; // Q61: play-along just paused the audio; its pause event isn't yours, so it hides no window
   let mdl = null; // Q02: the song's timing (ckModel), kept until the next redraw or change
@@ -286,10 +288,11 @@ const TRACK = (() => {
       // Q02: stopped from outside play-along (the lock screen, another sound): play-along pauses with it. (A pause
       // event that arrives after play-along has started the audio again is an older one, from what played before.)
       if (along && el.paused) {
+        const o = along;
         along = null;
         el.muted = false;
         if (el.ended) alongEnd = true;
-        if (typeof ckAlongStopped === 'function') ckAlongStopped();
+        ownerStop(o);
       }
       // paused on its own screen: you meant to stop, so no window follows you out
       if (here()) woke = false;
@@ -310,9 +313,10 @@ const TRACK = (() => {
       if (alongEnd || along) {
         alongEnd = false;
         if (along) {
+          const o = along;
           along = null;
           el.muted = false;
-          if (typeof ckAlongStopped === 'function') ckAlongStopped();
+          ownerStop(o);
         }
         paintRows();
         return changed();
@@ -463,9 +467,14 @@ const TRACK = (() => {
 
   /* ----- Q02 play-along from the track: Song Clock owns the sound (NOW kind 'clock') and the lyrics follow the
      track's time. getT() is where Song Clock wants it to be when the audio is ready. ----- */
-  async function alongPlay(id, getT, mute) {
+  // Q71 the owner's stop: onStop, else Song Clock's (an owner from before Q71)
+  function ownerStop(o) {
+    if (o && typeof o.onStop === 'function') o.onStop();
+    else if (typeof ckAlongStopped === 'function') ckAlongStopped();
+  }
+  async function alongPlay(id, getT, mute, onStop, guide) {
     if (!have.has(id)) return false;
-    along = { id };
+    along = { id, onStop, guide: !!guide };
     alongEnd = false;
     await ensure(id);
     if (!along || along.id !== id || !cur || cur.id !== id) return false;
@@ -478,9 +487,10 @@ const TRACK = (() => {
       await v.play();
     } catch (e) {
       if (along && along.id === id) {
+        const o = along;
         along = null;
         v.muted = false;
-        if (typeof ckAlongStopped === 'function') ckAlongStopped();
+        ownerStop(o);
       }
       return false;
     }
@@ -526,6 +536,10 @@ const TRACK = (() => {
   /* ----- playing ----- */
   function play(straight) {
     if (!cur) return;
+    // Q71 (B5): Play on the Waveform view of a lined-up song plays the track with the guide under it (one sound in NOW,
+    // the guide's), unless the guide's level is Off
+    if (straight !== true && here() && !along && typeof LINEUP !== 'undefined' && LINEUP.ready(cur.id) && LINEUP.level() !== 'off')
+      return MELPLAY.together(cur.id, MAP.toTick(cur.id, now()));
     plain = straight === true; // Q20: only playFrom() plays it straight; everything else plays as before
     const v = audio();
     // one sound at a time (3.20): whatever else plays stops
@@ -987,6 +1001,7 @@ const TRACK = (() => {
       mkinkfg: g('--trk-mk-inkfg', '#fff'),
       sec: g('--trk-sec', '#007aff'),
       secfg: g('--trk-secfg', '#fff'),
+      bar: g('--fg3', '#a3a3a8'), // Q71 the bar lane
       // Q05 the line lane: placed lines solid, estimated ones dashed, the selected one stronger
       ln: g('--accent', '#007aff'),
       lnfg: g('--fg', '#000'),
@@ -1100,6 +1115,45 @@ const TRACK = (() => {
     });
     g.restore();
   }
+  /* ----- Q71 the bar lane (D16): on a lined-up song, thin bar lines with their numbers (every 4th bar, every bar at
+     Phrase), and the Notes loop as faint bars (E18). Bars come from MAP (lineup.js), so they move with the anchors and
+     tempo; the caches' keys include MAP.key() (G8). Section names come in 2b. ----- */
+  const lined = () => !!cur && typeof LINEUP !== 'undefined' && LINEUP.ready(cur.id);
+  function barLane(g, X, w, h, every, nums) {
+    if (!lined()) return;
+    const B = MAP.bars(cur.id);
+    g.save();
+    g.font = '600 10px ' + C.font;
+    g.textBaseline = 'top';
+    g.fillStyle = C.bar;
+    B.forEach((b, k) => {
+      const x = X(b.t);
+      if (x < -30 || x > w + 30) return;
+      const big = k % 4 === 0;
+      g.globalAlpha = big ? 0.9 : 0.5;
+      g.fillRect(x - 0.5, 0, 1, h);
+      if (nums && (every === 1 || big)) {
+        g.globalAlpha = 0.9;
+        g.fillText(String(b.n), x + 3, 3);
+      }
+    });
+    g.restore();
+    // the Notes loop, faintly (Use on the sheet copies the track's loop the other way)
+    const s = MELODY.raw(cur.id),
+      L = s && s.loop && s.loop.to > s.loop.from ? s.loop : null;
+    if (L) {
+      const a = X(MAP.toTrack(cur.id, L.from)),
+        b = X(MAP.toTrack(cur.id, L.to));
+      if (b > -10 && a < w + 10) {
+        g.save();
+        g.globalAlpha = 0.12;
+        g.fillStyle = C.loop;
+        g.fillRect(a, 0, Math.max(1, b - a), h);
+        g.restore();
+      }
+    }
+  }
+  const lineKey = () => (lined() ? MAP.key(cur.id) : '');
   /* ----- Q14 the waveform's layer -----
      Everything on the strip except the playhead (bars, section starts, the loop, markers) only changes with the zoom,
      the loop, markers or section starts, so it's drawn once into a canvas kept off screen, wider than the strip and
@@ -1121,6 +1175,7 @@ const TRACK = (() => {
       JSON.stringify(loopNow()),
       JSON.stringify(mks()),
       JSON.stringify(secStarts()),
+      lineKey(), // Q71 the bar lane moves with the anchors and tempo (G8)
     ].join('|');
   }
   // a time-pinned layer for a strip w × h at pps px a second, covering the strip from tv0 to tv1 with room either
@@ -1171,6 +1226,7 @@ const TRACK = (() => {
   }
   // the strip's bars, section starts, loop and markers, x(t) = X(t), in a canvas lw wide
   function stripBody(g, X, lw, h, t0, t1, L, pps) {
+    barLane(g, X, lw, h, lv() === 0 ? 1 : 4, true); // Q71
     bars(g, t0, t1, 4, 3, pps, X(0), h / 2 + 6, h / 2 - 24, L);
     secs(g, X, lw, h, 18);
     if (L)
@@ -1231,7 +1287,7 @@ const TRACK = (() => {
     // Q14: a row is drawn again only when what's on it changed (the loop, markers, section starts, colours, size) or
     // the playhead is on it or has just left it; the rest stay as they were
     const key = [cur.id, rs, len(), vpGen, window.devicePixelRatio || 1,
-        JSON.stringify(L), JSON.stringify(mks()), JSON.stringify(secStarts())].join('|'),
+        JSON.stringify(L), JSON.stringify(mks()), JSON.stringify(secStarts()), lineKey()].join('|'),
       d = len();
     rowCanvases().forEach((cv) => {
       const r = +cv.parentNode.dataset.r,
@@ -1246,6 +1302,7 @@ const TRACK = (() => {
       const { g, w, h } = fit(cv),
         pps = w / rs,
         x0 = -a * pps;
+      barLane(g, (v) => (v < a - 1 || v > b + 1 ? -999 : x0 + v * pps), w, h, 4, false); // Q71
       bars(g, a, b, 3, 2, pps, x0, h / 2, h / 2 - 3, L);
       if (L)
         [L.start, L.end].forEach((v) => {
@@ -2425,6 +2482,7 @@ const TRACK = (() => {
           MKI +
           'Marker</button>' +
           endHereHTML() +
+          (lined() && loopNow() ? '<button class="cvpill" data-a="trkUseSheet">Use on the sheet</button>' : '') + // Q71 (E18)
           '</div>')
     );
   }
@@ -2574,6 +2632,7 @@ const TRACK = (() => {
           .join('') +
         '</div>';
     if (typeof MELODY !== 'undefined') h += MELODY.menuBody(sg.id, (U.sd || {}).all);
+    if (typeof LINEUP !== 'undefined') h += LINEUP.menuRows(sg.id); // Q71 the guide's level, Line up, Clear line-up
     return (
       h +
       '<p class="foot">The track stays on this ' + deviceName() + ' and isn’t included in backups, and nor are the speed, the jog wheel and Allow faster. The loop, the song’s timings and the sheet music stay with the song.</p>'
@@ -2825,6 +2884,8 @@ const TRACK = (() => {
       else delete sg.markers;
     }
     have.set(sg.id, metaOf(rec));
+    // Q71 (G10, decision 9): a line-up set on a track of another length is kept, and marked Check line-up
+    if (old && typeof LINEUP !== 'undefined' && LINEUP.check(sg.id)) setTimeout(() => toast('Check line-up: the new track is a different length', 4000, 'long'), 1800);
     return { old, shorter };
   }
   // Q12: Keep (everything past the end stays, for swapping back to the longer mix) or Trim (markers past it go, lines
@@ -3033,6 +3094,7 @@ const TRACK = (() => {
       paint();
     }
     showBusy(!!busy);
+    if (typeof LINEUP !== 'undefined') LINEUP.after(); // Q71 the Line up sheet (VS-116)
   }
   window.addEventListener('resize', () => {
     vpGen++; // Q14: the Song card's rows are drawn again at their new size
@@ -3506,7 +3568,8 @@ const TRACK = (() => {
   /* ----- the floating window (window.js): take → video → track → playing along → session ----- */
   const fwKind = {
     id: 'track',
-    active: () => !!(cur && el && woke && songById(cur.id) && !el.ended && (!el.paused || el.currentTime > 0.5)),
+    // Q71: never while the guide plays it together (decision 3: one window, the guide's)
+    active: () => !!(cur && el && woke && songById(cur.id) && !el.ended && !(along && along.guide) && (!el.paused || el.currentTime > 0.5)),
     own: () => hub() && !!cur && U.songId === cur.id, // Q64 either view of its song's hub
     info() {
       const sg = song(),
@@ -3567,11 +3630,25 @@ const TRACK = (() => {
       segPick(el);
       hudClose();
       shuttleStop(false);
-      if (v === 'notes') {
+      const id = U.songId,
+        lined = typeof LINEUP !== 'undefined' && LINEUP.ready(id);
+      if (lined) {
+        // Q71 (G6, decision 7): a lined-up song keeps playing; the other view opens at the same place (one playhead)
+        const g = MELPLAY.state();
+        if (g.on && g.id === id && !g.together) MELPLAY.together(id, g.tick);
+        else if (v === 'notes' && cur && cur.id === id && playing() && !along) MELPLAY.together(id, MAP.toTick(id, now()));
+        if (!MELPLAY.state().on) {
+          if (v === 'notes' && cur && cur.id === id) MELPLAY.place(id, MAP.toTick(id, now()));
+          else if (v === 'wave') {
+            const tk = MELPLAY.state().pos[id];
+            if (tk != null) ensure(id).then(() => cur && cur.id === id && seek(MAP.toTrack(id, tk)));
+          }
+        }
+      } else if (v === 'notes') {
         if (playing()) pause();
         woke = false;
       } else MELPLAY.stop();
-      setView(U.songId, v);
+      setView(id, v);
       rerender();
     },
     hubSpeed() {
@@ -3622,6 +3699,26 @@ const TRACK = (() => {
       U.sd = {};
       if (b) add(b.file, b.want, true);
       else rerender();
+    },
+    // Q71 (E18) the track's loop onto the sheet: the bars it covers, through the map
+    trkUseSheet() {
+      const L = loopNow(),
+        id = cur && cur.id,
+        s = id && MELODY.raw(id);
+      if (!L || !s || !lined() || !s.bars.length) return;
+      const a = MAP.toTick(id, L.start),
+        b = MAP.toTick(id, L.end);
+      let i = 0,
+        j = s.bars.length - 1;
+      s.bars.forEach((x, k) => {
+        if (x.tick <= a + 1) i = k;
+      });
+      for (let k = s.bars.length - 1; k >= 0; k--) if (s.bars[k].tick + s.bars[k].len >= b - 1) j = k;
+      if (j < i) j = i;
+      MELODY.edit(id, { loop: { from: s.bars[i].tick, to: s.bars[j].tick + s.bars[j].len, on: true } }).then(() => {
+        MELPLAY.mapChanged();
+        toast('The sheet loops bars ' + (s.bars[i].n || i + 1) + (j !== i ? '–' + (s.bars[j].n || j + 1) : ''));
+      });
     },
     trkPP() {
       toggle();
@@ -3838,6 +3935,28 @@ const TRACK = (() => {
     attach,
     linkLen,
     peaks: () => (cur ? cur.peaks : null),
+    peakRate: () => (cur ? cur.rate : 0), // Q71 the Line up sheet's strip
+    ensure, // Q71
+    redraw: () => {
+      if (!cur) return;
+      lay = null;
+      draw();
+    },
+    // Q71 (E18) a loop from the sheet, in track seconds, on song id (its track need not be the one loaded)
+    loopTo(id, a, b) {
+      const sg = songById(id),
+        m = have.get(id);
+      if (!sg || !m || !(b - a >= TRK_MIN)) return false;
+      sg.loop = Object.assign(dataExtras(sg.loop, TRK_LOOP_KNOWN), { start: r2(Math.max(0, a)), end: r2(Math.min(m.dur, b)), on: true });
+      save();
+      if (cur && cur.id === id) {
+        prevT = now();
+        draw();
+        paint();
+      }
+      return true;
+    },
+    rate: () => (el ? el.playbackRate || 1 : 1),
     // Q02
     along: alongPlay,
     alongPause,

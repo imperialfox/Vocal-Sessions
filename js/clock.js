@@ -895,7 +895,7 @@ function ckPlay(i) {
   // would otherwise read the track's old place back)
   const t0 = ckClk(CK.pc),
     m0 = ckMs();
-  TRACK.along(sg.id, () => t0 + (ckMs() - m0) / 1000, CK.mute);
+  TRACK.along(sg.id, () => t0 + (ckMs() - m0) / 1000, CK.mute, ckAlongStopped); // Q71: Song Clock owns it
   CK.lastA = -2;
   // Q14: a tap on a line in the big view (it stays up): only the transport and the view change, so no full redraw
   const big = $('ckpa');

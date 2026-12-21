@@ -9,6 +9,43 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.84 · 21 Dec 2026
+*Play the sheet music and the track together (Q71)*
+<!-- area: songs -->
+
+On a song with both a track and sheet music, you can now line the sheet up with the track once, then practise with one playhead: the piano guide plays over the track, and Waveform and Notes show the same place.
+
+**Lining up**
+- ⋯ › **Line up with the track** opens a new sheet. First the song's first sung note: play the track and tap **Now** when you hear it, or drag the waveform until the marker sits on it. Then a late bar, about 80% of the way in.
+- Nudge either point by 10 or 50 ms, and **Hear it** plays the track and the guide together from 2 bars before, so you can line them up by ear.
+- **Add another** point where a live recording drifts (up to 8). **Done** saves; ⋯ › **Clear line-up** takes it away, with Undo.
+- The first time you open Notes on a song with both, it offers to line them up.
+- The line-up follows every tempo change in the print. The points are kept with the sheet music, so they're in your backups.
+- If you replace the track with one of a different length, the line-up is kept but marked **Check line-up**. They won't play together until you open it and press Done.
+- Prints with repeat signs can't be lined up bar for bar, so the ⋯ says so.
+
+**Playing together**
+- Once a song is lined up, Play in Notes plays the guide with the track under it, and Play in Waveform plays the track with the guide over it. Pause stops both.
+- The track keeps the time. The guide follows it, so the two stay together through jumps, loops and speed changes.
+- Switching between Waveform and Notes no longer pauses. The other view opens at the same place, still playing.
+- Both follow the one speed. The track's 1.2× limit applies to both while they play together.
+- ⋯ › **Guide** sets the piano to Off, Quiet or Full, on this device. With it Off, Waveform plays the track alone.
+- While the track plays under it, the guide uses only octave changes. A key change is kept and comes back when the guide plays alone.
+- J pauses both and runs the guide backwards on its own; L starts both again from there.
+
+**Leaving and locking**
+- Leave the song player and there's one floating window, the guide's. Its pause and play control both.
+- Locking the phone pauses both. When you come back they're paused at the same bar.
+- The lock screen and AirPods buttons work on both. Seeking moves the track and the guide follows.
+
+**Seeing it**
+- Waveform shows thin bar lines with bar numbers: every 4th bar, or every bar at Phrase.
+- Each view shows the other's loop faintly. **Use on the track** (in Notes) and **Use on the sheet** (in Waveform) copy a loop across.
+
+Songs that aren't lined up work exactly as before.
+
+Screens: VS-010, VS-066, VS-116
+
 ## 3.83 · 20 Dec 2026
 *A song's takes have their own page (Q70)*
 <!-- area: songs -->

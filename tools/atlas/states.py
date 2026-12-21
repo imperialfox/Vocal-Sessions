@@ -159,6 +159,8 @@ ROOTS = [
          steps=SONG_PAGE + NOTES, setup=[], state_of='vs-010', state='no sheet music'),
     dict(id='vs-112', screen='VS-112', steps=TRACK + [T('VS-010 › track-settings-button'), T('VS-066 › keyboard-shortcuts-row')], setup=['track', 'takes']),
     dict(id='vs-113', screen='VS-113', steps=TRACK + [T('VS-010 › track-settings-button'), T('VS-066 › allow-faster-switch')], setup=['track', 'takes']),
+    # Q71 VS-116 · Line up with the track, from the ⋯ of a song with both a track and sheet music
+    dict(id='vs-116', screen='VS-116', steps=SONG_PAGE + NOTES + [T('VS-010 › track-settings-button'), T('VS-066 › line-up-row')], setup=['track', 'sheet']),
     dict(id='sheet-prints-delete', screen='VS-105', title='Remove the prints?', area='Settings', kind='Sheet', key='Sheet:melPrintsDel',
          steps=STORAGE + [T('VS-020 › remove-prints-row')], setup=['sheet']),
 

@@ -94,7 +94,9 @@ def cards(b, t):
     ok(until(pg, "U.view==='ex'&&U.exId===suggested().id"), 'which opens its exercise page')
     pg.evaluate("go(()=>{U.view=null;U.tab='today'})")
     g = txt(pg, '#app .tdsongs')
-    ok('Carry on with' in g and 'Versace on the Floor' in g and 'This week · 1 session · 12 min' in g,
+    # the sample's session was yesterday, which on a Monday belongs to last week
+    wk = 'Last practised yesterday' if __import__('datetime').date.today().weekday() == 0 else 'This week · 1 session · 12 min'
+    ok('Carry on with' in g and 'Versace on the Floor' in g and wk in g,
        f'Songs: carry on with the last practised song, its week ({g!r})')
     # white text on a deep gradient: every line at least 4.5:1 against the card's darkest and lightest ends
     r = pg.evaluate("""()=>[...document.querySelectorAll('#app .tdcard')].map(c=>getComputedStyle(c).backgroundImage)""")

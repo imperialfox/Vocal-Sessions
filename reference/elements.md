@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 385 names by action, 241 parts named on their screens. 253 of 651 in use read from the app.**
+**35 shared parts, 399 names by action, 243 parts named on their screens. 253 of 667 in use read from the app.**
 
 ## Shared
 
@@ -511,6 +511,25 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `storage-protection-row` | `[data-a="sheet"][data-v="persist"]` | 35 List row | Row, highlights | none | none |  | In use |
 | `delete-copy-button` | `[data-a="sheet"][data-v="rescueDel"]` |  | — | — | — |  | In use |
 | `undo-restore-row` | `[data-a="sheet"][data-v="undoRestore"]` |  | — | — | — |  | In use |
+
+### Q71 · Song Hub Phase 2a: lining up the sheet with the track, and playing together
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status |
+|---|---|---|---|---|---|---|---|
+| `line-up-row` | `[data-a="luOpen"]` |  | — | — | — |  | In use |
+| `clear-line-up-row` | `[data-a="luClear"]` |  | — | — | — |  | In use |
+| `guide-level-option` | `[data-a="luLevel"]` |  | — | — | — |  | In use |
+| `use-on-track-chip` | `[data-a="mpUseTrack"]` |  | — | — | — |  | In use |
+| `use-on-sheet-chip` | `[data-a="trkUseSheet"]` |  | — | — | — |  | In use |
+| `point-chip` | `[data-a="luPoint"]` |  | — | — | — |  | In use |
+| `earlier-bar-button` | `[data-a="luBar"][data-v="-1"]` |  | — | — | — |  | In use |
+| `later-bar-button` | `[data-a="luBar"][data-v="1"]` |  | — | — | — |  | In use |
+| `nudge-button` | `[data-a="luNudge"]` |  | — | — | — |  | In use |
+| `play-track-button` | `[data-a="luPlay"]` |  | — | — | — |  | In use |
+| `now-button` | `[data-a="luNow"]` |  | — | — | — |  | In use |
+| `hear-it-button` | `[data-a="luHear"]` |  | — | — | — |  | In use |
+| `add-point-button` | `[data-a="luAdd"]` |  | — | — | — |  | In use |
+| `remove-point-button` | `[data-a="luDrop"]` |  | — | — | — |  | In use |
 
 ## Presses
 
@@ -1182,11 +1201,18 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `take-row` | `[data-a="tkTap"]` |  | none | none | none | A take's own controls, drawn with its row in the takes list | In use |  |
 | `record-again-button` | `[data-a="tkAgain"]` |  | — | — | — |  | In use |  |
 
+### VS-116 · Line up with the track
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
+|---|---|---|---|---|---|---|---|---|
+| `position-slider` | `#luStrip` |  | — | — | — |  | In use |  |
+| `done-button` | `[data-a="luDone"]` |  | — | — | — |  | In use |  |
+
 ## Not reached
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (398)</summary>
+<details><summary>Not reached (414)</summary>
 
 - `undo-button`
 - `note-field`
@@ -1506,6 +1532,20 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `try-again-button` (by action: `[data-a="logRetry"]`)
 - `delete-copy-button` (by action: `[data-a="sheet"][data-v="rescueDel"]`)
 - `undo-restore-row` (by action: `[data-a="sheet"][data-v="undoRestore"]`)
+- `line-up-row` (by action: `[data-a="luOpen"]`)
+- `clear-line-up-row` (by action: `[data-a="luClear"]`)
+- `guide-level-option` (by action: `[data-a="luLevel"]`)
+- `use-on-track-chip` (by action: `[data-a="mpUseTrack"]`)
+- `use-on-sheet-chip` (by action: `[data-a="trkUseSheet"]`)
+- `point-chip` (by action: `[data-a="luPoint"]`)
+- `earlier-bar-button` (by action: `[data-a="luBar"][data-v="-1"]`)
+- `later-bar-button` (by action: `[data-a="luBar"][data-v="1"]`)
+- `nudge-button` (by action: `[data-a="luNudge"]`)
+- `play-track-button` (by action: `[data-a="luPlay"]`)
+- `now-button` (by action: `[data-a="luNow"]`)
+- `hear-it-button` (by action: `[data-a="luHear"]`)
+- `add-point-button` (by action: `[data-a="luAdd"]`)
+- `remove-point-button` (by action: `[data-a="luDrop"]`)
 - `VS-004 › stop-button`
 - `VS-004 › compare-button`
 - `VS-004 › done-button`
@@ -1586,5 +1626,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-114 › apply-button`
 - `VS-115 › takes-tab`
 - `VS-115 › record-again-button`
+- `VS-116 › position-slider`
+- `VS-116 › done-button`
 
 </details>
