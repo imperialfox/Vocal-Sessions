@@ -82,6 +82,13 @@ SP = "(()=>{if(!X)newSong();go(()=>{U.tab='today';U.view='song'})})()"
 SEED = "o=>{localStorage.clear();if(o)localStorage.setItem('vocalTracker',JSON.stringify(o))}"
 
 
+def seed_script(data):
+    """Q72: an init script that seeds `data` (None: nothing saved) on this page's first load only. The context is new,
+    so there's nothing to clear; sessionStorage remembers the seed across reloads of the same page."""
+    put = f"localStorage.setItem('vocalTracker',{json.dumps(json.dumps(data))});" if data is not None else ''
+    return f"try{{if(!sessionStorage.getItem('__vsSeeded')){{sessionStorage.setItem('__vsSeeded','1');{put}}}}}catch(e){{}}"
+
+
 class T:
     """Collects results for one test file."""
     def __init__(self, name):
@@ -106,12 +113,10 @@ class T:
         tag = f'{self.name} {w}x{h}'
         pg.on('pageerror', lambda e: self.errors.append(f'{tag}: {str(e).splitlines()[0]}'))
         pg.on('console', lambda m: self.errors.append(f'{tag} console: {m.text}') if m.type == 'error' else None)
+        # Q72: one page load. The data is in place before the app's first line runs, seeded once for this page (a
+        # reload or a later goto keeps whatever the test has saved since; another page in the context isn't seeded)
+        pg.add_init_script(seed_script(sample() if data == 'sample' else data))
         pg.goto(url(APP_PATH))
-        if data is not None:
-            pg.evaluate(SEED, sample() if data == 'sample' else data)
-        else:
-            pg.evaluate(SEED, None)
-        pg.reload()
         ready(pg)
         return pg
 
@@ -132,5 +137,16 @@ def until(pg, js, timeout=10000, arg=None):
         return True
     except Exception:
         return False
+
+def settle(pg):
+    """Q72: in place of a fixed wait after a tap or a redraw: wait for the page's next two frames, so whatever the tap
+    drew is on screen, then until nothing is on its way out (a kit part leaving, such as the last toast) and the
+    floating window isn't mid-swap. Timed things (a recording, a hold, a video playing) keep their own waits or
+    wait for their own condition with until()."""
+    pg.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+    until(pg, SETTLED, 3000)
+
+
+SETTLED = "!document.querySelector('.pk-leaving')&&!(typeof FW!=='undefined'&&FW.swap)"
 
 def fix(name): return os.path.join(FIX, name)

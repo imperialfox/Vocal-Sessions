@@ -403,8 +403,8 @@ def t_states():
     F2 = [x['screen'] for x in fl.get('F-02', {}).get('steps', [])]
     ok(fl.get('F-01', {}).get('status') == 'captured' and F1[:2] == ['VS-001', 'VS-002'] and 'VS-003' in F1 and 'VS-004' in F1 and F1[-2:] == ['VS-005', 'VS-001'],
        f'F-01 · Focused session steps through Today, Foundation, Rotation, Application, Session saved ({fl.get("F-01", {}).get("why") or F1})')
-    ok(fl.get('F-02', {}).get('status') == 'captured' and F2[:4] == ['VS-001', 'VS-008', 'VS-009', 'VS-012'] and F2[-2:] == ['VS-031', 'VS-044'],
-       f'F-02 · Song practice steps through Songs, the song, Song practice, How did it go?, saved ({fl.get("F-02", {}).get("why") or F2})')
+    ok(fl.get('F-02', {}).get('status') == 'captured' and F2[:2] == ['VS-001', 'VS-012'] and F2[-2:] == ['VS-031', 'VS-044'],
+       f'F-02 · Song practice steps from Today’s Songs card (Q62) through Song practice, How did it go?, saved ({fl.get("F-02", {}).get("why") or F2})')
     ok(all(x.get('shot') and os.path.exists(os.path.join(out, x['shot'])) for f in A['flows'] for x in f['steps']), 'every flow step has its picture')
     v = Serve(out)
     try:

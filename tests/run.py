@@ -53,8 +53,9 @@ def jobs_for(names):
                 out.append((f'fuzz · seed {s}', n, {'VS_FUZZ_SEEDS': s}))
         else:
             out.append((n, n, {}))
-    # the slowest first, so they don't hold up the end
-    slow = {'fuzz': 0, 'layout': 1, 'batch12': 1, 'songs': 2, 'sections': 3, 'backup': 4, 'flows': 5, 'data': 6}
+    # the slowest first, so they don't hold up the end (Q72: by their times in a full run; zoom alone is most of one)
+    slow = {'zoom': 0, 'native': 0, 'fuzz': 1, 'layout': 2, 'batch12': 2, 'waveform': 2, 'details': 2, 'pip': 2, 'coach': 3,
+            'launch': 3, 'songs': 3, 'sections': 4, 'backup': 5, 'flows': 6, 'data': 7}
     return sorted(out, key=lambda j: slow.get(j[1], 9))
 
 
@@ -96,7 +97,7 @@ def main():
             results.append((name, t.passed, t.fails))
     else:
         jobs = jobs_for(picked)
-        n = int(os.environ.get('VS_JOBS') or max(2, 2 * (os.cpu_count() or 1)))
+        n = int(os.environ.get('VS_JOBS') or max(2, 2 * (os.cpu_count() or 1)))  # Q72: one per processor was slower (1075 s against 772 s on 4)
         print(f'{len(jobs)} jobs, {min(n, len(jobs))} at a time\n', flush=True)
         with cf.ThreadPoolExecutor(n) as ex:
             for label, name, r, out, secs in (f.result() for f in cf.as_completed([ex.submit(run_job, j) for j in jobs])):

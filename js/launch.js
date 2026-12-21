@@ -5,7 +5,8 @@
    coming back to the app don't replay it; importing a backup does, on Today.
    - The bars are the <i> elements in #splash (index.html), drawn over the icon's plain background so they can move.
    - Today's blocks are the elements marked data-rise in scrToday() (screens.js), risen in the order they sit on screen.
-   - Reduce Motion: no pulses or rises, the launch screen just fades. Motion off (the tests): exactly as before 3.13.
+   - Reduce Motion: no pulses or rises, the launch screen just fades. Motion off (the tests): as before 3.13, but
+     with no minimum wait and no wait for its fade (Q72).
    - While it runs, LAUNCH.busy() is true and the floating window waits, so it appears after Today's rise. */
 const LAUNCH = (() => {
   // Q54 its timings are named once in MOTION.LAUNCH (js/motion.js): the bars, the fade, Today's rise, the replay
@@ -52,6 +53,7 @@ const LAUNCH = (() => {
 
   // how long to wait before hiding (never shorter than before 3.13), and the most to wait for recordings
   function minWait() {
+    if (!MOTION.speed()) return 0; // Q72 motion off (the tests): no minimum, it goes once the recordings are in
     const fromStart = moving() ? FADE.at * MOTION.speed() - (performance.now() - t0) : 0;
     return Math.max(0, MIN - performance.now(), fromStart);
   }
@@ -85,7 +87,7 @@ const LAUNCH = (() => {
     if (state === 'idle') {
       // motion off: as before 3.13
       sp.classList.add('out');
-      setTimeout(() => sp.remove(), 500);
+      setTimeout(() => sp.remove(), MOTION.speed() ? 500 : 0); // Q72 motion off: nothing to fade, so no wait
       if (then) then();
       return;
     }

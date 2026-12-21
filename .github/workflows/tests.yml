@@ -17,11 +17,27 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip  # Q72: pip's downloads kept between runs
+          cache-dependency-path: .github/workflows/tests.yml
 
-      - name: Install Playwright and Chromium
-        run: |
-          pip install playwright==1.56.0
-          python -m playwright install --with-deps chromium
+      - name: Install Playwright
+        run: pip install playwright==1.56.0
+
+      # Q72: Playwright's Chromium kept between runs (keyed on the Playwright version and the runner's image)
+      - name: Cache Chromium
+        id: chromium
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.56.0-${{ runner.os }}-${{ env.ImageOS }}-${{ env.ImageVersion }}
+
+      - name: Install Chromium
+        if: steps.chromium.outputs.cache-hit != 'true'
+        run: python -m playwright install --with-deps chromium
+
+      - name: Install Chromium's system libraries
+        if: steps.chromium.outputs.cache-hit == 'true'
+        run: python -m playwright install-deps chromium
 
       - name: Run the test suite
         run: python tests/run.py

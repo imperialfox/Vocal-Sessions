@@ -9,6 +9,24 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.85 · 21 Dec 2026
+*The checks run faster (Q72)*
+<!-- area: fixes -->
+
+From the vetted fixes Blueprint, item 5. Nothing changes in the app as you use it.
+
+**The app**
+- With motion off, which only the tests use, the launch screen goes as soon as the recordings are loaded. Before, it stayed at least 0.6 s and then took another 0.5 s to go. On your phone, with motion on or Reduce Motion, nothing changes.
+
+**Checks**
+- Each test page loads once. The made-up data is put in place before the app starts, instead of loading the app, adding the data and loading it again.
+- The full run starts the slowest files first (`test_zoom` and `test_native` first of all), so one long file no longer holds up the end. It keeps two jobs per processor: one per processor was tried and took 40% longer.
+- On GitHub, Playwright's Chromium and pip's downloads are kept between runs, so the setup is quicker after the first.
+- The three slowest files (`test_batch12`, `test_coach` and `test_clock`) wait for the page to draw after a tap instead of a fixed time: about 400 fixed waits gone. Waits that time something (a recording, a hold, a video playing) are kept.
+- The Atlas's F-02 check now expects the Q62 flow (Today's Songs card straight into Song practice), so it passes again.
+
+Screens: VS-094
+
 ## 3.84 · 21 Dec 2026
 *Play the sheet music and the track together (Q71)*
 <!-- area: songs -->
