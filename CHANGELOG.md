@@ -9,6 +9,25 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.88 · 23 Dec 2026
+*A new app icon: the ribbon wave (Q73)*
+<!-- area: look -->
+
+**The icon**
+- Vocal Sessions has a new icon: a white ribbon wave on an orange-to-deep-red gradient. It replaces the red square with nine white bars.
+- To see it on your Home Screen, remove the app and add it to the Home Screen again: iOS keeps the old icon until you do.
+
+**The launch screen**
+- The launch screen shows the new icon, in light and dark, on every iPhone and iPad size (all 50 launch images redrawn, with the same soft glow and the same place).
+- The old icon's bars used to pulse one after another as the app opened. The new icon has no bars, so it now rests for a moment, then the screen fades with its slight zoom and Today's blocks rise in as before.
+- Settings' footer shows the new icon too.
+
+**Behind the scenes**
+- `tools/make_icon.py` makes the icon, the launch logo and the logo on every launch image from the 1024 master, so a future icon is one command.
+- Classic is left as it was in 3.86, with the old icon.
+
+Screens: VS-094
+
 ## 3.87 · 23 Dec 2026
 *Theme: Classic and the new look, side by side (Q76)*
 <!-- area: look -->

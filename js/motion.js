@@ -38,10 +38,9 @@ const MOTION = (() => {
     awayPush: 220, // a pushed page with nowhere to slide back to: it fades
   };
   // Q54 the launch ripple's own timings (the app's signature, no kit part), named once here; js/launch.js reads them.
-  // Each bar pulses for 520 ms, 70 ms after the one before; the launch screen fades with a slight zoom; Today starts
-  // rising 100 ms into the fade, from 16 px down; after an import the launch screen comes back over 180 ms
+  // The launch screen fades with a slight zoom at 860 ms; Today starts rising 100 ms into the fade, from 16 px down;
+  // after an import the launch screen comes back over 180 ms. (The old icon's bar pulse went in Q73, 3.88.)
   const LAUNCH = {
-    bar: { start: 120, gap: 70, length: 520, peak: 1.5, ease: 'ease-in-out' },
     fade: { at: 860, length: 300, zoom: 1.08, ease: 'cubic-bezier(.3,.7,.4,1)' },
     rise: { after: 100, from: 16 },
     back: 180,

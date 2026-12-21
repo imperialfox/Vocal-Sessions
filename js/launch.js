@@ -1,16 +1,17 @@
 /* Vocal Sessions · launch.js
    The launch ripple (3.13), the app's signature moment.
-   On a cold launch (opening the app fresh, or the reload after an update) the icon's six sound-wave bars pulse in
-   turn, the launch screen fades with a slight zoom, then Today's blocks rise in, top to bottom. Switching tabs and
-   coming back to the app don't replay it; importing a backup does, on Today.
-   - The bars are the <i> elements in #splash (index.html), drawn over the icon's plain background so they can move.
+   On a cold launch (opening the app fresh, or the reload after an update) the icon rests on the launch screen, which
+   then fades with a slight zoom, and Today's blocks rise in, top to bottom. Switching tabs and coming back to the app
+   don't replay it; importing a backup does, on Today.
+   - Q73 (3.88): the icon is the ribbon wave, one picture in #splash (index.html). The old icon's six sound-wave bars,
+     which pulsed in turn (3.13 to 3.87), went with it.
    - Today's blocks are the elements marked data-rise in scrToday() (screens.js), risen in the order they sit on screen.
-   - Reduce Motion: no pulses or rises, the launch screen just fades. Motion off (the tests): as before 3.13, but
+   - Reduce Motion: no rises, the launch screen just fades. Motion off (the tests): as before 3.13, but
      with no minimum wait and no wait for its fade (Q72).
    - While it runs, LAUNCH.busy() is true and the floating window waits, so it appears after Today's rise. */
 const LAUNCH = (() => {
-  // Q54 its timings are named once in MOTION.LAUNCH (js/motion.js): the bars, the fade, Today's rise, the replay
-  const { bar: BAR, fade: FADE, rise: RISE } = MOTION.LAUNCH;
+  // Q54 its timings are named once in MOTION.LAUNCH (js/motion.js): the fade, Today's rise, the replay
+  const { fade: FADE, rise: RISE } = MOTION.LAUNCH;
   const softFade = () => MOTION.reducedMs(); // Reduce Motion: just a fade, the kit's 100 ms (D20, Q54)
   const MIN = 600; // the launch screen stays up at least this long (from the page opening), as before 3.13
   const CAP = 2500; // and at most about this long while recordings load
@@ -26,20 +27,6 @@ const LAUNCH = (() => {
   const splash = () => document.getElementById('splash');
   const busy = () => state !== 'idle';
 
-  function pulse(sp) {
-    sp.querySelectorAll('i').forEach((b, k) =>
-      MOTION.animate(
-        b,
-        [
-          { transform: 'scaleY(1)' },
-          { transform: 'scaleY(' + BAR.peak + ')', offset: 0.35 },
-          { transform: 'scaleY(1)' },
-        ],
-        { ms: BAR.length, delay: BAR.start + k * BAR.gap, easing: BAR.ease }
-      )
-    );
-  }
-
   // the cold launch: called from boot.js once the first screen is drawn
   function start() {
     const sp = splash();
@@ -48,7 +35,6 @@ const LAUNCH = (() => {
     t0 = performance.now();
     if (!moving() && !soft()) return; // motion off: the launch screen behaves as it always has
     state = 'showing';
-    if (moving()) pulse(sp);
   }
 
   // how long to wait before hiding (never shorter than before 3.13), and the most to wait for recordings
@@ -158,9 +144,8 @@ const LAUNCH = (() => {
     const back = MOTION.LAUNCH.back;
     MOTION.animate(sp, [{ opacity: 0 }, { opacity: 1 }], { ms: back });
     t0 = performance.now() + back * MOTION.speed();
-    setTimeout(() => pulse(sp), back * MOTION.speed());
     setTimeout(finish, back * MOTION.speed() + FADE.at * MOTION.speed());
   }
 
-  return { start, finish, replay, minWait, capWait, busy, BAR, FADE, RISE };
+  return { start, finish, replay, minWait, capWait, busy, FADE, RISE };
 })();

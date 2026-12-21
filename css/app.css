@@ -2729,8 +2729,7 @@ body.reg .shead {
   transition: opacity var(--dur-leave) var(--ease-accel);
   contain: strict;
 }
-/* 3.13: the icon is its plain background (img) with the six sound-wave bars on top as their own elements, placed to
-   match the real icon exactly, so the launch ripple (js/launch.js) can pulse them */
+/* Q73 (3.88): the icon is one picture, the ribbon wave (3.13 to 3.87 drew the old icon's six bars over it to pulse) */
 #splash .sp-icon {
   position: absolute;
   left: 50%;
@@ -2747,12 +2746,6 @@ body.reg .shead {
   display: block;
   width: 112px;
   height: 112px;
-}
-#splash i {
-  position: absolute;
-  width: 9.32px;
-  border-radius: 4.66px;
-  box-shadow: 0 3.6px 7px rgba(116, 0, 11, 0.36);
 }
 #splash.out {
   opacity: 0;

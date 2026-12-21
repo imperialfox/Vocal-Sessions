@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.87](https://img.shields.io/badge/version-3.87-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 3.88](https://img.shields.io/badge/version-3.88-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.87 · 23 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 3.88 · 23 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -229,7 +229,7 @@ The layout follows the device, like a native Apple app:
 | iPad, or a narrower Mac window | Tabs at the top, Today in two columns, and split views for History, Exercises and Songs |
 | Mac, or iPad in landscape | A sidebar |
 
-Opening the app shows a short launch screen with the app icon, in light or dark to match your phone. On a fresh open, the icon's sound-wave bars pulse one after another (the launch ripple), then the screen fades with a slight zoom and Today's blocks rise in from top to bottom. It plays again after an update loads or a backup is imported, but not when switching tabs or coming back to the app. With Reduce Motion on, the launch screen just fades. The launch images iOS shows before the app starts are in the `splash` folder.
+Opening the app shows a short launch screen with the app icon, in light or dark to match your phone. On a fresh open, the screen fades with a slight zoom and Today's blocks rise in from top to bottom (the launch ripple). It plays again after an update loads or a backup is imported, but not when switching tabs or coming back to the app. With Reduce Motion on, the launch screen just fades. The launch images iOS shows before the app starts are in the `splash` folder.
 
 Lists push their pages in from the right, as on iPhone: Today's suggested rotation and All takes, a song from Songs, Today's pinned songs, Show all songs, Search's songs, lyrics and exercises, the Exercises list, Check timing and the track player's Retime from a song, and Settings' rows and Changelog. The page underneath slides a little to the left and dims. Other cards that open a page zoom into it: Today's Songs card, Song practice and the track on a song's page, the coach video, Show all sessions, Today's week minutes, and the Start session button, which expands into the session. Back reverses either, with the list where you left it, and finishing song practice shrinks it back into its card (a focused session lands on Session saved instead). You can swipe back from anywhere on a page with a Back button, not just the edge: the page follows your finger and goes back past about a fifth of the screen or with a quick flick, otherwise it settles back. Scrolled down, a soft fade of the page colour comes in behind the top bar's buttons, from under the status bar. A row's own swipe (pin or delete), sliders and charts you slide across always come first. Tapping a day in the practice calendar grows its sessions out of the day, and a new song's paste sheet shrinks into its row before the song opens.
 

@@ -1,4 +1,5 @@
-"""3.13 the launch ripple: on a cold launch the icon's bars pulse in turn, the launch screen fades with a slight zoom,
+"""3.13 the launch ripple: on a cold launch the icon rests (Q73, 3.88: the ribbon wave, one still picture; the old
+icon's bars pulsed in turn), the launch screen fades with a slight zoom,
 then Today's blocks rise in, top to bottom. Only on a cold launch (and after importing a backup), Reduce Motion gives
 a plain fade, motion off behaves as before, the floating window waits for it, and the 3.4 launch screen checks still
 hold (no white flash, no jump) at every size in light and dark."""
@@ -44,10 +45,9 @@ def errors(t, pg, tag):
 def ripple(b, t):
     ok = t.ok
     pg = cold(b, init=MOTION_SLOW); errors(t, pg, 'ripple')
-    bars = pg.evaluate(ANIMS, '#splash i')
-    ok(len(bars) == 6 and all(len(a) == 1 and a[0]['k'] == 'transform|transform|transform' for a in bars),
-       'all six bars of the icon pulse on a cold launch')
-    ok([a[0]['d'] for a in bars] == [(120 + 70 * k) * SLOW for k in range(6)], 'they pulse in order, 70 ms apart, starting 120 ms in')
+    ok(pg.locator('#splash .sp-icon img').count() == 1 and pg.locator('#splash .sp-icon > *').count() == 1,
+       'the launch screen shows the icon as one picture (Q73: the ribbon wave, no bars drawn over it)')
+    ok(not any(pg.evaluate(ANIMS, '#splash, #splash *')), 'it rests until the fade')
     ok(pg.evaluate("LAUNCH.busy()") and pg.evaluate("!FW.shown"), 'the launch is under way')
     pg.wait_for_function("document.getElementById('splash')&&document.getElementById('splash').dataset.going", timeout=15000)
     sp = pg.evaluate(ANIMS, '#splash, #splash .sp-icon')
@@ -86,8 +86,7 @@ def ripple(b, t):
     pg.click('[data-a=importYes]')
     pg.wait_for_function("!!document.getElementById('splash')", timeout=15000)
     ok(pg.evaluate("U.tab") == 'today' and pg.evaluate("LAUNCH.busy()"), 'importing a backup brings the launch screen back on Today')
-    pg.wait_for_function("document.querySelectorAll('#splash i').length===6&&[...document.querySelectorAll('#splash i')].every(i=>i.getAnimations().length)", timeout=15000)
-    ok(True, 'and the bars pulse again')
+    ok(pg.locator('#splash .sp-icon img').count() == 1, 'with the icon on it')
     ok(pg.locator('.pk-toast').count() == 0, 'the "Backup restored" message waits for the ripple')
     pg.wait_for_function("document.getElementById('splash')&&document.getElementById('splash').dataset.going", timeout=15000)
     ok(len([a for a in pg.evaluate(ANIMS, '#app [data-rise]') if a]) >= 7, "Today's blocks rise in again")
@@ -117,7 +116,7 @@ def window_waits(b, t):
 def reduced(b, t):
     ok = t.ok
     pg = cold(b, init=MOTION_SLOW, ctx_args={'reduced_motion': 'reduce'}); errors(t, pg, 'reduced')
-    ok(not any(pg.evaluate(ANIMS, '#splash i')), 'Reduce Motion: the bars stay still')
+    ok(not any(pg.evaluate(ANIMS, '#splash .sp-icon, #splash img')), 'Reduce Motion: the icon stays still')
     pg.wait_for_function("document.getElementById('splash')&&document.getElementById('splash').dataset.going", timeout=15000)
     sp = pg.evaluate(ANIMS, '#splash, #splash .sp-icon')
     ok(sp[0] and sp[0][0]['k'] == 'opacity|opacity' and not sp[1], 'the launch screen just fades, with no zoom')
@@ -166,16 +165,16 @@ def first_frame(b, t):
                                     user_agent=UA_IPHONE)
                 pg = ctx.new_page(); pg.goto(url(APP_PATH), wait_until='load')
                 g = pg.evaluate("""(()=>{const s=document.getElementById('splash'),i=s.querySelector('.sp-icon'),r=i.getBoundingClientRect(),
-                  sr=s.getBoundingClientRect(),bars=[...i.querySelectorAll('i')].map(x=>x.getBoundingClientRect());
+                  sr=s.getBoundingClientRect(),im=i.querySelector('img'),ir=im&&im.getBoundingClientRect();
                   return {bg:getComputedStyle(document.documentElement).backgroundColor,sbg:getComputedStyle(s).backgroundColor,
                   cx:r.left+r.width/2,cy:r.top+r.height/2,w:r.width,sh:sr.height,sw:sr.width,lvh:(()=>{const d=document.createElement('div');
                   d.style.height='100lvh';document.body.appendChild(d);const v=d.getBoundingClientRect().height;d.remove();return v})(),
-                  inside:bars.length===6&&bars.every(b=>b.left>=r.left&&b.right<=r.right&&b.top>=r.top&&b.bottom<=r.bottom),iw:innerWidth}})()""")
+                  inside:!!ir&&i.children.length===1&&Math.abs(ir.left-r.left)<0.6&&Math.abs(ir.top-r.top)<0.6&&ir.width===112&&ir.height===112,iw:innerWidth}})()""")
                 want = 'rgb(242, 242, 247)' if sc == 'light' else 'rgb(0, 0, 0)'
                 tag = f'{name} {sc}{" (scripts on)" if js else ""}'
                 if g['bg'] != want or g['sbg'] != want: bad.append(f'{tag}: background {g["bg"]} / {g["sbg"]}')
                 if abs(g['cx'] - g['iw'] / 2) > 0.6 or abs(g['cy'] - g['sh'] / 2) > 0.6 or abs(g['sh'] - g['lvh']) > 0.6: bad.append(f'{tag}: icon not centred on 100lvh')
-                if g['w'] != 112 or not g['inside']: bad.append(f'{tag}: icon or bars out of place')
+                if g['w'] != 112 or not g['inside']: bad.append(f'{tag}: icon out of place')
                 if not js:
                     px = pg.screenshot(clip={'x': 2, 'y': 2, 'width': 4, 'height': 4})
                     c = pixel(px)

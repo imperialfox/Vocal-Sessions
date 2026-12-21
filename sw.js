@@ -17,7 +17,7 @@
    With no signal, or a network too slow to answer within 4 seconds, the saved copy is used. */
 const CACHE = 'vocal-sessions-v4';
 const MINE = /^vocal-sessions-/;
-const EXTRA = ['./CHANGELOG.md', './icon.png?v=3', './splash/logo.png'];
+const EXTRA = ['./CHANGELOG.md', './icon.png?v=4', './splash/logo.png'];
 const NET_TIMEOUT = 4000;
 const IMAGE = /\.(png|jpe?g|webp|gif|svg|ico)$/i;
 const APP_FILE = /\/(js|css)\/[^/]+$/;
