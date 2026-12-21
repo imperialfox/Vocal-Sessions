@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 21 Dec 2026 | Q71 | 3.84 | Medium to heavy | Heavy | about 220 | not readable here | not readable here | 1 | New code (the line-up map, VS-116 sheet and playing together) and its 63 together checks |
 | 20 Dec 2026 | Q70 | 3.83 | Medium | Medium to heavy | about 170 | not readable here | not readable here | 1 | Tests (moving 12 test files off the takes sheet onto the page, and the new test_takes_page) |
 | 19 Dec 2026 | Q69 | 3.82 | Medium | Medium | about 130 (with Parts kit 1.5.0) | not readable here | not readable here | 1 (plus the kit's 1) | Tests (profiling the tab tap and the first touch, the new kit and app checks) |
 | 19 Dec 2026 | Q68 | 3.81 | Medium | Medium to heavy | about 150 | not readable here | not readable here | 2 (GitHub: one re-run for two timing flukes outside the reader) | Tests (the real-file check, a fixture case for every fix and checking each one is needed) |
