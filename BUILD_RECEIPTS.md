@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 22 Dec 2026 | Q75 | 3.86 | Medium | Medium to heavy | about 150 | not readable here | not readable here | 1 (plus GitHub's 2) | New code (the words-to-lyrics matcher and Time from the sheet) and its made-up print and checks |
 | 21 Dec 2026 | Q72 | 3.85 | Light to medium | Medium | about 150 | not readable here | not readable here | 3 | Timing full runs (before, after at both job counts) and the ~400 waits moved to settle() |
 | 21 Dec 2026 | Q71 | 3.84 | Medium to heavy | Heavy | about 220 | not readable here | not readable here | 1 | New code (the line-up map, VS-116 sheet and playing together) and its 63 together checks |
 | 20 Dec 2026 | Q70 | 3.83 | Medium | Medium to heavy | about 170 | not readable here | not readable here | 1 | Tests (moving 12 test files off the takes sheet onto the page, and the new test_takes_page) |
