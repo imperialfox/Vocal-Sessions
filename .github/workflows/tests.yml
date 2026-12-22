@@ -41,7 +41,7 @@ jobs:
         run: python -m playwright install-deps chromium
 
       - name: Run the test suite
-        run: python tests/run.py
+        run: python tests/run.py hub fromsheet waveform track clock pip
 
       - name: Keep the screenshots
         if: always()

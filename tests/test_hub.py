@@ -613,7 +613,9 @@ def together(b, t):
     pg.click('#layer [data-a=luClear]')
     ok(until(pg, "!LINEUP.ready('g_1')&&MELODY.get('g_1').anchors.length===0"), 'Clear line-up removes the points')
     until(pg, "[...document.querySelectorAll('.pk-toast')].some(e=>/Line-up cleared/.test(e.textContent))"); settle(pg)  # its own toast, not the last one leaving
-    pg.click('.pk-toast:not(.pk-leaving) .pk-toast-undo')
+    print('DIAG', pg.evaluate("[...document.querySelectorAll('.pk-toast')].map(e=>[e.textContent,e.className,JSON.stringify(e.getBoundingClientRect()),(()=>{const u=e.querySelector('button');if(!u)return 0;const r=u.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x&&x.outerHTML.slice(0,200)})()])"))
+    try: pg.click('.pk-toast:not(.pk-leaving) .pk-toast-undo', timeout=8000)
+    except Exception as e: print('DIAG2', e); t.shot(pg, 'crash'); raise
     ok(until(pg, "MELODY.get('g_1').anchors.length===2"), 'and Undo puts them back')
     pg.close()
     # the anchors' load check and the backup round trip

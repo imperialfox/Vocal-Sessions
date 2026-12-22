@@ -32,7 +32,7 @@ def run_file(name):
             mod.run(b, t)
         except Exception:
             t.fails.append('crashed: ' + traceback.format_exc().strip().splitlines()[-1])
-            traceback.print_exc()
+            traceback.print_exc(); print('CRASH ' + traceback.format_exc())
         finally:
             b.close()
         for e in t.errors:
