@@ -124,6 +124,17 @@ def load(pg, setup, ctx):
         pg.click('#layer [data-a=melSave]')
         pg.wait_for_function('id=>MELODY.has(id)', arg=ctx['song'], timeout=10000)
         pg.evaluate("()=>{U.sheet=null;U.sd={};go(()=>{U.tab='today';U.view=null})}")
+    if 'score-lined' in setup:  # Q75 (after 'track'): a made-up Download PDF with words and section names, lined up with the track
+        pg.evaluate("id=>TRACK.open(id,{view:'notes'})", ctx['song'])
+        pg.wait_for_function("()=>!!document.querySelector('#app [data-a=melAdd]')", timeout=5000)
+        with pg.expect_file_chooser(timeout=5000) as fc: pg.click('#app [data-a=melAdd]')
+        fc.value.set_files(harness.fix('melody/score-paper-boats.pdf'))
+        pg.wait_for_function("()=>['melRead','melTitle'].includes(U.sheet)", timeout=20000)
+        if pg.evaluate("U.sheet") == 'melTitle': pg.click('#layer [data-a=melTitleHere]')
+        pg.click('#layer [data-a=melSave]')
+        pg.wait_for_function('id=>MELODY.has(id)', arg=ctx['song'], timeout=10000)
+        pg.evaluate("async id=>{const m=TRACK.meta(id);await MELODY.edit(id,{anchors:[[0,0.5],[19200,26.587]].map(a=>({tick:a[0],t:a[1],dur:m.dur,size:m.size}))});"
+                    "MELPLAY.mapChanged();TRACK.setView(id,'wave');U.sheet=null;U.sd={};go(()=>{U.tab='today';U.view=null})}", ctx['song'])
     if 'orphan-sheet' in setup:  # Q46 (after 'sheet'): the sample song deleted, so its print is kept as a sheet with no song (VS-107)
         pg.evaluate("id=>{D.songs=D.songs.filter(s=>s.id!==id);save();go(()=>{U.tab='today';U.view=null;U.songId=null})}", ctx['song'])
     if 'pdf-next' in setup:  # Q42: the next file picker gets the tests' made-up print
@@ -267,7 +278,7 @@ CAPTIONS = {
     'VS-101': 'This print is on another song: open it, or add it here', 'VS-102': 'A print with another title: this song, a new one, or cancel',
     'VS-103': 'Replace the sheet music? The old score is kept 30 days', 'VS-104': 'A big or long PDF: read it anyway?',
     'VS-108': 'Merged into the song player’s Notes (3.77)', 'VS-109': 'Every take, newest first, by its song',
-    'VS-110': 'Today’s ••• beside Resume: Discard session', 'VS-111': 'A day from Today’s week line: its sessions', 'VS-112': 'The song player’s keys: J, K, L as in Resolve', 'VS-113': 'Allow the track faster than 1.2×?', 'VS-114': 'Timing preview: N lines get times, yours stay', 'VS-115': 'A song’s takes on their own page: a section’s, or all under section headers', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
+    'VS-110': 'Today’s ••• beside Resume: Discard session', 'VS-111': 'A day from Today’s week line: its sessions', 'VS-112': 'The song player’s keys: J, K, L as in Resolve', 'VS-113': 'Allow the track faster than 1.2×?', 'VS-114': 'Timing preview: N lines get times, yours stay', 'VS-115': 'A song’s takes on their own page, by section', 'VS-116': 'Line the sheet music up with the track', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
     'VS-107': 'Delete sheet music whose song has gone?',
 }
 

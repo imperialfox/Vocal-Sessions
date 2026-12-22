@@ -19,7 +19,7 @@ set once, `fontonce`), a spread-out last page (`spread`), tuplet numbers printed
 brackets (`texttup`, `t3s(`), a 7-note run (`t7(`), X noteheads, stacked dots in a chord, a slur over repeated notes,
 a sharp tied over a barline and a stray digit above a bar with notes.
 """
-import json, os, re
+import json, os, re, sys
 import pymupdf
 
 TPB = 480  # ticks to a beat, as the app
@@ -77,8 +77,9 @@ def parse_bar(s):
     chords as TOP+LOWER:d, ^ after the length for no tab number, [ ] beam groups, t3( ) a triplet (t7( a 7-note run; t3s( with a slanted bracket), s( s) a
     slur, xPITCH:d an X notehead (spoken: a rest of its length), g:PITCH a grace note before the next note; r:d a rest;
     m:N a multi-bar rest. Bar marks: T3/4 (a time signature here), Q120 (a tempo mark), E1 (a first ending), :| (a
-    repeat sign at its end), C (a coda sign), fing7 (a stray music-font digit above the bar)."""
-    bar = {'ev': [], 'time': None, 'tempo': None, 'ending': None, 'repeat': False, 'coda': False, 'stray': None, 'slurs': []}
+    repeat sign at its end), C (a coda sign), lab:Verse_1-1 (Q75: a section name over its bar line, or beside the bar's
+    tempo mark), over:Capo_1 (other words above the bar), fing7 (a stray music-font digit above the bar)."""
+    bar = {'ev': [], 'time': None, 'tempo': None, 'ending': None, 'repeat': False, 'coda': False, 'stray': None, 'slurs': [], 'lab': None, 'over': None}
     beam, tup, grace, slur = None, None, None, None
     for tok in s.split():
         if tok.startswith('T') and '/' in tok: bar['time'] = tuple(int(v) for v in tok[1:].split('/')); continue
@@ -86,6 +87,8 @@ def parse_bar(s):
         if re.fullmatch(r'E\d', tok): bar['ending'] = int(tok[1:]); continue
         if tok == ':|': bar['repeat'] = True; continue
         if tok == 'C': bar['coda'] = True; continue
+        if tok.startswith('lab:'): bar['lab'] = tok[4:].replace('_', ' '); continue
+        if tok.startswith('over:'): bar['over'] = tok[5:].replace('_', ' '); continue
         m_ = re.fullmatch(r't(\d)(s?)\(', tok)
         if m_: tup = len(bar['ev']); tupn, tups = int(m_.group(1)), bool(m_.group(2)); continue
         if tok == ')': bar['ev'][-1]['tup_end'] = True; bar['ev'][tup].update({'tup_start': True, 'tupn': tupn, 'slant': tups}); tup = None; continue
@@ -229,6 +232,11 @@ def engrave(spec):
                 tx = a + (0.6 * SP if B is not L[0] or li else 0)
                 pg.sym(0xE1D5, tx, nl[0] - 3.4 * SP, MUS * 0.55)
                 pg.text('= %d' % B['tempo'], tx + 0.9 * SP, nl[0] - 3.4 * SP, 220, 'sans')
+            # Q75 a section name, as UG prints it: centred on its bar line (the line's first bar: over where its notes start),
+            # or on the tempo mark's own row just after it
+            if B['lab'] and B['tempo']: pg.text(B['lab'], tx + 8.5 * SP, nl[0] - 3.4 * SP, 220, 'sansb')
+            elif B['lab']: pg.text(B['lab'], a if B is not L[0] else a + 2 * SP, nl[0] - 2.4 * SP, 150, 'sansb', True)
+            if B['over']: pg.text(B['over'], (a + b) / 2, nl[0] - 3.3 * SP, 133, 'sans', True)
             target = cur_time[0] * 8 / cur_time[1]
             evs = [e for e in B['ev'] if e['t'] != 'M']
             ew = [max(1.0, 1.1 * len((e.get('syl') or '').rstrip('-')) + 2) for e in evs]
@@ -461,6 +469,18 @@ def as_text(rows):
     return out
 
 
+def sections_of(spec):
+    # Q75 every section name with the number of the bar it's over
+    out, n = [], 1
+    for L in spec['lines']:
+        for b in L:
+            B = parse_bar(b)
+            if B['lab']: out.append([n, B['lab']])
+            m = next((e for e in B['ev'] if e['t'] == 'M'), None)
+            n += m['n'] if m else 1
+    return out
+
+
 def tempos_of(spec):
     # every tempo mark with the number of the bar it's in
     out, n = [], 1
@@ -507,17 +527,29 @@ PRINTS = [
           'F#4:2 t7( [C5:0.5=ro- B4:0.5=ling A4:0.5=in G4:0.5=from F#4:0.5=the E4:0.5=far D4:0.5=sea] ) E4:4=now'],
          ['fing7 G4:2=Lights A4:2=go D5:2^=down A4:2=slow', 't3( [B4:1=and A4:1=the G4:1=boats] ) G4:6=home'],
      ]},
+    # Q75 section names over the bars, and words UG breaks with no dash ("wa ter")
+    {'file': 'score-paper-boats.pdf', 'title': 'Paper Boats', 'artist': 'The Pretend Harbour', 'key': 0, 'time': [4, 4], 'tempo': 92,
+     'lines': [
+         ['Q92 lab:Intro r:1 r:1 r:1 r:1 r:1 r:1 r:1 r:1', 'lab:Verse_1-1 E4:2=Pa- F4:2=per G4:2=boats A4:2=go', 'over:Capo_1 G4:2=down F4:2=the E4:2=ri- D4:2=ver', 'E4:4=home G4:4=now'],
+         ['lab:Chorus A4:2=I A4:2=will G4:2=wait F4:2=by', 'E4:2=the G4:2=wa D4:2=ter E4:2=side', 'lab:Break r:1 r:1 r:1 r:1 r:1 r:1 r:1 r:1', 'lab:Verse_2 E4:2=Win- F4:2=ter G4:2=lights A4:2=glow'],
+         ['lab:Pre-Verse G4:2=soft F4:2=on E4:2=the D4:2=bay', 'lab:Guitar_Solo r:1 r:1 r:1 r:1 r:1 r:1 r:1 r:1', 'Q84 lab:Chorus A4:2=I A4:2=will G4:2=wait F4:2=by', 'E4:2=the G4:2=wa D4:2=ter E4:2=side'],
+         ['over:Slowly G4:4=still A4:4=here', 'lab:Fade_Out A4:4=I A4:4=will', 'G4:8=wait'],
+     ]},
     {'file': 'score-guitar-part.pdf', 'title': 'Strum Along', 'artist': 'The Imaginary Guitars', 'key': 0, 'time': [4, 4], 'tempo': 110,
      'lines': [['Q110 E4+C4:2 G4+E4:2 A4+F4:2 G4+E4:2', 'C5+G4:4 B4+G4:4', 'A4+F4:2 G4+E4:2 F4+D4:2 E4+C4:2']]},
 ]
 
 
 if __name__ == '__main__':
-    made = {}
+    # python tools/make_score_fixtures.py [file ...]: only those files (the rest, and their rows in score.json, stay)
+    only = sys.argv[1:]
+    made = json.load(open(os.path.join(OUT, 'score.json'))) if only else {}
     for spec in PRINTS:
+        if only and spec['file'] not in only: continue
         doc, rows, words = engrave(spec)
         doc.save(os.path.join(OUT, spec['file']), garbage=4, deflate=True)
         made[spec['file']] = {'title': spec['title'], 'artist': spec['artist'], 'key': spec['key'], 'time': spec['time'], 'tempo': spec['tempo'], 'tempos': tempos_of(spec), 'bars': as_text(rows), 'words': words}
+        if sections_of(spec): made[spec['file']]['sections'] = sections_of(spec)
         print(spec['file'], len(rows), 'bars')
     with open(os.path.join(OUT, 'score.json'), 'w') as f:
         json.dump(made, f, indent=1)

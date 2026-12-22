@@ -418,8 +418,8 @@ function ckStore(sg, L, T, anch, marks, flags, fix) {
    calls ckStore(). Nothing else writes a song's line times (test_clock.py › guard checks the code).
    - change: {T, anch, marks, flags, fix}, the whole new timing in ckLines order (as ckStore takes it).
    - source: who it's from, kept on each line it sets, in the line's ext (Q15): 'hand' (you placed it: punch-in, the
-     lane, Start here / End here, Retime), 'marker' (a marker made a section start), 'sheet' (from sheet music: M5,
-     nothing writes it yet) or 'est' (estimated). Old lines with none count as 'hand' if fix says so or the song isn't
+     lane, Start here / End here, Retime), 'marker' (a marker made a section start), 'sheet' (from sheet music:
+     Q75, fromsheet.js) or 'est' (estimated). Old lines with none count as 'hand' if fix says so or the song isn't
      estimated, else 'est'. Who wins: hand, marker, sheet, est. A lower source never replaces a higher one: those lines
      stay as they were (the preview says how many).
    - The check: every time a finite number from 0 to the song's length, each start before its end, the lines it moves
@@ -435,6 +435,19 @@ function ckStore(sg, L, T, anch, marks, flags, fix) {
 const CK_SRC = ['hand', 'marker', 'sheet', 'est']; // who wins, highest first
 const CK_UNDO_KEY = 'vocalTimingUndo',
   CK_UNDO_MAX = 10;
+// a line's ext (Q15), or null; with a patch, its fields are set there and saved (Q75's Keep mine: no time changes, so it
+// isn't a write through the door). An ext that isn't ours is left as it is
+function ckLineExt(sg, l, patch) {
+  const sl = sg.timing && sg.timing.slots && sg.timing.slots[l.o],
+    r = sl && Array.isArray(sl.lines) ? sl.lines[l.li] : null;
+  if (!r) return null;
+  const ours = r[2] == null || (typeof r[2] === 'object' && !Array.isArray(r[2]));
+  if (patch && ours) {
+    r[2] = Object.assign({}, r[2] || {}, patch);
+    save();
+  }
+  return ours ? r[2] || null : null;
+}
 const ckRank = (s) => (CK_SRC.includes(s) ? CK_SRC.indexOf(s) : CK_SRC.length);
 // a line's source, as saved: its ext's src, else the old rule
 function ckSrc(sg, l) {
@@ -500,7 +513,7 @@ function ckInput(kind) {
 }
 /* the door. o: {source, lines (the lines the input sets; left out: every line it changes), srcOf(i) (a line's source,
    for inputs that set several kinds), clears ({i: true} lines allowed to lose their time), preview (ask first when
-   more than one line changes), withMarks (Undo puts markers and the loop back too), before() (run once it's going
+   more than one line changes; 'always': whatever changes), say (the preview's own words, Q75), withMarks (Undo puts markers and the loop back too), before() (run once it's going
    ahead, e.g. removing the marker), toast (text, with Undo), quiet, confirmed (from the preview's Apply)} */
 function ckWrite(sg, ch, o) {
   o = o || {};
@@ -535,7 +548,8 @@ function ckWrite(sg, ch, o) {
     changed++;
   }
   // after keeping your lines, estimates fall back in order around them (never a placed line, Q12)
-  const placed = L.map((l, i) => srcA[i] === 'hand' || srcA[i] === 'marker' || (!srcA[i] && M.placed[i]));
+  // (Q75: nor the sheet's own lines, when it's the sheet that writes: they already sit between yours)
+  const placed = L.map((l, i) => srcA[i] === 'hand' || srcA[i] === 'marker' || (o.source === 'sheet' && srcA[i] === 'sheet') || (!srcA[i] && M.placed[i]));
   const TT = kept ? ckOrder(T, placed) : T;
   const why = ckCheck(sg, L, B, TT, { placed, clears: o.clears });
   if (why) {
@@ -544,7 +558,7 @@ function ckWrite(sg, ch, o) {
     if (!o.quiet) toast('That timing didn’t fit, so nothing changed');
     return false;
   }
-  if (o.preview && changed > 1 && !o.confirmed) {
+  if (o.preview && (changed > 1 || o.preview === 'always') && !o.confirmed) {
     CK.pending = { id: sg.id, ch, o };
     U.sheet = 'ckPrev';
     U.sd = { k: sg.id, n: changed, kept };
@@ -588,7 +602,7 @@ function ckPrevSheet() {
     k = sd.kept || 0;
   return sheetWrap(
     'Change the timing?',
-    '<p class="note">' + n + ' line' + (n === 1 ? ' gets a time' : 's get times') + '.' + (k ? ' ' + k + ' of yours stay' + (k === 1 ? 's' : '') + ' as ' + (k === 1 ? 'it is' : 'they are') + '.' : '') +
+    '<p class="note">' + (CK.pending.o.say ? esc(CK.pending.o.say) : n + ' line' + (n === 1 ? ' gets a time' : 's get times') + '.' + (k ? ' ' + k + ' of yours stay' + (k === 1 ? 's' : '') + ' as ' + (k === 1 ? 'it is' : 'they are') + '.' : '')) +
       '</p><button class="cta" data-a="ckPrevApply">Apply</button><button class="ghost" data-a="close" data-v="cancel">Cancel</button>',
     '',
     '',
@@ -1461,6 +1475,7 @@ function ckCheckPage() {
     (nMarks
       ? '<div class="row"><span class="lbl">To-do markers</span><span class="mut">' + nMarks + '</span></div>'
       : '') +
+    (SHEETTIME.row(sg.id) || '') + // Q75 Time from the sheet, or the door to Line up
     '</div>';
   if (!synced)
     return (
@@ -1489,6 +1504,7 @@ function ckCheckPage() {
       '<div><button class="sgpill blue" data-a="ckRetime" data-v="' +
       firstEst +
       '">Time each line</button></div></div>';
+  h += SHEETTIME.group(sg); // Q75 Sheet music differs
   let lastK = -1;
   M.L.forEach((l, i) => {
     if (l.k !== lastK) {

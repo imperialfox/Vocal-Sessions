@@ -462,6 +462,11 @@ const SCREENS = {
     // Q71 · Song Hub Phase 2a: lining up the sheet with the track, and playing together
     { name: 'line-up-row', sel: '[data-a="luOpen"]' },
     { name: 'clear-line-up-row', sel: '[data-a="luClear"]' },
+    // Q75 · Song Hub Phase 2b: the sheet as a timing input
+    { name: 'time-from-sheet-row', sel: '[data-a="fsTime"]' },
+    { name: 'line-up-first-row', sel: '[data-a="fsLineUp"]' },
+    { name: 'keep-mine-button', sel: '[data-a="fsKeep"]' },
+    { name: 'use-sheet-button', sel: '[data-a="fsUse"]' },
     { name: 'guide-level-option', sel: '[data-a="luLevel"]' },
     { name: 'use-on-track-chip', sel: '[data-a="mpUseTrack"]' },
     { name: 'use-on-sheet-chip', sel: '[data-a="trkUseSheet"]' },

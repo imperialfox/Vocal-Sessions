@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 399 names by action, 243 parts named on their screens. 253 of 667 in use read from the app.**
+**35 shared parts, 403 names by action, 243 parts named on their screens. 253 of 671 in use read from the app.**
 
 ## Shared
 
@@ -518,6 +518,15 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 |---|---|---|---|---|---|---|---|
 | `line-up-row` | `[data-a="luOpen"]` |  | — | — | — |  | In use |
 | `clear-line-up-row` | `[data-a="luClear"]` |  | — | — | — |  | In use |
+
+### Q75 · Song Hub Phase 2b: the sheet as a timing input
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status |
+|---|---|---|---|---|---|---|---|
+| `time-from-sheet-row` | `[data-a="fsTime"]` |  | — | — | — |  | In use |
+| `line-up-first-row` | `[data-a="fsLineUp"]` |  | — | — | — |  | In use |
+| `keep-mine-button` | `[data-a="fsKeep"]` |  | — | — | — |  | In use |
+| `use-sheet-button` | `[data-a="fsUse"]` |  | — | — | — |  | In use |
 | `guide-level-option` | `[data-a="luLevel"]` |  | — | — | — |  | In use |
 | `use-on-track-chip` | `[data-a="mpUseTrack"]` |  | — | — | — |  | In use |
 | `use-on-sheet-chip` | `[data-a="trkUseSheet"]` |  | — | — | — |  | In use |
@@ -1212,7 +1221,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (414)</summary>
+<details><summary>Not reached (418)</summary>
 
 - `undo-button`
 - `note-field`
@@ -1534,6 +1543,10 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `undo-restore-row` (by action: `[data-a="sheet"][data-v="undoRestore"]`)
 - `line-up-row` (by action: `[data-a="luOpen"]`)
 - `clear-line-up-row` (by action: `[data-a="luClear"]`)
+- `time-from-sheet-row` (by action: `[data-a="fsTime"]`)
+- `line-up-first-row` (by action: `[data-a="fsLineUp"]`)
+- `keep-mine-button` (by action: `[data-a="fsKeep"]`)
+- `use-sheet-button` (by action: `[data-a="fsUse"]`)
 - `guide-level-option` (by action: `[data-a="luLevel"]`)
 - `use-on-track-chip` (by action: `[data-a="mpUseTrack"]`)
 - `use-on-sheet-chip` (by action: `[data-a="trkUseSheet"]`)

@@ -253,5 +253,121 @@
    null,
    null
   ]
+ },
+ "score-paper-boats.pdf": {
+  "title": "Paper Boats",
+  "artist": "The Pretend Harbour",
+  "key": 0,
+  "time": [
+   4,
+   4
+  ],
+  "tempo": 92,
+  "tempos": [
+   [
+    1,
+    92
+   ],
+   [
+    11,
+    84
+   ]
+  ],
+  "bars": [
+   "1:8||r1 r1 r1 r1 r1 r1 r1 r1",
+   "2:8|E3/2 F3/2 G3/2 A3/2|",
+   "3:8|G3/2 F3/2 E3/2 D3/2|",
+   "4:8|E3/4 G3/4|",
+   "5:8|A3/2 A3/2 G3/2 F3/2|",
+   "6:8|E3/2 G3/2 D3/2 E3/2|",
+   "7:8||r1 r1 r1 r1 r1 r1 r1 r1",
+   "8:8|E3/2 F3/2 G3/2 A3/2|",
+   "9:8|G3/2 F3/2 E3/2 D3/2|",
+   "10:8||r1 r1 r1 r1 r1 r1 r1 r1",
+   "11:8|A3/2 A3/2 G3/2 F3/2|",
+   "12:8|E3/2 G3/2 D3/2 E3/2|",
+   "13:8|G3/4 A3/4|",
+   "14:8|A3/4 A3/4|",
+   "15:8|G3/8|"
+  ],
+  "words": [
+   "Pa-",
+   "per",
+   "boats",
+   "go",
+   "down",
+   "the",
+   "ri-",
+   "ver",
+   "home",
+   "now",
+   "I",
+   "will",
+   "wait",
+   "by",
+   "the",
+   "wa",
+   "ter",
+   "side",
+   "Win-",
+   "ter",
+   "lights",
+   "glow",
+   "soft",
+   "on",
+   "the",
+   "bay",
+   "I",
+   "will",
+   "wait",
+   "by",
+   "the",
+   "wa",
+   "ter",
+   "side",
+   "still",
+   "here",
+   "I",
+   "will",
+   "wait"
+  ],
+  "sections": [
+   [
+    1,
+    "Intro"
+   ],
+   [
+    2,
+    "Verse 1-1"
+   ],
+   [
+    5,
+    "Chorus"
+   ],
+   [
+    7,
+    "Break"
+   ],
+   [
+    8,
+    "Verse 2"
+   ],
+   [
+    9,
+    "Pre-Verse"
+   ],
+   [
+    10,
+    "Guitar Solo"
+   ],
+   [
+    11,
+    "Chorus"
+   ],
+   [
+    14,
+    "Fade Out"
+   ]
+  ]
  }
 }

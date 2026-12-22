@@ -1117,11 +1117,14 @@ const TRACK = (() => {
   }
   /* ----- Q71 the bar lane (D16): on a lined-up song, thin bar lines with their numbers (every 4th bar, every bar at
      Phrase), and the Notes loop as faint bars (E18). Bars come from MAP (lineup.js), so they move with the anchors and
-     tempo; the caches' keys include MAP.key() (G8). Section names come in 2b. ----- */
+     tempo; the caches' keys include MAP.key() (G8). Q75: the print's section names sit on their bar line too: at Line
+     beside the bar's number (names), on a Song row in a strip above its waveform (rowNames). ----- */
   const lined = () => !!cur && typeof LINEUP !== 'undefined' && LINEUP.ready(cur.id);
-  function barLane(g, X, w, h, every, nums) {
+  function barLane(g, X, w, h, every, nums, names) {
     if (!lined()) return;
-    const B = MAP.bars(cur.id);
+    const B = MAP.bars(cur.id),
+      N = names ? new Map(MELODY.sections(cur.id).map((c) => [c.bar, c.name])) : null; // Q75
+    let clear = -Infinity; // a name runs over the bars after it: no number on top of it
     g.save();
     g.font = '600 10px ' + C.font;
     g.textBaseline = 'top';
@@ -1129,13 +1132,18 @@ const TRACK = (() => {
     B.forEach((b, k) => {
       const x = X(b.t);
       if (x < -30 || x > w + 30) return;
-      const big = k % 4 === 0;
+      const name = N && N.get(k),
+        big = k % 4 === 0 || !!name;
       g.globalAlpha = big ? 0.9 : 0.5;
-      g.fillRect(x - 0.5, 0, 1, h);
-      if (nums && (every === 1 || big)) {
-        g.globalAlpha = 0.9;
-        g.fillText(String(b.n), x + 3, 3);
-      }
+      const under = !name && x < clear ? 16 : 0; // its line starts below a name that runs over it
+      g.fillRect(x - 0.5, under, 1, h - under);
+      const show = nums && (every === 1 || big);
+      if ((!show && !name) || under) return;
+      const text = (show ? String(b.n) : '') + (show && name ? '  ' : '') + (name || '');
+      const tw = name ? g.measureText(text).width : 0;
+      g.globalAlpha = 0.9;
+      g.fillText(text, x + 3, 3);
+      if (name) clear = x + tw + 8;
     });
     g.restore();
     // the Notes loop, faintly (Use on the sheet copies the track's loop the other way)
@@ -1152,6 +1160,25 @@ const TRACK = (() => {
         g.restore();
       }
     }
+  }
+  // Q75 a Song row's strip of section names (NAMES_H tall), over their bar lines. One that would run off the row's end
+  // sits before its line, and one with no room left is skipped
+  const NAMES_H = 14;
+  const rowSecs = (a, b) => (lined() ? MELODY.sections(cur.id).map((c) => ({ t: MAP.toTrack(cur.id, c.tick), name: c.name })).filter((c) => c.t >= a && c.t < b) : []);
+  function rowNames(g, N, X, w) {
+    g.save();
+    g.font = '600 10px ' + C.font;
+    g.textBaseline = 'top';
+    g.fillStyle = C.lnfg2;
+    let clear = -Infinity;
+    N.forEach((c) => {
+      const tw = g.measureText(c.name).width,
+        x = Math.max(0, Math.min(X(c.t), w - tw));
+      if (x < clear) return;
+      g.fillText(c.name, x, 2);
+      clear = x + tw + 6;
+    });
+    g.restore();
   }
   const lineKey = () => (lined() ? MAP.key(cur.id) : '');
   /* ----- Q14 the waveform's layer -----
@@ -1226,7 +1253,7 @@ const TRACK = (() => {
   }
   // the strip's bars, section starts, loop and markers, x(t) = X(t), in a canvas lw wide
   function stripBody(g, X, lw, h, t0, t1, L, pps) {
-    barLane(g, X, lw, h, lv() === 0 ? 1 : 4, true); // Q71
+    barLane(g, X, lw, h, lv() === 0 ? 1 : 4, true, lv() === 1); // Q71, Q75 names at Line
     bars(g, t0, t1, 4, 3, pps, X(0), h / 2 + 6, h / 2 - 24, L);
     secs(g, X, lw, h, 18);
     if (L)
@@ -1299,9 +1326,16 @@ const TRACK = (() => {
       cv.q14C = C;
       cv.q14P = cur.peaks;
       cv.q14h = head;
-      const { g, w, h } = fit(cv),
+      const N = rowSecs(a, b); // Q75 its section names, in a strip above the waveform
+      cv.parentNode.classList.toggle('nm', N.length > 0);
+      const { g, w, h: full } = fit(cv),
         pps = w / rs,
-        x0 = -a * pps;
+        x0 = -a * pps,
+        h = N.length ? full - NAMES_H : full;
+      if (N.length) {
+        rowNames(g, N, (v) => x0 + v * pps, w);
+        g.translate(0, NAMES_H);
+      }
       barLane(g, (v) => (v < a - 1 || v > b + 1 ? -999 : x0 + v * pps), w, h, 4, false); // Q71
       bars(g, a, b, 3, 2, pps, x0, h / 2, h / 2 - 3, L);
       if (L)
@@ -2632,6 +2666,7 @@ const TRACK = (() => {
           .join('') +
         '</div>';
     if (typeof MELODY !== 'undefined') h += MELODY.menuBody(sg.id, (U.sd || {}).all);
+    if (typeof SHEETTIME !== 'undefined') h += SHEETTIME.menuRows(sg.id); // Q75 Time from the sheet
     if (typeof LINEUP !== 'undefined') h += LINEUP.menuRows(sg.id); // Q71 the guide's level, Line up, Clear line-up
     return (
       h +

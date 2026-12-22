@@ -11,7 +11,7 @@
    'fail' | 'nopdf' | 'cut' | 'cutfail'}. */
 (function (root) {
   'use strict';
-  const READER = 3; // the reader's version (2: Q57, both readers; 3: Q68, score-pdf's real-file fixes): a score keeps the version that read it, so a better one can offer Read again
+  const READER = 4; // the reader's version (2: Q57, both readers; 3: Q68, score-pdf's real-file fixes; 4: Q75, score-pdf's section names): a score keeps the version that read it, so a better one can offer Read again
   const TUNE = [64, 59, 55, 50, 45, 40];
   const SP_TAB = 28.8;
   const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF', NAMES = 'CDEFGAB';
@@ -844,6 +844,10 @@
     const tempos = [];
     bars.forEach((B, bi) => { if (B.tempo && (!tempos.length || tempos[tempos.length - 1].bpm !== B.tempo)) tempos.push({ tick: out[bi].tick, n: out[bi].n, bpm: B.tempo }); });
     if (tempos.length) { r.tempo = tempos[0].bpm; r.tempos = tempos; }
+    // Q75 the words above the staff with their bar (score-pdf only)
+    const labels = [];
+    bars.forEach((B, bi) => (B.labels || []).forEach(name => labels.push({ bar: bi, tick: out[bi].tick, name })));
+    if (labels.length) r.labels = labels;
     return r;
   }
 
@@ -1288,6 +1292,30 @@
       const bpm = Math.round(+v[1] * S_METNOTE[m.c] * (dotted ? 1.5 : 1));
       if (bpm >= 20 && bpm <= 300) tempos.push({ x: m.x, bpm });
     }
+    // Q75 the words printed above the staff, for the section names: each over the bar line it's centred on (or starts at),
+    // else in the bar it stands in. A tempo mark's "= 96" on the same row is taken off first. Which of them are section
+    // names is MELODY's to say (js/songs.js has the label words); "Capo 1", "Slowly" and the rest are dropped there.
+    const heard = [];
+    for (const r of rows) {
+      const ws = []; let w = null, end = null;
+      for (const c of r.chars) {
+        if (c.space || (end != null && c.x - end > 0.2 * r.s)) w = null;
+        if (!c.space) { if (!w) { w = { s: '', x0: c.x, x1: 0 }; ws.push(w); } w.s += c.ch; w.x1 = c.x + c.w; }
+        end = c.x + c.w;
+      }
+      let ks = ws;
+      const eq = ks.findIndex(x => x.s.startsWith('='));
+      if (eq > -1) { const n = /^=\d/.test(ks[eq].s) ? 1 : 2; ks = ks[eq + n] ? ks.slice(eq + n) : ks.slice(0, eq); }
+      const name = ks.map(x => x.s).join(' ').trim();
+      if (!/[A-Za-z]{3}/.test(name) || name.length > 40) continue;
+      const x0 = ks[0].x0, x1 = ks[ks.length - 1].x1, mid = (x0 + x1) / 2;
+      // the end of the last bar isn't a place a section starts
+      let k = -1, bd = Infinity;
+      for (let i = 0; i + 1 < bars.length; i++) { const d = Math.min(Math.abs(bars[i] - mid), Math.abs(bars[i] - x0)); if (d < 1.5 * sp && d < bd) { bd = d; k = i; } }
+      if (k < 0) for (let i = 0; i + 1 < bars.length; i++) if (i === 0 || bars[i] <= mid) k = i;
+      heard.push({ x: bars[k], name, at: mid });
+    }
+    heard.sort((p, q) => p.at - q.at);
     const endings = rows.filter(r => /^\d\.?$/.test(r.str) && r.x0 > bars[0] + 2 * sp && !r.chars.some(c => tupText.has(c))).length;
     const coda = G.filter(g => S_SIGNS.includes(g.c)).length + rowsOf(it.text.filter(t => inX(t.x) && t.y >= aboveTop && t.y <= nl[4] + 6 * sp)).filter(r => /\b(D\.\s?S\.|D\.\s?C\.|Coda|Fine)\b/.test(r.str)).length;
     const dots = G.filter(g => (g.c === 0xE044 || g.c === 0xE043) && g.y > nl[0] - 0.5 * sp && g.y < nl[4] + 0.5 * sp);
@@ -1338,7 +1366,8 @@
       if (!ev.some(e => e.t === 'N') && (mdig.length || (hb && !ev.length))) ev.unshift({ x: a + sp, t: 'R', kind: 'multi', n: mdig.length ? +mdig.map(g => g.c - 0xE080).join('') : null });
       if (!ev.length && b - a < 4 * sp) continue;
       const tm = tempos.filter(q => q.x < b && (q.x > a || k === 0)).pop();
-      out.push({ x0: a, x1: b, ev, repeat: repeats.some(x => Math.abs(x - b) < 0.5 * sp || (k === 0 && Math.abs(x - a) < 0.5 * sp)), metre: metres.find(m => m.x > a && m.x < b) || null, tempo: tm ? tm.bpm : null });
+      const labels = heard.filter(h => h.x === a).map(h => h.name); // Q75
+      out.push({ x0: a, x1: b, labels, ev, repeat: repeats.some(x => Math.abs(x - b) < 0.5 * sp || (k === 0 && Math.abs(x - a) < 0.5 * sp)), metre: metres.find(m => m.x > a && m.x < b) || null, tempo: tm ? tm.bpm : null });
     }
     return {
       view: tl ? 'both' : 'note', bars: out, num, endings, coda, repeats: repeats.length, parts: notes5.length > 1, syls,
@@ -1392,7 +1421,7 @@
           return { x: e.x, t: 'N', midi: m, len: e.len, tie: !!e.tie, extra: false /* Q68 ties only from drawn curves (MN-01) */, bad: false, sure: e.tab == null || e.written - e.tab === off, syl: e.syl };
         });
         if (ev.length === 1 && ev[0].t === 'R' && ev[0].kind === 'whole') ev[0].len = 'bar';
-        bars.push({ line: lns.length, x0: B.x0, x1: B.x1, ev, repeat: B.repeat, metre: B.metre, tempo: B.tempo });
+        bars.push({ line: lns.length, x0: B.x0, x1: B.x1, ev, repeat: B.repeat, metre: B.metre, tempo: B.tempo, labels: B.labels });
       }
       lns.push({ index: li, num: L.num, endings: L.endings, coda: L.coda, repeats: L.repeats });
     });

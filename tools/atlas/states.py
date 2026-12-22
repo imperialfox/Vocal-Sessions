@@ -161,6 +161,11 @@ ROOTS = [
     dict(id='vs-113', screen='VS-113', steps=TRACK + [T('VS-010 › track-settings-button'), T('VS-066 › allow-faster-switch')], setup=['track', 'takes']),
     # Q71 VS-116 · Line up with the track, from the ⋯ of a song with both a track and sheet music
     dict(id='vs-116', screen='VS-116', steps=SONG_PAGE + NOTES + [T('VS-010 › track-settings-button'), T('VS-066 › line-up-row')], setup=['track', 'sheet']),
+    # Q75 a lined-up song whose print has words and section names: Time from the sheet on Check timing, names on the waveform
+    dict(id='check-timing-sheet', screen='VS-011', title='Check timing · Time from the sheet', area='Songs', kind='State', key='Screen:ckCheck',
+         steps=CHECK_TIMING, setup=['track', 'score-lined'], state_of='check-timing', state='time from the sheet'),
+    dict(id='song-player-names', screen='VS-010', title='Song player · Section names from the print', area='Songs', kind='State', key='Screen:trk',
+         steps=TRACK, setup=['track', 'score-lined'], state_of='vs-010', state='section names'),
     dict(id='sheet-prints-delete', screen='VS-105', title='Remove the prints?', area='Settings', kind='Sheet', key='Sheet:melPrintsDel',
          steps=STORAGE + [T('VS-020 › remove-prints-row')], setup=['sheet']),
 

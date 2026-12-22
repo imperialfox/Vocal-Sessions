@@ -117,7 +117,7 @@ def part_read(b, t, ok):
     got = pg.evaluate(BARS, 'g_1')
     ok(got == PAPER, 'Paper Lanterns reads as written: the pickup, the 4-bar rest, a tie across a bar line, the triplet, dots and double dots, a sixteenth rest, two-digit frets past a bend label, the grace note left out, the slide, the harmony stack’s top note, the 2/4 bar (%s)' % [g for g, w in zip(got, PAPER) if g != w])
     s = pg.evaluate("MELODY.get('g_1')")
-    ok(s['key'] == 2 and s['time'] == [4, 4] and s['shift'] == 0 and s['reader'] == 3 and s['v'] == 1 and s['src'] == 'sheet' and s['fmt'] == 'ug-print', 'its key (2 sharps), time (4/4), shift, reader and shape versions, and the reader that made it (Q68: reader 3, fmt ug-print)')
+    ok(s['key'] == 2 and s['time'] == [4, 4] and s['shift'] == 0 and s['reader'] == 4 and s['v'] == 1 and s['src'] == 'sheet' and s['fmt'] == 'ug-print', 'its key (2 sharps), time (4/4), shift, reader and shape versions, and the reader that made it (Q75: reader 4, fmt ug-print)')
     ok(all(isinstance(n['tick'], int) and isinstance(n['len'], int) for n in s['notes']) and s['bars'][1]['tick'] == 480, 'everything is in whole ticks, 480 a beat (the one-beat pickup is 480)')
     ok(s['ug'] == {'id': '9000001', 'title': 'Paper Lanterns', 'artist': 'The Made Up Band'}, 'the title, artist and tab id come from the UG footer')
     ok(pg.evaluate("JSON.stringify(songById('g_1').ext.melody)").startswith('{"ug":"9000001","at":'), 'the song carries only the note {ug, at}')
@@ -507,7 +507,7 @@ def part_score(b, t, ok):
     pg.evaluate(NAME, 'Lantern Walk'); pg.evaluate(SONG); pg.wait_for_timeout(200)
     def last(): return (pg.evaluate("window.__toasts") or [''])[-1]
     WORDS = "id=>MELODY.get(id).notes.map(n=>n.syl||null)"
-    sids = {'score-lantern-walk.pdf': 'g_1', 'score-ferry-lights.pdf': 'g_f', 'score-two-voices.pdf': 'g_t', 'score-no-tab.pdf': 'g_k', 'score-harbour-steps.pdf': 'g_h'}
+    sids = {'score-lantern-walk.pdf': 'g_1', 'score-ferry-lights.pdf': 'g_f', 'score-two-voices.pdf': 'g_t', 'score-no-tab.pdf': 'g_k', 'score-harbour-steps.pdf': 'g_h', 'score-paper-boats.pdf': 'g_b'}
     for name, sid in sids.items():
         want = SCORE[name]
         if sid != 'g_1': pg.evaluate("([id,n])=>{D.songs.push({id,name:n,added:Date.now()});save()}", [sid, want['title']])
@@ -516,7 +516,9 @@ def part_score(b, t, ok):
         ok(got == want['bars'], f'{name} reads as written ({[(g, w) for g, w in zip(got, want["bars"]) if g != w]}{"" if len(got) == len(want["bars"]) else " bars %d of %d" % (len(got), len(want["bars"]))})')
         ok(pg.evaluate(WORDS, sid) == want['words'], f'{name}: every word on its note, as printed ({pg.evaluate(WORDS, sid)})')
         sc = pg.evaluate("id=>MELODY.get(id)", sid)
-        ok(sc['fmt'] == 'score-pdf' and sc['reader'] == 3 and sc['key'] == want['key'] and sc['time'] == want['time'], f'{name}: read by the score reader (fmt score-pdf), with its key and time')
+        ok([[sc['bars'][c['bar']]['n'], c['name']] for c in sc.get('sections', [])] == want.get('sections', []) and all(sc['bars'][c['bar']]['tick'] == c['tick'] for c in sc.get('sections', [])),
+           f'{name}: Q75 every section name on its own bar, and nothing else ({[(c["name"], c["bar"]) for c in sc.get("sections", [])]})')
+        ok(sc['fmt'] == 'score-pdf' and sc['reader'] == 4 and sc['key'] == want['key'] and sc['time'] == want['time'], f'{name}: read by the score reader (fmt score-pdf), with its key and time')
         ok(sc['ug'] == {'id': None, 'title': want['title'], 'artist': want['artist']}, f'{name}: the title and artist from the top two lines of page 1; no UG id')
         ok(sc['tempo'] == want['tempo'] and [[x['n'], x['bpm']] for x in sc['tempos']] == want['tempos'], f'{name}: the tempo offered and saved, and every tempo mark with its bar ({sc.get("tempos")})')
         ok(len(sc['boxes']) == len(set(b_['ln'] for b_ in sc['bars'])) and all(b_['pi'] == b_['ln'] for b_ in sc['bars']), f'{name}: each line keeps its place on the PDF (boxes), for the sheet view')
@@ -530,6 +532,10 @@ def part_score(b, t, ok):
     ok('* Tempo changes in this print. It plays at the first tempo, 88.' in f and '4 The print’s tempo changes to 120 here.' in f, 'tempo changes: in "to check", with their bar; it plays at the first (%s)' % f)
     ok('* This print uses repeats; the order may be wrong.' in f and pg.evaluate("MELODY.get('g_f').bars.filter(b=>(b.f||[]).includes('repeat')).length") == 1, 'Ferry Lights: the repeat, the ending and the coda are flagged, the repeat\'s bar once')
     ok('* More than one part on this print; the vocal line was guessed.' in pg.evaluate("MELODY.checks(MELODY.get('g_t')).map(c=>(c.n==null?'*':c.n)+' '+c.why)"), 'two parts: the staff with the words is read, and "to check" says it was guessed')
+    ok(pg.evaluate("MELODY.get('g_b').sections.map(c=>c.kind)") == ['Intro', 'Verse', 'Chorus', 'Interlude', 'Verse', 'Pre-chorus', 'Interlude', 'Chorus', 'Outro'],
+       'Q75: Paper Boats’ section names as the app’s own kinds (Break and Guitar Solo are Interludes, Pre-Verse a Pre-chorus, Fade Out an Outro); Capo 1 and Slowly are left out')
+    ok(pg.evaluate("MELODY.cleanMelody(Object.assign(MELODY.get('g_b'),{sections:[{tick:0,name:'Intro',kind:'Intro',ext:7},{tick:5,name:'Off a bar',kind:'Verse'},{tick:1920,name:'',kind:'Verse'},{tick:3840,bar:99,name:'Verse 1',kind:'Verse'},{tick:3840,name:'Twice',kind:'Hook'},null,4]})).sections") ==
+       [{'tick': 0, 'name': 'Intro', 'kind': 'Intro', 'ext': 7, 'bar': 0}, {'tick': 3840, 'bar': 2, 'name': 'Verse 1', 'kind': 'Verse'}], 'Q75: loading drops a bad section name on its own, keeps fields it doesn’t know, and finds each one’s bar from its tick')
     ok(pg.evaluate("MELODY.get('g_k').notes.length") == 14, 'no tab: a score PDF reads from its notation alone')
     ok(pg.evaluate("MELODY.get('g_1').notes.every(n=>n.flag!=='unsure')"), 'the tab agrees with the notation everywhere (nothing marked unsure)')
     # Q68 what Harbour Steps shows (the cases from real Download PDFs; each bar and word is checked above): the font set
@@ -544,15 +550,15 @@ def part_score(b, t, ok):
     ok(not pg.evaluate("MELODY.readAgain('g_1')") and 'melAgain' not in pg.evaluate("MELODY.menuBody('g_1')"), 'a score read by this reader doesn’t')
     pg.evaluate("id=>MELODY.edit(id,{reader:2,fmt:'ug-print'})", 'g_k'); pg.wait_for_timeout(200)
     ok(not pg.evaluate("MELODY.readAgain('g_k')"), 'a Safari print’s score doesn’t (its reader didn’t change)')
-    pg.evaluate("id=>MELODY.edit(id,{reader:3,fmt:'score-pdf'})", 'g_k'); pg.wait_for_timeout(200)
+    pg.evaluate("id=>MELODY.edit(id,{reader:4,fmt:'score-pdf'})", 'g_k'); pg.wait_for_timeout(200)
     pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id;U.sheet=null})", 'g_h')
     pg.evaluate("id=>SG_ACT.melAgain(null,null,id)", 'g_h')
     ok(until(pg, "U.sheet==='melRead'", 20000) and pg.evaluate("MELODY.get('g_h').reader") == 2, 'Read again reads the kept print and opens Sheet music read (VS-100), with no questions and nothing saved yet')
     ok(pg.evaluate("document.querySelector('#melTempoIn').value") == '70', 'VS-100 keeps the score’s own tempo')
     pg.evaluate("SG_ACT.melSave()")
     nwant = sum(len(b_.split('|')[1].split()) for b_ in SCORE['score-harbour-steps.pdf']['bars'])
-    ok(until(pg, "MELODY.get('g_h').reader===3", 8000) and pg.evaluate("MELODY.get('g_h').notes.length") == nwant and pg.evaluate("MELODY.get('g_h').tempo") == 70,
-       'Save: the score has every note again, reader 3, the same tempo')
+    ok(until(pg, "MELODY.get('g_h').reader===4", 8000) and pg.evaluate("MELODY.get('g_h').notes.length") == nwant and pg.evaluate("MELODY.get('g_h').tempo") == 70,
+       'Save: the score has every note again, reader 4, the same tempo')
     ok(not pg.evaluate("MELODY.readAgain('g_h')") and pg.evaluate("SAFE.list().some(m=>m.key.startsWith('melody:g_h:'))"), 'Read again is gone, and the old score is in the safety copies')
     pg.evaluate("U.sheet=null;U.sd={};rerender()")
     # the guards that changed

@@ -9,6 +9,30 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.86 · 22 Dec 2026
+*Your sheet music times the lyrics (Q75)*
+<!-- area: songs -->
+
+The second half of the song hub. It needs UG's own Download PDF: a print from Safari is a picture, so its words and section names can't be read yet.
+
+**Section names from the print**
+- Verse, Chorus, Bridge and the rest now come across with the notes. They show on the waveform at Line and Song, and above the bars in Notes, in both Dots and Sheet.
+- For sheet music you've already added, tap ⋯ › Read again once to get them.
+
+**Time from the sheet**
+- On a song that's lined up with its track, ⋯ › Time from the sheet matches the print's words to your lyrics and sets where each line and section starts. It's on Check timing too.
+- It tells you how many lines it will time before anything changes. Lines you placed stay where they are, and one Undo takes it all back.
+- A line it isn't sure about stays estimated.
+- If the song isn't lined up yet, the row takes you to Line up first.
+
+**Sheet music differs**
+- Check timing lists lines of yours that start more than half a second from the print, with both times. Keep mine or Use sheet, line by line.
+
+**Adding lyrics**
+- Labels like Verse 1-1, Break, Solo, Guitar solo, Fade out and Pre-verse are recognised, and a "Capo 1" line is left out.
+
+Screens: VS-010, VS-011, VS-066, VS-114
+
 ## 3.85 · 21 Dec 2026
 *The checks run faster (Q72)*
 <!-- area: fixes -->

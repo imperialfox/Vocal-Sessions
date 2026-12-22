@@ -118,7 +118,7 @@ const MAP = (() => {
   // what the drawing caches key on: the anchors and every tempo (G8)
   function key(id) {
     const s = MELODY.raw(id);
-    return s ? JSON.stringify([s.anchors, s.tempos || null, s.tempo, s.bars.length, trying && trying.id === id ? trying.anchors : 0]) : '';
+    return s ? JSON.stringify([s.anchors, s.tempos || null, s.tempo, s.bars.length, s.sections || 0, trying && trying.id === id ? trying.anchors : 0]) : '';
   }
   return {
     toTrack,

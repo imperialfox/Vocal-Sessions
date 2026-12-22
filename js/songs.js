@@ -298,24 +298,33 @@ const LABEL_KEYS = {
   instrumental: 'Interlude',
   tag: 'Tag',
   outro: 'Outro',
+  preverse: 'Pre-chorus', // Q75: words UG's prints use, read as the kinds there already are
+  break: 'Interlude',
+  solo: 'Interlude',
+  guitarsolo: 'Interlude',
+  fadeout: 'Outro',
 };
+// Q75: words that also start lyric lines ("BREAK IT DOWN", "(Solo tonight)"): outside [ ] they must be the whole label
+const LABEL_WHOLE = ['break', 'solo'];
 function labelKey(t) {
   t = t.split(/:|\s[-–—]\s/)[0];
-  t = t.replace(/\s*[x×]\s*\d+\s*$/i, '').replace(/\s*\d+\s*$/, '');
+  // the number goes, UG's "Verse 1-1" too (Q75)
+  t = t.replace(/\s*[x×]\s*\d+\s*$/i, '').replace(/\s*\d+(\s*[-–—]\s*\d+)?\s*$/, '');
   return t.toLowerCase().replace(/[\s\-–—_.]/g, '');
 }
-function findLabel(key) {
+function findLabel(key, inSquare) {
   if (LABEL_KEYS[key]) return LABEL_KEYS[key];
   const k = Object.keys(LABEL_KEYS)
     .sort((a, b) => b.length - a.length)
-    .find((k) => key.startsWith(k));
+    .find((k) => key.startsWith(k) && (inSquare || !LABEL_WHOLE.includes(k)));
   return k ? LABEL_KEYS[k] : null;
 }
 function readLabel(line) {
+  if (/^[[(]?\s*capo\b/i.test(line)) return null; // Q75: never a label
   const br = line.match(/^\[(.+?)\]$|^\((.+?)\)$/);
   if (br) {
     const inner = br[1] || br[2];
-    const l = findLabel(labelKey(inner));
+    const l = findLabel(labelKey(inner), !!br[1]);
     if (l) return { label: l, guessed: false };
     if (/^\s*[x×]\s*\d+\s*$/i.test(inner) || /^\s*repeat/i.test(inner)) return null;
     return br[1] ? { label: 'Verse', guessed: true } : null;
@@ -338,6 +347,7 @@ const CLUTTER = [
   /^translations?$/i,
   /^see .+ live$/i,
   /^get tickets/i,
+  /^[[(]?\s*capo\s*:?\s*(on\s+)?(fret\s*)?\d+(st|nd|rd|th)?(\s*fret)?\s*[\])]?$/i, // Q75: "Capo 1" is about the guitar, never a label or a line
 ];
 function cleanPaste(text) {
   const t = String(text || '')

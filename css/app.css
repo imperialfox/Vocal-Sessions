@@ -5329,6 +5329,18 @@ html.ckplay body {
 .cknote2 div {
   margin-top: 10px;
 }
+/* Q75 Sheet music differs: a line, its two times, and which to keep */
+.fsrow {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.fsrow .lbl {
+  flex: 1 1 180px;
+}
+.fsbtns {
+  display: flex;
+  gap: 8px;
+}
 /* Check timing */
 .ckgrp .ckr {
   display: flex;
@@ -5954,6 +5966,13 @@ body.reg .trkroll {
   flex: 1;
   min-width: 0;
   height: 36px;
+}
+/* Q75 a row with section names from the print: a strip above its waveform (NAMES_H, track.js) */
+.trkrow.nm {
+  height: 58px;
+}
+.trkrow.nm canvas {
+  height: 50px;
 }
 .trkinfo {
   display: flex;
@@ -10198,6 +10217,21 @@ html.motion-reduced .pt.held {
 }
 .mpln {
   margin: 0 0 6px;
+}
+/* Q75 the print's section names, above their bars (Dots and Sheet) */
+.mpsecs {
+  position: relative;
+  height: 20px;
+}
+.mpsec {
+  position: absolute;
+  bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-caption1);
+  font-weight: 600;
+  color: var(--fg2);
 }
 .mpsvg .mpbarbg {
   fill: transparent;

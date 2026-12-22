@@ -20,7 +20,7 @@ const MELODY = (() => {
     MB = 1048576,
     MAX_MB = 30,
     DAYS = 30,
-    SCORE_READER = 3; // Q68 READER in js/melodyread.js (the page doesn't load it): a score-pdf score read before this offers Read again
+    SCORE_READER = 4; // Q68 READER in js/melodyread.js (the page doesn't load it): a score-pdf score read before this offers Read again
   const MDB = IDB.define('vocalMelodies', 1, { melodies: null, prints: null, undo: null });
   const scores = new Map(); // song id → its score (cleaned), once loaded
   const prints = new Map(); // song id → {name, size, pages, ug, at}: prints on this device (their bytes stay in IndexedDB)
@@ -189,6 +189,18 @@ const MELODY = (() => {
         o.tempos = Array.isArray(x.tempos)
           ? x.tempos.filter((t) => t && typeof t === 'object' && int(t.tick) && t.tick >= 0 && int(t.bpm) && t.bpm >= 20 && t.bpm <= 300).map((t) => Object.assign({}, t))
           : [];
+      // Q75 the print's section names: each on a bar this score has (its place found again from the tick), one a bar
+      if (x.sections != null) {
+        const at = new Map(o.bars.map((b, i) => [b.tick, i]));
+        o.sections = [];
+        (Array.isArray(x.sections) ? x.sections : [])
+          .filter((c) => c && typeof c === 'object' && int(c.tick) && at.has(c.tick) && typeof c.name === 'string' && c.name.trim() && typeof c.kind === 'string' && c.kind.trim())
+          .sort((a, b) => a.tick - b.tick)
+          .forEach((c) => {
+            const p = o.sections[o.sections.length - 1];
+            if (!p || p.tick !== c.tick) o.sections.push(Object.assign({}, c, { bar: at.get(c.tick), name: c.name.trim().slice(0, 40), kind: c.kind.trim().slice(0, 30) }));
+          });
+      }
       if (x.parts != null && typeof x.parts !== 'boolean') delete o.parts;
       if (x.boxes != null)
         o.boxes = Array.isArray(x.boxes)
@@ -325,6 +337,37 @@ const MELODY = (() => {
     }
     rerender();
   }
+  // Q75 the words printed above the staff → the section names among them: [{bar, tick, name, kind}]. The label words are
+  // songs.js's own (readLabel), so a print and pasted lyrics read alike; anything it doesn't know ("Capo 1", "Slowly")
+  // is left out. bar is the bar's place in score.bars, name what's printed ("Verse 1-1"), kind the app's label
+  function sectionsOf(labels) {
+    const out = [];
+    (labels || []).forEach((l) => {
+      const k = readLabel(l.name);
+      if (!k || k.guessed || (out.length && out[out.length - 1].tick === l.tick)) return;
+      out.push({ bar: l.bar, tick: l.tick, name: l.name.replace(/^\[|\]$|:$/g, ''), kind: k.label });
+    });
+    return out;
+  }
+  // Q75 the print's words as words: the syllables on the notes joined across a "-" (or a piece that starts with an
+  // apostrophe: "should" "'ve"), each with the tick and bar of its first syllable: [{w, tick, bar}]
+  function printWords(s) {
+    const out = [];
+    let open = false,
+      b = 0;
+    ((s && s.notes) || []).forEach((n) => {
+      if (typeof n.syl !== 'string') return;
+      const t = n.syl.replace(/[‘’ʼ′`]/g, "'").trim(),
+        more = /[-–—]$/.test(t),
+        w = t.replace(/[-–—_]+$/, '');
+      if (!w || /^[2-9]$/.test(w)) return; // a tuplet's number under the staff isn't a word
+      while (b + 1 < s.bars.length && s.bars[b + 1].tick <= n.tick) b++;
+      if (out.length && (open || /^'[a-z]{1,2}$/i.test(w))) out[out.length - 1].w += w;
+      else out.push({ w, tick: n.tick, bar: b });
+      open = more;
+    });
+    return out;
+  }
   // a finished read becomes the song's score: score, then the note, then the print
   async function keep(sg, r, file, o) {
     await load();
@@ -353,6 +396,8 @@ const MELODY = (() => {
     };
     if (r.tempos && r.tempos.length) s.tempos = r.tempos;
     if (r.parts) s.parts = true;
+    const secs = sectionsOf(r.labels); // Q75
+    if (secs.length) s.sections = secs;
     if (r.boxes && r.boxes.length) s.boxes = r.boxes;
     if (old) {
       // the score it replaces is kept for 30 days in the safety copies
@@ -1074,7 +1119,7 @@ const MELODY = (() => {
       '<div class="hdr">Print</div><div class="grp"><div class="row"><span class="lbl">' +
       (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on this device<small>The score is kept; the print isn’t</small>') +
       '</span></div>' +
-      (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The reader is better now and may find notes it missed</small></span></button>' : '') +
+      (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The reader is better now: it finds section names, and notes it missed</small></span></button>' : '') +
       '<button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>'
     );
   }
@@ -1405,6 +1450,8 @@ const MELODY = (() => {
     line,
     drawn,
     points,
+    printWords, // Q75
+    sections: (id) => (scores.get(id) && scores.get(id).sections) || [], // Q75 read only
     cut,
     _cutOpt: (o) => (cutOpt = o || null),
     range,

@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**832 rows: 189 toasts, 87 alerts and action sheets, 13 empty states, 275 button labels, 239 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
+**841 rows: 194 toasts, 87 alerts and action sheets, 13 empty states, 279 button labels, 239 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
 
 ## Toasts
 
@@ -75,6 +75,12 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Couldn’t delete the copy | Toast | `events.js` |  | In use |
 | Read-me downloaded | Toast | `events.js` |  | In use |
 | Read-me saved | Toast | `events.js` |  | In use |
+| Finish the take first | Toast | `fromsheet.js`, `melody.js`, `melodyplay.js` |  | In use |
+| Every line has your own time already | Toast | `fromsheet.js` |  | In use |
+| The print’s section names don’t match this song’s sections | Toast | `fromsheet.js` |  | In use |
+| The sheet’s words don’t match these lyrics closely enough | Toast | `fromsheet.js` |  | In use |
+| These lines already have the sheet’s times | Toast | `fromsheet.js` |  | In use |
+| That would pass “{ckShort}”. Move that line first | Toast | `fromsheet.js` |  | In use |
 | Updating to {newer}… | Toast | `gestures.js` |  | In use |
 | Your take was saved when you left the app | Toast | `gestures.js` |  | In use |
 | Choose the song’s key first | Toast | `key.js` |  | In use |
@@ -92,7 +98,6 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Sheet music changed in another window. Showing the latest. | Toast | `melody.js` |  | In use |
 | Couldn’t save that. Storage may be full. | Toast | `melody.js` |  | In use |
 | Print not saved; storage is full | Toast | `melody.js` |  | In use |
-| Finish the take first | Toast | `melody.js`, `melodyplay.js` |  | In use |
 | Still reading the last print | Toast | `melody.js` |  | In use |
 | Stopped reading | Toast | `melody.js` |  | In use |
 | Sheet ready [Open] | Toast | `melody.js` |  | In use |
@@ -387,6 +392,10 @@ The words on a button (<button>…</button>), icons left out.
 | Remove video | Button | `coach.js` |  | In use |
 | Replace video… · {chev} | Button | `coach.js` |  | In use |
 | Coach | Button | `coach.js` |  | In use |
+| Time from the sheet · Line up · {chev} | Button | `fromsheet.js` |  | In use |
+| Time from the sheet | Button | `fromsheet.js` |  | In use |
+| Keep mine | Button | `fromsheet.js` |  | In use |
+| Use sheet | Button | `fromsheet.js` |  | In use |
 | Close | Button | `guide.js` |  | In use |
 | Learn more | Button | `guide.js` |  | In use |
 | Skip | Button | `helpers.js` |  | In use |

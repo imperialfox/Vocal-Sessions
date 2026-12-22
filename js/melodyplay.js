@@ -624,6 +624,7 @@ const MELPLAY = (() => {
     };
     const axis = [];
     for (let i = a; i <= b; i++) axis.push({ t: (s.bars[i].tick - A) / TPB + 0.08, label: barNum(s.bars[i], i) });
+    const names = (s.sections || []).filter((c) => c.bar >= a && c.bar <= b); // Q75 the print's section names, above the bars
     return PITCH.svg([], {
       w: wide() ? 640 : 340,
       h: wide() ? 200 : 150,
@@ -635,8 +636,18 @@ const MELPLAY = (() => {
       over,
       lanes: lanesFn,
       cls: 'mpsvg',
-      label: 'Bars ' + barNum(s.bars[a], a) + ' to ' + barNum(s.bars[b], b),
+      label: 'Bars ' + barNum(s.bars[a], a) + ' to ' + barNum(s.bars[b], b) + names.map((c) => ', ' + c.name + ' from bar ' + barNum(s.bars[c.bar], c.bar)).join(''),
     });
+  }
+  // Q75 a line's section names, above its bars: [{x (% across), name}]. Notes › Dots places them by the bar's tick, Sheet
+  // by its place on the print; a name that would run into the next is cut short
+  function namesHTML(list) {
+    if (!list.length) return '';
+    return (
+      '<div class="mpsecs">' +
+      list.map((c, i) => '<span class="mpsec" style="left:' + c.x.toFixed(2) + '%;max-width:' + Math.max(0, (list[i + 1] ? list[i + 1].x : 100) - c.x).toFixed(2) + '%">' + esc(c.name) + '</span>').join('') +
+      '</div>'
+    );
   }
   function dotsView(s) {
     const rg0 = MELODY.range(s) || { lo: 57, hi: 69 },
@@ -656,7 +667,9 @@ const MELPLAY = (() => {
       const b = Math.min(s.bars.length - 1, a + n - 1),
         A = s.bars[a].tick,
         Bt = s.bars[b].tick + s.bars[b].len;
-      out += '<div class="mpln" data-a="' + A + '" data-b="' + Bt + '">' + lineSVG(s, a, b, rg, flags, lanesFn) + '</div>';
+      const W = wide() ? 640 : 340, // as lineSVG draws it: 34 left of the bars, 6 right
+        names = (s.sections || []).filter((c) => c.bar >= a && c.bar <= b).map((c) => ({ name: c.name, x: ((34 + ((c.tick - A) / (Bt - A)) * (W - 40)) / W) * 100 }));
+      out += namesHTML(names) + '<div class="mpln" data-a="' + A + '" data-b="' + Bt + '">' + lineSVG(s, a, b, rg, flags, lanesFn) + '</div>';
     }
     return '<div class="mpdots">' + out + '</div>';
   }
@@ -691,6 +704,7 @@ const MELPLAY = (() => {
         const W = ln.W || ln.w * 2,
           ox = ln.ox || 0; // Q57 a drawn line (score PDF) maps its bars from PDF units; a cut picture from its pixels at full size
         out +=
+          namesHTML((s.sections || []).filter((c) => byPic.get(pi).includes(c.bar)).map((c) => ({ name: c.name, x: Math.max(0, ((s.bars[c.bar].x0 - ox) / W) * 100) }))) +
           '<div class="mpimg" data-pi="' + pi + '" style="aspect-ratio:' + ln.w + ' / ' + ln.h + '"><img alt="" data-src="' + ln.url + '" draggable="false">' +
           byPic
             .get(pi)
