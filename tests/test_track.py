@@ -30,8 +30,9 @@ LYRICS = "[Verse]\nPaper boats along the gutter\nFloat away\n\n[Chorus]\nCarry m
 
 
 def tones(path, secs, rate=8000):
-    """Half a second of tone, half a second of quiet, louder through each five seconds."""
-    with wave.open(path, 'wb') as w:
+    """(Q75: written beside its place, then moved in whole: test files run side by side and share these.) Half a second of tone, half a second of quiet, louder through each five seconds."""
+    tmp = path + '.' + str(os.getpid())
+    with wave.open(tmp, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
         fr = bytearray()
         for i in range(int(rate * secs)):
@@ -39,6 +40,7 @@ def tones(path, secs, rate=8000):
             v = int(9000 * math.sin(2 * math.pi * 330 * t) * (0.25 + 0.75 * ((int(t) % 5) / 4))) if int(t * 2) % 2 == 0 else 0
             fr += struct.pack('<h', v)
         w.writeframes(bytes(fr))
+    os.replace(tmp, path)
 
 
 def F(name, secs):

@@ -381,8 +381,10 @@ def click_track():
     fr = bytearray()
     for i in range(rate * secs):
         fr += struct.pack('<h', int(12000 * math.sin(2 * math.pi * 1000 * i / rate)) if i in on else 0)
-    with wave.open(p, 'wb') as w:
+    tmp = p + '.' + str(os.getpid())  # moved in whole: test_fromsheet uses it too, side by side
+    with wave.open(tmp, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(bytes(fr))
+    os.replace(tmp, p)
     return p
 
 
@@ -609,13 +611,14 @@ def together(b, t):
     pg.click('#layer [data-a=luDone]'); until(pg, "!U.sheet")
     ok(until(pg, "LINEUP.ready('g_1')&&!LINEUP.check('g_1')"), 'Done there plays them together again')
     # Clear line-up, with Undo
+    pg.evaluate("(()=>{window.__L=[];const t0=performance.now(),g=(m,k)=>m.forEach(n=>n.classList&&n.classList.contains('pk-toast')&&__L.push([k,Math.round(performance.now()-t0),n.textContent]));new MutationObserver(m=>m.forEach(x=>{g([...x.addedNodes],'+');g([...x.removedNodes],'-')})).observe(document.body,{childList:true,subtree:true});let l=t0;const f=()=>{const n=performance.now();if(n-l>300)__L.push(['gap',Math.round(n-t0),Math.round(n-l)]);l=n;requestAnimationFrame(f)};f()})();0")
     pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
     pg.click('#layer [data-a=luClear]')
     ok(until(pg, "!LINEUP.ready('g_1')&&MELODY.get('g_1').anchors.length===0"), 'Clear line-up removes the points')
     until(pg, "[...document.querySelectorAll('.pk-toast')].some(e=>/Line-up cleared/.test(e.textContent))"); settle(pg)  # its own toast, not the last one leaving
-    print('DIAG', pg.evaluate("[...document.querySelectorAll('.pk-toast')].map(e=>[e.textContent,e.className,JSON.stringify(e.getBoundingClientRect()),(()=>{const u=e.querySelector('button');if(!u)return 0;const r=u.getBoundingClientRect(),x=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return x&&x.outerHTML.slice(0,200)})()])"))
     try: pg.click('.pk-toast:not(.pk-leaving) .pk-toast-undo', timeout=8000)
-    except Exception as e: print('DIAG2', e); t.shot(pg, 'crash'); raise
+    except Exception as e: print('DIAG2', e, pg.evaluate("[__L,TRACK.view(),U.sheet]")); t.shot(pg, 'crash'); raise
+    print('DIAG', pg.evaluate("__L"))
     ok(until(pg, "MELODY.get('g_1').anchors.length===2"), 'and Undo puts them back')
     pg.close()
     # the anchors' load check and the backup round trip
