@@ -24,7 +24,7 @@ Parts (VS_HUB=doors,speed,sheet,guard,writers,keys,together):
   another length marks Check line-up; Line up with the track (VS-116) sets and saves points; the bar lane and its cache
   key; loops across the views; the guide's level; random taps across both views while together"""
 import os, re, glob
-from harness import ready, until
+from harness import ready, until, settle
 from test_track import track, loaded
 from test_waveform import lyric_song, with_track, TL, LAUNCH_ARGS  # noqa: F401 (LAUNCH_ARGS: autoplay)
 from test_melpage import SCORE
@@ -612,7 +612,8 @@ def together(b, t):
     pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
     pg.click('#layer [data-a=luClear]')
     ok(until(pg, "!LINEUP.ready('g_1')&&MELODY.get('g_1').anchors.length===0"), 'Clear line-up removes the points')
-    pg.click('.pk-toast-undo')
+    until(pg, "[...document.querySelectorAll('.pk-toast')].some(e=>/Line-up cleared/.test(e.textContent))"); settle(pg)  # its own toast, not the last one leaving
+    pg.click('.pk-toast:not(.pk-leaving) .pk-toast-undo')
     ok(until(pg, "MELODY.get('g_1').anchors.length===2"), 'and Undo puts them back')
     pg.close()
     # the anchors' load check and the backup round trip
