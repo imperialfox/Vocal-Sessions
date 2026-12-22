@@ -37,6 +37,11 @@ HUB = "([id,v])=>U.view==='trk'&&U.songId===id&&TRACK.view()===v&&document.query
 TWO = "(()=>{const t=TRACK.state(),g=MELPLAY.state();return t.playing&&g.on})()"
 
 
+def hold_toasts(pg):
+    """Q75: toasts stay a minute on this page. Theirs is 4.5 s, and on a busy machine a check can come later than that."""
+    pg.evaluate("(()=>{const o=Parts.toast;Parts.toast=(t,x)=>o(t,Object.assign({},x,{ms:60000}))})()")
+
+
 def on(pg, sid, v):
     return until(pg, "(" + HUB + ")(" + '["%s","%s"]' % (sid, v) + ")")
 
@@ -132,6 +137,7 @@ def speed(b, t):
     ok(pg.evaluate("MELPLAY.state().speed") == 1.5 and pg.inner_text('#hubSpd') == '1.5×', 'on Notes 1.5× is just the speed: the guide plays at it')
     pg.click('#app [data-a=hubView][data-v=wave]'); on(pg, 'g_1', 'wave')
     ok(pg.locator('#hubSpd.capped').count() == 1 and '1.2×' in pg.get_attribute('#hubSpd', 'aria-label'), 'on Waveform the pill shows the lock and says the track plays at 1.2×')
+    hold_toasts(pg)
     pg.evaluate("window.__toasts=[]"); pg.click('#trkPP'); until(pg, "TRACK.state().playing")
     ok(pg.evaluate("TRACK.el().playbackRate") == 1.2 and pg.evaluate("TRACK.el().preservesPitch") is not False, 'the track plays at 1.2×, pitch kept')
     ok(until(pg, "document.querySelector('.pk-toast')&&document.querySelector('.pk-toast').textContent.includes('1.2× at most')"), 'a toast: Track plays at 1.2× at most')
@@ -381,8 +387,10 @@ def click_track():
     fr = bytearray()
     for i in range(rate * secs):
         fr += struct.pack('<h', int(12000 * math.sin(2 * math.pi * 1000 * i / rate)) if i in on else 0)
-    with wave.open(p, 'wb') as w:
+    tmp = p + '.' + str(os.getpid())  # moved in whole: test_fromsheet uses it too, side by side
+    with wave.open(tmp, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(bytes(fr))
+    os.replace(tmp, p)
     return p
 
 
@@ -609,6 +617,7 @@ def together(b, t):
     pg.click('#layer [data-a=luDone]'); until(pg, "!U.sheet")
     ok(until(pg, "LINEUP.ready('g_1')&&!LINEUP.check('g_1')"), 'Done there plays them together again')
     # Clear line-up, with Undo
+    hold_toasts(pg)
     pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
     pg.click('#layer [data-a=luClear]')
     ok(until(pg, "!LINEUP.ready('g_1')&&MELODY.get('g_1').anchors.length===0"), 'Clear line-up removes the points')
