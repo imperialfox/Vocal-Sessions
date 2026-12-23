@@ -30,10 +30,13 @@ def full():
     ws = now.replace(hour=12, minute=0, second=0, microsecond=0) - dt.timedelta(days=now.weekday())
     lw = ws - dt.timedelta(days=4)
     early = now.replace(hour=0, minute=1, second=0, microsecond=0)
+    # finish() can't start a session before midnight, so in the day's first 41 minutes it's shorter: earlier today then
+    # holds what's missing, and the session still reaches the goal (WEEK_TARGET, 70)
+    am = max(40, 71 - (now.hour * 60 + now.minute))
     d['sessions'] = [
         {"id": "lw", "date": iso(lw), "end": iso(lw + dt.timedelta(minutes=80)), "mins": 80, "f": {"slides": 2}, "fNote": "",
          "rot": {}, "rNote": "", "rotNames": {}, "songName": "", "rate": {}, "takes": []},
-        {"id": "am", "date": iso(early), "end": iso(early + dt.timedelta(minutes=40)), "mins": 40, "f": {"slides": 2}, "fNote": "",
+        {"id": "am", "date": iso(early), "end": iso(early + dt.timedelta(minutes=am)), "mins": am, "f": {"slides": 2}, "fNote": "",
          "rot": {}, "rNote": "", "rotNames": {}, "songName": "", "rate": {}, "takes": []},
     ]
     d['lastBackup'] = iso(now)

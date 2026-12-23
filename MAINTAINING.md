@@ -477,7 +477,7 @@ Since 3.32 (queue item Q04), every mark is explained where it's used. `js/guide.
 
 ### Theme and Classic (3.87, Q76)
 
-The redesign (Q76 to Q80, version 4.0) sits beside the app as it was. **The new look is the main page** (`index.html`, `js/`, `css/`); **Classic is the 3.x app kept whole in `classic/`**, on the same saved data (same address, so the same localStorage and databases). The commit it was copied from is tagged `classic-3.86`.
+The redesign (Q76 to Q80, version 4.0) sits beside the app as it was. **The new look is the main page** (`index.html`, `js/`, `css/`); **Classic is the 3.x app kept whole in `classic/`**, on the same saved data (same address, so the same localStorage and databases). It was copied from commit `7748ae5`, the last 3.x app before the redesign (tag `classic-3.86`, once it's added on GitHub).
 
 - **Classic is never restyled and gets no new features.** It only changes to fix something that could lose data. Its files are checked against `tests/classic.json`; after an agreed fix, run `python tests/test_theme.py --checksums`. Four files differ from 3.86's own: `index.html` (its launch pictures' addresses point to the main `splash/`), `sw.js` (below), `js/boot.js` (registers the main page's helper as well) and `js/settings.js` (the Theme rows). `APP_VERSION` there stays 3.86, and `tools/release.py` leaves it alone.
 - **The choice** is `theme` in `vocalLook` (`'new'` or `'classic'`), this device only, never in a backup. Nothing saved means the default. Tapping the ticked row saves it too, so a look picked by hand is kept when the default changes.
