@@ -44,7 +44,9 @@ def titles(t, pg, name):
     for tab, label in [('history', 'Progress'), ('songs', 'Songs'), ('exercises', 'Exercises')]:
         pg.evaluate(f"U.tab='{tab}';U.view=null;U.songId=null;render()"); pg.wait_for_timeout(150)
         o = pg.evaluate(HEAD)
-        ok(td['top'] < o['top'] - 30, f'{name}: Today’s title sits up beside the gear, above where {label}’s is (Q77: {td["top"]:.1f} vs {o["top"]:.1f})')
+        # Q77: on the iPhone Today's title sits up beside the gear; under iPad's top tabs and beside Mac's sidebar, level with the others
+        up = 30 if pg.evaluate("!document.body.classList.contains('reg')") else 0
+        ok(td['top'] <= o['top'] - up, f'{name}: Today’s title sits {"up beside the gear, above" if up else "level with"} {label}’s ({td["top"]:.1f} vs {o["top"]:.1f})')
     ok(td['size'] == '34px' and td['weight'] == '800' and abs(td['lh'] - 1.2) < 0.01, f'{name}: “Today” is the kit’s large title, 34 pt, heavy on the red stage, line height 1.2 ({td})')
     ok(td['dTop'] >= td['top'] + 34 and td['dSize'] == '16px' and td['dWeight'] == '400' and abs(td['dLeft'] - td['hLeft']) < 1,
        f'{name}: the date is on its own line below the title, 16 pt regular, lined up with it ({td})')

@@ -19,10 +19,10 @@ def run(b, t):
         pg.click(f'[data-a=prange][data-v="{r}"]'); pg.wait_for_timeout(300)
         n = pg.locator('#pchart rect[data-pick]').count(); ok((nb is None and n > 0) or n == nb, f'{r} range draws {n} bars')
     bx = pg.locator('#pchart').bounding_box(); pg.mouse.click(bx['x'] + bx['width'] * 0.2, bx['y'] + bx['height'] * 0.6); pg.wait_for_timeout(200)
-    ok('PRACTISED' in pg.inner_text('#pcard .kick').upper(), 'tapping a bar shows that day')
+    ok(pg.locator('#pchart.picked').count() == 1 and pg.inner_text('#pcard .prange .t') == pg.evaluate("bucketName(period().bk[U.pick])"), 'tapping a bar shows that day')  # Q77: no small heading; the date line says which
     t.shot(pg, 'picked')
     pg.wait_for_timeout(400); pg.click('h1'); pg.wait_for_timeout(200)
-    ok('TOTAL' in pg.inner_text('#pcard .kick').upper(), 'tapping elsewhere goes back to the total')
+    ok(pg.locator('#pchart.picked').count() == 0 and pg.inner_text('#pcard .prange .t') == pg.evaluate("period().label"), 'tapping elsewhere goes back to the total')
     pg.click('[data-a=pnav][data-v="-1"]'); pg.wait_for_timeout(200); ok(pg.evaluate("U.roff") == -1, 'the back arrow steps back a week')
     pg.click('[data-a=prange][data-v="W"]'); pg.wait_for_timeout(300)
     t.shot(pg, 'progress', full_page=True)

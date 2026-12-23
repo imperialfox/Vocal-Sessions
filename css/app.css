@@ -2504,8 +2504,8 @@ main.ptr-snap {
   z-index: -1;
   top: calc(-1 * var(--pk-bar-top) - 100vh); /* and past the top, for a pull down */
   bottom: 0;
-  left: -100vw;
-  right: -100vw;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
   background: var(--stage);
 }
 .stage > *,
@@ -2708,6 +2708,10 @@ body.reg .stage {
   margin-top: 0;
 }
 /* the sidebar moves the page's middle off the window's: the edge reaches past both */
+body.wide .stage::before {
+  left: -100vw;
+  right: -100vw;
+}
 body.wide .stedge {
   left: calc(50% - 50vw - 140px);
   width: calc(100vw + 280px);
