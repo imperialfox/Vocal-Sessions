@@ -44,12 +44,12 @@ def titles(t, pg, name):
     for tab, label in [('history', 'Progress'), ('songs', 'Songs'), ('exercises', 'Exercises')]:
         pg.evaluate(f"U.tab='{tab}';U.view=null;U.songId=null;render()"); pg.wait_for_timeout(150)
         o = pg.evaluate(HEAD)
-        ok(abs(td['top'] - o['top'] - 17) <= 1, f'{name}: Today’s title sits 17 pt lower than {label}’s ({td["top"]:.1f} vs {o["top"]:.1f})')
-    ok(td['size'] == '34px' and td['weight'] == '700' and abs(td['lh'] - 1.2) < 0.01, f'{name}: “Today” is the kit’s large title, 34 pt bold, line height 1.2 ({td})')
-    ok(td['dBottom'] <= td['top'] + 0.5 and td['dSize'] == '13px' and td['dWeight'] == '400' and abs(td['dLeft'] - td['hLeft']) < 1,
-       f'{name}: the date is on its own line above the title, 13 pt regular, lined up with it ({td})')
-    ok(abs(td['chevW'] - 24) < 0.5 and td['btnW'] >= 44 and td['btnH'] >= 44 and abs(td['chevMid']) <= 1.5 and td['chevColor'] == td['fg2'],
-       f'{name}: Q62 the calendar button is 44 pt, its 24 pt icon grey and centred on the title line ({td})')
+        ok(td['top'] < o['top'] - 30, f'{name}: Today’s title sits up beside the gear, above where {label}’s is (Q77: {td["top"]:.1f} vs {o["top"]:.1f})')
+    ok(td['size'] == '34px' and td['weight'] == '800' and abs(td['lh'] - 1.2) < 0.01, f'{name}: “Today” is the kit’s large title, 34 pt, heavy on the red stage, line height 1.2 ({td})')
+    ok(td['dTop'] >= td['top'] + 34 and td['dSize'] == '16px' and td['dWeight'] == '400' and abs(td['dLeft'] - td['hLeft']) < 1,
+       f'{name}: the date is on its own line below the title, 16 pt regular, lined up with it ({td})')
+    ok(abs(td['chevW'] - 24) < 0.5 and td['btnW'] >= 44 and td['btnH'] >= 44 and abs(td['chevMid']) <= 1.5 and td['chevColor'] == 'rgb(255, 255, 255)',
+       f'{name}: Q62 the calendar button is 44 pt, its 24 pt icon white on the stage and centred on the title line ({td})')
     pg.evaluate("U.tab='today';U.view=null;render()"); pg.wait_for_timeout(150)
 
 

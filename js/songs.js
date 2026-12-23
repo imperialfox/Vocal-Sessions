@@ -237,6 +237,7 @@ function cleanSong(x) {
     else {
       s.ext = Object.assign({}, s.ext);
       if ('ladder' in s.ext && s.ext.ladder !== true) delete s.ext.ladder;
+      if (typeof RIBBONS !== 'undefined') RIBBONS.clean(s.ext); // Q77 ext.ribbon, the song's kept shape
       if (typeof SONGKEY !== 'undefined') SONGKEY.clean(s.ext); // Q39 ext.key {tonic, mode}: one of the 24 keys, or dropped
       if (typeof MELODY !== 'undefined') MELODY.cleanNote(s.ext); // Q42 ext.melody {ug, at}: the song has sheet music
     }
@@ -732,6 +733,23 @@ function scrSongs() {
   }
   return songListCol();
 }
+// 3.22 the Songs list's own filter, under the title. Q77 it's a real field on the iPhone too (it borrowed the tab bar's
+// place before), with Cancel beside it while you search (.on, U.sFocus)
+function songField() {
+  return (
+    '<div class="fbar sgqrow' +
+    (U.sFocus && !split() ? ' on' : '') +
+    '"><label class="sfield pk-search inl">' +
+    SGI.search +
+    '<input id="sgqi" class="sgq" type="search" placeholder="Search songs" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search songs" value="' +
+    esc(U.sq || '') +
+    '"><button class="sclear" data-a="sgQClear" aria-label="Clear search"' +
+    ((U.sq || '').trim() ? '' : ' hidden') +
+    '>' +
+    SGI.xc +
+    '</button></label><button class="scancel" data-a="sgSearchEnd">Cancel</button></div>'
+  );
+}
 function songListCol() {
   const sp = split(),
     n = U.sSel.length,
@@ -749,25 +767,10 @@ function songListCol() {
         '<button class="circ glass" data-a="sgNew" aria-label="New song">' +
         ICON.plus +
         '</button></div>';
-    if (D.songs.length && !U.sList)
-      h +=
-        '<label class="sfield pk-search inl">' +
-        SGI.search +
-        '<input id="sgqi" class="sgq" type="search" placeholder="Search songs" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search songs" value="' +
-        esc(U.sq || '') +
-        '"><button class="sclear" data-a="sgQClear" aria-label="Clear search"' +
-        ((U.sq || '').trim() ? '' : ' hidden') +
-        '>' +
-        SGI.xc +
-        '</button></label>';
-  } else if (!U.sFocus) {
+    if (D.songs.length && !U.sList) h += songField();
+  } else {
     h += '<h1>' + (U.sList ? (n ? n + ' selected' : 'Select songs') : 'Songs') + '</h1>';
-    // 3.22: the Songs list keeps its own filter; on iPhone its field sits under the title (Search has the circle)
-    if (D.songs.length && !U.sList)
-      h +=
-        '<button class="sfield pk-search inl sgqbtn" data-a="sgSearch" aria-label="Search songs">' +
-        SGI.search +
-        '<span>Search songs</span></button>';
+    if (D.songs.length && !U.sList) h += songField();
   }
   if (!D.songs.length)
     return (
@@ -919,10 +922,6 @@ function updateSongList() {
     const c = i.parentNode.querySelector('.sclear');
     if (c) c.hidden = !(U.sq || '').trim();
   });
-  // Q51 the dock's field (iPhone) shows its clear button while there's something typed
-  const f = typeof FIND !== 'undefined' && FIND.songs() && $('fq'),
-    c = f && f.parentElement.querySelector('.sclear');
-  if (c) c.hidden = !(U.sq || '').trim();
 }
 
 /* ===== Songs: Today's pinned songs ===== */
@@ -931,32 +930,33 @@ function pinnedCard() {
   if (!p.length) return '';
   const pm = practisedMap();
   return (
-    '<div class="hdr" data-rise>Pinned songs</div><div class="grp" data-rise data-gk="todaypins">' +
+    '<div data-rise>' +
+    secHead('Pinned songs', '<button data-zk="songs" data-push data-a="sgAll" aria-label="Show all songs">All your songs</button>') +
+    '</div><div class="covgrid" data-rise data-gk="todaypins">' +
     p
       .map((s) => {
         const lp = lastPractised(s, pm);
         return (
-          '<div class="row sgtprow" data-fk="tp:' +
+          '<div class="covtile" data-fk="tp:' +
           s.id +
           '" data-zk="sg:' +
           s.id +
           '" data-push data-a="sgOpen" data-k="' +
           s.id +
-          '" data-v="today" role="button" tabindex="0"><span class="lbl">' +
+          '" data-v="today" role="button" tabindex="0">' +
+          songCover(s.id) +
+          '<b>' +
           esc(songTitle(s)) +
-          '<small>' +
-          (s.artist ? esc(s.artist) + ' · ' : '') +
+          '</b><small>' +
           (lp ? practisedText(lp) : 'Not practised yet') +
           (takesOf(s.id) ? ' · ' + nTakes(takesOf(s.id)) : '') +
-          '</small></span>' +
+          '</small>' +
           TRACK.rowPlay(s) +
           '</div>'
         );
       })
       .join('') +
-    '<button class="row" data-zk="songs" data-push data-a="sgAll"><span class="lbl acc">Show all songs</span>' +
-    chev +
-    '</button></div>'
+    '</div>'
   );
 }
 
@@ -1272,7 +1272,6 @@ function songViewBar() {
   };
 }
 function songListBar() {
-  if (U.sFocus) return { l: '', t: 'Search songs', r: '', always: true };
   if (U.sList) {
     const n = U.sSel.length,
       all = D.songs.length && n === D.songs.length;
@@ -2065,29 +2064,28 @@ async function deleteSongs(ids) {
   rerender();
   toast(ids.length > 1 ? ids.length + ' songs deleted' : 'Song deleted');
 }
-// Q51 the dock lets go of the field (FIND.dock: empties it, blurs it, the tab bar comes back on the kit's spring)
+// ends the search: the whole list comes back, and the field is drawn empty
 function endSearch() {
   U.sFocus = false;
   U.sq = '';
   rerender();
 }
 function startSearch() {
-  if (split()) {
-    const i = $('sgqi');
-    if (i) i.focus();
-    return;
-  }
-  // Q51 the field under the title is the door: the kit's search field opens in the dock in the tab bar's place, on its
-  // pill spring (FIND.dock adds .pk-searching as the dock is kept), and takes the keyboard straight away, inside the tap
+  const i = $('sgqi');
+  if (i) i.focus({ preventScroll: true });
+}
+// Q77 the field takes the focus: on the iPhone, recent searches show until you type, and Cancel beside the field. Only
+// the list is drawn again, so the field and the keyboard stay
+document.addEventListener('focusin', (e) => {
+  if (e.target.id !== 'sgqi' || split() || U.sFocus) return;
   U.sFocus = true;
   SG.ctx = null;
   SG.sortMenu = false;
-  render();
+  e.target.closest('.sgqrow').classList.add('on');
+  updateSongList();
   window.scrollTo(0, 0);
-  const i = $('fq');
-  if (i) i.focus({ preventScroll: true });
-}
-// a tab chosen while searching songs (a Cmd + number shortcut: the tab bar is out of reach) ends the search first
+});
+// a tab chosen while searching songs ends the search first
 function sgTabTap(v) {
   if (U.sFocus && !split()) {
     U.sFocus = false;
@@ -2244,19 +2242,19 @@ const SG_ACT = {
     SG.sortMenu = false;
     rerender();
   },
-  sgSearch() {
-    startSearch();
+  sgSearchEnd() {
+    endSearch();
   },
   sgQClear() {
     U.sq = '';
     document.querySelectorAll('.sgq').forEach((i) => (i.value = ''));
     updateSongList();
-    const i = split() ? $('sgqi') : $('fq');
+    const i = $('sgqi');
     if (i) i.focus();
   },
   sgRecent(el, v) {
     U.sq = v;
-    const i = split() ? $('sgqi') : $('fq');
+    const i = $('sgqi');
     if (i) {
       i.value = v;
       i.blur();
@@ -3451,10 +3449,10 @@ document.addEventListener(
       return;
     }
     // iPhone search: tapping empty space ends an empty search, or just puts the keyboard away
-    if (!el && U.sFocus && !split() && U.tab === 'songs' && !U.view && !e.target.closest('#dock')) {
+    if (!el && U.sFocus && !split() && U.tab === 'songs' && !U.view && !e.target.closest('#dock,.sgqrow')) {
       if (!(U.sq || '').trim()) endSearch();
       else {
-        const i = $('fq');
+        const i = $('sgqi');
         if (i) i.blur();
       }
       return;
@@ -3564,7 +3562,6 @@ document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.classList && t.classList.contains('sgq')) {
     U.sq = t.value;
-    if (split()) U.sFocus = false;
     updateSongList();
     return;
   }

@@ -27,10 +27,9 @@ WHERE = "U.tab+'|'+(U.view||'')"
 PUSH = """(()=>{const l=document.querySelector('.zm.push');if(!l)return null;const m=e=>new DOMMatrix(getComputedStyle(e).transform).m41;
   return {page:m(l.querySelector('.zm-page')),under:m(l.querySelector('.zm-under')),dim:+getComputedStyle(l.querySelector('.zm-dim')).opacity,
   ghost:!!document.querySelector('.zm .zm-ghost'),n:document.querySelectorAll('.zm').length}})()"""
-MEAS = """(()=>{const r=e=>e.getBoundingClientRect();const tb=document.querySelector('#dock .pk-tabbar'),sc=document.querySelector('#dock .scirc'),
+MEAS = """(()=>{const r=e=>e.getBoundingClientRect();const tb=document.querySelector('#dock .pk-tabbar'),
   g=document.querySelector('#barL .circ,#barR .circ');const o={};
-  if(tb){const b=r(tb);o.bot=innerHeight-b.bottom;o.l=b.left;o.h=b.height;o.btn=[...tb.querySelectorAll('button')].map(x=>Math.round(r(x).width))}
-  if(sc){const c=r(sc);o.cr=innerWidth-c.right;o.ch=c.height;o.cw=c.width;o.gap=tb?c.left-r(tb).right:null;o.mid=tb?Math.abs((c.top+c.bottom)/2-(r(tb).top+r(tb).bottom)/2):null}
+  if(tb){const b=r(tb);o.bot=innerHeight-b.bottom;o.l=b.left;o.r=innerWidth-b.right;o.h=b.height;o.btn=[...tb.querySelectorAll('button')].map(x=>Math.round(r(x).width))}
   if(g){const c=r(g);o.top=c.top+c.height/2;o.th=c.height}
   o.side=document.documentElement.scrollWidth>innerWidth+1;return o})()"""
 
@@ -71,10 +70,8 @@ def layout(b, t):
             m = pg.evaluate(MEAS)
             tag = f'{w}×{h} {sc}'
             ok(abs(m['bot'] - 21) < 0.6, f'{tag}: the tab bar sits 21 pt from the bottom edge ({m["bot"]})')
-            ok(abs(m['l'] - 21) < 0.6 and abs(m['cr'] - 21) < 0.6, f'{tag}: with 21 pt margins either side (bar {m["l"]}, circle {m["cr"]})')
-            ok(abs(m['h'] - m['ch']) < 0.6 and abs(m['cw'] - m['ch']) < 0.6 and m['mid'] < 0.6, f'{tag}: the search circle is as tall as the bar ({m["ch"]} vs {m["h"]}) and centred on it')
-            ok(abs(m['gap'] - 8) < 0.6, f'{tag}: 8 pt between the bar and the search circle (Q41, D02: {m["gap"]})')
-            ok(max(m['btn']) - min(m['btn']) <= 1, f'{tag}: the four tabs share the bar\'s width equally ({m["btn"]})')
+            ok(abs(m['l'] - 21) < 0.6 and abs(m['r'] - 21) < 0.6, f'{tag}: with 21 pt margins either side ({m["l"]}, {m["r"]})')
+            ok(len(m['btn']) == 5 and max(m['btn']) - min(m['btn']) <= 1 and min(m['btn']) >= 44, f'{tag}: the five tabs share the bar\'s width equally (Q77, D24: {m["btn"]})')
             ok(abs(m['top'] - 84) < 0.6 and abs(m['th'] - 44) < 0.6, f'{tag}: the top circles are 44 pt, centred 84 pt from the top ({m["top"]})')
             ok(not m['side'], f'{tag}: nothing scrolls sideways')
             # things that take the tab bar's place sit at the same height
@@ -166,26 +163,25 @@ def edge(b, t):
 
 # ---------------------------------------------------------------------------------------------------------------------
 def gradient(b, t):
-    """3 and 4 · Today's gradient, and Settings › Appearance › Gradient background."""
+    """3 and 4 · Today's red stage and the week's ribbon (Q77, in the gradient wash's place), and Settings › Appearance ›
+    Moving wave."""
     ok = t.ok
-    G = "(()=>{const g=document.querySelector('#app .tgrad');if(!g)return null;const r=g.getBoundingClientRect();return {n:g.querySelectorAll('i').length,top:r.top,h:r.height,l:r.left,w:r.width,mask:getComputedStyle(g).maskImage||getComputedStyle(g).webkitMaskImage,anims:[...g.querySelectorAll('i')].flatMap(i=>i.getAnimations()).length}})()"
+    G = """(()=>{const g=document.querySelector('#app .stage');if(!g)return null;const r=g.getBoundingClientRect(),b=getComputedStyle(g,'::before'),e=g.querySelector('.stedge').getBoundingClientRect(),p=document.createElement('i');
+      p.style.color='var(--stage)';document.body.appendChild(p);const want=getComputedStyle(p).color;p.remove();
+      return {top:r.top,col:b.backgroundColor,want,el:e.left,ew:e.width,eb:e.bottom-r.bottom,wave:g.querySelectorAll('voice-ribbon[place=week]').length}})()"""
     for sc in ('light', 'dark'):
         pg = t.page(b, 390, 844, sc, data=data(), init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
         g = pg.evaluate(G)
-        ok(g and g['n'] == 3 and g['top'] == 0 and g['h'] == 300 and g['l'] == 0 and g['w'] == 390, f'{sc}: Today has the wash behind its header: 300 pt tall, edge to edge, three blobs ({g})')
-        ok(g and 'gradient' in (g['mask'] or ''), f'{sc}: fading out a third of the way down')
-        ok(g and g['anims'] == 3, f'{sc}: its blobs drift (one slow animation each)')
-        ok(pg.evaluate("[...document.querySelectorAll('.tgrad i')].flatMap(i=>i.getAnimations()).every(a=>Object.keys(a.effect.getKeyframes()[0]).every(k=>['offset','easing','composite','computedOffset','transform'].includes(k)))"),
-           f'{sc}: only transforms animate')
-        ok(sorted(pg.evaluate("[...document.querySelectorAll('.tgrad i')].map(i=>Math.round(i.getAnimations()[0].effect.getTiming().duration/1000))")) == [19, 24, 31], f'{sc}: at 19, 24 and 31 seconds')
-        cards = pg.evaluate("[...document.querySelectorAll('#app .grp')].map(g=>getComputedStyle(g).backgroundColor)")
-        ok(cards and all(c == cards[0] for c in cards) and cards[0] not in ('rgba(0, 0, 0, 0)', 'transparent'), f'{sc}: the cards stay solid')
+        ok(g['col'] == g['want'], f'{sc}: the top of Today is the red stage ({g["col"]})')
+        ok(g['el'] <= 0 and g['el'] + g['ew'] >= 390 and abs(g['eb']) < 2, f'{sc}: edge to edge, ending in the page\'s own wave ({g})')
+        ok(g['wave'] == 1, f'{sc}: with the week\'s ribbon on it')
+        ok(until(pg, "document.querySelector('#app .stage').getAnimations({subtree:true}).filter(a=>a.playState==='running').length===0", 5000), f'{sc}: at rest nothing on it moves')
         t.shot(pg, f'today-{sc}')
         pg.mouse.move(200, 500); pg.mouse.wheel(0, 200); pg.wait_for_timeout(200)
-        ok(abs(pg.evaluate(G)['top'] + pg.evaluate("scrollY")) < 1, f'{sc}: it scrolls away with the page (not fixed)')
+        ok(abs(pg.evaluate(G)['top'] - g['top'] + pg.evaluate("scrollY")) < 1, f'{sc}: it scrolls away with the page (not fixed)')
         for tab in ('history', 'songs', 'exercises', 'settings'):
             pg.evaluate("v=>go(()=>{U.tab=v;U.view=null})", tab); pg.wait_for_timeout(80)
-            ok(pg.evaluate(G) is None, f'{sc}: no gradient on {tab}')
+            ok(pg.evaluate(G) is None and not pg.evaluate("document.body.classList.contains('on-stage')"), f'{sc}: no stage on {tab}')
         pg.context.close()
     # the switch
     pg = t.page(b, 390, 844, data=data())
@@ -194,29 +190,43 @@ def gradient(b, t):
     pg.click('#app [data-zk="set:appear"]'); pg.wait_for_timeout(150)
     ok(pg.evaluate("U.view+'/'+U.setPg") == 'set/appear' and pg.locator('#app h1').inner_text() == 'Appearance', 'it opens the Appearance page')
     sw = pg.locator('#app [data-a=setGrad][role=switch]')
-    ok(sw.count() == 1 and sw.get_attribute('aria-checked') == 'true' and 'Gradient background' in sw.inner_text(), 'Gradient background is on by default')
-    ok('A soft moving wash behind Today’s header.' in pg.inner_text('#app'), 'with its footer')
+    ok(sw.count() == 1 and sw.get_attribute('aria-checked') == 'true' and 'Moving wave' in sw.inner_text(), 'Moving wave is on by default')
+    ok('The wave on Today rises when you open the app.' in pg.inner_text('#app'), 'with its footer')
     t.shot(pg, 'appearance')
     sw.click(); pg.wait_for_timeout(100)
     ok(pg.locator('#app [data-a=setGrad]').get_attribute('aria-checked') == 'false' and pg.evaluate("localStorage.getItem('vocalLook')") == '{"grad":false}', 'switching it off is kept on this device')
-    pg.evaluate("go(()=>{U.tab='today';U.view=null})"); pg.wait_for_timeout(100)
-    ok(pg.evaluate(G) is None, 'switched off: Today has no gradient')
     pg.reload(); pg.wait_for_function("!document.getElementById('splash')&&!LAUNCH.busy()", timeout=10000)
-    ok(pg.evaluate(G) is None and not pg.evaluate("SET.gradOn()"), 'and it stays off after a reload')
+    ok(not pg.evaluate("SET.gradOn()"), 'and it stays off after a reload')
     ok('vocalLook' not in pg.evaluate("localStorage.getItem('vocalTracker')") and 'grad' not in pg.evaluate("JSON.stringify(D)"), 'it isn’t in the app’s data')
     pg.evaluate("prepareExport(true)"); pg.wait_for_function("U.sheet==='exportReady'", timeout=10000)
     txt = pg.evaluate("pendingExport.file.text()")
     ok('vocalLook' not in txt and '"grad"' not in txt, 'so it’s never in a backup')
-    pg.evaluate("U.sheet=null;SET.setGrad(true);go(()=>{U.tab='today';U.view=null})"); pg.wait_for_timeout(100)
-    ok(pg.evaluate(G) is not None and pg.evaluate("localStorage.getItem('vocalLook')") is None, 'switched back on, the wash returns')
+    pg.evaluate("U.sheet=null;SET.setGrad(true);rerender()"); pg.wait_for_timeout(100)
+    ok(pg.evaluate("localStorage.getItem('vocalLook')") is None, 'switched back on, nothing is left saved for it')
     pg.context.close()
-    # Reduce motion (system, or forced in Settings) and motion off hold it still; the wash stays
-    for label, init, ctx in (('Reduce Motion', "try{localStorage.setItem('vocalMotion','1')}catch(e){}", {'reduced_motion': 'reduce'}),
-                             ('Reduce motion forced on in Settings', "try{localStorage.setItem('vocalMotion','1');localStorage.setItem('vocalReduce','on')}catch(e){}", None),
+    # the wave rises when the app opens and when the week's minutes change, only with motion and the switch on
+    HOOK = ("addEventListener('DOMContentLoaded',()=>{window.__g=[];const R=customElements.get('voice-ribbon').prototype,g=R.grow;"
+            "R.grow=function(f){__g.push([this.getAttribute('place'),f&&[...f]]);return g.call(this,f)}});")
+    M1 = "try{localStorage.setItem('vocalMotion','1')}catch(e){}"
+    OFF = 'try{localStorage.setItem("vocalLook",JSON.stringify({grad:false}))}catch(e){}'
+    WK = "__g.filter(x=>x[0]==='week')"
+    for label, init, want in (('on', M1 + HOOK, True), ('switched off', M1 + OFF + HOOK, False)):
+        pg = t.page(b, 390, 844, data=data(), init=init)
+        until(pg, "!LAUNCH.busy()"); pg.evaluate("rerender()"); pg.wait_for_timeout(100)
+        n = pg.evaluate(WK)
+        ok((len(n) >= 1) == want, f'Moving wave {label}: the week\'s ribbon {"rises" if want else "is simply there"} when the app opens ({n})')
+        pg.evaluate("rerender();rerender()")
+        ok(len(pg.evaluate(WK)) == len(n), f'Moving wave {label}: drawing Today again doesn\'t replay it')
+        was = pg.evaluate("RIBBONS.week()")
+        pg.evaluate("D.sessions.push({id:'zz',date:new Date().toISOString(),mins:9,f:{},rot:{},takes:[]});rerender()")
+        g2 = pg.evaluate(WK)
+        ok((len(g2) == len(n) + 1 and g2[-1][1] == was) if want else len(g2) == len(n), f'Moving wave {label}: a longer week {"grows from what it was" if want else "just shows"}')
+        pg.context.close()
+    for label, init, ctx in (('Reduce Motion', M1, {'reduced_motion': 'reduce'}),
+                             ('Reduce motion forced on in Settings', M1 + "try{localStorage.setItem('vocalReduce','on')}catch(e){}", None),
                              ('motion off', None, None)):
         pg = t.page(b, 390, 844, data=data(), init=init, ctx_args=ctx)
-        g = pg.evaluate(G)
-        ok(g and g['n'] == 3 and g['anims'] == 0, f'{label}: the wash is there and holds still ({g and g["anims"]} animations)')
+        ok(pg.evaluate("(()=>{const r=document.querySelector('#app voice-ribbon[place=week]'),a=r.innerHTML;r.grow([0,0,0,0,0,0,0]);return !!a&&r.innerHTML===a})()"), f'{label}: the ribbon is there and holds still')
         pg.context.close()
 
 
@@ -242,7 +252,7 @@ def push(b, t):
         ('the Changelog row', "go(()=>{U.tab='settings';U.view=null})", '#app .row[data-zk="log"]', 'settings|log'),
         ('the version footer', "go(()=>{U.tab='settings';U.view=null})", '#app .setfoot', 'settings|log'),
         # Q50 the door rule: rows push, a top bar button that opens a page pushes, Back returns to the tab you were on
-        ('Today\'s suggested rotation', "go(()=>{U.tab='today';U.view=null})", '#app .dash [data-zk^="ex:"]', 'today|ex'),
+        ('Today\'s suggested rotation', "go(()=>{U.tab='today';U.view=null})", '#app .tdrot[data-zk^="ex:"]', 'today|ex'),
         ('Show all sessions', "go(()=>{U.tab='history';U.view=null})", '#app [data-zk="all:sessions"]', 'history|all'),
         ('Show all song practice', "go(()=>{U.tab='history';U.view=null})", '#app [data-zk="all:songs"]', 'history|all'),
         ('the gear into Settings', "go(()=>{U.tab='today';U.view=null})", '#barR [data-a=openSettings]', 'settings|'),
@@ -466,7 +476,7 @@ def collapse(b, t):
 
 
 UNDER = """(sat)=>{const bad=[];for(const e of document.querySelectorAll('body *')){
-  if(e.closest('.tgrad,.pk-edge,#splash'))continue;
+  if(e.closest('.pk-edge,#splash'))continue;
   const own=[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())||['BUTTON','INPUT','IMG','svg','CANVAS','VIDEO'].includes(e.tagName);
   if(!own)continue;const r=e.getBoundingClientRect();if(!r.width||!r.height||r.bottom<=0||r.top>=sat-0.5)continue;
   let a=e,seen=true;while(a&&a!==document.body){const c=getComputedStyle(a);if(+c.opacity==0||c.visibility=='hidden'){seen=false;break}a=a.parentElement}
@@ -474,7 +484,7 @@ UNDER = """(sat)=>{const bad=[];for(const e of document.querySelectorAll('body *
 
 
 def status(b, t):
-    """6 · Q23: the Home Screen app draws behind the status bar, so Today's glow reaches the top of the screen."""
+    """6 · Q23: the Home Screen app draws behind the status bar, so Today's red stage reaches the top of the screen."""
     ok = t.ok
     pg = t.page(b, data=data())
     ok(pg.evaluate("document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content") == 'black-translucent',
@@ -491,7 +501,7 @@ def status(b, t):
         pg.wait_for_timeout(150)
         tag = f'{sc}{"" if real else " (stood in)"}'
         ok(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sat').trim()") == '62px', f'{tag}: the page sees the 62 pt status bar')
-        ok(pg.evaluate("document.querySelector('.tgrad').getBoundingClientRect().top") <= 0, f'{tag}: Today\'s glow starts at the top of the screen')
+        ok(pg.evaluate("(()=>{const s=document.querySelector('.stage');return s.getBoundingClientRect().top+parseFloat(getComputedStyle(s,'::before').top)})()") <= 0, f'{tag}: Today\'s red stage starts at the top of the screen')
         def clear(where):
             pg.wait_for_timeout(200)
             bad = pg.evaluate(UNDER, 62)
@@ -512,29 +522,28 @@ def status(b, t):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Q27: each tab's label (its text node), icon and box, the bar and the search circle, and the space either side
-FIT = """(()=>{const r=e=>e.getBoundingClientRect();const tb=document.querySelector('#dock .pk-tabbar'),sc=document.querySelector('#dock .scirc');
-  if(!tb||!sc)return null;const bar=r(tb),c=r(sc);
-  return {bar:[bar.left,bar.right],circ:c.left,tabs:[...tb.querySelectorAll('button')].map(b=>{const n=b.querySelector('span');
+# Q27: each tab's label (its text node), icon and box, the bar, and the space either side
+FIT = """(()=>{const r=e=>e.getBoundingClientRect();const tb=document.querySelector('#dock .pk-tabbar');
+  if(!tb)return null;const bar=r(tb);
+  return {bar:[bar.left,bar.right],tabs:[...tb.querySelectorAll('button')].map(b=>{const n=b.querySelector('span');
     const g=document.createRange();g.selectNodeContents(n);const t=g.getBoundingClientRect(),x=r(b),i=r(b.querySelector('svg'));
     return {name:n.textContent.trim(),l:x.left,r:x.right,tl:t.left,tr:t.right,il:i.left,size:getComputedStyle(b).fontSize,
       full:b.scrollWidth<=b.clientWidth+0.5}}),side:document.documentElement.scrollWidth>innerWidth+1}})()"""
 
 
 def fits(m):
-    """What's wrong with the bar in FIT's measurements: a label or icon cut off, or under the circle (empty when all fit)."""
+    """What's wrong with the bar in FIT's measurements: a label or icon cut off, or past the bar's end (empty when all fit)."""
     bad = []
     for x in m['tabs']:
         if not (x['il'] >= x['l'] - 0.5 and x['tl'] >= x['l'] - 0.5 and x['tr'] <= x['r'] + 0.5 and x['full']):
             bad.append(f'{x["name"]} cut off')
-        if x['tr'] > m['circ'] - 0.5 or x['r'] > m['bar'][1] + 0.5:
-            bad.append(f'{x["name"]} under the circle')
-    if m['bar'][1] > m['circ'] + 0.5: bad.append('the bar runs under the circle')
+        if x['r'] > m['bar'][1] + 0.5: bad.append(f'{x["name"]} past the bar')
+    if len(m['tabs']) != 5: bad.append(f'{len(m["tabs"])} tabs')
     return bad
 
 
 def landfit(b, t):
-    """Q27 · The iPhone on its side: every tab's label in full beside the search circle (at 844 × 390 "Exercises" read
+    """Q27 · The iPhone on its side: all five tabs' labels in full (at 844 × 390 "Exercises" read
     "Exerc"). Since Q41 the tabs are the parts kit's, equal in width, with the label beside a smaller icon."""
     ok = t.ok
     # the label size with room to spare, to compare against
@@ -545,7 +554,7 @@ def landfit(b, t):
     m = pg.evaluate(FIT)
     pads = [round(x['il'] - x['l'], 1) for x in m['tabs']] + [round(x['r'] - x['tr'], 1) for x in m['tabs']]
     # Q41 the tabs are the parts kit's: equal, so its highlight lines up; each label centred in its tab
-    ok(all(abs(m['tabs'][i]['r'] - m['tabs'][i]['l'] - (m['tabs'][0]['r'] - m['tabs'][0]['l'])) < 0.6 for i in range(4)) and
+    ok(all(abs(m['tabs'][i]['r'] - m['tabs'][i]['l'] - (m['tabs'][0]['r'] - m['tabs'][0]['l'])) < 0.6 for i in range(5)) and
        all(abs((x['il'] - x['l']) - (x['r'] - x['tr'])) < 1 for x in m['tabs']), f'with room to spare the tabs are equal, each label centred ({pads})')
     pg.context.close()
     for w, h in ((844, 390), (812, 375), (667, 375)):
@@ -557,7 +566,7 @@ def landfit(b, t):
                 pg.evaluate(f"go(()=>{{U.tab='{tab}';U.view=null}})"); pg.wait_for_timeout(150)
                 m = pg.evaluate(FIT)
                 bad = fits(m)
-                ok(not bad, f'{tag}, on {tab}: every tab\'s icon and label show in full, clear of the search circle {bad or ""}')
+                ok(not bad, f'{tag}, on {tab}: all five tabs\' icons and labels show in full {bad or ""}')
                 ok(all(x['size'] == size for x in m['tabs']), f'{tag}, on {tab}: labels keep their size ({size})')
                 gaps = [round(x['il'] - x['l'], 1) for x in m['tabs']]
                 ok(min(gaps) >= 2.9, f'{tag}, on {tab}: at least 3 pt either side of every tab ({gaps})')
@@ -573,60 +582,18 @@ def landfit(b, t):
 
 # ---------------------------------------------------------------------------------------------------------------------
 def rests(b, t):
-    """Q44 resting: Today's background shapes hold still (where they are) under a sheet, during a zoom, while the page
-    scrolls and when they're out of view, and drift again afterwards; VS-014's glow pulses three times, carries on across
-    redraws instead of starting again, and stops where it is when the pattern player starts."""
+    """Q44 resting: VS-014's glow pulses three times, carries on across redraws instead of starting again, and stops where it
+    is when the pattern player starts. (Today's drifting shapes, which rested here from 3.54 to 3.87, are gone since Q77;
+    gradient checks that nothing on its stage moves at rest.)"""
     ok = t.ok
-    STATE = "[...document.querySelectorAll('#app .tgrad i')].map(i=>i.getAnimations()[0]&&i.getAnimations()[0].playState).join()"
-    RUN, PAUSED = 'running,running,running', 'paused,paused,paused'
-    # (a short screen, so Today scrolls far enough for the shapes to leave it)
-    pg = t.page(b, 390, 600, 'light', touch=True, data=data(), init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
-    ok(until(pg, f"{STATE}==='{RUN}'"), 'Today at rest: the shapes drift')
-    # a sheet (the calendar)
-    pg.click('.titlerow [data-a=openCal]')
-    ok(until(pg, "document.body.classList.contains('sheet-open')") and pg.evaluate(STATE) == PAUSED, 'under a sheet they hold still')
-    pg.keyboard.press('Escape')
-    ok(until(pg, "!document.body.classList.contains('sheet-open')") and until(pg, f"{STATE}==='{RUN}'"), 'and drift again once it closes')
-    # a zoom from Today (slow, so it's still on screen when looked at)
-    pg.evaluate("MOTION.setSpeed(4)")
-    pg.click('.dash [data-zk^="ex:"]')
-    ok(pg.locator('.zm').count() == 1 and pg.evaluate("[...document.querySelectorAll('.tgrad i')].every(i=>getComputedStyle(i).animationPlayState==='paused')"),
-       'while a zoom is on screen they hold still (the copies too)')
-    ok(until(pg, "!document.querySelector('.zm')", 15000), 'the zoom ends')
-    pg.click('#barL [aria-label^="Back"]')
-    until(pg, "!document.querySelector('.zm')", 15000)
-    pg.evaluate("scrollTo(0,0)")  # (Back puts the list where it was, which on this short screen hides them)
-    ok(until(pg, f"{STATE}==='{RUN}'"), 'back on Today, they drift again')
-    pg.evaluate("MOTION.setSpeed(1)")
-    # scrolling: held while it moves, drifting again once it stops; out of view, held until it's back
-    # (read from inside the scroll itself: a jump scroll has ended by the time a test could look)
-    DURING = "y=>new Promise(r=>{addEventListener('scroll',()=>r(" + STATE + "),{once:true});scrollTo(0,y)})"
-    ok(pg.evaluate(DURING, 40) == PAUSED, 'while the page scrolls they hold still')
-    ok(until(pg, f"{STATE}==='{RUN}'", 3000), 'and drift again once it stops, still in view')
-    pg.evaluate("document.getElementById('app').style.paddingBottom='900px'")  # Q62: Today is shorter; room to scroll the shapes away
-    pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)")
-    away = until(pg, "document.body.classList.contains('tg-away')&&!document.body.classList.contains('scrolling')", 3000)
-    ok(away and pg.evaluate(STATE) == PAUSED, f'scrolled out of view, they stay still (scrolled {pg.evaluate("scrollY")} of {pg.evaluate("document.documentElement.scrollHeight")})')
-    pg.evaluate("scrollTo(0,0)")
-    ok(until(pg, f"!document.body.classList.contains('tg-away')&&{STATE}==='{RUN}'", 3000), 'back in view, they drift again')
-    pg.evaluate("document.getElementById('app').style.paddingBottom=''")
-    # Q69 (decision B): a redraw carries the drift on instead of starting again, and 20 s after Today appears they settle
-    TIME = "(()=>{const a=document.querySelector('#app .tgrad i').getAnimations()[0];return a.currentTime-(a.effect.getTiming().delay||0)})()"
-    SET = "t=>document.querySelectorAll('#app .tgrad i').forEach(i=>i.getAnimations().forEach(a=>a.currentTime=t))"
-    pg.evaluate(SET, 6000); pg.evaluate("rerender()")
-    t1 = pg.evaluate(TIME)
-    ok(6000 <= t1 < 7500 and pg.evaluate(STATE) == RUN, f'Q69: a redraw of Today carries the drift on from where it was ({t1:.0f} ms)')
-    ok(not pg.evaluate("document.body.classList.contains('tg-settled')"), 'Q69: before 20 s they still drift')
-    pg.evaluate(SET, 19990); pg.evaluate("rerender()")  # (a redraw at 19.99 s looks again 50 ms after 20 s, as the timer would)
-    ok(until(pg, f"document.body.classList.contains('tg-settled')&&{STATE}==='{PAUSED}'", 3000), 'Q69: about 20 s after Today appears they settle and hold still')
-    pg.evaluate("rerender()")
-    t2 = pg.evaluate(TIME)
-    ok(pg.evaluate(STATE) == PAUSED and 19990 <= t2 <= 20100, f'Q69: a redraw keeps them still, where they settled ({t2:.0f} ms)')
-    pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(100)
-    ok(not pg.evaluate("document.body.classList.contains('tg-settled')"), 'Q69: leaving Today lets go of the settle')
-    pg.evaluate("go(()=>{U.tab='today';U.view=null})")
-    t3 = pg.evaluate(TIME)
-    ok(until(pg, f"{STATE}==='{RUN}'", 3000) and t3 < 1500, f'Q69: coming back to Today, they drift again from the start ({t3:.0f} ms)')
+    pg = t.page(b, 390, 844, 'light', touch=True, data=data(), init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
+    # body.scrolling comes and goes with the scroll
+    DURING = "y=>new Promise(r=>{addEventListener('scroll',()=>r(document.body.classList.contains('scrolling')),{once:true});scrollTo(0,y)})"
+    ok(pg.evaluate(DURING, 40) and until(pg, "!document.body.classList.contains('scrolling')", 3000), 'the page is marked while it scrolls, and unmarked once it stops')
+    # Q77 over the red stage the top bar's buttons are white; past it they go back
+    ok(pg.evaluate("document.body.classList.contains('on-stage')"), 'at the top of Today the bar is over the stage')
+    pg.evaluate("document.getElementById('app').style.paddingBottom='1200px'"); pg.evaluate("scrollTo(0,900)")
+    ok(until(pg, "!document.body.classList.contains('on-stage')", 3000), 'scrolled past the stage, the bar is back to normal')
     pg.context.close()
 
     # VS-014's glow

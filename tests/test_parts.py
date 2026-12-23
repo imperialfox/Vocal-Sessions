@@ -21,7 +21,7 @@ DIFFERENCES = {
     'setting sheet.fullScreen': 'D10',  # the Marks key is a full-screen cover
 }
 
-DECISIONS = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D18', 'D19']
+DECISIONS = ['D01', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D18', 'D19', 'D24']
 
 
 def want(part):
@@ -235,7 +235,7 @@ def popups(b, t):
 
 
 def controls(b, t):
-    """Stages 3 and 4: switches, the segmented control (D04), the speed slider (D03), the tab bar (D01, D02), the top
+    """Stages 3 and 4: switches, the segmented control (D04), the speed slider (D03), the tab bar (D01, D24), the top
     bar's buttons and rows (D06)."""
     ok = t.ok
     js = ''.join(open(os.path.join(ROOT, 'js', f), encoding='utf-8').read() for f in os.listdir(os.path.join(ROOT, 'js')) if f.endswith('.js') and not f.startswith('parts-kit'))
@@ -262,9 +262,9 @@ def controls(b, t):
     ok(pg.evaluate(f"document.querySelector('{seg}').style.getPropertyValue('--pk-i')") == '2', 'a tap moves the knob there')
     # the tab bar
     pg.evaluate("go(()=>{U.tab='exercises';U.view=null})"); pg.wait_for_timeout(200)
-    ok(pg.locator('#dock .pk-dock .pk-tabbar.pk-glass > .pk-tab-ind').count() == 1 and pg.locator('#dock .pk-tab').count() == 4, 'the tab bar is the kit\'s (D01)')
-    g = pg.evaluate("(()=>{const p=document.querySelector('#dock .pk-tabbar').getBoundingClientRect(),c=document.querySelector('#dock .scirc').getBoundingClientRect();return c.left-p.right})()")
-    ok(abs(g - 8) < 0.6, f'the search circle sits 8 pt from it (D02: {g:.1f})')
+    ok(pg.locator('#dock .pk-dock .pk-tabbar.pk-glass > .pk-tab-ind').count() == 1 and pg.locator('#dock .pk-tab').count() == 5, 'the tab bar is the kit\'s (D01)')
+    ok(pg.evaluate("[...document.querySelectorAll('#dock .pk-tab')].map(x=>x.dataset.v).join()") == 'today,history,songs,exercises,find' and pg.locator('#dock .pk-search-circle').count() == 0,
+       'Search is its fifth tab, and there is no search circle (D24, in D02\'s place)')
     pg.click('#dock .pk-tab[data-v=songs]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("U.tab") == 'songs' and pg.evaluate("document.querySelector('#dock .pk-tabbar').style.getPropertyValue('--pk-i')") == '2', 'a tab opens its page and the highlight moves to it')
     # Q58 the kit's Liquid Glass bubble (Parts kit 1.4): a tap travels on the same bar, and a tap while it's up opens its tab
@@ -371,19 +371,14 @@ def tabtap(b, t):
     # a page opened from Search: a tab keeps the bar, so the bubble carries on
     pg = t.page(b, 390, 844, 'light', touch=True, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
     pg.evaluate("go(()=>{U.tab='find';U.view='lyr';U.songId='g_1'})"); pg.wait_for_timeout(200)
-    ok(pg.evaluate("document.querySelector('#dock .dockrow').classList.contains('vs-notab')") and pg.locator('#dock .pk-search-circle.on').count() == 1,
-       'Q69: a page opened from Search marks no tab (.vs-notab), the search circle instead')
+    ok(pg.evaluate("[...document.querySelectorAll('#dock .pk-tab.on')].map(x=>x.dataset.v).join()") == 'find', 'Q77: a page opened from Search keeps Search picked (D24)')
     h = pg.evaluate_handle(BAR)
     r = pg.locator('#dock .pk-tab[data-v=songs]').bounding_box()
     pg.mouse.move(r['x'] + r['width'] / 2, r['y'] + r['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(60); pg.mouse.up()
     ok(until(pg, "U.tab==='songs'&&!U.view"), 'Q69: a tab from that page opens it')
     ok(pg.evaluate(f"(o)=>{BAR}===o&&o.isConnected", h) and pg.evaluate(f"Parts.bubble.state({BAR}).up"),
        'Q69: and keeps the bar, so the bubble carries on travelling (it isn\'t drawn again)')
-    ok(not pg.evaluate("document.querySelector('#dock .dockrow').classList.contains('vs-notab')") and pg.locator('#dock .pk-search-circle.on').count() == 0
-       and pg.evaluate("document.querySelector('#dock .pk-tab[data-v=songs]').getAttribute('aria-current')") == 'page', 'Q69: the tab is marked again, not the search circle')
-    css = src('css/app.css')
-    ok('.dockrow.vs-notab > .pk-tabbar > .pk-tab.on' in css and not re.search(r'\.dockrow\.vs-notab \.pk-tab\.on', css),
-       "Q69: the no-tab colour is only for the real bar's tabs (the kit's CSS bubble copies keep the accent)")
+    ok(pg.evaluate("[...document.querySelectorAll('#dock .pk-tab[aria-current=page]')].map(x=>x.dataset.v).join()") == 'songs', 'Q69: that tab is marked, not Search')
     until(pg, f"!Parts.bubble.state({BAR}).up", 5000)
     # a second finger landing on the bar doesn't take the first finger's tap over (no click reaches a tab here, as
     # while the bubble hides them, so the app's click bridge does the tap)

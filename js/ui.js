@@ -253,7 +253,6 @@ const topTabs = () =>
         '</button>'
     )
     .join('') +
-  FIND.capsuleBtn() + // 3.22 Search: a circle at the end of the capsule
   '</nav>';
 function renderSide() {
   const el = $('side');
@@ -263,8 +262,9 @@ function renderSide() {
   }
   el.innerHTML =
     '<div class="sbt">Vocal Sessions</div>' +
-    FIND.sideRow() + // 3.22 Search: a row at the top
+    // 3.22 Search: a row at the top
     TABS()
+      .sort((a, b) => (b[0] === 'find') - (a[0] === 'find'))
       .map(
         (t) =>
           '<button class="sbi' +
@@ -281,7 +281,7 @@ function renderSide() {
       )
       .join('');
 }
-// Q41 the tab bar is the parts kit's (D01, D02); renderDock() keeps the row when nothing in it changed, so its
+// Q41 the tab bar is the parts kit's (D01, D24); renderDock() keeps the row when nothing in it changed, so its
 // highlight carries on moving
 let dockKey = null;
 function renderDock() {
@@ -292,14 +292,10 @@ function renderDock() {
   }
   const d = $('dock'),
     row = d.querySelector('.dockrow');
-  if (html === dockKey && row) return noTab(row), FIND.dock(row); // Q45 search opens and closes in place
+  if (html === dockKey && row) return FIND.dock(d); // Q77 Search's field opens and closes in place
   // Q58 when only the picked tab changed, the bar stays and the pick moves on it, so the kit's Liquid Glass bubble
   // carries on travelling to the tab (a new bar would drop it half way)
-  // (Q69: the search circle too, marked while a page opened from Search is on screen)
-  const unpick = (h) =>
-    h
-      .replace(/ on" data-a="(tab|findOpen)"/g, '" data-a="$1"')
-      .replace(/ aria-current="(page|false)"/g, '');
+  const unpick = (h) => h.replace(/ on" data-a="tab"/g, '" data-a="tab"').replace(/ aria-current="(page|false)"/g, '');
   const kept = row && dockKey !== null && unpick(html) === unpick(dockKey) && row.querySelector(':scope > .pk-tabbar');
   if (kept) {
     const t = document.createElement('template');
@@ -310,15 +306,8 @@ function renderDock() {
     if (i >= 0 && nu.length === its.length) {
       dockKey = html;
       its.forEach((b, j) => b.setAttribute('aria-current', nu[j].getAttribute('aria-current')));
-      const sc = row.querySelector('.pk-search-circle'),
-        sn = t.content.querySelector('.pk-search-circle');
-      if (sc && sn) {
-        sc.classList.toggle('on', sn.classList.contains('on'));
-        sc.setAttribute('aria-current', sn.getAttribute('aria-current'));
-      }
-      noTab(row);
       Parts.select(kept, i);
-      return FIND.dock(row);
+      return FIND.dock(d);
     }
   }
   dockKey = html;
@@ -326,8 +315,7 @@ function renderDock() {
   const old = d.querySelector('.pk-tabbar'),
     from = old ? old.style.getPropertyValue('--pk-i') : '';
   d.innerHTML = html;
-  noTab(d.querySelector('.dockrow'));
-  FIND.dock(d.querySelector('.dockrow'));
+  FIND.dock(d);
   const bar = d.querySelector('.pk-tabbar');
   if (!bar || from === '') return;
   const its = [...bar.querySelectorAll(':scope > .pk-tab')],
@@ -338,10 +326,6 @@ function renderDock() {
   void bar.offsetWidth;
   bar.style.setProperty('--pk-i', i);
 }
-// Q69 on a page opened from Search no tab is the page (.vs-notab, its highlight steps back). The class is set on the row
-// in place, not written into its markup, so leaving that page by a tab keeps the bar and the bubble carries on
-let dockNoTab = false;
-const noTab = (row) => row && row.classList.toggle('vs-notab', dockNoTab);
 function renderDock1() {
   if (U.sheet) {
     $('dock').innerHTML = '';
@@ -418,15 +402,14 @@ function renderDock1() {
     return null;
   }
   const songList = U.tab === 'songs' && !U.view;
-  // iPhone: selecting songs or editing one takes the place of the tab bar (Q51: searching them opens the dock's field)
+  // iPhone: selecting songs or editing one takes the place of the tab bar
   if ((songList && U.sList) || (U.view === 'lyr' && U.sEdit)) {
     $('dock').innerHTML = '';
     return null;
   }
-  const cur = tabOf(FIND.dockTab());
-  dockNoTab = cur === 'find';
-  // Q41 (D01, D02) the parts kit's tab bar: its highlight slides on a spring and can be dragged; it never folds, and
-  // the search circle sits 8 pt from it (tabBar.searchGap)
+  const cur = tabOf(U.tab);
+  // Q41 (D01) the parts kit's tab bar: its highlight slides on a spring and can be dragged; it never folds. Q77 (D24,
+  // in D02's place) Search is its fifth tab, picked on Search and on a page opened from it
   const nav =
     '<nav class="pk-tabbar pk-glass" aria-label="Tabs" data-name="tab-bar"><span class="pk-tab-ind" aria-hidden="true"></span>' +
     TABS()
@@ -446,16 +429,8 @@ function renderDock1() {
       )
       .join('') +
     '</nav>';
-  // 3.22 Search: its own circle beside the tab bar, on every screen that has the tab bar; Q45 with the kit's search
-  // field and ✕ beside it, shown in the bar's place on Search (FIND.field, FIND.dock)
-  // on a page opened from Search no tab is the page: the kit always keeps one tab marked, so its highlight steps back
-  return (
-    '<div class="dockrow pk-dock pk-inline">' +
-    nav +
-    FIND.circle() +
-    FIND.field() +
-    '</div>'
-  );
+  // Q77 Search's field sits just above the bar, in a dock of its own (FIND.field), so the kit lifts it over the keyboard
+  return '<div class="dockrow pk-dock pk-inline">' + nav + '</div>' + FIND.field();
 }
 // Q41 kind: 'alert' (confirmSheet) or 'choices' (choiceSheet) shows the sheet as the parts kit's alert or action sheet
 function sheetWrap(title, body, label, tools, kind) {
@@ -517,6 +492,14 @@ function selArr() {
     return t && t.note && t.note.w;
   }
   return null;
+}
+// Q77 a session's words as marigold chips, its note on a wash of the same colour
+function howWords(ss) {
+  return (
+    ((ss.how || []).length
+      ? '<div class="howchips">' + ss.how.map((w) => '<span>' + esc(w) + '</span>').join('') + '</div>'
+      : '') + (ss.howNote ? '<p class="hownote">' + esc(ss.howNote) + '</p>' : '')
+  );
 }
 function howRow(ss) {
   const w = (ss.how || []).join(', ');
@@ -899,43 +882,23 @@ function renderSheet() {
 }
 // a day's sessions as rows (the calendar's day, and Q62 Today's day sheet): focused sessions, then song practice
 function dayRows(ss, sp) {
+  const row = (s, pic, main, sub) =>
+    '<button class="row" data-a="calSession" data-k="' +
+    s.id +
+    '">' +
+    pic +
+    '<span class="lbl">' +
+    main +
+    '<small>' +
+    esc(sub) +
+    '</small></span><span class="mut">' +
+    hm(s.mins) +
+    '</span>' +
+    chev +
+    '</button>';
   return (
-    (ss || [])
-      .map((s) => {
-        const r = Object.keys(s.rot || {}).map(
-          (id) => (exById(id) || { name: (s.rotNames || {})[id] || 'Exercise' }).name
-        );
-        return (
-          '<button class="row" data-a="calSession" data-k="' +
-          s.id +
-          '"><span class="lbl">' +
-          timeOf(s.date) +
-          '<small>' +
-          esc(r.length ? r.join(', ') : 'Foundation only') +
-          '</small></span><span class="mut">' +
-          hm(s.mins) +
-          '</span>' +
-          chev +
-          '</button>'
-        );
-      })
-      .join('') +
-    (sp || [])
-      .map(
-        (s) =>
-          '<button class="row" data-a="calSession" data-k="' +
-          s.id +
-          '"><span class="lbl">' +
-          timeOf(s.date) +
-          ' · Song practice<small class="co">' +
-          esc(s.songName || '') +
-          '</small></span><span class="mut">' +
-          hm(s.mins) +
-          '</span>' +
-          chev +
-          '</button>'
-      )
-      .join('')
+    (ss || []).map((s) => row(s, sessBars(s), timeOf(s.date), sessRots(s))).join('') +
+    (sp || []).map((s) => row(s, songCover(s.songId, 's'), timeOf(s.date) + ' · Song practice', s.songName || '')).join('')
   );
 }
 // Q62 a day from Today's week line (VS-111): its sessions, as the calendar shows a day
@@ -991,7 +954,10 @@ function calendarSheet() {
       has || hs
         ? '<button class="' +
           cls +
-          '" data-a="calDay" data-v="' +
+          '"' +
+          // Q77 the longer the day's sessions, the bigger its dot
+          (has ? ' style="--d:' + Math.min(40, Math.round(26 + byDay[d].reduce((a, s) => a + s.mins, 0) * 0.32)) + 'px"' : '') +
+          ' data-a="calDay" data-v="' +
           d +
           '" aria-label="' +
           d +
@@ -1030,7 +996,7 @@ function calendarSheet() {
     b +=
       '<p class="foot">' +
       (n || sn
-        ? 'Blue days are focused sessions; a coral dot is song practice. Tap a day to see it.'
+        ? 'The longer you sang, the bigger the dot. A small dot below is song practice. Tap a day to see it.'
         : 'Nothing logged this month.') +
       '</p>';
   b +=
@@ -1085,27 +1051,23 @@ function sessionBody(ss, mode) {
   };
   const spl = splitOf(ss);
   let b =
-    '<div class="grp"><div class="row"><span class="lbl">Total time</span><span class="mut">' +
-    hm(ss.mins) +
-    '</span></div>' +
-    '<div class="row" style="display:block;padding:12px 16px"><div style="display:flex;justify-content:space-between;font-size:var(--t-subhead)"><span>Time per step</span><span class="mut" style="font-size:var(--t-footnote)">' +
-    (spl.mixed ? 'Filled in at the end' : 'Timed') +
-    '</span></div>' +
-    '<div class="mini" style="max-width:none;height:6px;margin-top:8px" aria-hidden="true">' +
+    '<div class="bignum sheetnum" aria-label="Total time">' +
+    hmBig(ss.mins) +
+    '</div><div class="stepbar" aria-hidden="true">' +
     (spl.mixed
       ? '<i class="mx" style="flex:1"></i>'
       : BLK.map(([key, , c]) =>
           spl[key] > 0 ? '<i style="flex:' + spl[key] + ';background:var(' + c + ')"></i>' : ''
         ).join('')) +
     '</div>' +
-    '<div class="legend" style="margin-top:8px">' +
+    '<div class="legend">' +
     BLK.map(
       ([key, nm, c]) =>
-        '<span><i class="dot" style="background:var(' + c + ')"></i>' + nm + ' ' + hm(spl[key]) + '</span>'
+        '<span><i class="lgdot" style="background:var(' + c + ')"></i>' + nm + ' ' + hm(spl[key]) + '</span>'
     ).join('') +
-    '</div></div>' +
-    howRow(ss) +
+    (spl.mixed ? '<span>Filled in at the end</span>' : '') +
     '</div>' +
+    howWords(ss) +
     '<div class="hdr">Foundation</div><div class="grp">' +
     FOUND.map((e) => {
       const f = ss.f || {};
@@ -1295,7 +1257,6 @@ function render(keepScroll) {
   }
   const v = U.view;
   COACH.park(); // the coach video waits outside #app while it's redrawn, so it keeps playing (coach.js)
-  TGR.before(); // Q69 Today's shapes: how long they've drifted (gestures.js)
   $('app').innerHTML =
     v === 'log'
       ? scrLog()
@@ -1371,6 +1332,8 @@ function render(keepScroll) {
   MELODY.after(); // Q42: a big or long PDF's question closed without Read it anyway stops the read
   MELPLAY.after(); // Q47 the guide stops when its page goes; the playhead and the sheet view's pictures put back
   TAKE.after(); // 3.20 (Q70: the Takes page) the expanded take's waveform, the field being typed in, letting go on leaving
+  onStage(); // Q77 whether the top bar is over Today's red stage (gestures.js)
+  RIBBONS.after(); // Q77 the week's ribbon grows when its minutes change
   FIND.after(); // 3.22 Search: the field focused when the page is opened from its circle
   MKG.after(); // Q04 the peek card goes with its marks sheet
   OP.after(); // Q19 the one-page session: the coach video cued, the pull put back
@@ -1381,7 +1344,6 @@ function render(keepScroll) {
   DET.dockSwap(dk);
   DET.play();
   DET.after();
-  TGR.after(); // Q69 Today's shapes carry their drift on, and settle after 20 s
   SCR.screen(); // Q36 the screen's ID and part names, from the register (register.js)
 }
 const rerender = () => render(true);

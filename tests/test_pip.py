@@ -101,7 +101,7 @@ SHAPE = """(()=>{const f=document.getElementById('fw'),r=f.getBoundingClientRect
 REC = """i=>{const el=fwEl();fwClean(el,'rectrack');FW_REC.draw(el,i);el.setAttribute('aria-label',i.label);FW.shown='rectrack';el.hidden=false;fwPlace(true)}"""
 REC_INFO = {'k': 'Track under your take', 't': '1:42', 'p': 0.4, 'on': True, 'label': 'Track under your take, Harbour · Chorus',
             'sub': 'A much longer song name than fits · Chorus 2'}
-BLUE = {'light': 'rgb(0, 122, 255)', 'dark': 'rgb(10, 132, 255)'}
+BLUE = {'light': 'rgb(11, 99, 165)', 'dark': 'rgb(143, 208, 255)'}  # Q77 the new look's blue
 
 
 def look(b, t):

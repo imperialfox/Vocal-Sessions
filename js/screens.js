@@ -3,16 +3,16 @@
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 /* ===== Screens ===== */
-// Q62 the backup prompt is a quiet line near the bottom of Today, with a Back up button (it was a banner at the top)
+// Q77 a page's section title: a word on the left and, where there's more to see, its door on the right
+const secHead = (title, door) => '<h2 class="sech"><span>' + title + '</span>' + (door || '') + '</h2>';
+// Q62 the backup prompt is a quiet line at the bottom of Today, with a Back up button (it was a banner at the top)
 function backupLine() {
   if (!D.sessions.length && !D.songSessions.length) return '';
   const lb = D.lastBackup,
     age = lb ? Math.floor((Date.now() - new Date(lb)) / 864e5) : null;
   if (lb && age <= 14) return '';
   return (
-    '<div class="tdbk" data-rise>' +
-    ICON.save +
-    '<span>' +
+    '<div class="tdbk" data-rise><span>' +
     (lb ? 'Last backup ' + age + ' days ago' : 'Not backed up yet') +
     '</span><button class="tdbkb" data-a="exportPrep">Back up</button></div>'
   );
@@ -42,8 +42,9 @@ function weekSpans(w, now) {
     })
     .join('');
 }
-/* Q62 Today as a practice room: the header, a week line, Session and Songs as two cards, the main button, the latest
-   take, then pinned songs and the quiet backup line. See MAINTAINING › Today (Q62) */
+/* Q77 Today in the new look: a red stage (the title, the week's ribbon over its seven days, the minutes and streak, the
+   main button and the suggested rotation), then the song to carry on with, the latest take, the pinned songs and the
+   quiet backup line. It does what Q62's Today did. See MAINTAINING › Today */
 // the week's seven dots: a past day or today opens that day's sessions (VS-111); days to come are faded and do nothing
 function tdDots(w) {
   const today = startOfDay(new Date()).getTime();
@@ -55,7 +56,7 @@ function tdDots(w) {
         done = w.days.has(t),
         cls = 'tddot' + (done ? ' done' : '') + (t === today ? ' today' : ''),
         lbl = fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (done ? ', practised' : '');
-      if (t > today) return '<span class="tddot future" role="listitem" aria-label="' + lbl + '">' + l + '</span>';
+      if (t > today) return '<span class="tddot future" role="listitem" aria-label="' + lbl + '"><i>' + l + '</i></span>';
       return (
         '<span role="listitem"><button class="' +
         cls +
@@ -63,9 +64,9 @@ function tdDots(w) {
         t +
         '" aria-label="' +
         lbl +
-        '">' +
+        '"><i>' +
         l +
-        '</button></span>'
+        '</i></button></span>'
       );
     })
     .join('');
@@ -108,149 +109,215 @@ function tdSongWeek(sg) {
 const tdCap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 // the newest take of any kind (TAKES is oldest first)
 const tdLatest = () => (TAKES.length ? TAKES[TAKES.length - 1] : null);
+// a take's play button and its sound wave (js/ribbon.js draws the wave; playTake fills it as it plays)
+const takePlay = (t, nm) =>
+  '<button class="tkplay" data-a="playTake" data-k="' +
+  t.id +
+  '" aria-label="' +
+  (takePlaying(t.id) ? 'Pause ' : 'Play ') +
+  esc(nm) +
+  '">' +
+  (takePlaying(t.id) ? ICON.pause : ICON.play) +
+  '</button>';
+const takeWave = (t) => '<voice-ribbon id="pg-' + t.id + '" place="take" of="' + t.id + '"></voice-ribbon>';
 function tdTakeCard() {
-  const t = tdLatest(),
-    head =
-      '<div class="tdlbl"><span class="tdic" aria-hidden="true">' + ICON.mic + '</span>Latest take</div>';
+  const t = tdLatest();
   if (!t)
     return (
-      '<div class="tdcard tdtake" data-rise style="--h:var(--sys-blue)">' +
-      head +
-      '<p class="tdnone">Takes you record in a session or on a song show here.</p></div>'
+      '<div data-rise>' +
+      secHead('Latest take') +
+      '<div class="softcard tdtake"><b>Your first take will land here</b><p>Takes you record in a session or on a song show here.</p></div></div>'
     );
   const sg = songById(t.songId),
-    on = takePlaying(t.id),
     nm = sg ? songTitle(sg) : 'Take',
-    n = noteStr(t.note),
-    info = [tdCap(relDay(t.created)), mmss(t.len)].concat(n ? [n] : []).join(' · ');
+    n = noteStr(t.note);
   return (
-    '<div class="tdcard tdtake tkrow' +
-    (on ? ' playing' : '') +
+    '<div data-rise>' +
+    secHead(
+      'Latest take',
+      '<button data-zk="takes" data-push data-a="tdTakes">' +
+        (TAKES.length === 1 ? 'All takes' : 'All ' + TAKES.length + ' takes') +
+        '</button>'
+    ) +
+    '<div class="softcard tdtake tkrow ' +
+    songCol(t.songId) +
+    (takePlaying(t.id) ? ' playing' : '') +
     '" data-tk="' +
     t.id +
-    '" data-rise style="--h:var(--sys-blue)">' +
-    head +
+    '"><div class="takehd">' +
+    takePlay(t, nm) +
     (sg
-      ? '<button class="tdsong" data-a="tdTakeSong" data-k="' + t.id + '">' + esc(nm) + '</button>'
-      : '<div class="tdsong">' + esc(nm) + '</div>') +
-    '<div class="tdsub">' +
-    esc(info) +
-    '</div><div class="tdprow"><button class="tkplay" data-a="playTake" data-k="' +
-    t.id +
-    '" aria-label="' +
-    (on ? 'Pause ' : 'Play ') +
+      ? '<button class="tdsong" data-a="tdTakeSong" data-k="' + t.id + '">'
+      : '<div class="tdsong">') +
+    '<b>' +
     esc(nm) +
-    '">' +
-    (on ? ICON.pause : ICON.play) +
-    '</button>' +
-    APPL.wave(t.id) +
-    '</div></div><div class="grp tdall" data-rise><button class="row" data-zk="takes" data-push data-a="tdTakes"><span class="lbl">All takes</span><span class="mut">' +
-    TAKES.length +
-    '</span>' +
-    chev +
-    '</button></div>'
+    '</b><small>' +
+    tdCap(relDay(t.created)) +
+    ' · ' +
+    mmss(t.len) +
+    '</small>' +
+    (n ? '<small>' + esc(n) + '</small>' : '') +
+    (sg ? '</button>' : '</div>') +
+    '</div>' +
+    takeWave(t) +
+    '</div></div>'
   );
 }
+// the song to carry on with: a tap opens Song practice on it (VS-012), or New song when there are none yet
+function tdSongCard() {
+  const pick = tdSongPick();
+  if (!pick)
+    return (
+      '<div data-rise>' +
+      secHead('Start with a song') +
+      '<button class="softcard tdsongs" data-zk="songStart" data-a="tdSong"><b>Add a song</b><p>Its words, its track and every take you sing live together.</p></button></div>'
+    );
+  return (
+    '<div data-rise>' +
+    secHead(pick.live || pick.practised ? 'Carry on with' : 'Start with') +
+    '<button class="songcard tdsongs ' +
+    songCol(pick.sg.id) +
+    '" data-zk="songStart" data-a="tdSong"><b>' +
+    esc(songTitle(pick.sg)) +
+    '</b><small>' +
+    (pick.live ? 'In progress' : tdSongWeek(pick.sg)) +
+    '</small><voice-ribbon place="songCard" of="' +
+    pick.sg.id +
+    '"></voice-ribbon></button></div>'
+  );
+}
+// the colour each kind of exercise has on Today's stage and in Search (the exercise pages keep FOCUS_COL until Q79)
+const FOCUS_CLS = {
+  agility: 'c-marigold',
+  'cord-closure': 'c-teal',
+  register: 'c-lilac',
+  resonance: 'c-sky',
+  blend: 'c-pink',
+};
+const focusCls = (e) => FOCUS_CLS[e.focus] || 'c-marigold';
+// the stage's lower edge, a wave of the page's colour
+const STAGE_EDGE =
+  '<svg class="stedge" viewBox="0 0 402 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14C70-6 120 0 190 13S330 30 402 8V32H0Z"/></svg>';
 function scrToday() {
   const w = weekInfo(),
     s = suggested(),
     mins = Math.round(w.mins),
-    met = w.mins >= WEEK_TARGET;
-  const dl = fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' });
-  const songLive = isSong() && !!X.start,
-    live = !!X && !songLive && !isSong(),
-    going = !!X && !songLive; // a session (or a song practice not yet started) to resume or discard
-  const last = D.sessions.length
-    ? D.sessions.reduce((a, x) => (new Date(x.date) > new Date(a.date) ? x : a))
-    : null;
-  const sess =
-    '<div class="tdcard tdsess" style="--h:var(--sys-indigo)"><span class="tdic" aria-hidden="true">' +
-    TD_WAVES +
-    '</span><div class="tdct">Session</div>' +
-    (live
-      ? '<div class="tdsub tdfg tdlive" id="tdLive">' + tdLiveText() + '</div>'
-      : '<div class="tdsub">Foundation, Rotation, Application</div>') +
-    '<button class="tdrot" data-zk="ex:' +
-    s.id +
-    '" data-push data-a="openEx" data-k="' + // Q50 it pushes the exercise page, as from the Exercises list
-    s.id +
-    '" aria-label="Suggested rotation, ' +
-    esc(s.name) +
-    '">' +
-    tile(s) +
-    '<span>' +
-    esc(s.name) +
-    '</span></button><div class="tdsub tdpush">' +
-    (live ? 'In progress' : last ? 'Last time ' + Math.round(last.mins) + ' min' : 'Your first session') +
-    '</div></div>';
-  const pick = tdSongPick();
-  const song = pick
-    ? '<button class="tdcard tdsongs" data-zk="songStart" data-a="tdSong" style="--h:var(--sys-red)"><span class="tdic" aria-hidden="true">' +
-      ICON.music +
-      '</span><span class="tdct">Songs</span><span class="tdsub">' +
-      (pick.live || pick.practised ? 'Carry on with' : 'Start with') +
-      '</span><span class="tdsub tdfg tdname">' +
-      esc(songTitle(pick.sg)) +
-      '</span><span class="tdsub tdpush">' +
-      (pick.live ? 'In progress' : tdSongWeek(pick.sg)) +
-      '</span></button>'
-    : '<button class="tdcard tdsongs" data-zk="songStart" data-a="tdSong" style="--h:var(--sys-red)"><span class="tdic" aria-hidden="true">' +
-      ICON.music +
-      '</span><span class="tdct">Songs</span><span class="tdsub">Add a song to practise it here</span><span class="tdsub tdfg tdpush">Add a song</span></button>';
-  const cta = going
-    ? '<div class="tdcta" data-rise><button class="cta ink" data-zk="start" data-a="resume">Resume session</button><button class="circ glass tdmore" data-a="sheet" data-v="tdMore" aria-label="More">' +
-      SGI.more +
-      '</button></div>'
-    : '<div class="tdcta" data-rise><button class="cta ink" data-zk="start" data-a="start">Start session</button></div>';
+    met = w.mins >= WEEK_TARGET,
+    dl = fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' }),
+    songLive = isSong() && !!X.start,
+    live = !!X && !isSong(),
+    going = !!X && !songLive, // a session (or a song practice not yet started) to resume or discard
+    last = D.sessions.length ? D.sessions.reduce((a, x) => (new Date(x.date) > new Date(a.date) ? x : a)) : null,
+    ex = D.ex[s.id];
   return (
-    // Q45 the parts kit's large title (part 3): the date on its own line above "Today"; Q62 a 44 pt calendar button
-    // in place of the chevron. The date, the title and the button open the calendar
-    SET.wash() + // 3.23 (Q08): the soft gradient behind the date and title (Settings › Appearance)
-    '<div class="titlerow"><button class="dateline pk-date-line" data-rise data-a="openCal">' +
-    dl +
-    '</button><h1 class="pk-large-title" data-rise><button class="tbtn" data-a="openCal">Today</button><button class="calbtn" data-a="openCal" aria-label="Open practice calendar">' +
+    '<section class="stage"><div class="titlerow"><h1 class="pk-large-title" data-rise><button class="tbtn" data-a="openCal">Today</button><button class="calbtn" data-a="openCal" aria-label="Open practice calendar">' +
     ICON.cal +
-    '</button></h1></div>' +
-    '<div class="dash tdy"><div class="tdmain">' +
-    '<div class="tdweek" data-rise><div class="tddots" role="list" aria-label="This week">' +
+    '</button></h1><button class="dateline" data-rise data-a="openCal">' +
+    dl +
+    '</button></div>' +
+    '<div class="tdweek" data-rise><voice-ribbon place="week"></voice-ribbon><div class="tddots" role="list" aria-label="This week">' +
     tdDots(w) +
-    '</div><button class="tdwk" data-zk="goal" data-a="goalOpen" aria-label="This week, ' +
+    '</div></div>' +
+    '<button class="tdwk" data-rise data-zk="goal" data-a="goalOpen" aria-label="This week, ' +
     mins +
     ' of your ' +
     WEEK_TARGET +
     '-minute goal' +
     (w.streak > 0 ? ', ' + w.streak + '-week streak' : '') +
-    '. Open Progress">' +
-    (met ? mins + ' min · goal met' : mins + ' of ' + WEEK_TARGET + ' min') +
+    '. Open Progress"><span><b>' +
+    (met ? mins + ' min' : mins + ' of ' + WEEK_TARGET + ' min') +
+    '</b>' +
+    (met ? ' · goal met' : ' this week') +
+    '</span>' +
     (w.streak > 0 ? '<small>' + w.streak + '-week streak</small>' : '') +
-    '</button></div>' +
-    '<div class="tdduo" data-rise>' +
-    sess +
-    song +
+    '</button>' +
+    '<div class="tdcta" data-rise><button class="tdgo" data-zk="start" data-a="' +
+    (going ? 'resume">Resume session' : 'start">Start session') +
+    (live ? '<small id="tdLive">' + tdLiveText() + '</small>' : '') +
+    '</button>' +
+    (going
+      ? '<button class="tdmore" data-a="sheet" data-v="tdMore" aria-label="More">' + SGI.more + '</button>'
+      : '') +
     '</div>' +
-    cta +
-    '</div><div class="tdside">' +
+    '<button class="tdrot ' +
+    focusCls(s) +
+    '" data-rise data-zk="ex:' +
+    s.id +
+    '" data-push data-a="openEx" data-k="' + // Q50 it pushes the exercise page, as from the Exercises list
+    s.id +
+    '" aria-label="Suggested rotation, ' +
+    esc(s.name) +
+    '"><span class="tdglyph" aria-hidden="true">' +
+    exGlyph(s) +
+    '</span><span><b>Try ' +
+    esc(s.name.charAt(0).toLowerCase() + s.name.slice(1)) +
+    '</b><small>' +
+    (ex && (ex.n || ex.last) ? tdCap(lastDone(s.id)) : 'A rotation you haven’t sung yet') +
+    '</small></span></button>' +
+    STAGE_EDGE +
+    '</section><div class="tdy">' +
+    tdSongCard() +
     tdTakeCard() +
     pinnedCard() +
+    (live || !last ? '' : '<p class="foot tdlast">Your last session was ' + Math.round(last.mins) + ' min.</p>') +
     backupLine() +
-    '</div></div>'
+    '</div>'
   );
 }
-// the Session card's icon: the app icon's sound-wave bars
-const TD_WAVES = GL('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>');
 // Q62 All takes (VS-109): every take, newest first, each named by its song and its own name
 function scrTakes() {
   const list = TAKES.slice().reverse();
   if (!list.length)
-    return '<h1>All takes</h1><div class="grp"><div class="empty">No takes yet. Takes you record in a session or on a song show here.</div></div>';
-  const nm = (t) => {
-    const sg = songById(t.songId);
-    return (sg ? songTitle(sg) + ' · ' : '') + (TAKE.nameOf(t.id) || 'Take');
-  };
+    return '<h1>All takes</h1><div class="softcard"><b>No takes yet</b><p>Takes you record in a session or on a song show here.</p></div>';
   return (
-    '<h1>All takes</h1><div class="apcard tkcard tdtakes"><div class="grp tkgrp tkolder">' +
-    list.map((t) => takeRow(t, { name: nm(t), date: true })).join('') +
-    '</div></div><p class="foot">Tap a take’s name for its notes. Swipe left to delete.</p>'
+    '<h1>All takes</h1><p class="undertitle">' +
+    nTakes(list.length) +
+    ', newest first</p><div class="grp plain tdtakes">' +
+    list.map(takeItem).join('') +
+    '</div><p class="foot">Tap a take’s name for its notes. Swipe left to delete.</p>'
+  );
+}
+// Q77 one take in the new look: play, its song (a tap opens its notes), when, how long and what it's called, its note,
+// its star, and its sound wave underneath
+function takeItem(t) {
+  const sg = songById(t.songId),
+    own = TAKE.nameOf(t.id),
+    nm = (sg ? songTitle(sg) + ' · ' : '') + (own || 'Take'),
+    n = noteStr(t.note);
+  return sw(
+    '<div class="tkitem tkrow ' +
+      songCol(t.songId) +
+      (takePlaying(t.id) ? ' playing' : '') +
+      '" data-tk="' +
+      t.id +
+      '"><div class="takehd">' +
+      takePlay(t, nm) +
+      '<button class="lbl tk" data-a="takeNote" data-k="' +
+      t.id +
+      '" aria-label="Notes for ' +
+      esc(nm) +
+      '"><b>' +
+      esc(sg ? songTitle(sg) : own || 'Take') +
+      '</b><small>' +
+      [tdCap(relDay(t.created)), mmss(t.len)].concat(sg && own ? [esc(own)] : []).join(' · ') +
+      '</small>' +
+      (n ? '<small>' + esc(n) + '</small>' : '') +
+      '</button><button class="ibtn star' +
+      (t.star ? ' on' : '') +
+      '" data-a="star" data-k="' +
+      t.id +
+      '" aria-label="' +
+      (t.star ? 'Unstar ' : 'Star ') +
+      esc(nm) +
+      '" aria-pressed="' +
+      !!t.star +
+      '">' +
+      ICON.star +
+      '</button></div>' +
+      takeWave(t) +
+      '</div>',
+    'delTake',
+    t.id
   );
 }
 function histSel(songs) {
@@ -416,103 +483,34 @@ function bucketName(k) {
   return pfmt(k.s, { month: 'long', year: 'numeric' });
 }
 const unitOf = () => ({ D: 'hour', W: 'day', M: 'day', '6M': 'week', Y: 'month', All: 'month' })[U.range];
-// stacked bars: 2px gaps between steps, rounded tops, axis on the right like Health; blended bar = filled in at the end
+// the chart's own units: as wide as the page it's on, so it's the same height on every device. Its baseline is read by
+// details.js, which grows the bars from it
+const CHART = { w: () => (MQ.reg.matches ? 728 : 362), h: 230, base: 204, top: 4 };
+// stacked bars, rounded, 2 apart; a day with nothing has a short stub; the blended bar was filled in at the end
 function chartSVG(P) {
-  const W = 340,
-    H = 170,
-    RA = 30,
-    B = 22,
-    T = 6,
+  const W = CHART.w(),
     n = P.bk.length,
-    max = Math.max(10, ...P.bk.map((k) => k.t));
-  const step =
-    max <= 30
-      ? 10
-      : max <= 60
-        ? 20
-        : max <= 120
-          ? 30
-          : max <= 300
-            ? 60
-            : max <= 600
-              ? 120
-              : max <= 1500
-                ? 300
-                : max <= 3000
-                  ? 600
-                  : 1200;
-  const top = Math.ceil(max / step) * step;
-  const cw = (W - RA) / n,
-    bw = Math.max(2, Math.min(cw * 0.62, 22)),
-    y = (v) => T + (H - T - B) * (1 - v / top);
+    top = Math.max(30, ...P.bk.map((k) => k.t)),
+    cw = W / n,
+    gap = n > 12 ? 3 : 8,
+    bw = Math.max(2, cw - gap),
+    k1 = (CHART.base - CHART.top) / top;
   let g =
     '<defs><linearGradient id="mxg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--cF)"/><stop offset=".5" stop-color="var(--cR)"/><stop offset="1" stop-color="var(--cA)"/></linearGradient></defs>';
-  for (let v = 0; v <= top; v += step)
-    g +=
-      '<line class="gl' +
-      (v ? ' d' : '') +
-      '" x1="0" x2="' +
-      (W - RA) +
-      '" y1="' +
-      y(v) +
-      '" y2="' +
-      y(v) +
-      '"/><text x="' +
-      (W - RA + 6) +
-      '" y="' +
-      (y(v) + 4) +
-      '">' +
-      (v >= 60 && v % 60 === 0 ? v / 60 + 'h' : v) +
-      '</text>';
   P.bk.forEach((k, i) => {
-    const x = i * cw + (cw - bw) / 2;
-    let base = H - B;
-    const segs = BLK.filter(([key]) => k[key] > 0).map(([key, , c]) => 'var(' + c + ')');
-    if (k.mx > 0) segs.push('url(#mxg)');
-    const vals = BLK.filter(([key]) => k[key] > 0)
-      .map(([key]) => k[key])
-      .concat(k.mx > 0 ? [k.mx] : []);
-    let g2 = '';
-    segs.forEach((col, j) => {
-      const h = ((H - T - B) * vals[j]) / top,
-        gap = j ? 2 : 0,
-        yy = base - h,
-        hh = Math.max(1, h - gap),
-        r = Math.min(4, bw / 2, hh);
+    const x = i * cw + gap / 2,
+      parts = BLK.filter(([key]) => k[key] > 0).map(([key, , c]) => [k[key], 'var(' + c + ')']);
+    if (k.mx > 0) parts.push([k.mx, 'url(#mxg)']);
+    let base = CHART.base,
+      g2 = '';
+    parts.forEach(([v, fill], j) => {
+      const h = v * k1,
+        hh = Math.max(2, h - (j < parts.length - 1 ? 2 : 0));
       g2 +=
-        j === segs.length - 1
-          ? '<path d="M' +
-            x +
-            ',' +
-            (yy + hh) +
-            ' V' +
-            (yy + r) +
-            ' Q' +
-            x +
-            ',' +
-            yy +
-            ' ' +
-            (x + r) +
-            ',' +
-            yy +
-            ' H' +
-            (x + bw - r) +
-            ' Q' +
-            (x + bw) +
-            ',' +
-            yy +
-            ' ' +
-            (x + bw) +
-            ',' +
-            (yy + r) +
-            ' V' +
-            (yy + hh) +
-            ' Z" fill="' +
-            col +
-            '"/>'
-          : '<rect x="' + x + '" y="' + yy + '" width="' + bw + '" height="' + hh + '" fill="' + col + '"/>';
+        '<rect x="' + x + '" y="' + (base - hh) + '" width="' + bw + '" height="' + hh + '" rx="' + Math.min(7, bw / 2, hh / 2) + '" fill="' + fill + '"/>';
       base -= h;
     });
+    if (!parts.length) g2 = '<rect class="none" x="' + x + '" y="' + (CHART.base - 6) + '" width="' + bw + '" height="6" rx="' + Math.min(3, bw / 2) + '"/>';
     g +=
       '<g class="bar' +
       (U.pick === i ? ' on' : '') +
@@ -529,12 +527,21 @@ function chartSVG(P) {
       '" y="0" width="' +
       cw +
       '" height="' +
-      H +
-      '" fill="transparent" style="cursor:pointer"/></g>';
-    if (k.x) g += '<text x="' + (i * cw + cw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + k.x + '</text>';
+      CHART.h +
+      '" fill="transparent" style="cursor:pointer"/>' +
+      (k.x ? '<text x="' + (i * cw + cw / 2) + '" y="' + (CHART.h - 5) + '" text-anchor="middle">' + k.x + '</text>' : '') +
+      '</g>';
   });
   return (
-    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="list" aria-label="Practice time by ' + unitOf() + '">' + g + '</svg>'
+    '<svg viewBox="0 0 ' +
+    W +
+    ' ' +
+    CHART.h +
+    '" role="list" aria-label="Practice time by ' +
+    unitOf() +
+    '">' +
+    g +
+    '</svg>'
   );
 }
 function pcardHTML() {
@@ -547,21 +554,18 @@ function pcardHTML() {
     tot = src.f + src.r + src.a;
   const days = new Set(P.sess.map((x) => +pday(x.date))).size;
   const card =
-    '<div class="kick">' +
-    (k ? 'Practised' : 'Total practice') +
-    '</div><div class="bignum" aria-live="polite">' +
+    '<div class="bignum" aria-live="polite">' +
     hmBig(tot) +
     '</div>' +
     '<div class="prange">' +
-    (U.range === 'All'
-      ? ''
-      : '<button class="pnav" data-a="pnav" data-v="-1" aria-label="Earlier">' + ICON.back + '</button>') +
     '<span class="t">' +
     (k ? bucketName(k) : P.label) +
     '</span>' +
     (U.range === 'All'
       ? ''
-      : '<button class="pnav" data-a="pnav" data-v="1" aria-label="Later"' +
+      : '<button class="pnav" data-a="pnav" data-v="-1" aria-label="Earlier">' +
+        ICON.back +
+        '</button><button class="pnav" data-a="pnav" data-v="1" aria-label="Later"' +
         ((U.roff || 0) >= 0 ? ' disabled' : '') +
         '>' +
         ICON.fwd +
@@ -571,26 +575,14 @@ function pcardHTML() {
     (k ? ' picked' : '') +
     '" id="pchart">' +
     chartSVG(P) +
-    '</div>' +
-    '<div class="legend">' +
-    BLK.map(([, nm, c]) => '<span><i class="lgdot" style="background:var(' + c + ')"></i>' + nm + '</span>').join('') +
-    '<span><i class="lgdot mx"></i>Filled in at the end</span></div>';
+    '</div>';
   const brk =
-    '<div class="hdr">Breakdown<span class="r">' +
-    (k
-      ? ''
-      : P.sess.length +
-        ' session' +
-        (P.sess.length === 1 ? '' : 's') +
-        (U.range !== 'D' ? ' · ' + days + ' day' + (days === 1 ? '' : 's') : '')) +
-    '</span></div><div class="grp">' +
+    '<div class="brk">' +
     BLK.map(([key, nm, c]) => {
       const v = src[key],
         p = tot ? Math.round((v / tot) * 100) : 0;
       return (
-        '<div class="row"><i class="lgdot" style="background:var(' +
-        c +
-        ')"></i><span class="lbl">' +
+        '<div class="brkrow"><span>' +
         nm +
         '</span><span class="share" aria-hidden="true"><i style="width:' +
         p +
@@ -598,40 +590,58 @@ function pcardHTML() {
         c +
         ')"></i></span><span class="pct">' +
         p +
-        '%</span><span class="val">' +
+        '%</span><b class="val">' +
         hm(v) +
-        '</span></div>'
+        '</b></div>'
       );
     }).join('') +
     '</div>' +
-    '<p class="foot">Tap or slide across the bars to see each ' +
+    '<p class="foot">' +
+    (k
+      ? ''
+      : P.sess.length +
+        ' session' +
+        (P.sess.length === 1 ? '' : 's') +
+        (U.range !== 'D' ? ' on ' + days + ' day' + (days === 1 ? '' : 's') : '') +
+        '. ') +
+    'Tap or slide across the bars to see each ' +
     unitOf() +
     '.' +
     (src.mx >= 1
-      ? ' ' + hm(src.mx) + ' was filled in at the end, so it’s split using the coach video’s length for each exercise.'
+      ? ' <i class="lgdot mx"></i> ' +
+        hm(src.mx) +
+        ' was filled in at the end, so it’s split using the coach video’s length for each exercise.'
       : '') +
     '</p>';
   return { card, brk };
 }
-function sessRow(s) {
+// Q77 a session's three steps as three small bars, taller the longer each took
+function sessBars(s) {
   const sp = splitOf(s),
-    rots = Object.keys(s.rot || {}).map((id) => (exById(id) || { name: (s.rotNames || {})[id] || 'Exercise' }).name);
+    h = (m) => Math.min(44, Math.round(8 + m * 1.7));
+  return (
+    '<span class="sbars" aria-hidden="true">' +
+    BLK.map(([key, , c]) => '<i style="height:' + h(sp[key] || 0) + 'px;background:var(' + c + ')"></i>').join('') +
+    '</span>'
+  );
+}
+const sessRots = (s) =>
+  Object.keys(s.rot || {})
+    .map((id) => (exById(id) || { name: (s.rotNames || {})[id] || 'Exercise' }).name)
+    .join(', ') || 'Foundation only';
+function sessRow(s) {
   return (
     '<button class="row" data-fk="rs:' +
     s.id +
     '" data-a="sheet" data-v="session" data-k="' +
     s.id +
-    '"><span class="lbl">' +
+    '">' +
+    sessBars(s) +
+    '<span class="lbl">' +
     dayLabel(s.date) +
     '<small>' +
-    esc(rots.length ? rots.join(', ') : 'Foundation only') +
-    '</small><span class="mini" aria-hidden="true">' +
-    (sp.mixed
-      ? '<i class="mx" style="flex:1"></i>'
-      : BLK.map(([key, , c]) =>
-          sp[key] > 0 ? '<i style="flex:' + sp[key] + ';background:var(' + c + ')"></i>' : ''
-        ).join('')) +
-    '</span></span><span class="mut">' +
+    esc(sessRots(s)) +
+    '</small></span><span class="mut">' +
     hm(s.mins) +
     '</span>' +
     chev +
@@ -649,7 +659,7 @@ function songRow(s, a) {
     '" data-v="songSession" data-k="' +
     s.id +
     '">' +
-    songTile +
+    songCover(s.songId, 's') +
     '<span class="lbl">' +
     esc(s.songName || 'Song practice') +
     '<small>' +
@@ -677,15 +687,15 @@ function scrHistory() {
     }).length;
   const { card, brk } = pcardHTML();
   const recentB =
-    '<div class="hdr">Recent</div><div class="grp" data-gk="recent">' +
+    secHead(
+      'Recent',
+      '<button data-zk="all:sessions" data-push data-a="openAll" data-v="sessions" aria-label="Show all sessions">All sessions</button>'
+    ) +
     (recent.length
-      ? recent.map(sessRow).join('')
-      : '<div class="empty">Your finished sessions will appear here.</div>') +
-    '<button class="row acc" data-zk="all:sessions" data-push data-a="openAll" data-v="sessions"><span class="lbl">Show all sessions</span>' +
-    chev +
-    '</button></div>';
+      ? '<div class="grp plain" data-gk="recent">' + recent.map(sessRow).join('') + '</div>'
+      : '<p class="note">Your finished sessions will appear here.</p>');
   const timeB =
-    '<div class="hdr">Practice time</div><div class="seg pk-seg wide r6" role="tablist" aria-label="Range"><span class="pk-seg-ind" aria-hidden="true"></span>' +
+    '<div class="seg pk-seg wide r6" role="tablist" aria-label="Range"><span class="pk-seg-ind" aria-hidden="true"></span>' +
     RANGES.map(
       (r) =>
         '<button role="tab" data-a="prange" data-v="' +
@@ -698,36 +708,36 @@ function scrHistory() {
         r +
         '</button>'
     ).join('') +
-    '</div>' +
-    '<div class="pcard" id="pcard">' +
+    '</div><div class="pcard" id="pcard">' +
     card +
     '</div><div id="pbrk">' +
     brk +
     '</div>';
   const songB =
-    '<div class="hdr">Song practice</div><div class="grp" data-gk="songrecent"><div class="stat3"><div><b>' +
+    secHead(
+      'Song practice',
+      '<button data-zk="all:songs" data-push data-a="openAll" data-v="songs" aria-label="Show all song practice">Show all</button>'
+    ) +
+    '<div class="stat3"><div><b>' +
     sw2.n +
     '</b>This week</div><div><b>' +
     hm(sw2.m) +
     '</b>Time</div><div><b>' +
     sm +
-    '</b>This month</div></div>' +
+    '</b>This month</div></div><div class="grp plain" data-gk="songrecent">' +
     songs
       .slice(0, 3)
       .map((x) => songRow(x))
       .join('') +
-    '<button class="row acc" data-zk="all:songs" data-push data-a="openAll" data-v="songs"><span class="lbl">Show all song practice</span>' +
-    chev +
-    '</button></div>' +
-    '<p class="foot">Kept apart from your focused practice time. You can also get here from Today, the calendar and each song in Exercises.</p>';
+    '</div><p class="foot">Kept apart from your focused practice time.</p>';
   return (
-    '<h1>Progress</h1><div class="pgrid"><div class="p-rec">' +
-    recentB +
-    '</div><div class="p-time">' +
+    '<h1>Progress</h1><div class="p-time">' +
     timeB +
+    '</div><div class="p-rec">' +
+    recentB +
     '</div><div class="p-song">' +
     songB +
-    '</div></div>'
+    '</div>'
   );
 }
 function histSel(songs) {
@@ -770,7 +780,7 @@ function scrAll() {
 function sessionHistory(selId) {
   const ss = D.sessions.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
   if (!ss.length)
-    return '<div class="grp" style="margin-top:12px"><div class="empty">Your finished sessions will appear here, with levels, notes and how they went.</div></div>';
+    return '<div class="softcard"><b>No sessions yet</b><p>Your finished sessions will appear here, with levels, notes and how they went.</p></div>';
   let h = '',
     cur = '';
   ss.forEach((s) => {
@@ -780,30 +790,31 @@ function sessionHistory(selId) {
       cur = k;
       const lab = fmtDate(new Date(s.date), { month: 'long', year: 'numeric' });
       h +=
-        '<div class="hdr">' +
+        '<h2 class="sech"><span>' +
         lab +
-        ' · <span style="text-transform:none">' +
+        '</span><small>' +
+        ss.filter((x) => monthKey(new Date(x.date)) === k).length +
+        ' · ' +
         hm(D.months[k] || 0) +
-        '</span></div><div class="grp" data-gk="sm:' +
+        '</small></h2><div class="grp plain" data-gk="sm:' +
         k +
         '">';
     }
-    const rots = Object.keys(s.rot || {}).map(
-      (id) => (exById(id) || { name: (s.rotNames || {})[id] || 'Exercise' }).name
-    );
     const how = howStr(s);
     h += sw(
       '<button class="row' +
         (s.id === selId ? ' sel' : '') +
         '" data-a="sheet" data-v="session" data-k="' +
         s.id +
-        '"><span class="lbl">' +
+        '">' +
+        sessBars(s) +
+        '<span class="lbl">' +
         dayLabel(s.date) +
         (splitOf(s).mixed ? '<span class="ptag">Filled in at the end</span>' : '') +
         '<small>' +
-        esc(rots.length ? rots.join(', ') : 'Foundation only') +
+        esc(sessRots(s)) +
         '</small>' +
-        (how ? '<small class="acc">' + esc(how) + '</small>' : '') +
+        (how ? '<small>' + esc(how) + '</small>' : '') +
         '</span><span class="mut">' +
         hm(s.mins) +
         '</span>' +
@@ -818,7 +829,7 @@ function sessionHistory(selId) {
 function songHistory(selId) {
   const ss = D.songSessions.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
   if (!ss.length)
-    return '<div class="grp" style="margin-top:12px"><div class="empty">Song practice you save appears here. It’s kept apart from your focused sessions.</div></div>';
+    return '<div class="softcard"><b>No song practice yet</b><p>Song practice you save appears here. It’s kept apart from your focused sessions.</p></div>';
   const sums = {};
   ss.forEach((s) => {
     const k = monthKey(new Date(s.date));
@@ -833,11 +844,13 @@ function songHistory(selId) {
       cur = k;
       const lab = fmtDate(new Date(s.date), { month: 'long', year: 'numeric' });
       h +=
-        '<div class="hdr">' +
+        '<h2 class="sech"><span>' +
         lab +
-        ' · <span style="text-transform:none">' +
+        '</span><small>' +
+        ss.filter((x) => monthKey(new Date(x.date)) === k).length +
+        ' · ' +
         hm(sums[k]) +
-        '</span></div><div class="grp" data-gk="pm:' +
+        '</small></h2><div class="grp plain" data-gk="pm:' +
         k +
         '">';
     }
@@ -848,13 +861,15 @@ function songHistory(selId) {
         (s.id === selId ? ' sel' : '') +
         '" data-a="sheet" data-v="songSession" data-k="' +
         s.id +
-        '"><span class="lbl">' +
+        '">' +
+        songCover(s.songId, 's') +
+        '<span class="lbl">' +
         dayLabel(s.date) +
         '<small>' +
         esc(s.songName || 'Song practice') +
         (n ? ' · ' + n + ' take' + (n > 1 ? 's' : '') : '') +
         '</small>' +
-        (how ? '<small class="acc">' + esc(how) + '</small>' : '') +
+        (how ? '<small>' + esc(how) + '</small>' : '') +
         '</span><span class="mut">' +
         hm(s.mins) +
         '</span>' +

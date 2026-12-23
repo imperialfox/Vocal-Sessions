@@ -67,6 +67,8 @@ const TAKE = (() => {
   // through the shared helper (Q11, storage.js): name, version and stores as before
   const XDB = IDB.define('vocalTakeExtras', 1, { peaks: null, mono: null });
   const xtx = (stores, mode, fn) => XDB.tx(stores, mode, fn);
+  // read already, its loudest level included (Q77: a take read before that is read once more)
+  const known = (id) => ext.has(id) && (ext.get(id).bad || ext.get(id).top != null);
   const okExt = (r) => r && r.p instanceof Uint8Array && +r.rate > 0;
   // at launch (boot.js): what's already been worked out; then any take not yet read is read, one at a time
   async function load() {
@@ -79,13 +81,20 @@ const TAKE = (() => {
     setTimeout(backlog, 1500);
   }
   // older takes, read in the background (at most one at a time), so every one plays in both ears soon
+  let catching = false;
   async function backlog() {
+    if (catching) return;
+    catching = true;
+    await readRest().catch(() => {});
+    catching = false;
+  }
+  async function readRest() {
     const ids = new Set(TAKES.map((t) => t.id));
     // only once the recordings have really been read (Q11): a failed read isn't the same as none
     const gone = TAKES_READ ? [...ext.keys(), ...mono.keys()].filter((id) => !ids.has(id)) : [];
     if (gone.length) forgetExtras(gone);
     for (const t of TAKES.slice().reverse()) {
-      if (ext.has(t.id) || reading.has(t.id)) continue;
+      if (known(t.id) || reading.has(t.id)) continue;
       await analyse(t.id);
       await new Promise((r) => setTimeout(r, 120));
     }
@@ -136,7 +145,7 @@ const TAKE = (() => {
   }
   // a take's waveform and channels, read once. A take with its voice on one side only gets a both-ears copy
   async function analyse(id) {
-    if (ext.has(id) || reading.has(id)) return;
+    if (known(id) || reading.has(id)) return;
     const t = TAKES.find((x) => x.id === id);
     if (!t || !(t.blob instanceof Blob)) return;
     reading.add(id);
@@ -176,7 +185,7 @@ const TAKE = (() => {
           lo = Math.min(rms[0], rms[1]);
         if (hi > 0.0015 && lo < hi * 0.03) side = rms[0] >= rms[1] ? 0 : 1;
       }
-      r = { p, rate: RATE, dur: ab.duration, side };
+      r = { p, rate: RATE, dur: ab.duration, side, top }; // Q77 top: how loud its loudest moment really is (1 is full scale)
       if (side != null) m = wav(ab.getChannelData(side), ab.sampleRate);
     } catch (e) {
       r = { p: new Uint8Array(0), rate: RATE, dur: +t.len || 0, side: null, bad: true };
@@ -191,6 +200,7 @@ const TAKE = (() => {
       });
     } catch (e) {}
     if (openId === id) draw();
+    RIBBONS.read(id);
     if (typeof APPL !== 'undefined') APPL.waved(id); // Q20: rows on the page show its waveform now
   }
   async function forgetExtras(ids) {
@@ -1333,6 +1343,14 @@ const TAKE = (() => {
       const sg = songById(t.songId);
       const r = takeRung(t);
       return (noteOf(sg, t.id) || {}).name || (r ? 'Ladder · ' + r.name : 'Take ' + (songTakes(t.songId).indexOf(t) + 1 || 1));
+    },
+    // Q77: takes on the page not read yet (after a restore, say) are read now, not at the next launch
+    waiting: (id) => !known(id) && !reading.has(id),
+    catchUp: backlog,
+    // Q77: its true loudest level, or null if it was read before that was kept
+    top: (id) => {
+      const x = ext.get(id);
+      return x && x.top != null ? x.top : null;
     },
     // Q20: its waveform's peaks (0–255, 50 a second) once read, for the rows' small waveforms
     peaks: (id) => {

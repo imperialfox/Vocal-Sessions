@@ -85,11 +85,11 @@ INV=r"""(()=>{const p=[];const L=document.getElementById('layer');
  if(gd.on&&!FW.shown&&!FW.shut&&!(U.view==='trk'&&TRACK.view()==='notes')&&!LAUNCH.busy()&&!U.sheet&&!U.clock&&!Parts.open&&!L.querySelector('#lyc > *')&&!rec&&!U.sFocus&&!typing)p.push('guide playing with no way back to it');
  const hb=document.querySelector('#app .hub');
  if(U.view==='trk'&&hb&&hb.dataset.view!==TRACK.view())p.push('the song player shows the other view');
- if(document.querySelector('#dock .pk-tabbar')&&!document.querySelector('#dock [data-a=findOpen]'))p.push('tab bar without the search circle');
+ if(document.querySelector('#dock .pk-tabbar')&&!document.querySelector('#dock .pk-tab[data-v=find]'))p.push('tab bar without Search');
  if(U.tab==='find'&&!U.view&&!document.getElementById('fq'))p.push('Search without its field');
- if(U.tab==='find'&&!U.view&&!document.querySelector('[data-a=findOpen].on,[data-a=findOpen][aria-current=page],#dock .pk-dock.pk-searching')&&document.querySelector('[data-a=findOpen]'))p.push('Search open but neither its field nor its door selected');
- if(document.querySelector('#dock .pk-dock.pk-searching')&&!(U.tab==='find'&&!U.view)&&!(U.tab==='songs'&&!U.view&&U.sFocus))p.push('the search field open off Search or the Songs search');
- {const c=document.querySelector('#dock .scirc');if(FW.shown&&c&&!FW.drag&&!FW.stopSpring&&!FW.swap&&!fw.getAnimations().length&&!c.getAnimations().length){const a=fw.getBoundingClientRect(),q=c.getBoundingClientRect();if(!(a.right<=q.left||q.right<=a.left||a.bottom<=q.top||q.bottom<=a.top))p.push('floating window over the search circle')}}
+ if(U.tab==='find'&&!U.view&&!document.querySelector('.on[data-a=tab][data-v=find]')&&document.querySelector('[data-a=tab][data-v=find]'))p.push('Search open but its tab not picked');
+ if(document.querySelector('#dock .pk-dock.pk-searching')&&!(U.tab==='find'&&!U.view))p.push('the search field open off Search');
+ {const c=document.querySelector('#dock .findrow.pk-searching .pk-search-field');if(FW.shown&&c&&!FW.drag&&!FW.stopSpring&&!FW.swap&&!fw.getAnimations().length&&!c.getAnimations().length){const a=fw.getBoundingClientRect(),q=c.getBoundingClientRect();if(!(a.right<=q.left||q.right<=a.left||a.bottom<=q.top||q.bottom<=a.top))p.push('floating window over the search field')}}
  if(document.querySelector('#dock .pk-folded'))p.push('the tab bar folded (it never should: D01)');
  if(document.querySelector('.zm.push')&&!ZOOM.busy())p.push('a push layer left behind');
  // Q03 marks: no marks sheet without a selection, no selection outside the Marks side, and every song's marks valid
@@ -111,7 +111,7 @@ FW_STATE=r"""(()=>{const f=document.getElementById('fw'),L=document.getElementBy
   kinds,view:U.view||null,tab:U.tab,corner:FW.corner,pos:FW.pos,rect:r&&{l:Math.round(r.left),t:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)},room:B,screen:[innerWidth,innerHeight],
   dragging:!!FW.drag,springing:!!FW.stopSpring,swapping:!!FW.swap,tucked:FW.tuck||null,hiding:!!FW.hideAnim,anims:f?f.getAnimations().length:0,now:NOW.kind()}})()"""
 WINDOW_CHECKS = ('session running but no floating window', 'a closed sound’s window came back without a play', 'floating window off screen',
-                 'floating window over a sheet', 'floating window over the search circle', 'floating window out of step with the app')
+                 'floating window over a sheet', 'floating window over the search field', 'floating window out of step with the app')
 # with a sheet open, only the sheet is in reach, and the length picker when it pops over the sheet (it lives on <body>)
 # Q59: old tags are cleared first, so a number points at one button only (the page's own buttons kept theirs
 # behind the length picker, and the tap went to the page's button under the picker's dim)
@@ -124,7 +124,7 @@ SKIP = {'importPick', 'checkPick', 'exportSave', 'saveReadme', 'rec', 'sgRec', '
         'melAdd', 'sgAddPdf', 'melReplaceAsk',  # Q42: the sheet music file pickers, like the track's
         'setTheme',  # Q76: opens Classic, another page (test_theme covers it)
         'tkAgain'}  # Q70: the Takes page's Record again records, as sgRec does
-HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu','sgSetHint','sgRMenu','sgOrder','sgAnywhere','sgEdit','sgWord','sgEditMode','mkLayer','mkPick','mkOpt','mkText','mkRm','mkKeep','mkClear','sgOMove','sgORemove','sgNew','sgSplit','sgSave','sgSearch','sgListEdit','sgToggle','sgCue','sgUnlink','start','songStart','resume','cta','ring','rcue','rown','flowOpen','flowDone','rSort','rSortPick','finHere','wTog','saveHow','skipHow','editSess','saveEdit','exNote','takeNote','addWord','saveWord',
+HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu','sgSetHint','sgRMenu','sgOrder','sgAnywhere','sgEdit','sgWord','sgEditMode','mkLayer','mkPick','mkOpt','mkText','mkRm','mkKeep','mkClear','sgOMove','sgORemove','sgNew','sgSplit','sgSave','sgSearchEnd','sgListEdit','sgToggle','sgCue','sgUnlink','start','songStart','resume','cta','ring','rcue','rown','flowOpen','flowDone','rSort','rSortPick','finHere','wTog','saveHow','skipHow','editSess','saveEdit','exNote','takeNote','addWord','saveWord',
          'openNote','longOk','pauseToggle','fwOpen','fwToggle','clock','sheet','calDay','calSession','eflv','input','textarea',
          # 3.18 Song Clock
          'ckGrid','ckTile','ckLine','ckPP','ckNudge','ckCheckDone','ckLen','ckPickSet','ckPencil','ckHeadDone',
@@ -136,7 +136,7 @@ HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu
          'sgRowPlay','fwX','fwVTap','fwSkip','fwLv','fwTab','tkOpenAll','tkTab','tkTap','tkPlay','tkSkip','tkStar','tkCollapse','tkRename','tkNameDone','tkPost','tkStamp','tkNudge','tkCJump','tkDel','tkReview','tkBack',
          'sgAddMode','sgAddLen','sgLenUnlinkYes','sgLenRelinkYes','ckRelink','trkMkAdd','trkChip','trkChipLoop','trkEndHere','trkMkMove','trkMkDel',
          # 3.22 Search
-         'findOpen','findMore','findLyr','findTake','findRecent','findRmRecent','findClear','findCancel','findClose',
+         'findKind','findTrack','findMore','findLyr','findTake','findRecent','findRmRecent','findClear','findCancel',
          # Q04 the Marks guide
          'gdOpen','gdBack','gdKey','gdKeyRow','gdPeekClose','gdPeekMore')
 

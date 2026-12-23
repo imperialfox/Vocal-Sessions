@@ -16,23 +16,51 @@
   --sys-brown: #a2845e;
   --sys-gray: #8e8e93;
   /* Q10 grouped backgrounds and labels, Apple's layers: page, card, then anything inside a card */
-  --bg2: #ffffff; /* secondary grouped background (a card) */
-  --bg3: #f2f2f7; /* tertiary grouped background (a box inside a card) */
-  --fg4: rgba(60, 60, 67, 0.18); /* quaternary label (an empty value's dash) */
-  --bg: #f2f2f7;
+  --bg2: #f0f4fa; /* secondary grouped background (a card) */
+  --bg3: #e1e9f5; /* tertiary grouped background (a box inside a card) */
+  --fg4: rgba(15, 40, 90, 0.18); /* quaternary label (an empty value's dash) */
+  --bg: #ffffff;
+  --launch: #f2f2f7; /* the launch screen, as its pictures and index.html's first frame have it (they change with Q80) */
   --surface: var(--bg2);
-  --fg: #000000;
-  --fg2: #6c6c72;
-  --fg3: #a3a3a8;
-  --sep: rgba(60, 60, 67, 0.16);
-  --fill: rgba(118, 118, 128, 0.12);
-  --accent: var(--sys-blue);
-  --on-accent: #ffffff;
-  --danger: var(--sys-red);
+  --fg: #0d1a33;
+  --fg2: #56627c;
+  --fg3: #97a2b8;
+  --sep: rgba(15, 40, 90, 0.13);
+  --fill: rgba(20, 55, 120, 0.08);
+  --accent: #0b63a5;
+  --on-accent: #ffffff; /* text on the accent and on --tint (dark mode: navy, since both are pale there) */
+  --on-colour: #ffffff; /* text on a strong colour that stays the same in both modes */
+  --on-danger: #ffffff;
+  /* Q77 the new look (colours from the redesign prototype): white and dark navy pages. Red is only for delete, Today
+     and the nav bar; main buttons are navy (--pri), links and picks blue (--accent) */
+  --pri: #0d1a33;
+  --on-pri: #ffffff;
+  --today: #d2301a; /* Today's links and the nav bar's picked tab */
+  --on-pick: #d2301a; /* the picked tab's word (dark mode: on its solid pill) */
+  --stage: #dc3620; /* the top of Today */
+  --on-stage: #ffffff;
+  --stage-soft: rgba(255, 255, 255, 0.18);
+  --stage-deep: rgba(0, 0, 0, 0.26);
+  --go-ink: #b32310; /* the words on Today's white button */
+  --pk-row-press: #dbe5f3; /* the kit's row press and segment knob, in the new look's blues */
+  /* the five song colours, each with the words that go with it (--v), and the navy that sits on them in both modes */
+  --ink: #0d1a33;
+  --ink-soft: rgba(13, 26, 51, 0.12);
+  --sky: #7cc8ff;
+  --sky-v: #0b63a5;
+  --marigold: #ffb92e;
+  --marigold-v: #8a5200;
+  --pink: #ff95c2;
+  --pink-v: #a81d5e;
+  --lilac: #b9a0ff;
+  --lilac-v: #5b38c7;
+  --teal: #4fd9c0;
+  --teal-v: #04705f;
+  --danger: #c8232c;
   --star: var(--sys-orange); /* Q10: Apple's light orange (was the dark-mode #ff9f0a) */
   --rec: var(--sys-red);
-  --good: var(--sys-green);
-  --done: #8e8e93;
+  --good: #12a594;
+  --done: #7584a3;
   --on-done: #ffffff;
   /* Q33 the glass material, from numbers measured against iOS 27 (light): a lighter blur with no brightness boost, a
      #F8F8F8 tint, a barely-there shadow on floating glass, and a 0.5 pt hairline with a rim light at the top */
@@ -55,23 +83,23 @@
   --rim1: rgba(255, 255, 255, 0.95);
   --rim2: rgba(255, 255, 255, 0.55);
   --spec: rgba(255, 255, 255, 0.55);
-  --tint: rgba(0, 122, 255, 0.82);
-  --hl: rgba(0, 122, 255, 0.14);
+  --tint: rgba(13, 26, 51, 0.92);
+  --hl: rgba(11, 99, 165, 0.14);
   --sel: color-mix(in srgb, var(--accent) 22%, transparent); /* Q10 selected text */
   --glass-shadow: rgba(20, 20, 40, 0.15);
-  --scrim: rgba(0, 0, 0, 0.22);
+  --scrim: rgba(13, 26, 51, 0.42);
   --hx: rgba(120, 120, 128, 0.2);
   --coral: var(--sys-red); /* Q10: Apple's red (was #f0524a) */
   /* Q10 warnings: an orange tint with dark text, and orange for the warning's own icon or dot */
   --warnbg: color-mix(in srgb, var(--sys-orange) 16%, #ffffff);
-  --warnfg: #1c1c1e;
+  --warnfg: #0d1a33;
   --warn: var(--sys-orange);
   --pause: var(--sys-orange);
   /* the Progress gradient F → R → A (Q10: indigo, teal, orange; A shares the loop's orange) */
-  --cF: var(--sys-indigo);
-  --cR: var(--sys-teal);
-  --cA: var(--sys-orange);
-  --grid: rgba(60, 60, 67, 0.14);
+  --cF: #8b6cf6;
+  --cR: #12a594;
+  --cA: #f59e0b;
+  --grid: rgba(15, 40, 90, 0.13);
   /* 3.19 the track player: the loop's orange, the playhead's darker orange, and audio outside the loop */
   --trk-loop: var(--sys-orange);
   --trk-head: #c85400; /* (until 3.22; the playhead is --trk-playhead since Q02) */
@@ -160,22 +188,38 @@ body.phone {
     --sys-pink: #ff375f;
     --sys-brown: #ac8e68;
     --sys-gray: #8e8e93;
-    --bg2: #1c1c1e;
-    --bg3: #2c2c2e;
-    --fg4: rgba(235, 235, 245, 0.16);
-    --bg: #000000;
+    --bg2: #182950;
+    --bg3: #22376a;
+    --fg4: rgba(205, 222, 255, 0.18);
+    --bg: #0c1938;
+    --launch: #000000;
     --surface: var(--bg2);
-    --fg: #ffffff;
-    --fg2: #98989f;
-    --fg3: #5c5c61;
-    --sep: rgba(84, 84, 88, 0.5);
-    --fill: rgba(118, 118, 128, 0.24);
-    --accent: var(--sys-blue);
-    --danger: var(--sys-red);
+    --fg: #f3f6ff;
+    --fg2: #a9b7d2;
+    --fg3: #7584a3;
+    --sep: rgba(205, 222, 255, 0.14);
+    --fill: rgba(185, 210, 255, 0.12);
+    --accent: #8fd0ff;
+    --on-accent: #0d1a33;
+    --on-danger: #330a02;
+    --pri: #f3f6ff;
+    --on-pri: #0d1a33;
+    --today: #ff8169;
+    --on-pick: #330a02;
+    --stage: #b32813;
+    --pk-row-press: #2a4179;
+    --pk-seg-knob: #3a528a;
+    --pk-menu: rgba(24, 41, 80, 0.86);
+    --sky-v: #8fd0ff;
+    --marigold-v: #ffc858;
+    --pink-v: #ffa8cd;
+    --lilac-v: #c8b4ff;
+    --teal-v: #7ce8d3;
+    --danger: #ff7d7d;
     --star: var(--sys-orange);
     --rec: var(--sys-red);
-    --good: var(--sys-green);
-    --done: #636366;
+    --good: #2fc4b0;
+    --done: #7584a3;
     --on-done: #ffffff;
     /* Q33 dark glass (iOS 27): a thin white layer with gentler colour, lit from the bottom edge, and no shadow */
     --glass: rgba(255, 255, 255, 0.12);
@@ -186,7 +230,7 @@ body.phone {
       inset 0 -1px 0.5px rgba(255, 255, 255, 0.23), inset 0 -3px 3px rgba(255, 255, 255, 0.04),
       inset 0 1px 0.5px rgba(255, 255, 255, 0.2), inset 0 3px 3px rgba(255, 255, 255, 0.035);
     --lift-max: rgba(255, 255, 255, 0.14);
-    --glass-strong: rgba(44, 44, 48, 0.86);
+    --glass-strong: rgba(18, 32, 66, 0.86); /* the same strength, over navy */
     --shead-sat: 140%;
     --glass-edge: rgba(0, 0, 0, 0.6);
     --glass-hi: rgba(255, 255, 255, 0.2);
@@ -195,26 +239,26 @@ body.phone {
     --rim1: rgba(255, 255, 255, 0.42);
     --rim2: rgba(255, 255, 255, 0.14);
     --spec: rgba(255, 255, 255, 0.16);
-    --tint: rgba(10, 132, 255, 0.78);
-    --hl: rgba(10, 132, 255, 0.24);
+    --tint: rgba(243, 246, 255, 0.92);
+    --hl: rgba(143, 208, 255, 0.2);
     --glass-shadow: rgba(0, 0, 0, 0.55);
-    --scrim: rgba(0, 0, 0, 0.5);
+    --scrim: rgba(0, 0, 0, 0.6);
     --hx: rgba(152, 152, 160, 0.26);
     color-scheme: dark;
     --coral: var(--sys-red);
-    --warnbg: color-mix(in srgb, var(--sys-orange) 22%, #1c1c1e);
-    --warnfg: #ffffff;
+    --warnbg: color-mix(in srgb, var(--sys-orange) 22%, #182950);
+    --warnfg: #f3f6ff;
     --warn: var(--sys-orange);
     --pause: var(--sys-orange);
-    --cF: var(--sys-indigo);
-    --cR: var(--sys-teal);
-    --cA: var(--sys-orange);
-    --grid: rgba(255, 255, 255, 0.12);
+    --cF: #a48bff;
+    --cR: #2fc4b0;
+    --cA: #ffb92e;
+    --grid: rgba(205, 222, 255, 0.14);
     --trk-loop: var(--sys-orange);
     --trk-head: #ff6b1a;
     --trk-dim: rgba(235, 235, 245, 0.24);
     --trk-mk: var(--sys-purple);
-    --trk-mk-wash: color-mix(in srgb, var(--sys-purple) 30%, #1c1c1e);
+    --trk-mk-wash: color-mix(in srgb, var(--sys-purple) 30%, #182950);
     --trk-mkfg: #ffffff;
     --trk-mk-ink: #da8fff;
     --trk-mk-inkfg: #1c0b33;
@@ -228,6 +272,9 @@ body.phone {
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+}
+html:not(:has(#splash)) {
+  background: var(--bg); /* Q77 below a short page too; while the launch screen is up, its own colour (index.html) */
 }
 html,
 body {
@@ -1213,6 +1260,7 @@ html.motion-reduced .tl-item.now .tl-node::after {
 }
 .cta.red {
   background: var(--danger);
+  color: var(--on-danger);
 }
 /* Q53: every button presses through the parts kit (KITPRESS in gestures.js gives each its kind: parts 12, 14, 15) */
 .row:active {
@@ -1240,6 +1288,7 @@ html.motion-reduced .tl-item.now .tl-node::after {
 }
 .dock .in {
   max-width: 430px;
+  position: relative;
   margin: 0 auto;
   pointer-events: auto;
 }
@@ -1280,7 +1329,7 @@ html.motion-reduced .tl-item.now .tl-node::after {
   border-radius: var(--r-small);
   display: grid;
   place-items: center;
-  color: var(--on-accent);
+  color: var(--on-colour);
   flex-shrink: 0;
 }
 .tile svg {
@@ -1306,37 +1355,6 @@ html.motion-reduced .tl-item.now .tl-node::after {
 .grp.tiled > * + *::before {
   left: 62px;
 }
-/* Q45 Today's title is the parts kit's large title (part 3): the date (.pk-date-line, 13 pt regular) on its own line,
-   then "Today" (.pk-large-title, 34 pt bold, line height 1.2), so "Today" sits 17 pt lower than the other tabs'
-   titles. Q62: a 44 pt grey calendar button beside the word (it was a chevron) opens the
-   calendar, as the date and the word do */
-.titlerow {
-  margin: 0 4px;
-}
-.dateline {
-  display: block;
-}
-.titlerow h1 {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.calbtn {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -6px 0;
-  position: relative;
-  font: inherit;
-  line-height: 0;
-  color: var(--fg2);
-  border-radius: 50%;
-}
-.calbtn svg.i {
-  width: 24px;
-  height: 24px;
-}
 .calhead {
   display: flex;
   align-items: center;
@@ -1352,9 +1370,6 @@ html.motion-reduced .tl-item.now .tl-node::after {
   grid-template-columns: repeat(7, 1fr);
   gap: 4px 0;
   text-align: center;
-  background: var(--surface);
-  border-radius: var(--r-card);
-  padding: 12px 8px;
 }
 .cal .h {
   font-size: var(--t-caption1);
@@ -1374,19 +1389,44 @@ html.motion-reduced .tl-item.now .tl-node::after {
   font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
+.cal button {
+  position: relative;
+  isolation: isolate;
+}
+/* Q77 a practised day has a marigold dot behind its number, bigger the longer that day was (--d, calendarSheet) */
 .cal button.p {
-  background: var(--hl);
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 700;
+}
+.cal button.p::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: var(--marigold);
 }
 .cal button.t {
-  box-shadow: inset 0 0 0 1.5px var(--fg);
+  font-weight: 800;
+}
+.cal button.t:not(.p, .sel) {
+  color: var(--accent);
+}
+.cal button.t {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .cal button.sel {
   background: var(--accent);
   color: var(--on-accent);
 }
-.cal button:disabled {
+.cal button.sel::before {
+  content: none;
+}
+.cal button:disabled:not(.t) {
   color: var(--fg3);
   cursor: default;
 }
@@ -2189,316 +2229,492 @@ main.ptr-snap {
 .sw .fg > .row.sel {
   background: var(--hl);
 }
-/* Q62 Today as a practice room (screens.js › scrToday): a week line, Session and Songs as two cards, the main button,
-   the Latest take card, then pinned songs and the quiet backup line. The cards are the screen's own parts (the kit has
-   none), built from the named values: corners --r-card and --r-small, the kit's solid press, white text on a deep
-   gradient of each card's colour (--h) so every line passes 4.5:1 */
-.tdy {
-  margin-top: 14px;
+/* Q77 the new look's shared pieces (screens.js, songs.js, search.js). A song's or an exercise's colour is a class
+   (.c-sky …): --c the field of colour, --v the words in that colour on the page. Text on a field is --ink in both modes */
+.c-sky {
+  --c: var(--sky);
+  --v: var(--sky-v);
 }
-.tdweek {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.c-marigold {
+  --c: var(--marigold);
+  --v: var(--marigold-v);
 }
-.tddots {
+.c-pink {
+  --c: var(--pink);
+  --v: var(--pink-v);
+}
+.c-lilac {
+  --c: var(--lilac);
+  --v: var(--lilac-v);
+}
+.c-teal {
+  --c: var(--teal);
+  --v: var(--teal-v);
+}
+/* a section's title with its door on the right */
+.sech {
   display: flex;
-  gap: 3px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 34px 0 12px;
+  font-size: var(--t-title2);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.sech > button {
   flex: none;
+  min-height: 44px;
+  margin: -12px 0;
+  font-size: var(--t-callout);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--accent);
 }
-.tddot {
+.sech > small {
+  flex: none;
+  font-size: var(--t-subhead);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--fg2);
+}
+/* rows straight on the page, with no box round them */
+.grp.plain {
+  --surface: var(--bg);
+  border-radius: 0;
+}
+.grp.plain > * + *::before {
+  left: 0;
+}
+.grp.plain .row {
+  gap: 14px;
+  min-height: 66px;
+  padding: 10px 0;
+  text-align: left;
+}
+.grp.plain .row .lbl {
+  font-weight: 600;
+}
+.grp.plain .row small {
+  font-weight: 400;
+}
+/* these pages have no boxes, so their titles and notes line up with the rows */
+:is([data-screen='VS-006'], [data-screen='VS-007'], [data-screen='VS-109'], [data-screen='VS-017']) > h1 {
+  margin-left: 0;
+}
+.grp.plain + .foot,
+#pbrk .foot,
+.tdlast {
+  margin-left: 0;
+  margin-right: 0;
+}
+/* a small heading over a group, in the sheets of a session or a day and in Search's results */
+#flist .hdr,
+:is([data-screen='VS-038'], [data-screen='VS-039'], [data-screen='VS-040'], [data-screen='VS-042'], [data-screen='VS-043'], [data-screen='VS-111']) .hdr {
+  font-size: var(--t-subhead);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.undertitle {
+  margin: 0 0 4px;
+  font-size: var(--t-subhead);
+  color: var(--fg2);
+}
+.softcard {
+  display: block;
+  width: 100%;
+  padding: 20px 18px;
+  border-radius: var(--r-large);
+  background: var(--surface);
+  text-align: left;
+}
+.softcard > b {
+  display: block;
+  font-size: var(--t-title3);
+  font-weight: 700;
+}
+.softcard > p {
+  margin: 4px 0 0;
+  font-size: var(--t-subhead);
+  color: var(--fg2);
+}
+/* a song's cover: its colour with its ribbon */
+.cov {
   position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--sep);
   display: grid;
   place-items: center;
-  font-size: var(--t-footnote);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--fg2);
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-card);
+  background: var(--c);
+  color: var(--ink);
+  overflow: hidden;
 }
-button.tddot::after {
-  content: '';
+.cov > voice-ribbon {
   position: absolute;
-  inset: -8px -2px; /* a 44 pt target around the 28 pt dot */
+  inset: 0;
 }
-.tddot.done {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+.cov.s {
+  flex: none;
+  width: 48px;
+  border-radius: var(--r-medium);
 }
-.tddot.today {
-  border: 1.5px solid var(--fg);
-  color: var(--fg);
+.cov.s > svg {
+  width: 24px;
+  height: 24px;
 }
-.tddot.today.done {
-  border-color: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg);
+.cov.s > svg:not(.i) {
+  fill: none;
+  stroke: currentColor;
 }
-.tddot.future {
-  opacity: 0.55;
-}
-.tdwk {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  text-align: right;
-  font: inherit;
-  font-size: var(--t-subhead);
-  line-height: 20px;
-  color: var(--fg);
-}
-.tdwk small {
-  display: block;
-  font-size: var(--t-footnote);
-  line-height: 18px;
-  color: var(--fg2);
-}
-.tdduo {
+.covgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+  gap: 18px 12px;
 }
-.tdy .tdcard {
+.covtile {
   position: relative;
-  width: 100%;
-  min-height: 162px;
-  border: 0;
-  border-radius: var(--r-card);
-  padding: 14px 14px 12px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--h) 85%, black),
-    color-mix(in srgb, var(--h) 70%, black)
-  );
-  color: var(--on-accent);
-  font: inherit;
-  text-align: left;
+  cursor: pointer;
+}
+.covtile > b {
+  display: block;
+  margin-top: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.covtile > small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-footnote);
+  color: var(--fg2);
+}
+/* its play button sits on the cover's corner: measured from the cover, which is as tall as the tile is wide */
+.covtile > .sgplay {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  background: var(--ink-soft);
+  color: var(--ink);
+}
+.covtile > .sgplay.on {
+  background: var(--ink);
+  color: var(--on-colour);
+}
+.songcard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-}
-.tdic {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--r-small);
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: color-mix(in srgb, var(--on-accent) 22%, transparent);
-  color: var(--on-accent);
-}
-.tdic svg {
-  width: 22px;
-  height: 22px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.tdct {
-  display: block;
-  font-size: var(--t-body);
-  font-weight: 600;
-  margin-top: 10px;
-}
-.tdsub {
-  display: block;
-  font-size: var(--t-footnote);
-  line-height: 18px;
-  margin-top: 2px;
-  color: color-mix(in srgb, var(--on-accent) 82%, transparent);
-}
-.tdsub.tdfg {
-  color: var(--on-accent);
-}
-.tdname {
-  font-size: var(--t-subhead);
-  line-height: 20px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.tdlive {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-variant-numeric: tabular-nums;
-}
-.tdlive::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--on-accent);
-}
-.tdpush {
-  margin-top: auto;
-  padding-top: 8px;
-}
-.tdrot {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% + 4px);
-  min-height: 32px;
-  margin: 8px 0 0 -4px;
-  padding: 5px 10px 5px 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--on-accent) 18%, transparent);
-  color: var(--on-accent);
-  font-size: var(--t-footnote);
-  line-height: 17px;
+  justify-content: flex-start;
+  width: 100%;
+  height: 190px;
+  padding: 17px 20px;
+  border-radius: var(--r-large);
+  background: var(--c);
+  color: var(--ink);
   text-align: left;
-}
-.tdrot .tile {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--on-accent) 22%, transparent) !important;
-}
-.tdrot .tile svg {
-  width: 15px;
-  height: 15px;
-}
-.tdrot span:last-child {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.tdcta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-.tdcta .cta {
-  flex: 1;
-  margin: 0;
-}
-.tdy .tdtake {
-  min-height: 0;
-  margin-top: 14px;
-  padding: 14px;
-}
-.tdlbl {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--t-footnote);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: color-mix(in srgb, var(--on-accent) 85%, transparent);
-}
-.tdlbl .tdic {
-  width: 26px;
-  height: 26px;
-}
-.tdlbl .tdic svg {
-  width: 16px;
-  height: 16px;
-}
-.tdsong {
+.songcard > b,
+.songcard > small {
   display: block;
   max-width: 100%;
-  margin-top: 10px;
-  font: inherit;
-  font-size: var(--t-body);
-  font-weight: 600;
-  color: inherit;
-  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.tdnone {
-  margin: 10px 0 0;
-  font-size: var(--t-subhead);
-  line-height: 20px;
-  color: color-mix(in srgb, var(--on-accent) 85%, transparent);
+.songcard > b {
+  font-size: var(--t-title2);
+  font-weight: 800;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
 }
-.tdprow {
+.songcard > small {
+  font-size: var(--t-subhead);
+}
+.songcard > voice-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+/* a take: a round play button in its song's colour, its words, its sound wave under them */
+.takehd {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.takehd > .tkplay {
+  width: 60px;
+  height: 60px;
+  background: var(--c);
+  color: var(--ink);
+  box-shadow: none;
+}
+.takehd > .tkplay svg.i {
+  width: 26px;
+  height: 26px;
+}
+.tkrow .takehd > .lbl.tk,
+.tdsong {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+}
+.takehd b {
+  display: block;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.takehd small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-subhead);
+  color: var(--fg2);
+}
+.tkrow > voice-ribbon {
+  margin-top: 12px;
+}
+.tdtake .takehd b {
+  font-size: var(--t-title2);
+  font-weight: 800;
+  letter-spacing: -0.018em;
+}
+.tkitem {
+  padding: 16px 0;
+}
+/* Today's stage */
+.stage {
+  --c: var(--stage);
+  position: relative;
+  isolation: isolate;
+  margin-top: -50px; /* the title shares the top bar's line with its Settings button */
+  padding-bottom: 44px;
+  color: var(--on-stage);
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--pk-bar-top) - 100vh); /* and past the top, for a pull down */
+  bottom: 0;
+  left: -100vw;
+  right: -100vw;
+  background: var(--stage);
+}
+.stage > *,
+.tdy {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.stedge {
+  position: absolute;
+  bottom: -1px;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  max-width: none;
+  height: 28px;
+}
+.stedge path {
+  fill: var(--bg);
+}
+.titlerow h1 {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+}
+.titlerow .tbtn {
+  color: inherit;
+}
+.calbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  border-radius: 50%;
+}
+.calbtn svg.i {
+  width: 24px;
+  height: 24px;
+}
+.dateline {
+  display: block;
+  font-size: var(--t-callout);
+  min-height: 30px;
+  margin-top: -4px;
+}
+.tdweek > voice-ribbon {
+  width: 100vw;
+  margin: 0 calc(50% - 50vw);
+}
+.tddots {
+  display: flex;
+  margin: 0 -16px;
+}
+.tddots > * {
+  flex: 1;
+}
+.tddot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  font-size: var(--t-subhead);
+  font-weight: 600;
+}
+.tddot i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-style: normal;
+}
+.tddot.done i {
+  background: var(--stage-deep);
+}
+.tddot.today i {
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px var(--on-stage);
+}
+.tdwk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  font-size: var(--t-subhead);
+  text-align: left;
+}
+.tdwk small {
+  flex: none;
+  font-size: var(--t-subhead);
+}
+.tdcta {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tdgo {
+  flex: 1;
+  height: 58px;
+  border-radius: 999px;
+  background: var(--on-stage);
+  color: var(--go-ink);
+  font-size: var(--t-title3);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+.tdgo small {
+  display: block;
+  font-size: var(--t-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tdmore {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--stage-soft);
+}
+.tdmore svg.i {
+  width: 24px;
+  height: 24px;
+}
+.tdrot {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 12px;
+  min-height: 48px;
+  margin-top: 14px;
+  text-align: left;
 }
-.tdy .tdtake .tkplay {
-  width: 44px;
-  height: 44px;
-  background: var(--on-accent);
-  color: var(--h);
+.tdrot b,
+.tdrot small {
+  display: block;
+  font-size: var(--t-subhead);
+  line-height: 1.3;
+}
+.tdrot b {
+  font-size: var(--t-callout);
+}
+.tdglyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-medium);
+  background: var(--c);
+  color: var(--ink);
+}
+.tdglyph svg,
+.fglyph svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+}
+/* over the stage (body.on-stage, gestures.js) the top bar has no edge or small title, and the Settings button is a soft
+   white circle; once the stage has scrolled away the bar is as on every page */
+body.on-stage #bar > :is(.pk-edge, #barT) {
+  opacity: 0;
+}
+body.on-stage #barR .circ.glass {
+  background: var(--stage-soft);
+  color: var(--on-stage);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: none;
 }
-.tdy .tdtake .tkplay svg.i {
-  width: 20px;
-  height: 20px;
+.tdy > div:first-child .sech {
+  margin-top: 20px;
 }
-.tdy .tdtake .tkwv {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-}
-.tdy .tdtake .tkwv i,
-.tdy .tdtake.playing .tkwv i {
-  background: var(--on-accent);
-  opacity: 0.5;
-}
-.tdy .tdtake .tkpg {
-  border-right-color: var(--on-accent);
-}
-.tdy .tdcard.tkrow.playing {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--h) 85%, black),
-    color-mix(in srgb, var(--h) 70%, black)
-  );
-}
-.tdall {
-  margin-top: 10px;
+.tdlast {
+  margin: 26px 0 0;
 }
 .tdbk {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 14px 16px 0;
-  font-size: var(--t-footnote);
-  color: var(--fg2);
-}
-.tdbk svg.i {
-  width: 16px;
-  height: 16px;
-}
-.tdbk span {
-  flex: 1;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  margin-top: 16px;
+  font-weight: 600;
 }
 .tdbkb {
   min-height: 44px;
-  padding: 0 4px;
-  font: inherit;
-  font-size: var(--t-footnote);
   font-weight: 600;
   color: var(--accent);
 }
-/* iPhone on its side, iPad and Mac: the same parts in the same order, in two columns within the app's width */
-body.land .tdy,
-body.reg .tdy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 28px;
-  align-items: start;
-}
-body.land .tdside > .tdtake:first-child,
-body.reg .tdside > .tdtake:first-child {
+/* iPad and Mac: the title sits under the top bar, and four covers fit across */
+body.reg .stage {
   margin-top: 0;
+}
+/* the sidebar moves the page's middle off the window's: the edge reaches past both */
+body.wide .stedge {
+  left: calc(50% - 50vw - 140px);
+  width: calc(100vw + 280px);
+}
+body.land .covgrid,
+body.reg .covgrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 /* iPhone landscape */
 body.land .wrap {
@@ -2725,7 +2941,7 @@ body.reg .shead {
   height: 100vh;
   height: 100lvh;
   z-index: 200;
-  background: var(--bg);
+  background: var(--launch);
   transition: opacity var(--dur-leave) var(--ease-accel);
   contain: strict;
 }
@@ -2790,36 +3006,28 @@ body.reg .shead {
   background: linear-gradient(0deg, var(--cF), var(--cR), var(--cA));
 }
 .pcard {
-  background: var(--surface);
-  border-radius: var(--r-card);
-  padding: 16px 16px 14px;
-  margin-top: 12px;
-}
-.kick {
-  font-size: var(--t-footnote);
-  font-weight: 600;
-  color: var(--fg2);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  margin-top: 22px;
 }
 .bignum {
   display: flex;
   align-items: baseline;
-  gap: 4px;
-  margin-top: 2px;
+  gap: 5px;
   font-variant-numeric: tabular-nums;
 }
 .bignum b {
-  font-size: var(--t-num-s);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-size: var(--t-num-l);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 .bignum span {
   font-size: var(--t-title2);
-  font-weight: 600;
-  color: var(--fg2);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin-right: 6px;
+}
+.bignum.sheetnum b {
+  font-size: var(--t-num-m);
 }
 .prange {
   display: flex;
@@ -2827,16 +3035,15 @@ body.reg .shead {
   gap: 6px;
   color: var(--fg2);
   font-size: var(--t-subhead);
-  font-weight: 600;
-  margin-top: 2px;
-  min-height: 32px;
+  margin-top: 6px;
+  min-height: 44px;
 }
 .prange .t {
   flex: 1;
 }
 .pnav {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -2864,15 +3071,11 @@ body.reg .shead {
   height: auto;
   overflow: visible;
 }
-.pchart .gl {
-  stroke: var(--grid);
-  stroke-width: 1;
-}
-.pchart .gl.d {
-  stroke-dasharray: 2 3;
+.pchart .none {
+  fill: var(--fill);
 }
 .pchart text {
-  font-size: var(--t-caption2);
+  font-size: var(--t-footnote);
   fill: var(--fg2);
   font-family: var(--font);
 }
@@ -2884,6 +3087,99 @@ body.reg .shead {
 }
 .pchart.picked .bar.on {
   opacity: 1;
+}
+.pchart .bar.on text {
+  font-weight: 800;
+  fill: var(--fg);
+}
+.brk {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+.brkrow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 40px auto;
+  gap: 12px;
+  align-items: center;
+}
+.brkrow .share {
+  width: auto;
+  height: 14px;
+  border-radius: 999px;
+}
+.brkrow .share i {
+  border-radius: 999px;
+}
+.brkrow .pct {
+  font-size: var(--t-subhead);
+  color: var(--fg2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.brkrow .val {
+  min-width: 34px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* a session as three small bars, one a step (screens.js › sessBars) */
+.sbars {
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+  gap: 3px;
+  width: 58px;
+  height: 44px;
+}
+.sbars i {
+  flex: 1;
+  border-radius: 6px;
+}
+/* a session's sheet: the time per step as one bar, its words as chips, its note on a wash of their colour */
+.stepbar {
+  display: flex;
+  gap: 3px;
+  height: 22px;
+  margin: 14px 0 12px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.stepbar i {
+  border-radius: 5px;
+}
+.howchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.howchips span {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--marigold);
+  color: var(--ink);
+  font-size: var(--t-subhead);
+  font-weight: 600;
+}
+.hownote {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--marigold) 26%, var(--bg));
+  font-size: var(--t-callout);
+}
+/* Progress and the lists after it: one column, no wider than the page reads well */
+body.reg :is(.p-time, .p-rec, .p-song) {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+body.reg main:has(.p-time) > h1,
+body.reg main:has(.p-time) #app > h1 {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
 }
 .legend {
   display: flex;
@@ -2925,7 +3221,7 @@ body.reg .shead {
 .stat3 {
   display: flex;
   gap: 28px;
-  padding: 14px 16px 6px;
+  padding: 0 0 6px;
 }
 .stat3 div {
   font-size: var(--t-footnote);
@@ -2957,28 +3253,6 @@ body.reg .shead {
   min-width: 0;
   padding: 0 4px;
 }
-body.reg .pgrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  column-gap: 28px;
-  align-items: start;
-}
-body.reg .p-time {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-}
-body.reg .p-rec {
-  grid-column: 2;
-  grid-row: 1;
-}
-body.reg .p-song {
-  grid-column: 2;
-  grid-row: 2;
-}
-body.reg .pgrid > div > .hdr:first-child {
-  margin-top: 8px;
-}
 @keyframes fade {
   from {
     opacity: 0;
@@ -2998,12 +3272,12 @@ html.motion-reduced *::after {
 }
 /* 3.8 Songs */
 :root {
-  --accent-wash: rgba(0, 122, 255, 0.1);
+  --accent-wash: rgba(11, 99, 165, 0.1);
   --note: var(--sys-indigo);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent-wash: rgba(10, 132, 255, 0.2);
+    --accent-wash: rgba(143, 208, 255, 0.18);
     --note: #8e8cff;
   }
 }
@@ -3027,7 +3301,7 @@ html.motion-reduced *::after {
   color: var(--on-accent);
   font-weight: 600;
 }
-/* Q41 (D01, D02) the dock's tab bar is the parts kit's (.pk-dock.pk-inline: the bar and the search circle, 8 pt apart);
+/* Q41 (D01) the dock's tab bar is the parts kit's (.pk-dock.pk-inline), with Search as its fifth tab (Q77, D24);
    it keeps the app's width on iPhone upright (the whole dock) and its compact rows on its side */
 .dockrow.pk-dock {
   height: auto;
@@ -3036,27 +3310,61 @@ html.motion-reduced *::after {
   width: 26px;
   height: 26px;
 }
-/* Q69 only the real bar's tabs: the kit's CSS bubble puts copies of the tabs beside the bar, and its accent copy keeps
-   the accent */
-.dockrow.vs-notab > .pk-tabbar > .pk-tab-ind {
-  opacity: 0;
+/* Q77 the bar keeps its red: the picked tab, its pill, and the bubble's picked icons (the kit reads --accent here) */
+.dockrow > .pk-tabbar {
+  --accent: var(--today);
 }
-.dockrow.vs-notab > .pk-tabbar > .pk-tab.on {
-  color: var(--fg);
+@media (prefers-color-scheme: light) {
+  .dockrow > .pk-tabbar {
+    --pk-rest: rgba(210, 48, 26, 0.14);
+  }
 }
-.dockrow .scirc {
-  width: 64px;
-  height: 64px;
-  flex: none;
+/* Q77 (D25) in dark mode the picked tab is a solid coral pill with dark words (6.5:1): the coral word on glass fell under
+   4.5:1 over nearly every page. The kit's bubble is untouched; the pill eases in as the bubble lands */
+@media (prefers-color-scheme: dark) {
+  .dockrow > .pk-tabbar > .pk-tab-ind:not(.pk-live) {
+    background: var(--accent);
+    animation: pillfill calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+  }
+  .dockrow > .pk-tabbar > .pk-tab.on {
+    color: var(--on-pick);
+    animation: pillword calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+  }
+  .dockrow > .pk-tabbar.pk-bubbling > :is(.pk-tab-ind, .pk-tab.on) {
+    animation: none;
+  }
 }
-/* Q45 the search field and ✕ in the dock (the parts kit's part 6, FIND.field): the kit places them and runs their
-   spring; the app gives the icons their size, the field the app's clear button, and keeps the field's text at 17 pt */
-.pk-search-field svg.i,
-.pk-search-close svg.i {
+@keyframes pillfill {
+  from {
+    background: var(--pk-rest);
+  }
+}
+@keyframes pillword {
+  from {
+    color: var(--accent);
+  }
+}
+/* Q77 (D24) Search's field, just above the tab bar (FIND.field: the parts kit's part 6 in a dock of its own). The kit
+   runs its spring; the app gives it its place and height, the clear button, and keeps its text at 17 pt */
+.findrow.pk-dock.pk-inline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: auto;
+  bottom: calc(100% + 10px);
+  height: 52px;
+}
+.findrow:not(.pk-searching) {
+  pointer-events: none;
+}
+.pk-search-field svg.i {
   width: 18px;
   height: 18px;
 }
-.pk-search-field {
+.findrow .pk-search-field {
+  top: 0;
+  right: 0;
+  height: 52px;
   padding-right: 6px;
   cursor: text;
 }
@@ -3075,21 +3383,19 @@ html.motion-reduced *::after {
 .pk-search-field input::placeholder {
   color: var(--fg2);
 }
-.pk-search-close {
-  display: grid;
-  place-items: center;
-  color: var(--fg);
-}
-body.land .dockrow :is(.pk-search-field, .pk-search-close) {
-  top: 0;
-}
 /* Q45 the kit lifts the searching dock above the iPhone keyboard and publishes the lift as --pk-kb (0 otherwise), so a
    page's last row still scrolls clear of the field */
 main {
   padding-bottom: calc(118px + var(--dockb) + var(--pk-kb, 0px));
 }
-/* Q27 iPhone on its side: the dock is 430 pt wide, so each tab is a row (icon, then label) in a shorter bar; the tabs
+body.finding main {
+  padding-bottom: calc(180px + var(--dockb) + var(--pk-kb, 0px));
+}
+/* Q27 iPhone on its side: the dock is 430 pt wide (Q77: the tab bar 500, for its fifth tab), so each tab is a row (icon, then label) in a shorter bar; the tabs
    stay equal, as the kit's highlight needs, and each label shows in full */
+body.land .dock .in:has(.pk-tabbar) {
+  max-width: 500px;
+}
 body.land .dockrow .pk-tabbar {
   height: 50px;
 }
@@ -3109,62 +3415,74 @@ body.land .dockrow .pk-tab svg {
   width: 18px;
   height: 18px;
 }
-body.land .scirc {
-  width: 50px;
-  height: 50px;
+/* Q77 Search: the kinds of result as chips, the best match as a card in its colour */
+.fkinds {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 4px -16px 14px;
+  padding: 0 16px;
+  scrollbar-width: none;
 }
-@media (max-width: 340px) {
-  .scirc {
-    width: 58px;
-    height: 58px;
-  }
+.fkinds .chip {
+  flex: none;
 }
-/* 3.22 Search: the circle beside the tab bar, tinted while Search is open */
-.scirc {
-  display: grid;
-  place-items: center;
+.fkinds .chip.on {
+  background: var(--sky);
+  color: var(--ink);
 }
-.scirc .ring {
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  background: transparent;
-  transition: background var(--dur-fade);
-}
-.scirc svg.i {
+.fbest {
   position: relative;
-  width: 24px;
-  height: 24px;
+  padding: 16px;
+  border-radius: var(--r-large);
+  background: var(--c);
+  color: var(--ink);
+  overflow: hidden;
 }
-.scirc.on {
-  color: var(--accent);
+.fbest > voice-ribbon {
+  width: calc(100% + 32px);
+  margin: -8px -16px 6px;
 }
-.scirc.on .ring {
-  background: var(--fill);
+.fbest > b {
+  display: block;
+  font-size: var(--t-title2);
+  font-weight: 800;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
 }
-/* iPad: a circle at the end of the floating top capsule */
-.toptabs .tsr {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--fg);
-  transition: background var(--dur-fade);
+.fbest > small {
+  display: block;
+  font-size: var(--t-subhead);
 }
-.toptabs .tsr svg.i {
-  width: 19px;
-  height: 19px;
+.fglyph {
+  display: block;
+  margin-bottom: 8px;
 }
-.toptabs .tsr.on {
-  background: var(--fill);
-  color: var(--accent);
+.fbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
 }
-@media (hover: hover) and (pointer: fine) {
-  .toptabs .tsr:not(.on):hover {
-    background: color-mix(in srgb, transparent 92%, var(--fg));
-  }
+.fbtns button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ink-soft);
+  color: var(--ink);
+  font-size: var(--t-subhead);
+  font-weight: 600;
+}
+.fbtns button.main {
+  background: var(--ink);
+  color: var(--on-colour);
+}
+.fbtns svg.i {
+  width: 16px;
+  height: 16px;
 }
 /* the search page: the field with Cancel, then the grouped results */
 .fbar {
@@ -3178,7 +3496,7 @@ body.land .scirc {
 }
 .fbar .scancel {
   display: none;
-  height: 40px;
+  height: 44px;
 }
 .fbar.on .scancel {
   display: block;
@@ -3199,15 +3517,6 @@ body.land .scirc {
 }
 .fnote {
   margin-top: 10px;
-}
-/* the Songs list keeps its own filter: on iPhone, a field under the title that opens it */
-.sgqbtn {
-  width: 100%;
-  margin: 6px 0 10px;
-  font-size: var(--t-body);
-  text-align: left;
-  color: var(--fg2);
-  cursor: pointer;
 }
 .sfield {
   position: relative;
@@ -6218,9 +6527,6 @@ body:has(#dock .trkmd) main {
   background: var(--fill);
   opacity: 0.7;
 }
-.row.sgtprow {
-  cursor: pointer;
-}
 /* the + sheet: Add media or Manually */
 .sgaddseg {
   margin: 2px 0 14px;
@@ -6995,110 +7301,7 @@ html.motion-reduced .notebox {
   display: none;
 }
 
-/* ===== 3.23 (Q08) Today's gradient (Settings › Appearance › Gradient background) =====
-   A wash behind the date and title, fading out about a third of the way down the screen. It scrolls away with the
-   page (it isn't fixed), and the cards, rows and Start session stay exactly as they are. Three soft blobs drift very
-   slowly (only transforms animate) over a faint grain. Reduce motion and motion off hold it still. */
-:root {
-  --tg1: rgba(255, 128, 104, 0.34);
-  --tg2: rgba(10, 132, 255, 0.22);
-  --tg3: rgba(255, 186, 120, 0.3);
-  --tg-grain: 0.05;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tg1: rgba(255, 100, 72, 0.26);
-    --tg2: rgba(10, 132, 255, 0.22);
-    --tg3: rgba(255, 150, 70, 0.14);
-    --tg-grain: 0.07;
-  }
-}
-/* behind everything on the page: the body's own background steps aside (the page colour behind it is the same) */
-body:has(.tgrad) {
-  background: transparent;
-}
-.tgrad {
-  position: absolute;
-  z-index: -1;
-  /* Q44: less the top bar's pull-up, which now stays inside .wrap (flow-root), so the wash keeps its place */
-  top: calc(-1 * var(--sat) - var(--barup));
-  left: calc(50% - 50vw);
-  width: 100vw;
-  height: 300px;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 30%, transparent);
-  mask-image: linear-gradient(#000 30%, transparent);
-}
-.tgrad i {
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform;
-}
-.tgrad .tg1 {
-  left: -22%;
-  top: -34%;
-  width: 82%;
-  height: 120%;
-  background: radial-gradient(closest-side, var(--tg1), transparent);
-  animation: tgA 19s ease-in-out infinite alternate;
-}
-.tgrad .tg2 {
-  right: -26%;
-  top: -18%;
-  width: 78%;
-  height: 112%;
-  background: radial-gradient(closest-side, var(--tg2), transparent);
-  animation: tgB 24s ease-in-out infinite alternate;
-}
-.tgrad .tg3 {
-  left: 18%;
-  top: 14%;
-  width: 72%;
-  height: 96%;
-  background: radial-gradient(closest-side, var(--tg3), transparent);
-  animation: tgC 31s ease-in-out infinite alternate;
-}
-/* the grain: a tile of SVG noise */
-.tgrad::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: var(--tg-grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-@keyframes tgA {
-  to {
-    transform: translate(14%, 8%) scale(1.12);
-  }
-}
-@keyframes tgB {
-  to {
-    transform: translate(-12%, 10%) scale(0.92);
-  }
-}
-@keyframes tgC {
-  to {
-    transform: translate(-10%, -12%) scale(1.15);
-  }
-}
-html.motion-reduced .tgrad i,
-html.motion-off .tgrad i {
-  animation: none;
-}
-/* Q44 Today rests: the shapes hold still (where they are) while a sheet is open, a zoom or push is on screen, the page
-   is scrolling, or they're scrolled out of view, so the glass over them isn't blurred again every frame while
-   something else moves. They carry on from there afterwards. Q69 (decision B): about 20 s after Today appears they
-   settle and hold still (body.tg-settled, gestures.js › TGR) */
-body.sheet-open .tgrad i,
-body:has(> .zm) .tgrad i,
-body.scrolling .tgrad i,
-body.tg-away .tgrad i,
-body.tg-settled .tgrad i {
-  animation-play-state: paused;
-}
-/* in a zoom's or a push's still copy the wash sits behind the copied page, not behind the whole layer */
+/* in a zoom's or a push's still copy the stage's colour sits behind the copied page, not behind the whole layer */
 .zm main {
   isolation: isolate;
 }
@@ -8345,12 +8548,12 @@ body:has(#dock .ophint) .dock .in {
   height: 54px;
   border-radius: 999px;
   background: var(--rec);
-  color: var(--on-accent);
+  color: var(--on-colour);
   font-size: var(--t-body);
   font-weight: 600;
 }
 .apsing .dot {
-  background: var(--on-accent);
+  background: var(--on-colour);
   border-radius: 50%;
 }
 .apsing:active,
@@ -8987,7 +9190,7 @@ body.apprec #dock {
 .fw[data-kind='rectrack'] {
   padding: 9px 14px 11px;
   background: #d70015;
-  color: var(--on-accent);
+  color: var(--on-colour);
 }
 .fw .fwrec {
   position: relative;
@@ -9002,7 +9205,7 @@ body.apprec #dock {
   align-items: center;
   gap: 5px;
   padding-right: 44px;
-  color: var(--on-accent);
+  color: var(--on-colour);
   font-size: var(--t-footnote);
   font-weight: 500;
 }
@@ -9021,7 +9224,7 @@ body.apprec #dock {
   right: 0;
   font-size: var(--t-footnote);
   font-variant-numeric: tabular-nums;
-  color: var(--on-accent);
+  color: var(--on-colour);
 }
 .fw[data-kind='rectrack'] .fwt {
   font-size: var(--t-subhead);
@@ -9036,7 +9239,7 @@ body.apprec #dock {
   background: rgba(0, 0, 0, 0.25);
 }
 .fw[data-kind='rectrack'] .fwp i {
-  background: var(--on-accent);
+  background: var(--on-colour);
 }
 
 /* ===== Q32 Exercises: Redesign =====
@@ -9499,7 +9702,7 @@ html.motion-off .exglow {
 .exlvl.on {
   background: var(--c);
   border-color: var(--c);
-  color: var(--on-accent);
+  color: var(--on-colour);
 }
 .exlvt {
   font-size: var(--t-callout);

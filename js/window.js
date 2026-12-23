@@ -636,7 +636,8 @@ function fwBounds() {
   const t = Math.max(0, $('bar').getBoundingClientRect().bottom) + 10;
   let b = dr.bottom - parseFloat(cs.paddingBottom);
   if (inn.firstElementChild) {
-    b = Math.min(b, inn.getBoundingClientRect().top) - 12; // 3.23: the collapsed bar keeps the row's height
+    const f = inn.querySelector('.findrow.pk-searching'); // Q77 Search's field, above the tab bar
+    b = Math.min(b, (f || inn).getBoundingClientRect().top) - 12;
   }
   return { l, r, t, b };
 }

@@ -951,13 +951,15 @@ const APPL = (() => {
       const id = r.dataset.tk,
         on = takePlaying(id),
         b = r.querySelector('.tkplay'),
-        pg = r.querySelector('.tkpg');
+        pg = r.querySelector('.tkpg'),
+        wave = r.querySelector('voice-ribbon');
       if (r.classList.contains('playing') !== on) {
         r.classList.toggle('playing', on);
         b.innerHTML = on ? ICON.pause : ICON.play;
         b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^(Play|Pause) /, on ? 'Pause ' : 'Play '));
       }
       if (!on && pg && playingId !== id) pg.style.width = '0';
+      if (wave && playingId !== id) wave.style.removeProperty('--p');
     });
     const c = q('#app .apcmp');
     if (c) {

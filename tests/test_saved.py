@@ -20,7 +20,7 @@ ANIM = """sel=>[...document.querySelectorAll(sel)].flatMap(el=>el.getAnimations(
   .map(a=>({d:a.effect.getTiming().delay,k:Object.keys(a.effect.getKeyframes()[0]).filter(x=>!['offset','easing','composite','computedOffset'].includes(x)).join()})))"""
 RECT = "sel=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height,b:r.bottom}}"
 # Q62 Today's own pieces (the practice room): Done fades onto them, so they're checked to be left exactly as they are
-PIECES = {'week': '#app .tdweek', 'cards': '#app .tdduo', 'btn': '#app [data-zk=start]'}
+PIECES = {'week': '#app .tdweek', 'cards': '#app .tdsongs', 'btn': '#app [data-zk=start]'}
 SAVED_PIECES = {'arc': '#app [data-sv=arc]', 'week': '#app [data-sv=week]', 'streak': '#app [data-sv=streak]', 'btn': '#app [data-sv=btn]'}
 
 

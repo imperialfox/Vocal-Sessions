@@ -83,6 +83,7 @@ checkPersist(true)
   .catch(() => {});
 Promise.all([refreshTakes(), refreshUndo(), COACH.load(), TRACK.load(), bootSafe, MELODY.load().catch(() => {})]) // Q42 scores
   .then(() => TAKE.load()) // 3.20: takes' waveforms (and both-ears copies) on this device
+  .then(() => RIBBONS.sync()) // Q77: each song's ribbon, if its sheet music or first take changed
   .then(() => BOOT_DREW && rerender())
   .catch(() => {})
   .then(() => new Promise((r) => setTimeout(r, LAUNCH.minWait())))

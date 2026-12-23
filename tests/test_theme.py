@@ -131,7 +131,7 @@ def run(b, t):
     pg.wait_for_function('TAKES_READ')
     ok(pg.evaluate(TAKES) == was and pg.evaluate("D.songs.some(s=>s.id==='g_c')&&D.sessions.length") == 3, 'a song and a recording made in Classic are there, sound and all')
     # a mark on timed lyrics, a session in progress, a take, a track and its waveform, and a score, all made in the new look
-    pg.evaluate("""(async()=>{const s=D.songs.find(x=>x.id==='g_c');s.ext={...s.ext,ribbon:[1,2,3]};s.name='Renamed in the new look';
+    pg.evaluate("""(async()=>{const s=D.songs.find(x=>x.id==='g_c');s.ext={...s.ext,later:[1,2,3]};s.name='Renamed in the new look';
       D.sessions.push({...D.sessions[0],id:'s_new'});save();X={start:Date.now()-6e4,f:{slides:2}};normX();saveDraft();
       })()""")
     tones(SOUND, 3); pg.evaluate("TRACK.expect('g_c')"); pg.set_input_files('#trackIn', SOUND)
@@ -150,10 +150,11 @@ def run(b, t):
     ok(seen == ['/classic/'] and pg.evaluate(THEME) == 'classic', 'Classic opens Classic')
     pg.wait_for_function('TAKES_READ')
     ok(pg.evaluate(TAKES) == was and json.loads(was)[0][4] and len(json.loads(was)) == 2, 'both recordings open in Classic, sound and all')
-    got = pg.evaluate("(()=>{const s=D.songs.find(x=>x.id==='g_c');return [s.name,s.ext&&s.ext.ribbon,D.sessions.some(x=>x.id==='s_new'),!!(X&&X.start)]})()")
+    got = pg.evaluate("(()=>{const s=D.songs.find(x=>x.id==='g_c');return [s.name,s.ext&&s.ext.later,D.sessions.some(x=>x.id==='s_new'),!!(X&&X.start)]})()")
     ok(got == ['Renamed in the new look', [1, 2, 3], True, True], f'and the song, a field Classic doesn’t know, the session and the one in progress ({got})')
     ok(until(pg, "MELODY.loaded()&&TRACK.has('g_c')") and pg.evaluate("JSON.stringify(MELODY.get('g_c'))") == score, 'and its track and sheet music')
-    pg.evaluate("save()"); ok(pg.evaluate("JSON.parse(localStorage.getItem('vocalTracker')).songs.find(x=>x.id==='g_c').ext.ribbon.length") == 3, 'Classic saves without dropping it')
+    pg.evaluate("save()"); ok(pg.evaluate("JSON.parse(localStorage.getItem('vocalTracker')).songs.find(x=>x.id==='g_c').ext.later.length") == 3, 'Classic saves without dropping it')
+    ok(pg.evaluate("(()=>{const r=JSON.parse(localStorage.getItem('vocalTracker')).songs.find(x=>x.id==='g_c').ext.ribbon;return !!r&&r.key.startsWith('sheet:')&&r.notes.length>1})()"), 'nor the ribbon the new look drew from its sheet music (Q77)')
 
     # ----- never in a backup
     pg.evaluate("U.sheet=null;go(()=>{U.tab='settings';U.view='set';U.setPg='backup'})"); pg.evaluate("void prepareExport()")

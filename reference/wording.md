@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**844 rows: 196 toasts, 87 alerts and action sheets, 13 empty states, 279 button labels, 240 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
+**843 rows: 196 toasts, 87 alerts and action sheets, 9 empty states, 278 button labels, 244 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
 
 ## Toasts
 
@@ -309,11 +309,7 @@ What a list says when it has nothing in it (class="empty").
 |---|---|---|---|---|
 | Add a song in Songs to sing it here. | Empty | `application.js` |  | In use |
 | Add the coach video from Files to watch it here. It stays on this {deviceName} and isn’t put online. | Empty | `coach.js` |  | In use |
-| No takes yet. Takes you record in a session or on a song show here. | Empty | `screens.js` | VS-109 | In use |
-| Your finished sessions will appear here. | Empty | `screens.js` | VS-006 | In use |
 | Nothing here yet. | Empty | `screens.js` | VS-007 | In use |
-| Your finished sessions will appear here, with levels, notes and how they went. | Empty | `screens.js` |  | In use |
-| Song practice you save appears here. It’s kept apart from your focused sessions. | Empty | `screens.js` |  | In use |
 | This exercise was removed. | Empty | `screens.js` | VS-014 | In use |
 | No sessions with this exercise yet. | Empty | `screens.js` | VS-014 | In use |
 | No sessions with this exercise yet. Practice from before {UPDATE_DAY} wasn’t saved session by session, so it can’t be shown here. | Empty | `screens.js` | VS-014 | In use |
@@ -450,22 +446,21 @@ The words on a button (<button>…</button>), icons left out.
 | Keep it, I was singing | Button | `sclock.js` |  | In use |
 | Take it out | Button | `sclock.js` |  | In use |
 | Back up | Button | `screens.js` |  | In use |
-| All takes · {TAKES} · {chev} | Button | `screens.js` |  | In use |
-| Songs · Carry on with · {songTitle} · In progress | Button | `screens.js` | VS-001 | In use |
-| Songs · Carry on with · {songTitle} · {tdSongWeek} | Button | `screens.js` | VS-001 | In use |
-| Songs · Start with · {songTitle} · In progress | Button | `screens.js` | VS-001 | In use |
-| Songs · Start with · {songTitle} · {tdSongWeek} | Button | `screens.js` | VS-001 | In use |
-| Songs · Add a song to practise it here · Add a song | Button | `screens.js` | VS-001 | In use |
+| All takes | Button | `screens.js` |  | In use |
+| All {TAKES} takes | Button | `screens.js` |  | In use |
+| Add a song · Its words, its track and every take you sing live together. | Button | `screens.js` |  | In use |
 | Resume session | Button | `screens.js` | VS-001 | In use |
 | Start session | Button | `screens.js` | VS-001 | In use |
 | Today | Button | `screens.js` | VS-001 | In use |
+| {exGlyph} · Try {charAt} | Button | `screens.js` | VS-001 | In use |
+| {mins} min this week | Button | `screens.js` | VS-001 | In use |
 | {mins} min · goal met | Button | `screens.js` | VS-001 | In use |
-| {mins} of {WEEK_TARGET} min | Button | `screens.js` | VS-001 | In use |
-| Show all sessions · {chev} | Button | `screens.js` | VS-006 | In use |
-| Show all song practice · {chev} | Button | `screens.js` | VS-006 | In use |
+| {mins} of {WEEK_TARGET} min · goal met | Button | `screens.js` | VS-001 | In use |
+| All sessions | Button | `screens.js` | VS-006 | In use |
+| Show all | Button | `screens.js` | VS-006 | In use |
 | Sessions | Button | `screens.js` | VS-007 | In use |
 | Song practice | Button | `screens.js` | VS-007 | In use |
-| {dayLabel} · Filled in at the end · {hm} · {chev} | Button | `screens.js` |  | In use |
+| {sessBars} · {dayLabel} · Filled in at the end · {hm} · {chev} | Button | `screens.js` |  | In use |
 | Add exercise | Button | `screens.js`, `ui.js` | VS-013, VS-074 | In use |
 | History | Button | `screens.js` | VS-014 | In use |
 | Summary | Button | `screens.js` | VS-014 | In use |
@@ -481,9 +476,11 @@ The words on a button (<button>…</button>), icons left out.
 | {FLOW_STEPS} · Edit | Button | `screens.js` |  | In use |
 | – · {FLOW_STEPS} · Edit | Button | `screens.js` |  | In use |
 | Discard song practice | Button | `screens.js`, `ui.js` | VS-012, VS-110 | In use |
+| Latest take | Button | `search.js` |  | In use |
+| Open | Button | `search.js` |  | In use |
+| Player | Button | `search.js` |  | In use |
 | Clear | Button | `search.js`, `songs.js` |  | In use |
 | Show all {rows} | Button | `search.js` |  | In use |
-| {search} · Search | Button | `search.js` |  | In use |
 | Record through the speaker | Button | `session.js` |  | In use |
 | Record with headphones | Button | `session.js` |  | In use |
 | Reset all data | Button | `settings.js` |  | In use |
@@ -501,18 +498,17 @@ The words on a button (<button>…</button>), icons left out.
 | Save the rescued copy | Button | `settings.js` |  | In use |
 | Storage protection · {persistVal} · {chev} | Button | `settings.js` |  | In use |
 | {n} s | Button | `settings.js` |  | In use |
-| Gradient background | Button | `settings.js` |  | In use |
+| Moving wave | Button | `settings.js` |  | In use |
 | Show screen IDs | Button | `settings.js` |  | In use |
 | Reduce transparency | Button | `settings.js` |  | In use |
 | Slow motion | Button | `settings.js` |  | In use |
 | Deselect all | Button | `songs.js` |  | In use |
 | Select all | Button | `songs.js` |  | In use |
-| {search} · Search songs | Button | `songs.js` |  | In use |
 | New song | Button | `songs.js` |  | In use |
 | {pin}Pin | Button | `songs.js` |  | In use |
 | {pin}Unpin | Button | `songs.js` |  | In use |
 | {trash}Delete | Button | `songs.js` |  | In use |
-| Show all songs · {chev} | Button | `songs.js` |  | In use |
+| All your songs | Button | `songs.js` |  | In use |
 | + Cue | Button | `songs.js` |  | In use |
 | Edit cue | Button | `songs.js` |  | In use |
 | Unlink | Button | `songs.js` | VS-062 | In use |
@@ -601,7 +597,6 @@ The words on a button (<button>…</button>), icons left out.
 | Ask again | Button | `ui.js` | VS-085 | In use |
 | Back up now | Button | `ui.js` | VS-085 | In use |
 | Discard session | Button | `ui.js` | VS-110 | In use |
-| {timeOf} · Song practice · {hm} · {chev} | Button | `ui.js` |  | In use |
 | Delete session | Button | `ui.js` |  | In use |
 | Filled in at the end | Button | `ui.js` |  | In use |
 | Timed | Button | `ui.js` |  | In use |
@@ -736,28 +731,30 @@ What VoiceOver reads for a part (aria-label).
 | Resume | Label | `sclock.js` |  | In use |
 | Session clock | Label | `sclock.js` |  | In use |
 | {fmtDate}, practised | Label | `screens.js` |  | In use |
-| Suggested rotation, {name} | Label | `screens.js` | VS-001 | In use |
 | More | Label | `screens.js` | VS-001 | In use |
 | Open practice calendar | Label | `screens.js` | VS-001 | In use |
+| Suggested rotation, {name} | Label | `screens.js` | VS-001 | In use |
 | This week, {mins} of your {WEEK_TARGET}-minute goal, {streak}-week streak. Open Progress | Label | `screens.js` | VS-001 | In use |
 | This week, {mins} of your {WEEK_TARGET}-minute goal. Open Progress | Label | `screens.js` | VS-001 | In use |
+| Notes for {nm} | Label | `screens.js` |  | In use |
+| Star {nm} | Label | `screens.js` |  | In use |
+| Unstar {nm} | Label | `screens.js` |  | In use |
 | Nothing, {bucketName} | Label | `screens.js` |  | In use |
 | Practice time by {unitOf} | Label | `screens.js` |  | In use |
 | Earlier | Label | `screens.js` |  | In use |
 | Later | Label | `screens.js` |  | In use |
+| Show all sessions | Label | `screens.js` | VS-006 | In use |
 | Range | Label | `screens.js` | VS-006 | In use |
+| Show all song practice | Label | `screens.js` | VS-006 | In use |
 | Level over the last {n} sessions | Label | `screens.js` | VS-014 | In use |
 | Short, medium and full-range slides | Label | `screens.js` |  | In use |
 | Notes for {name} | Label | `screens.js` |  | In use |
-| Notes for {nm} | Label | `screens.js` |  | In use |
-| Star {nm} | Label | `screens.js` |  | In use |
-| Unstar {nm} | Label | `screens.js` |  | In use |
 | {FLOW_STEPS}, not today. Tap to change | Label | `screens.js` |  | In use |
 | {FLOW_STEPS}, {sum}. Tap to change | Label | `screens.js` |  | In use |
+| Show | Label | `search.js` |  | In use |
 | Remove {r} | Label | `search.js`, `songs.js` |  | In use |
 | Clear search | Label | `search.js`, `songs.js` |  | In use |
 | Search | Label | `search.js` |  | In use |
-| Close search | Label | `search.js` |  | In use |
 | Theme | Label | `settings.js` |  | In use |
 | Vocal Sessions {APP_VERSION}, {RELEASE_DATE}. Open the changelog | Label | `settings.js` |  | In use |
 | {mb} used: {shown} | Label | `settings.js` |  | In use |
@@ -765,9 +762,10 @@ What VoiceOver reads for a part (aria-label).
 | {n} second | Label | `settings.js` |  | In use |
 | {n} seconds | Label | `settings.js` |  | In use |
 | Reduce motion | Label | `settings.js` |  | In use |
-| New song | Label | `songs.js` |  | In use |
 | Search songs | Label | `songs.js` |  | In use |
+| New song | Label | `songs.js` |  | In use |
 | {songTitle}, pinned | Label | `songs.js` |  | In use |
+| Show all songs | Label | `songs.js` |  | In use |
 | Marks layer | Label | `songs.js` |  | In use |
 | Peek at this line | Label | `songs.js` |  | In use |
 | Suggested breath. Tap to add a breath mark | Label | `songs.js` |  | In use |
@@ -849,6 +847,7 @@ What VoiceOver reads for a part (aria-label).
 | Minutes practised | Label | `ui.js` | VS-032 | In use |
 | Next month | Label | `ui.js` | VS-038 | In use |
 | Previous month | Label | `ui.js` | VS-038 | In use |
+| Total time | Label | `ui.js` |  | In use |
 | Date | Label | `ui.js` |  | In use |
 | Foundation minutes | Label | `ui.js` |  | In use |
 | How it was tracked | Label | `ui.js` |  | In use |
@@ -909,4 +908,4 @@ Text the code builds entirely from a value, so the scan can't say what it is. Ea
 | `toast` | `TRK_BAD` | `track.js` |  |
 | `toast` | `msg` | `track.js` |  |
 
-Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Pinned is full, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · Past the new end, VS-073 · A large file, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-109 · All takes, VS-110 · Session options, VS-111 · Day, VS-113 · Allow faster than 1.2×?
+Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Pinned is full, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · Past the new end, VS-073 · A large file, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-110 · Session options, VS-111 · Day, VS-113 · Allow faster than 1.2×?

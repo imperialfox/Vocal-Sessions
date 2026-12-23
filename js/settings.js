@@ -5,7 +5,7 @@
    - Pages are U.view = 'set' with U.setPg = 'backup' | 'storage' | 'recall' | 'coach' | 'appear' | 'access'. Backup
      and Storage open with a hero card (big icon, title and a short explanation); the others are plain pages.
    - Every row pushes its page in from the right (data-zk="set:<page>" with data-push, 3.23) and Back slides it away.
-   - Appearance (3.23, Q08) holds this device's look: Gradient background, the soft moving wash behind Today's header
+   - Appearance (3.23, Q08) holds this device's look: Moving wave (Q77; the gradient before), whether the week's ribbon on Today rises
      (on unless switched off; localStorage 'vocalLook', never in a backup), (Q36) Show screen IDs and (Q76) Theme. Later look options join that page.
    - Accessibility holds this device's motion settings: Reduce motion (Match iPhone, On or Off, kept in localStorage
      'vocalReduce') and Slow motion (MOTION speed 4), and (Q33) Reduce transparency ('vocalTransp'). None is ever in a
@@ -23,7 +23,7 @@ const SET = (() => {
       '<svg viewBox="0 0 24 24"><path d="M2.6 12s3.5-6.4 9.4-6.4 9.4 6.4 9.4 6.4-3.5 6.4-9.4 6.4S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
     coach:
       '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3.2"/><path d="M10.4 9.4v5.2l4.3-2.6z"/></svg>',
-    // 3.23 Appearance: a soft wash with a sparkle, for the gradient behind Today's header
+    // 3.23 Appearance: waves with a sparkle
     appear:
       '<svg viewBox="0 0 24 24"><path d="M3.6 15.4c2.6-1.9 5.2-1.9 7.8 0s5.2 1.9 7.8 0"/><path d="M3.6 19.6c2.6-1.9 5.2-1.9 7.8 0s5.2 1.9 7.8 0"/><path d="M15.8 3.4l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><path d="M7 6.2v3.2M5.4 7.8h3.2"/></svg>',
     access:
@@ -221,12 +221,6 @@ const SET = (() => {
         deviceName() +
         ' only, never in backups.') +
     '</p>';
-  // the wash behind Today's header: three soft blobs drifting very slowly, and a faint grain. It scrolls with the
-  // page; Reduce motion (and motion off) holds the blobs still
-  const wash = () =>
-    gradOn()
-      ? '<div class="tgrad" aria-hidden="true"><i class="tg1"></i><i class="tg2"></i><i class="tg3"></i></div>'
-      : '';
   const REDUCE = [
     ['system', () => 'Match ' + deviceName()],
     ['on', () => 'On'],
@@ -521,10 +515,10 @@ const SET = (() => {
       '<div class="grp setgap">' +
       '<button class="row" data-a="setGrad" role="switch" aria-checked="' +
       g +
-      '"><span class="lbl">Gradient background</span>' +
+      '"><span class="lbl">Moving wave</span>' +
       switchHTML(g) +
       '</button></div>' +
-      '<p class="foot">A soft moving wash behind Today’s header.</p>' +
+      '<p class="foot">The wave on Today rises when you open the app.</p>' +
       '<div class="grp setgap">' +
       '<button class="row" data-a="setIds" role="switch" aria-checked="' +
       idsOn() +
@@ -660,7 +654,6 @@ const SET = (() => {
     setGrad,
     idsOn,
     setIds,
-    wash,
     transpOn,
     setTransp,
   };

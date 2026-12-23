@@ -1,7 +1,8 @@
-"""Q62 · Today: Practice Room (3.73). Today (VS-001) as a practice room: the week line, the Session and Songs cards,
-Start or Resume with ••• (Discard), the Latest take card and All takes (VS-109), the day sheet (VS-111) and the quiet
-backup line; nothing left of the arch, the month bar, the banner or Just singing; and the four states (normal, a session
-going, the week's goal met, a first open) at 390 and 375 in light and dark, plus iPad and iPhone on its side.
+"""Q62 · Today: Practice Room (3.73), in Q77's new look (3.88). Today (VS-001): the red stage with the week's ribbon, its
+days and minutes, Start or Resume with ••• (Discard) and the suggested rotation; then Carry on with, the Latest take
+card and All takes (VS-109), the pinned songs' covers, the day sheet (VS-111) and the quiet backup line; nothing left of
+the arch, the month bar, the banner or Just singing; and the four states (normal, a session going, the week's goal met, a
+first open) at 390 and 375 in light and dark, plus iPad and iPhone on its side.
 VS_TODAY=week,cards,more,take,states runs only those parts."""
 import os, json, datetime as dt
 from harness import now, iso, sample, with_song_practice, ADD_TAKE, OLD_DRAFT, until, ready
@@ -44,13 +45,12 @@ def week(b, t):
     ok(pg.locator('#app button.tddot').count() == wd + 1 and pg.locator('#app span.tddot.future').count() == 6 - wd,
        'past days and today are buttons; days to come are faded and do nothing')
     ok(pg.locator('#app .tddot.today').count() == 1, 'today is outlined')
-    acc = pg.evaluate("getComputedStyle(document.querySelector('#app')).getPropertyValue('--accent')")
-    done = pg.evaluate("[...document.querySelectorAll('#app .tddot.done')].map(e=>getComputedStyle(e).backgroundColor)")
+    done = pg.evaluate("[...document.querySelectorAll('#app .tddot.done i')].map(e=>getComputedStyle(e).backgroundColor)")
     want = pg.evaluate("(()=>{const w=weekInfo();return [...w.days].filter(d=>d>=w.ws.getTime()).length})()")
     ok(len(done) == want, f'practised days this week are filled ({len(done)} of {want})')
-    if done:
-        ref = pg.evaluate("(()=>{const e=document.createElement('i');e.style.color='var(--accent)';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c})()")
-        ok(all(c == ref for c in done), 'in the accent colour')
+    if done: ok(all(c == 'rgba(0, 0, 0, 0.26)' for c in done), f'in the stage\'s deep red ({done[0]})')
+    ok(pg.evaluate("RIBBONS.week().reduce((a,b)=>a+b,0)") == pg.evaluate("weekInfo().mins") and pg.locator('#app .tdweek voice-ribbon[place=week]').count() == 1,
+       'the ribbon above them draws the same minutes as the count')
     wm = pg.evaluate("Math.round(weekInfo().mins)")
     ok(txt(pg, '#app .tdwk').startswith(f'{wm} of 70 min'), f'the week reads "{wm} of 70 min" ({txt(pg, "#app .tdwk")!r})')
     stk = pg.evaluate("weekInfo().streak")
@@ -86,25 +86,23 @@ def cards(b, t):
     ok = t.ok
     pg = t.page(b, data=with_song_practice())
     gone(pg, ok)
-    s = txt(pg, '#app .tdsess')
-    ok('Foundation, Rotation, Application' in s and 'Last time 30 min' in s, f'Session: its steps and "Last time 30 min" ({s!r})')
+    ok(txt(pg, '#app .tdlast') == 'Your last session was 30 min.', f'the last session\'s length, at the foot of the page ({txt(pg, "#app .tdlast")!r})')
     sug = pg.evaluate("suggested().name")
-    ok(sug in txt(pg, '#app .tdrot'), f'the suggested rotation as a pill ({sug})')
+    ok(('Try ' + sug[0].lower() + sug[1:]) in txt(pg, '#app .tdrot'), f'the suggested rotation under Start session ({sug})')
     pg.click('#app .tdrot')
     ok(until(pg, "U.view==='ex'&&U.exId===suggested().id"), 'which opens its exercise page')
     pg.evaluate("go(()=>{U.view=null;U.tab='today'})")
-    g = txt(pg, '#app .tdsongs')
+    CARD = '#app .tdy > div:has(.tdsongs)'
+    g = txt(pg, CARD)
     # the sample's session was yesterday, which on a Monday belongs to last week
     wk = 'Last practised yesterday' if __import__('datetime').date.today().weekday() == 0 else 'This week · 1 session · 12 min'
     ok('Carry on with' in g and 'Versace on the Floor' in g and wk in g,
        f'Songs: carry on with the last practised song, its week ({g!r})')
-    # white text on a deep gradient: every line at least 4.5:1 against the card's darkest and lightest ends
-    r = pg.evaluate("""()=>[...document.querySelectorAll('#app .tdcard')].map(c=>getComputedStyle(c).backgroundImage)""")
-    ok(len(r) == 3 and all('linear-gradient' in x for x in r), 'the two cards and the take card are gradients of their colour')
+    ok(pg.locator('#app .tdsongs voice-ribbon[place=songCard]').get_attribute('of') == 'g_1', 'with the song\'s ribbon')
     pg.click('#app .tdsongs')
     ok(until(pg, "U.view==='song'&&X&&X.song==='g_1'"), 'the Songs card opens Song practice (VS-012) on that song')
     pg.evaluate("go(()=>{U.view=null;U.tab='today'})")
-    ok('In progress' in txt(pg, '#app .tdsongs') or 'Carry on with' in txt(pg, '#app .tdsongs'), 'and still shows the song')
+    ok('Carry on with' in txt(pg, CARD) and 'Versace on the Floor' in txt(pg, CARD), 'and still shows the song')
     pg.context.close()
     # no songs: Add a song opens New song
     d = sample(); d['songs'] = []
@@ -121,7 +119,7 @@ def more(b, t):
     ok(pg.locator('#app [data-a=resume]').count() == 1 and pg.locator('#app [data-a=sheet][data-v=discard]').count() == 0,
        'a session going: Resume session, and no Discard button under it')
     live = txt(pg, '#tdLive')
-    ok(live.startswith('Foundation · 12:'), f'the Session card shows the step and its live time ({live!r})')
+    ok(live.startswith('Foundation · 12:'), f'Resume session shows the step and its live time ({live!r})')
     ok(until(pg, "document.getElementById('tdLive').textContent!==" + json.dumps(live), 3000), 'and the time ticks')
     ok(pg.evaluate("!document.querySelector('#fw')||!document.querySelector('#fw.on, #fw.show')||getComputedStyle(document.querySelector('#fw')).display==='none'||FW.shown!=='session'"),
        'no floating session clock on Today')
@@ -138,16 +136,18 @@ def take(b, t):
     ok = t.ok
     pg = t.page(b, data=with_song_practice())
     ok('Takes you record' in txt(pg, '#app .tdtake') and pg.locator('#app [data-a=tdTakes]').count() == 0,
-       'no takes: the card says where takes come from, and no All takes row')
+       'no takes: the card says where takes come from, and no All takes button')
     pg.evaluate(ADD_TAKE)
     pg.evaluate("""async()=>{const b=new Blob([new Uint8Array(3000)],{type:'audio/mp4'});
       await putTake({id:'t0',songId:'g_1',created:Date.now()-3*864e5,len:20,size:b.size,type:'audio/mp4',blob:b,star:false});
       await refreshTakes();rerender();}""")
     ok(until(pg, "document.querySelector('#app .tdtake').dataset.tk==='t1'"), 'the newest take is the one shown')
     c = txt(pg, '#app .tdtake')
-    ok('Versace on the Floor' in c and 'Yesterday · 0:12 · Breathy' in c, f'its song, when, length and words ({c!r})')
-    ok(pg.locator('#app .tdtake .tkwv .tkpg').count() == 1, 'with its waveform and a playhead')
-    ok(pg.locator('#app [data-a=tdTakes]').count() == 1 and '2' in txt(pg, '#app [data-a=tdTakes]'), 'All takes under it, with the count')
+    ok('Versace on the Floor' in c and 'Yesterday · 0:12' in c and 'Breathy' in c, f'its song, when, length and words ({c!r})')
+    ok(pg.locator('#app .tdtake voice-ribbon[place=take][of=t1]').count() == 1, 'with its sound wave')
+    pg.evaluate("(()=>{const w=document.getElementById('pg-t1');w.style.setProperty('--p','50%')})()")
+    ok('50%' in pg.evaluate("getComputedStyle(document.querySelector('#pg-t1 .rb-now')).clipPath"), 'which fills as the take plays (--p)')
+    ok(pg.locator('#app [data-a=tdTakes]').count() == 1 and '2' in txt(pg, '#app [data-a=tdTakes]'), 'All takes beside its heading, with the count')
     pg.click('#app [data-a=tdTakes]')
     ok(until(pg, "U.view==='takes'&&document.getElementById('app').dataset.screen==='VS-109'"), 'All takes opens its page (VS-109)')
     ids = pg.evaluate("[...document.querySelectorAll('#app .tkrow')].map(r=>r.dataset.tk)")
@@ -178,29 +178,30 @@ def states(b, t):
                 wk = txt(pg, '#app .tdwk')
                 if name == 'met': ok('goal met' in wk, f'{tag}: the week reads "goal met" ({wk!r})')
                 if name == 'empty':
-                    ok('Your first session' in txt(pg, '#app .tdsess') and 'Add a song' in txt(pg, '#app .tdsongs')
-                       and pg.locator('#app .tdbk').count() == 0, f'{tag}: a first open has no backup line, a first session and Add a song')
+                    ok('Start session' in txt(pg, '#app .tdgo') and 'Add a song' in txt(pg, '#app .tdsongs') and pg.locator('#app .tdlast').count() == 0
+                       and pg.locator('#app .tdbk').count() == 0, f'{tag}: a first open has no backup line or last session, but Start session and Add a song')
                 if name == 'live': ok(pg.locator('#app .tdmore').count() == 1, f'{tag}: Resume and •••')
                 if name == 'normal':
                     ok(pg.locator('#app .tdbk [data-a=exportPrep]').count() == 1 and 'Last backup 20 days ago' in txt(pg, '#app .tdbk'),
                        f'{tag}: the backup line, with Back up')
                     gone(pg, ok)
-                ok(pg.evaluate("""()=>{const r=document.querySelectorAll('#app .tdduo .tdcard');if(r.length<2)return false;
-                  const a=r[0].getBoundingClientRect(),b=r[1].getBoundingClientRect();return Math.abs(a.width-b.width)<1&&Math.abs(a.top-b.top)<1}"""),
-                   f'{tag}: Session and Songs as two equal cards')
+                ok(pg.evaluate("""()=>{const s=document.querySelector('#app .stage').getBoundingClientRect(),g=document.querySelector('#app .tdgo').getBoundingClientRect(),y=document.querySelector('#app .tdy').getBoundingClientRect();
+                  return g.top>s.top&&g.bottom<s.bottom&&y.top>=s.bottom-1&&g.height>=50}"""), f'{tag}: Start or Resume on the stage, the cards under it')
                 t.shot(pg, f'{name}-{w}-{sc}')
                 pg.context.close()
     pg = t.page(b, data=with_song_practice())
     pg.click('#app .tdbk [data-a=exportPrep]')
     ok(until(pg, "U.sheet==='exportReady'", 15000), 'Back up starts a backup')
     pg.context.close()
-    for w, h, tag in ((1180, 820, 'ipad'), (852, 393, 'land')):
-        pg = t.page(b, w=w, h=h, data=with_song_practice())
+    for w, h, tag in ((1180, 820, 'ipad'), (852, 393, 'land'), (1440, 900, 'mac')):
+        pg = t.page(b, w=w, h=h, data=with_song_practice(), **({'ua': None} if tag == 'mac' else {}))
         pg.evaluate(ADD_TAKE)
-        order = pg.evaluate("""()=>['.tdweek','.tdsess','.tdsongs','.tdcta','.tdtake','.tdbk'].map(s=>!!document.querySelector('#app '+s))""")
+        order = pg.evaluate("""()=>['.tdweek','.tdcta','.tdrot','.tdsongs','.tdtake','.tdbk'].map(s=>!!document.querySelector('#app '+s))""")
         ok(all(order), f'{tag}: every part is there')
-        two = pg.evaluate("""()=>{const m=document.querySelector('#app .tdmain').getBoundingClientRect(),s=document.querySelector('#app .tdside').getBoundingClientRect();return s.left>=m.right-1}""")
-        ok(two, f'{tag}: in two columns, the cards first')
+        pg.evaluate("D.songs[0].pinned=true;rerender()")
+        ok(pg.locator('#app .covgrid .covtile voice-ribbon[place=songIcon]').count() == 1, f'{tag}: a pinned song is a cover with its ribbon')
+        wide = pg.evaluate("""()=>{const e=document.querySelector('#app .stedge').getBoundingClientRect(),g=document.querySelector('#app .tdgo').getBoundingClientRect(),c=document.querySelector('#app .tdsongs').getBoundingClientRect();return e.left<=0&&e.right>=innerWidth&&Math.abs(g.left-c.left)<1&&Math.abs(g.right-c.right)<1}""")
+        ok(wide, f'{tag}: the stage reaches both edges, everything on it in one column with the cards')
         ok(not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"), f'{tag}: no sideways scroll')
         t.shot(pg, tag)
         pg.context.close()

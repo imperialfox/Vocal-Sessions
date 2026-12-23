@@ -555,7 +555,7 @@ const SONGKEY = (() => {
     return (
       '<button class="row" data-a="keyChange" data-k="' +
       sg.id +
-      '"><span class="tile" style="--c:var(--accent)" aria-hidden="true">' +
+      '"><span class="tile" style="background:var(--sys-indigo)" aria-hidden="true">' +
       '<svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>' +
       '</span><span class="lbl">Key<small>' +
       (k ? esc(label(k)) : 'Not set · found from your takes, or choose it') +

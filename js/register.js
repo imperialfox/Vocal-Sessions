@@ -23,7 +23,7 @@ const SCREENS = {
     { name: 'progress-tab', sel: '[data-a="tab"][data-v="history"]' },
     { name: 'songs-tab', sel: '[data-a="tab"][data-v="songs"]' },
     { name: 'exercises-tab', sel: '[data-a="tab"][data-v="exercises"]' },
-    { name: 'search-button', sel: '[data-a="findOpen"]' },
+    { name: 'search-tab', sel: '[data-a="tab"][data-v="find"]', was: ['search-button'] },
     { name: 'settings-button', sel: '[data-a="openSettings"]' },
     { name: 'back-button', sel: '#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="tkBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]' },
     { name: 'close-button', sel: '.shbtn[data-a="close"], .pk-sheet-close' },
@@ -93,7 +93,9 @@ const SCREENS = {
     { name: 'back-up-button', sel: '[data-a="exportPrep"]' },
     { name: 'page-picker', sel: '[data-a="exTab"]' },
     { name: 'cancel-button', sel: '[data-a="findCancel"]' },
-    { name: 'close-search-button', sel: '[data-a="findClose"]' },
+    { name: 'close-search-button', sel: '[data-a="sgSearchEnd"]' }, // Q77 (D24) the Songs list's own Cancel
+    { name: 'kind-chip', sel: '[data-a="findKind"]' }, // Q77 Search's chips
+    { name: 'player-button', sel: '[data-a="findTrack"]' },
     { name: 'finish-here-button', sel: '[data-a="finHere"]' },
     { name: 'step-summary', sel: '[data-a="flowOpen"]' },
     { name: 'guide-row', sel: '[data-a="gdOpen"]' },
@@ -124,7 +126,7 @@ const SCREENS = {
     { name: 'loop-button', sel: '[data-a="mpLoop"]' },
     { name: 'my-note-button', sel: '[data-a="mpMy"]' },
     { name: 'play-button', sel: '[data-a="mpPP"]' },
-    { name: 'show-all-row', sel: '[data-a="openAll"]' },
+    { name: 'show-all-button', sel: '[data-a="openAll"]', was: ['show-all-row'] },
     { name: 'date-line', sel: '[data-a="openCal"]' },
     { name: 'exercise-row', sel: '[data-a="openEx"]' },
     { name: 'changelog-row', sel: '[data-a="openLog"]' },
@@ -171,7 +173,6 @@ const SCREENS = {
     { name: 'song-practice-row', sel: '[data-a="sgPractise"]' },
     { name: 'play-button', sel: '[data-a="sgRowPlay"]' },
     { name: 'save-button', sel: '[data-a="sgSave"]' },
-    { name: 'song-search-field', sel: '[data-a="sgSearch"]' },
     { name: 'sort-menu', sel: '[data-a="sgSortMenu"]' },
     { name: 'share-button', sel: '[data-a="shareTake"]' },
     { name: 'add-exercise-row', sel: '[data-a="sheet"][data-v="addEx"]' },
@@ -498,6 +499,9 @@ const SCREENS = {
         { name: 'day-dot', sel: '[data-a="tdDay"]' },
         { name: 'week-minutes-button', sel: '[data-a="goalOpen"]', was: ['week-goal'] },
         { name: 'rotation-pill', sel: '[data-a="openEx"]', was: ['rotation-row'] },
+        { name: 'song-tile', sel: '.covtile[data-a="sgOpen"]' }, // Q77 a pinned song (a row before)
+        { name: 'play-button', sel: '[data-a="sgRowPlay"]' },
+        { name: 'all-songs-button', sel: '[data-a="sgAll"]' },
         { name: 'songs-card', sel: '[data-a="tdSong"]' },
         { name: 'start-session-button', sel: '[data-a="start"]' },
         { name: 'resume-session-button', sel: '[data-a="resume"]' },
@@ -506,7 +510,7 @@ const SCREENS = {
         { name: 'song-practice-card', sel: '[data-a="songStart"]', status: 'Retired in 3.73' }, // Q62 songs-card
         { name: 'take-song-button', sel: '[data-a="tdTakeSong"]' },
         { name: 'play-take-button', sel: '.tdtake [data-a="playTake"]' },
-        { name: 'all-takes-row', sel: '[data-a="tdTakes"]' },
+        { name: 'all-takes-button', sel: '[data-a="tdTakes"]', was: ['all-takes-row'] },
         { name: 'back-up-button', sel: '[data-a="exportPrep"]' },
       ],
     },
@@ -606,7 +610,7 @@ const SCREENS = {
         { name: 'range-picker', sel: '[data-a="prange"]' },
         { name: 'earlier-button', sel: '[data-a="pnav"]' },
         { name: 'session-row', sel: '[data-a="sheet"][data-v="session"],[data-a="sheet"][data-v="songSession"]' },
-        { name: 'show-all-row', sel: '[data-a="openAll"]' },
+        { name: 'show-all-button', sel: '[data-a="openAll"]', was: ['show-all-row'] },
       ],
     },
     {
@@ -635,8 +639,8 @@ const SCREENS = {
       parts: [
         { name: 'edit-button', sel: '[data-a="sgListEdit"]' },
         { name: 'new-song-button', sel: '[data-a="sgNew"]' },
-        { name: 'song-search-field', sel: '[data-a="sgSearch"]', was: ['search-field'] }, // Q48 renamed: the bar's search is search-field
-        { name: 'close-search-button', sel: '.pk-search-close[data-a="findClose"]' }, // Q51 ✕ beside the dock's field while searching songs (iPhone): kit part 6, reused
+        { name: 'song-search-field', sel: '#sgqi', was: ['search-field'] }, // Q48 renamed: the bar's search is search-field
+        { name: 'close-search-button', sel: '[data-a="sgSearchEnd"]' }, // Q77 (D24) Cancel beside the list's own field
         { name: 'sort-menu', sel: '[data-a="sgSortMenu"]' },
         { name: 'song-row', sel: '[data-a="sgOpen"]' },
         { name: 'play-button', sel: '[data-a="sgRowPlay"]' },
@@ -776,9 +780,13 @@ const SCREENS = {
       docs: 'MAINTAINING.md#search',
       status: 'Live',
       parts: [
-        { name: 'search-field', sel: '#fq' }, // Q45 on the iPhone, in the dock in the tab bar's place
+        { name: 'search-field', sel: '#fq' }, // Q77 (D24) on the iPhone, just above the tab bar
         { name: 'cancel-button', sel: '[data-a="findCancel"]' }, // iPad and Mac only since Q45
-        { name: 'close-search-button', sel: '[data-a="findClose"]' }, // Q45 ✕ beside the bottom field (iPhone)
+        { name: 'close-search-button', sel: '[data-a="findClose"]', status: 'Retired in 3.88' }, // Q77 Search is a tab: another tab leaves it
+        { name: 'kind-chip', sel: '[data-a="findKind"]' }, // Q77 All, or one kind of result
+        { name: 'open-button', sel: '.fbtns .main' }, // Q77 the best match's buttons
+        { name: 'latest-take-button', sel: '.fbtns [data-a="findTake"]' },
+        { name: 'player-button', sel: '[data-a="findTrack"]' },
       ],
     },
     {

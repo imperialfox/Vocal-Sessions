@@ -175,7 +175,7 @@ ROOTS = [
     dict(id='vs-005', screen='VS-005', steps=[T('VS-001 › resume-session-button'), T('VS-003 › finish-here-button')], setup=['found-done']),
     dict(id='vs-032', screen='VS-032', steps=[T('VS-001 › resume-session-button'), T('VS-003 › finish-here-button')], setup=['found-done', 'long-session']),
     dict(id='vs-037', screen='VS-037', steps=[T('VS-001 › session-more-button'), T('VS-110 › discard-session-button')], setup=['session']),
-    dict(id='vs-109', screen='VS-109', steps=[T('VS-001 › all-takes-row')], setup=['takes']),
+    dict(id='vs-109', screen='VS-109', steps=[T('VS-001 › all-takes-button')], setup=['takes']),
     dict(id='vs-110', screen='VS-110', steps=[T('VS-001 › session-more-button')], setup=['session']),
     dict(id='vs-111', screen='VS-111', steps=[T('VS-001 › day-dot')], setup=[]),
     dict(id='vs-038', screen='VS-038', steps=[T('VS-001 › date-line')], setup=[]),
@@ -183,7 +183,7 @@ ROOTS = [
     dict(id='vs-016', screen='VS-016', steps=[T('VS-001 › rotation-pill[data-k="upperlower"]'), T('VS-014 › pattern-pill')], setup=[]),
     dict(id='vs-096', screen='VS-096', steps=[T('VS-001 › rotation-pill[data-k="upperlower"]'), T('VS-014 › bridge-line')], setup=[]),
     # Progress
-    dict(id='vs-007', screen='VS-007', steps=[T('› progress-tab'), T('VS-006 › show-all-row[data-v="sessions"]')], setup=[]),
+    dict(id='vs-007', screen='VS-007', steps=[T('› progress-tab'), T('VS-006 › show-all-button[data-v="sessions"]')], setup=[]),
     dict(id='vs-039', screen='VS-039', steps=SESSION, setup=[]),
     dict(id='vs-040', screen='VS-040', steps=SESSION + [T('VS-039 › edit-session-button[data-k="s2"]')], setup=[]),
     dict(id='vs-041', screen='VS-041', steps=SESSION + [T('VS-039 › delete-session-button[data-k="s2"]')], setup=[]),

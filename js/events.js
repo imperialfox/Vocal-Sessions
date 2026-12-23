@@ -108,6 +108,7 @@ document.addEventListener('click', (e) => {
     case 'tab':
       U.clock = false;
       if (sgTabTap(v)) break;
+      if (v === 'find') return FIND.open(); // Q77 Search, with its field ready to type in
       go(() => {
         U.tab = v;
         U.view = null;

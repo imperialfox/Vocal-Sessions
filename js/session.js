@@ -759,7 +759,8 @@ function playTake(id, at) {
     if (player !== p) return false;
     const el = $('pg-' + id),
       d = isFinite(p.duration) && p.duration > 0 ? p.duration : t.len || 1;
-    if (el) el.style.width = Math.min(100, (p.currentTime / d) * 100) + '%';
+    // Q77 a sound wave fills from the left (--p); the older bars have a line that moves
+    if (el) el.style.setProperty(el.localName === 'voice-ribbon' ? '--p' : 'width', Math.min(100, (p.currentTime / d) * 100) + '%');
     // some recordings never say they've ended (iOS can report no length): past the take's length, it has
     if (!p.paused && !isFinite(p.duration) && t.len && p.currentTime > t.len + 0.5) {
       stopPlayback();

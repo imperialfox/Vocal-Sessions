@@ -1,7 +1,7 @@
-"""3.22 Search (Q01): the search circle beside the tab bar on every main tab (iPad: the end of the top capsule; Mac: a
-row at the top of the sidebar), and the search page: recent searches and pinned songs before typing, then Songs,
-Lyrics, Exercises, Sessions and Takes, grouped, with "Show all", updated in place as you type, and every result
-opening the right place (and Back returning to the results)."""
+"""3.22 Search (Q01): Search, the tab bar's fifth tab (Q77, D24; before it, a circle beside the bar; iPad: the last tab of
+the top capsule; Mac: a row at the top of the sidebar), and the search page: recent searches and pinned songs before
+typing, then the best match, the kinds as chips, and Songs, Lyrics, Exercises, Sessions and Takes, grouped, with "Show
+all", updated in place as you type, and every result opening the right place (and Back returning to the results)."""
 import os, datetime as dt
 from harness import with_song_practice, iso, now, until
 from test_songs import LYR, ADD
@@ -44,61 +44,68 @@ def typed(pg, q):
     pg.fill('#fq', q); pg.wait_for_timeout(120)
 
 
-def circle(b, t):
+FTAB = '#dock .pk-tab[data-v=find]'
+# where the field sits against the tab bar, and what the dock shows
+DOCK = """(()=>{const d=document.getElementById('dock'),f=d.querySelector('.findrow'),l=f.querySelector('.pk-search-field').getBoundingClientRect(),b=d.querySelector('.pk-tabbar').getBoundingClientRect();
+ return {open:f.classList.contains('pk-searching'),inert:f.inert,op:+getComputedStyle(f.querySelector('.pk-search-field')).opacity,gap:b.top-l.bottom,l:l.left-b.left,r:b.right-l.right,bar:b.bottom,barIn:d.querySelector('.pk-tabbar').inert}})()"""
+
+
+def tab(b, t):
+    """Q77 (D24): Search is the tab bar's fifth tab, and its field sits just above the bar."""
     ok = t.ok
     pg = t.page(b, w=390, h=844, data=data())
     seed(pg)
-    for tab in ('today', 'history', 'songs', 'exercises', 'settings'):
-        pg.evaluate("v=>go(()=>{U.tab=v;U.view=null})", tab); pg.wait_for_timeout(150)
-        c = pg.locator('#dock .scirc[data-a=findOpen]')
-        ok(c.count() == 1 and c.get_attribute('aria-label') == 'Search', f'{tab}: the search circle sits in the dock')
-        lay = pg.evaluate("(()=>{const b=document.querySelector('#dock .pk-tabbar').getBoundingClientRect(),c=document.querySelector('#dock .scirc').getBoundingClientRect();return {gap:c.left-b.right,mid:Math.abs((c.top+c.bottom)/2-(b.top+b.bottom)/2),h:c.height}})()")
-        ok(0 <= lay['gap'] <= 12 and lay['mid'] < 1.5 and lay['h'] >= 44, f'{tab}: beside the tab bar, centred on it ({lay})')
-        ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{tab}: nothing scrolls sideways')
-    # a pushed page keeps the tab bar, so it keeps the circle too
+    for v in ('today', 'history', 'songs', 'exercises', 'settings'):
+        pg.evaluate("v=>go(()=>{U.tab=v;U.view=null})", v); pg.wait_for_timeout(150)
+        c = pg.locator(FTAB)
+        ok(c.count() == 1 and c.inner_text().strip() == 'Search' and pg.locator('#dock .scirc').count() == 0, f'{v}: Search is a tab, and there is no circle')
+        lay = pg.evaluate("[...document.querySelectorAll('#dock .pk-tab')].map(x=>{const r=x.getBoundingClientRect();return [Math.round(r.width),r.height]})")
+        ok(len(lay) == 5 and max(w for w, h in lay) - min(w for w, h in lay) <= 1 and min(h for w, h in lay) >= 44, f'{v}: five equal tabs, 44 pt or taller ({lay})')
+        ok(pg.evaluate(DOCK)['inert'] and pg.evaluate(DOCK)['op'] == 0, f'{v}: its field is hidden and out of reach')
+        ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{v}: nothing scrolls sideways')
+    # a pushed page keeps the tab bar, so it keeps Search too
     # (Q32: an exercise's Summary has the pattern player's dock instead, so its History tab is checked)
     pg.evaluate("go(()=>{U.tab='exercises';U.view='ex';U.exId='rung';U.exTab='history';U.prevTab='exercises'})"); pg.wait_for_timeout(150)
-    ok(pg.locator('#dock .scirc').count() == 1, 'an exercise page keeps the circle')
-    # Q41 (D02) the parts kit's tab bar: the circle sits 8 pt from it, the same height
-    pg.evaluate("go(()=>{U.tab='exercises';U.view=null})"); pg.wait_for_timeout(150)
-    g = pg.evaluate("(()=>{const p=document.querySelector('#dock .pk-tabbar').getBoundingClientRect(),c=document.querySelector('#dock .scirc').getBoundingClientRect();return {gap:c.left-p.right,h:Math.abs(p.height-c.height)}})()")
-    ok(abs(g['gap'] - 8) < 1 and g['h'] < 1, f'the search circle sits 8 pt from the tab bar, the same height ({g})')
+    ok(pg.locator(FTAB).count() == 1, 'an exercise page keeps the Search tab')
     pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(200)
     pg.evaluate(TODAY); pg.wait_for_timeout(150)
-    # opening: Q45 the parts kit's part 6, the circle opens the field at the bottom in the tab bar's place
-    rest = pg.evaluate("document.querySelector('#dock .pk-tabbar').getBoundingClientRect().bottom")
-    pg.click('#dock .scirc')
-    ok(until(pg, "U.tab==='find'&&!U.view"), 'tapping the circle opens Search')
+    # opening it
+    rest = pg.evaluate(DOCK)['bar']
+    pg.evaluate("window.__bar=document.querySelector('#dock .pk-tabbar')")
+    pg.click(FTAB)
+    ok(until(pg, "U.tab==='find'&&!U.view"), 'tapping the tab opens Search')
     ok(until(pg, "document.activeElement&&document.activeElement.id==='fq'"), 'with its field focused')
-    ok(until(pg, "+getComputedStyle(document.querySelector('#dock .pk-search-field')).opacity===1&&+getComputedStyle(document.querySelector('#dock .pk-tabbar')).opacity===0"),
-       'the field opens in the tab bar’s place, and the tab bar shrinks away')
-    st = pg.evaluate("""(()=>{const d=document.querySelector('#dock .dockrow'),f=d.querySelector('.pk-search-field').getBoundingClientRect(),x=d.querySelector('.pk-search-close').getBoundingClientRect();
-      return {s:d.classList.contains('pk-searching'),bar:d.querySelector('.pk-tabbar').inert,circ:d.querySelector('.scirc').inert,fb:f.bottom,fl:f.left,xr:x.right,top:document.querySelectorAll('#app #fq,#app [data-a=findCancel]').length,w:innerWidth}})()""")
-    ok(st['s'] and st['bar'] and st['circ'] and abs(st['fb'] - rest) < 8 and st['top'] == 0 and st['xr'] <= st['w'],
-       f'at the bottom, with ✕ beside it: no field or Cancel at the top, and the hidden tab bar and circle out of reach ({st})')
+    ok(until(pg, f"{DOCK}.op===1"), 'the field appears')
+    st = pg.evaluate(DOCK)
+    ok(st['open'] and not st['inert'] and not st['barIn'] and 6 <= st['gap'] <= 16 and abs(st['l']) < 1.5 and abs(st['r']) < 1.5 and abs(st['bar'] - rest) < 0.6,
+       f'just above the tab bar, as wide as it; the bar stays where it was and in reach ({st})')
+    ok(pg.evaluate("window.__bar===document.querySelector('#dock .pk-tabbar')") and pg.locator(FTAB + '.on[aria-current=page]').count() == 1
+       and pg.locator('#dock .pk-tab.on').count() == 1, 'the bar is the same one (its highlight travels), with Search picked')
+    ok(pg.locator('#app #fq, #app [data-a=findCancel], #dock [data-a=findClose]').count() == 0, 'no second field at the top, no Cancel and no ✕')
     ok(pg.locator('#app h1').inner_text() == 'Search', 'the page above keeps its title')
     pg.evaluate("scrollTo(0,600)"); pg.wait_for_timeout(300)
     ok(pg.locator('#dock .pk-folded').count() == 0, 'on Search the tab bar never shrinks')
     pg.evaluate("scrollTo(0,0)")
     t.shot(pg, 'empty')
-    # ✕ closes it and goes back to the tab you came from
+    # another tab leaves it, and Search keeps what was typed (as it does on iPad and Mac)
     typed(pg, 'river')
-    ok('River Song' in pg.inner_text('#flist'), 'typing at the bottom searches')
-    pg.click('#dock .pk-search-close')
-    ok(until(pg, "U.tab==='today'&&!U.view"), '✕ goes back to the tab you came from (Today)')
-    ok(until(pg, "!document.querySelector('#dock .pk-searching')&&+getComputedStyle(document.querySelector('#dock .pk-tabbar')).opacity===1"),
-       'and the tab bar comes back')
-    ok(pg.evaluate("U.fq") == '' and pg.input_value('#fq') == '' and pg.evaluate("document.activeElement.id") != 'fq'
-       and pg.locator('#dock .pk-tab.on[data-v=today]').count() == 1, 'the search is cleared, the keyboard put away and Today marked')
-    pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(150)
-    pg.click('#dock .scirc'); until(pg, "U.tab==='find'")
-    pg.click('#dock .pk-search-close')
-    ok(until(pg, "U.tab==='songs'&&!U.view"), '✕ from Search opened on Songs goes back to Songs')
+    ok('River Song' in pg.inner_text('#flist'), 'typing searches')
+    pg.click('#dock .pk-tab[data-v=today]')
+    ok(until(pg, "U.tab==='today'&&!U.view") and until(pg, f"{DOCK}.op===0"), 'another tab leaves Search, and the field goes')
+    ok(pg.evaluate("document.activeElement.id") != 'fq' and pg.locator('#dock .pk-tab.on[data-v=today]').count() == 1 and pg.evaluate(DOCK)['inert'],
+       'the keyboard is put away, the hidden field out of reach and Today marked')
+    pg.click(FTAB); until(pg, "U.tab==='find'")
+    ok(pg.input_value('#fq') == 'river' and 'River Song' in pg.inner_text('#flist'), 'coming back, the search is still there')
+    # a page opened from the results keeps Search marked
+    pg.evaluate("go(()=>{U.tab='find';U.view='ex';U.exId='rung';U.exTab='history'})"); pg.wait_for_timeout(200)
+    ok(pg.locator(FTAB + '.on').count() == 1 and pg.evaluate(DOCK)['inert'], 'a page opened from Search keeps Search marked, without the field')
     # the keyboard (parts kit 1.2): the field rides 8 pt above it, and the results get room at their bottom
-    pg.click('#dock .scirc'); until(pg, "document.activeElement&&document.activeElement.id==='fq'")
+    pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(150)
+    pg.click(FTAB); until(pg, "document.activeElement&&document.activeElement.id==='fq'")
     typed(pg, 'e')
+    rest = pg.evaluate("document.querySelector('#dock .findrow').getBoundingClientRect().bottom")
     pg.evaluate(KB_FAKE); pg.evaluate("__kb(innerHeight-336)"); pg.wait_for_timeout(150)
-    k = pg.evaluate("""(()=>{const d=document.querySelector('#dock .dockrow').getBoundingClientRect(),m=getComputedStyle(document.getElementById('app'));
+    k = pg.evaluate("""(()=>{const d=document.querySelector('#dock .findrow').getBoundingClientRect(),m=getComputedStyle(document.getElementById('app'));
       return {bot:d.bottom,kb:getComputedStyle(document.documentElement).getPropertyValue('--pk-kb').trim(),pad:parseFloat(m.paddingBottom),top:innerHeight-336}})()""")
     ok(abs(k['bot'] - (k['top'] - 8)) < 1 and k['kb'] not in ('', '0px') and k['pad'] > 118 + float(k['kb'][:-2]) - 1,
        f'with the keyboard up, the field sits 8 pt above it and the results get that much more room ({k})')
@@ -106,23 +113,65 @@ def circle(b, t):
     ok(pg.evaluate("(()=>{const r=[...document.querySelectorAll('#flist .frow,#flist .row')].pop();if(!r)return true;return r.getBoundingClientRect().bottom<=document.querySelector('#dock .pk-search-field').getBoundingClientRect().top+1})()"),
        'scrolled to the bottom, the last result clears the lifted field')
     pg.evaluate("__kb(innerHeight)"); pg.wait_for_timeout(150)
-    ok(abs(pg.evaluate("document.querySelector('#dock .dockrow').getBoundingClientRect().bottom") - rest) < 1 and pg.evaluate("U.tab") == 'find',
+    ok(abs(pg.evaluate("document.querySelector('#dock .findrow').getBoundingClientRect().bottom") - rest) < 1 and pg.evaluate("U.tab") == 'find',
        'the keyboard going brings the field back down, with Search still open')
     pg.evaluate("delete window.visualViewport;dispatchEvent(new Event('resize'))")
     pg.evaluate("scrollTo(0,0)")
-    # Cmd/Ctrl+F
-    pg.evaluate(TODAY); pg.wait_for_timeout(200)
-    pg.evaluate("document.activeElement&&document.activeElement.blur()"); pg.keyboard.press('Meta+f'); pg.wait_for_timeout(250)
-    ok(pg.evaluate("U.tab") == 'find' and pg.evaluate("document.activeElement.id") == 'fq', 'Cmd/Ctrl+F opens Search')
-    # the Songs list keeps its own filter
+    # Cmd/Ctrl+F, and Cmd/Ctrl+5
+    for key in ('Meta+f', 'Meta+5'):
+        pg.evaluate(TODAY); pg.wait_for_timeout(200)
+        pg.evaluate("document.activeElement&&document.activeElement.blur()"); pg.keyboard.press(key); pg.wait_for_timeout(250)
+        ok(pg.evaluate("U.tab") == 'find' and pg.evaluate("document.activeElement.id") == 'fq', f'{key} opens Search')
+    # the Songs list keeps its own filter, in its own field
     pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(200)
-    pg.click('#app .sgqbtn'); pg.wait_for_timeout(250)
-    ok(pg.evaluate("U.sFocus") and pg.evaluate("document.activeElement.id") == 'fq' and pg.evaluate("U.tab") == 'songs'
-       and pg.evaluate("document.querySelector('#fq').placeholder") == 'Search songs', 'the Songs list’s own search uses the dock’s field and still filters the list (Q51)')
+    pg.click('#app #sgqi'); pg.wait_for_timeout(250)
+    ok(pg.evaluate("U.sFocus") and pg.evaluate("document.activeElement.id") == 'sgqi' and pg.evaluate("U.tab") == 'songs'
+       and pg.evaluate("document.querySelector('#sgqi').placeholder") == 'Search songs', 'the Songs list’s own field filters the list where it is (Q77)')
     fq0 = pg.evaluate("U.fq")
-    pg.fill('#fq', 'zzzz'); pg.wait_for_timeout(150)
+    pg.fill('#sgqi', 'zzzz'); pg.wait_for_timeout(150)
     ok(pg.evaluate("U.sq") == 'zzzz' and pg.evaluate("U.fq") == fq0, 'typing there filters Songs, not Search')
     pg.evaluate("endSearch()"); pg.wait_for_timeout(150)
+    pg.context.close()
+
+
+def kinds(b, t):
+    """Q77: the best match first, and the kinds of result as chips."""
+    ok = t.ok
+    pg = t.page(b, w=390, h=844, data=data())
+    rid = seed(pg)
+    pg.evaluate(OPEN); pg.wait_for_timeout(250)
+    CH = "[...document.querySelectorAll('#flist .fkinds button')].map(x=>x.innerText.trim()+(x.classList.contains('on')?'*':''))"
+    typed(pg, 'river')
+    ch = pg.evaluate(CH)
+    ok(ch[0] == 'All*' and ch[1].startswith('Songs 1') and len(ch) >= 3, f'the kinds found, each with its count, All picked ({ch})')
+    ok(pg.inner_text('#flist .fbest b') == 'River Song' and pg.locator('#flist .fbest voice-ribbon[place=songHit]').get_attribute('of') == rid,
+       'the best match is a card with the song’s ribbon')
+    btn = pg.evaluate("[...document.querySelectorAll('#flist .fbtns button')].map(x=>x.innerText.trim())")
+    ok(btn == ['Open', 'Latest take'], f'with Open and Latest take, and no Player without a track ({btn})')
+    k = pg.locator('#flist .fkinds button').last.get_attribute('data-v')
+    pg.click(f'#flist .fkinds [data-v={k}]'); pg.wait_for_timeout(150)
+    ok(pg.evaluate(GROUPS) == [k] and pg.locator('#flist .fbest').count() == 0 and pg.evaluate("U.tab") == 'find', f'a kind’s chip shows only that kind ({k})')
+    ok(pg.locator(f'#flist [data-fg={k}] .frow').count() == pg.evaluate("k=>FIND.find('river')[k]", k), 'all of it')
+    pg.click('#flist .fkinds [data-v=all]'); pg.wait_for_timeout(150)
+    ok(len(pg.evaluate(GROUPS)) > 1 and pg.locator('#flist .fbest').count() == 1, 'All shows every kind again')
+    pg.click(f'#flist .fkinds [data-v={k}]'); typed(pg, 'elmwood')
+    ok(pg.evaluate(CH)[0] == 'All*', 'a new search starts at All')
+    ok(pg.locator('#flist .fbest').count() == 0, 'a search with no song or exercise by that name has no best match')
+    typed(pg, 'river'); pg.evaluate("document.activeElement.blur()")
+    pg.click('#flist .fbtns [data-a=findTake]'); until(pg, "U.view==='sgtakes'")
+    ok(pg.evaluate("U.songId") == rid and pg.evaluate("TAKE.state().open") == 'kb', 'Latest take opens the song’s newest take')
+    pg.evaluate(OPEN); pg.wait_for_timeout(250); typed(pg, 'river'); pg.evaluate("document.activeElement.blur()")
+    pg.click('#flist .fbtns .main'); until(pg, "U.view==='lyr'")
+    ok(pg.evaluate("U.songId") == rid, 'Open opens the song')
+    pg.evaluate("TRACK.has=()=>true"); pg.evaluate(OPEN); pg.wait_for_timeout(250); typed(pg, 'river'); pg.evaluate("document.activeElement.blur()")
+    ok(pg.locator('#flist .fbtns [data-a=findTrack]').count() == 1, 'with a track, Player is there too')
+    pg.context.close()
+    pg = t.page(b, w=390, h=844, data=data())
+    seed(pg); pg.evaluate(OPEN); pg.wait_for_timeout(250); typed(pg, 'hinge'); pg.evaluate("document.activeElement.blur()")
+    nm = pg.inner_text('#flist .fbest b')
+    ok(nm == 'Squeaky hinge', f'an exercise by its name is the best match when no song is ({nm})')
+    pg.click('#flist .fbtns .main')
+    ok(until(pg, "U.view==='ex'&&U.exId==='hinge'"), 'and Open opens its page')
     pg.context.close()
 
 
@@ -214,7 +263,7 @@ def recents(b, t):
     ok(pg.evaluate("FIND.recents()") == [] and pg.locator('#flist .recent').count() == 0, 'Clear removes them all')
     pg.evaluate("D.songs.forEach(s=>s.pinned=false);save();rerender()"); pg.wait_for_timeout(150)
     ok('Search your songs, lyrics, exercises and sessions.' in pg.inner_text('#flist'), 'with nothing to show yet, a line says what it searches')
-    # the clear button and Escape (Q45: the field's at the bottom, with no Cancel; iPad and Mac keep theirs, in wide)
+    # the clear button and Escape (the field's above the tab bar, with no Cancel; iPad and Mac keep theirs, in wide)
     pg.click('#fq'); typed(pg, 'river')
     ok(pg.locator('#dock .pk-search-field .sclear').is_visible(), 'the clear button shows while there’s a search')
     pg.click('#dock .pk-search-field .sclear'); pg.wait_for_timeout(150)
@@ -301,24 +350,23 @@ def wide(b, t):
         pg = t.page(b, w=w, h=h, ua=None, data=data())
         rid = seed(pg)
         if name == 'ipad':
-            c = pg.locator('#barT .toptabs .tsr[data-a=findOpen]')
-            ok(c.count() == 1, 'iPad: a search circle at the end of the top capsule')
-            ok(pg.evaluate("(()=>{const n=document.querySelector('#barT .toptabs'),c=n.querySelector('.tsr');return n.lastElementChild===c&&c.getBoundingClientRect().width>=34})()"),
-               'iPad: last in the capsule, a full-size circle')
+            c = pg.locator('#barT .toptabs [data-v=find]')
+            n = pg.evaluate("[...document.querySelectorAll('#barT .toptabs button')].map(x=>x.innerText.trim())")
+            ok(c.count() == 1 and n == ['Today', 'Progress', 'Songs', 'Exercises', 'Search'], f'iPad: Search is the fifth tab of the top capsule ({n})')
         else:
-            c = pg.locator('#side .sbi[data-a=findOpen]')
-            ok(c.count() == 1 and pg.evaluate("document.querySelector('#side .sbi')===document.querySelector('#side [data-a=findOpen]')"),
+            c = pg.locator('#side .sbi[data-v=find]')
+            ok(c.count() == 1 and pg.evaluate("document.querySelector('#side .sbi')===document.querySelector('#side [data-v=find]')"),
                'Mac: a Search row at the top of the sidebar')
         c.click(); pg.wait_for_timeout(300)
         ok(pg.evaluate("U.tab") == 'find' and pg.evaluate("document.activeElement.id") == 'fq', f'{name}: it opens Search with the field focused')
-        sel = '#barT .toptabs .tsr.on' if name == 'ipad' else '#side .sbi.on[data-a=findOpen]'
+        sel = '#barT .toptabs .on[data-v=find]' if name == 'ipad' else '#side .sbi.on[data-v=find]'
         ok(pg.locator(sel).count() == 1, f'{name}: shown as selected')
         ok(pg.locator('#app .fbar #fq').count() == 1 and pg.locator('#app .fbar [data-a=findCancel]').count() == 1
-           and pg.locator('#dock .pk-search-field').count() == 0, f'{name}: the field and Cancel stay at the top (Q45 moves only the iPhone’s)')
+           and pg.locator('#dock .pk-search-field').count() == 0, f'{name}: the field and Cancel stay at the top (only the iPhone’s is above the tab bar)')
         typed(pg, 'river')
         pg.click('#flist [data-fg=songs] .frow >> nth=0'); pg.wait_for_timeout(350)
         ok(pg.evaluate("U.tab") == 'songs' and pg.evaluate("U.songId") == rid, f'{name}: a song opens beside the Songs list')
-        pg.click('#side [data-a=findOpen]' if name == 'mac' else '#barT .toptabs .tsr'); pg.wait_for_timeout(300)
+        pg.click('#side [data-v=find]' if name == 'mac' else '#barT .toptabs [data-v=find]'); pg.wait_for_timeout(300)
         ok(pg.input_value('#fq') == 'river', f'{name}: Search keeps what was typed')
         typed(pg, 'elmwood')
         pg.click('#flist [data-fg=lyrics] .frow >> nth=0')
@@ -329,7 +377,7 @@ def wide(b, t):
 
 
 def window_clear(b, t):
-    """The floating window (a session running) never covers the circle, in any corner."""
+    """The floating window (a session running) never covers the tab bar or Search's field, in any corner."""
     ok = t.ok
     for w, h in ((375, 667), (390, 844), (852, 393)):
         pg = t.page(b, w=w, h=h, touch=True, data=data())
@@ -341,8 +389,8 @@ def window_clear(b, t):
             for c in ('br', 'bl', 'tr', 'tl'):
                 pg.evaluate("c=>{FW.corner=c;fwUpdate();const p=fwCornerXY(c);FW.el.style.transform='translate('+p.x+'px,'+p.y+'px)'}", c); pg.wait_for_timeout(120)
                 if not pg.evaluate("FW.shown"): bad.append(f'{tab} {c}: no window'); continue
-                if pg.evaluate(HIT, ['#fw', '#dock .scirc']): bad.append(f'{tab} {c}')
-        ok(not bad, f'{w}x{h}: the floating window never covers the circle ({bad})')
+                if pg.evaluate(HIT, ['#fw', '#dock .pk-tabbar']) or (tab == 'find' and pg.evaluate(HIT, ['#fw', '#dock .pk-search-field'])): bad.append(f'{tab} {c}')
+        ok(not bad, f'{w}x{h}: the floating window never covers the tab bar or the field ({bad})')
         pg.context.close()
 
 
@@ -362,11 +410,11 @@ def sizes(b, t):
             ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{name} {sc}: results fit, nothing sideways')
             ok(pg.evaluate("[...document.querySelectorAll('#flist .frow')].every(r=>r.getBoundingClientRect().right<=innerWidth+0.5)"), f'{name} {sc}: every row inside the screen')
             if name in ('375', '390', 'land'):
-                ok(pg.evaluate("(()=>{const c=document.querySelector('#dock .pk-search-field').getBoundingClientRect(),x=document.querySelector('#dock .pk-search-close').getBoundingClientRect();return c.left>=0&&x.right<=innerWidth&&c.bottom<=innerHeight&&c.right<=x.left})()"),
-                   f'{name} {sc}: the field and ✕ are on screen, side by side')
-                # scrolled to the bottom, the last result clears the tab bar and the circle
+                ok(pg.evaluate("(()=>{const c=document.querySelector('#dock .pk-search-field').getBoundingClientRect(),x=document.querySelector('#dock .pk-tabbar').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth&&c.bottom<=x.top&&x.bottom<=innerHeight})()"),
+                   f'{name} {sc}: the field is on screen, above the tab bar')
+                # scrolled to the bottom, the last result clears the field and the tab bar
                 pg.evaluate("scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(250)
-                ok(pg.evaluate("(()=>{const r=[...document.querySelectorAll('#flist .frow')].pop().getBoundingClientRect(),d=document.querySelector('#dock').firstElementChild.getBoundingClientRect();return r.bottom<=d.top+1})()"),
+                ok(pg.evaluate("(()=>{const r=[...document.querySelectorAll('#flist .frow')].pop().getBoundingClientRect(),d=document.querySelector('#dock .pk-search-field').getBoundingClientRect();return r.bottom<=d.top+1})()"),
                    f'{name} {sc}: scrolled to the bottom, the last result clears the dock')
                 pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(150)
             t.shot(pg, f'{name}-{sc}')
@@ -377,47 +425,46 @@ def sizes(b, t):
                 pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(250)
                 pg.evaluate("scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(250)
                 ok(pg.evaluate("(()=>{const p=[...document.querySelectorAll('#slist .sgplay')].pop().getBoundingClientRect(),d=document.querySelector('#dock').firstElementChild.getBoundingClientRect();return p.bottom<=d.top+1})()"),
-                   f'{name} {sc}: on Songs, the last row’s play button clears the tab bar and circle')
+                   f'{name} {sc}: on Songs, the last row’s play button clears the tab bar')
                 t.shot(pg, f'songs-{name}-{sc}')
             pg.context.close()
 
 
-def songs_dock(b, t):
-    """Q51 the Songs list's own search opens the kit's field in the dock (part 6), on its pill spring, rides the keyboard
-    and gives the list Search's bottom room; ✕ brings the tab bar back. Motion on, as Ivan's iPhone runs it."""
+def songs_field(b, t):
+    """Q77 the Songs list filters in its own field under the title: recent searches and Cancel while you search, the keyboard
+    kept as you type, and the tab bar in reach throughout (it borrowed the dock's field from Q51 to 3.87)."""
     ok = t.ok
     pg = t.page(b, w=390, h=844, data=data(), init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
     pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(700)
-    rest = pg.evaluate("document.querySelector('#dock .dockrow').getBoundingClientRect().bottom")
-    pg.evaluate("window.__fo=[];const f=document.querySelector('#dock .pk-search-field'),t0=performance.now();(function s(){const n=performance.now()-t0;__fo.push([n,+getComputedStyle(f).opacity,f.getBoundingClientRect().width]);if(n<700)requestAnimationFrame(s)})()")
-    pg.click('#app [data-a=sgSearch]')
-    ok(until(pg, "document.activeElement&&document.activeElement.id==='fq'"), 'Songs: tapping the field under the title focuses the dock’s field (the keyboard comes up)')
-    pg.wait_for_timeout(750)
-    fo = pg.evaluate("__fo")
-    mid = [w for n, o, w in fo if 0 < o < 1]
-    ok(pg.evaluate("document.querySelector('#dock .pk-dock').classList.contains('pk-searching')") and len(mid) >= 2 and fo[-1][1] == 1,
-       f'Songs: the field opens in the tab bar’s place on the kit’s spring, eased over several frames ({len(mid)} mid frames)')
+    ok(not pg.locator('#app .sgqrow .scancel').is_visible(), 'Songs: no Cancel until you search')
+    n = pg.locator('#slist [data-a=sgOpen]').count()
+    pg.click('#app #sgqi')
+    ok(until(pg, "U.sFocus&&document.activeElement.id==='sgqi'"), 'Songs: tapping the field starts the search (the keyboard comes up)')
+    pg.evaluate("document.getElementById('sgqi').__keep=1"); pg.wait_for_timeout(400)
+    lay = pg.evaluate("(()=>{const f=document.querySelector('.sgqrow .sfield').getBoundingClientRect(),c=document.querySelector('.sgqrow .scancel').getBoundingClientRect();return {gap:c.left-f.right,r:innerWidth-c.right,mid:Math.abs((f.top+f.bottom)/2-(c.top+c.bottom)/2),h:c.height}})()")
+    ok(pg.locator('#app .sgqrow .scancel').is_visible() and lay['gap'] >= 0 and lay['r'] >= 0 and lay['mid'] < 1.5 and lay['h'] >= 44, f'Songs: Cancel beside it ({lay})')
+    ok(pg.locator('#dock .pk-tabbar').is_visible() and not pg.evaluate("document.querySelector('#dock .pk-tabbar').inert") and pg.evaluate(DOCK)['inert'],
+       'Songs: the tab bar stays, and Search’s own field stays away')
     pg.evaluate(KB_FAKE); pg.evaluate("__kb(innerHeight-336)"); pg.wait_for_timeout(200)
-    k = pg.evaluate("""(()=>{const d=document.querySelector('#dock .dockrow').getBoundingClientRect(),m=getComputedStyle(document.getElementById('app'));
-      return {bot:d.bottom,kb:getComputedStyle(document.documentElement).getPropertyValue('--pk-kb').trim(),pad:parseFloat(m.paddingBottom),top:innerHeight-336}})()""")
-    ok(abs(k['bot'] - (k['top'] - 8)) < 1 and k['kb'] not in ('', '0px') and k['pad'] > 118 + float(k['kb'][:-2]) - 1,
-       f'Songs: with the keyboard up, the field sits 8 pt above it and the list gets that much more room ({k})')
     pg.evaluate("scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(200)
-    ok(pg.evaluate("(()=>{const r=[...document.querySelectorAll('#slist .row,#slist .rowc')].pop();if(!r)return true;return r.getBoundingClientRect().bottom<=document.querySelector('#dock .pk-search-field').getBoundingClientRect().top+1})()"),
-       'Songs: scrolled to the bottom, the last song clears the lifted field')
-    pg.evaluate("__kb(innerHeight)"); pg.wait_for_timeout(200)
-    pg.evaluate("delete window.visualViewport;dispatchEvent(new Event('resize'))"); pg.evaluate("scrollTo(0,0)")
-    pg.locator('#fq').press_sequentially('kit', delay=30); pg.wait_for_timeout(100)
-    ok(pg.evaluate("U.sq") == 'kit' and pg.evaluate("document.activeElement.id") == 'fq', 'Songs: typing filters the list and keeps the field (and the keyboard)')
-    pg.click('#dock [data-a=findClose]')
-    ok(until(pg, "!document.querySelector('#dock .pk-searching')&&+getComputedStyle(document.querySelector('#dock .pk-tabbar')).opacity===1"),
-       'Songs: ✕ closes the field and the tab bar comes back')
-    ok(not pg.evaluate("U.sFocus") and not pg.evaluate("U.sq") and pg.evaluate("U.tab") == 'songs'
-       and abs(pg.evaluate("document.querySelector('#dock .dockrow').getBoundingClientRect().bottom") - rest) < 1, 'Songs: the whole list shows again, still on Songs')
+    ok(pg.evaluate("(()=>{const r=[...document.querySelectorAll('#slist .row,#slist .rowc')].pop();return !r||r.getBoundingClientRect().bottom<=innerHeight-336+1})()"),
+       'Songs: with the keyboard up, the last song scrolls clear of it')
+    pg.evaluate("__kb(innerHeight)"); pg.evaluate("delete window.visualViewport;dispatchEvent(new Event('resize'))"); pg.evaluate("scrollTo(0,0)")
+    pg.locator('#sgqi').press_sequentially('versace', delay=30); pg.wait_for_timeout(100)
+    ok(pg.evaluate("U.sq") == 'versace' and pg.evaluate("document.activeElement.id==='sgqi'&&document.getElementById('sgqi').__keep===1"),
+       'Songs: typing filters the list and keeps the field (and the keyboard)')
+    pg.click('#app .sgqrow .scancel')
+    ok(until(pg, "!U.sFocus&&!U.sq") and pg.evaluate("U.tab") == 'songs' and pg.input_value('#sgqi') == '' and pg.evaluate("document.activeElement.id") != 'sgqi'
+       and pg.locator('#slist [data-a=sgOpen]').count() == n and not pg.locator('#app .sgqrow .scancel').is_visible(), 'Songs: Cancel shows the whole list again, still on Songs')
+    # a tab chosen while searching ends the search
+    pg.click('#app #sgqi'); pg.locator('#sgqi').press_sequentially('versace', delay=20)
+    pg.click('#dock .pk-tab[data-v=exercises]'); until(pg, "U.tab==='exercises'")
+    pg.click('#dock .pk-tab[data-v=songs]'); until(pg, "U.tab==='songs'")
+    ok(not pg.evaluate("U.sFocus||U.sq") and pg.locator('#slist [data-a=sgOpen]').count() == n, 'Songs: another tab ends the search')
     pg.context.close()
 
 
-PARTS = ['circle', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_dock', 'held']
+PARTS = ['tab', 'kinds', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_field', 'held']
 
 def held(b, t):
     """Q65 a result clicked with the field still focused, held 150 ms as a real mouse or trackpad click is: the field's

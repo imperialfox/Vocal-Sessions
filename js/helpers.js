@@ -247,12 +247,14 @@ function layout() {
   b.toggle('land', MQ.land.matches && !MQ.reg.matches);
   b.toggle('phone', !MQ.reg.matches && !MQ.land.matches); // 3.23 (Q08): iPhone upright, where the bars sit as Apple's do
 }
-// 3.17: Today, Progress, Songs, Exercises (the tab bar, iPad's top capsule, the sidebar and Cmd/Ctrl + 1–4)
+// 3.17: Today, Progress, Songs, Exercises (the tab bar, iPad's top capsule, the sidebar and Cmd/Ctrl + 1–5); Q77
+// (D24) Search is the fifth
 const TABS = () => [
   ['today', 'Today', ICON.mic],
   ['history', 'Progress', ICON.ring],
   ['songs', 'Songs', SGI.music],
   ['exercises', 'Exercises', ICON.library],
+  ['find', 'Search', SGI.search],
 ];
 // Settings opens from the gear on Today, so it belongs to Today
 const tabOf = (t) => (t === 'settings' ? 'today' : t);

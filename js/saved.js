@@ -90,7 +90,6 @@ const SAVED = (() => {
       return scrToday();
     }
     return (
-      SET.wash() + // Today's soft gradient stays put while the screen becomes Today
       '<div class="svd">' +
       '<h1 class="svd-t" data-sv="title">Session saved</h1>' +
       (n.goal ? arch(n) : '') +

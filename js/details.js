@@ -168,12 +168,11 @@ const DET = (() => {
   }
 
   /* ----- Progress ----- */
-  const BASE = 148; // the chart's baseline in its own units (H - B in chartSVG)
+  const BASE = CHART.base; // the chart's baseline in its own units (screens.js)
   const barTop = (g) => {
     let t = BASE;
-    g.querySelectorAll('path, rect:not([data-pick])').forEach((s) => {
-      const y = s.tagName === 'path' ? +/V([\d.]+)/.exec(s.getAttribute('d') || '')[1] : +s.getAttribute('y');
-      if (!isNaN(y)) t = Math.min(t, y);
+    g.querySelectorAll('rect:not([data-pick], .none)').forEach((s) => {
+      t = Math.min(t, +s.getAttribute('y') || 0);
     });
     return t;
   };
@@ -191,7 +190,7 @@ const DET = (() => {
       const rank = dir < 0 ? gs.length - 1 - i : i;
       const from = same ? (now[i] > 0 ? Math.min(2, was[i] / now[i]) : 1) : 0;
       if (same && Math.abs(was[i] - now[i]) < 0.5) return;
-      g.querySelectorAll('path, rect:not([data-pick])').forEach((s) => {
+      g.querySelectorAll('rect:not([data-pick], .none)').forEach((s) => {
         s.style.transformBox = 'view-box';
         s.style.transformOrigin = '0 ' + BASE + 'px';
         MOTION.animate(

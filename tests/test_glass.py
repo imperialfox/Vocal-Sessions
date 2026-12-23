@@ -104,6 +104,8 @@ def material(b, t):
       return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter,sh:c.boxShadow,pad:be.padding,rim:be.backgroundImage,after:getComputedStyle(e,'::after').content,op:getComputedStyle(e,'::after').opacity}}"""
     for sc in ('light', 'dark'):
         pg = t.page(b, sc=sc)
+        # (Q77: over Today's red stage the gear is a plain wash, as nothing shows through; every other page has the glass)
+        pg.evaluate(GO, "U.tab='songs'"); pg.wait_for_timeout(150)
         g = pg.evaluate(G, '#bar .circ.glass')
         bar = pg.evaluate(G, '.dockrow .pk-tabbar')
         if sc == 'light':
@@ -129,7 +131,7 @@ def material(b, t):
         pg.evaluate(GO, "U.tab='today'"); pg.locator('#app [data-a="openCal"]').first.click(); pg.wait_for_timeout(250)
         s = pg.evaluate(G, '.sheet')
         h = pg.evaluate(G, '.shead')
-        strong = 'rgba(250, 250, 252, 0.86)' if sc == 'light' else 'rgba(44, 44, 48, 0.86)'
+        strong = 'rgba(250, 250, 252, 0.86)' if sc == 'light' else 'rgba(18, 32, 66, 0.86)'
         sat = '2.1' if sc == 'light' else '1.4'
         # Q41 the sheet is the parts kit's: its strong glass (D15), the near-solid tint, the kit's sheet blur
         ok(s and s['bg'] == strong and s['bf'] == f'blur(10px) saturate({sat})',
@@ -167,15 +169,10 @@ def press(b, t, seed, sid):
         ok(back, f'{sel}: let go, it’s back to rest')
 
     pg = t.page(b, data=seed)
-    # Today: the top bar's circle, the search circle, the tabs
+    # Today: the top bar's circle, the tabs
     check(pg, '#bar .circ.glass', 'grow')
-    # Q41 the search circle and the tabs are the parts kit's: the circle grows and (Q58, kit 1.4) a pressed tab raises
-    # the Liquid Glass bubble (the kit's own, checked in its repo; 1.3's swelling highlight is Retired)
-    box = pg.locator('.dockrow .scirc').bounding_box()
-    pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(250)
-    ok(pg.evaluate("document.querySelector('.dockrow .scirc').matches('.pk-btn.pk-glass.pk-press')") and
-       pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.dockrow .scirc')).scale)||1") > 1.05, 'the search circle grows while pressed (the kit\'s glass press)')
-    pg.mouse.up(); pg.wait_for_timeout(200)
+    # Q41 the tabs are the parts kit's: (Q58, kit 1.4) a pressed tab raises the Liquid Glass bubble (the kit's own,
+    # checked in its repo; 1.3's swelling highlight is Retired). Q77 (D24) Search is one of them: the circle is Retired
     pg.evaluate("go(()=>{U.tab='today';U.view=null})"); pg.wait_for_timeout(100)
     box = pg.locator('.dockrow .pk-tab:not(.on) >> nth=0').bounding_box()
     pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(120)
@@ -237,7 +234,7 @@ def solid(b, t):
     press code or :active shrink is left."""
     ok = t.ok
     pg = t.page(b)
-    o = pg.evaluate(PRESS, '#app .cta.ink')
+    o = pg.evaluate(PRESS, '#app .tdgo')
     ok(o and o['kind'] == 'pk-press-solid' and o['has'] and abs(o['scale'] - 0.93) < 0.005 and o['layer'] == 'none',
        f'Start session (solid) shrinks to 0.93 through the kit, with no light-up ({o and o["scale"]})')
     ok(o and o['after'] in ('1', 'none'), f'and comes back when let go ({o and o["after"]})')
@@ -314,7 +311,7 @@ def motion(b, t):
     ok(lifts and lifts[-1] == '1', f'it lights up within about 150 ms ({lifts[-1:]})')
     ok(any(0 < float(s[3]) < 1 for s in pr if s[0] < 200), 'and the light-up fades in rather than snapping')
     # Q53 a solid button (part 14): down to --press quickly, back on the release spring
-    o = pg.evaluate("""()=>new Promise(res=>{const el=document.querySelector('#app .cta.ink');el.scrollIntoView({block:'center'});
+    o = pg.evaluate("""()=>new Promise(res=>{const el=document.querySelector('#app .tdgo');el.scrollIntoView({block:'center'});
       const sam=[],t0=performance.now();let phase='press';
       el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',isPrimary:true,button:0}));
       const tick=()=>{const t=performance.now()-t0,s=getComputedStyle(el).scale;sam.push([Math.round(t),phase,s==='none'?1:parseFloat(s)]);
@@ -350,13 +347,13 @@ def transp(b, t):
     sw = '#app [data-a=setTransp][role=switch]'
     ok(pg.locator(sw).count() == 1 and pg.locator(sw).get_attribute('aria-checked') == 'false' and 'Reduce transparency' in pg.inner_text(sw),
        'Settings › Accessibility has a Reduce transparency switch, off')
-    bg = "getComputedStyle(document.querySelector('.dockrow .scirc')).backgroundColor"
+    bg = "getComputedStyle(document.querySelector('.dockrow .pk-tabbar')).backgroundColor"
     ok(pg.evaluate(bg) == 'rgba(248, 248, 248, 0.53)', 'off: the glass tint as it is')
     pg.click(sw); pg.wait_for_timeout(150)
     ok(pg.locator(sw).get_attribute('aria-checked') == 'true' and pg.evaluate("localStorage.getItem('vocalTransp')") == 'on'
        and pg.evaluate("document.documentElement.classList.contains('glass-solid')"), 'on: kept on this device')
     ok(abs(alpha(pg.evaluate(bg)) - 0.665) < 0.004, f'the tint becomes 0.53 × 0.5 + 0.4 = 0.665 ({pg.evaluate(bg)})')
-    ok('blur(14px)' in pg.evaluate("getComputedStyle(document.querySelector('.dockrow .scirc')).backdropFilter"), 'and the blur stays')
+    ok('blur(14px)' in pg.evaluate("getComputedStyle(document.querySelector('.dockrow .pk-tabbar')).backdropFilter"), 'and the blur stays')
     t.shot(pg, 'transparency-on')
     pg.reload(); harness.ready(pg)
     ok(pg.evaluate("document.documentElement.classList.contains('glass-solid')") and abs(alpha(pg.evaluate(bg)) - 0.665) < 0.004, 'it’s still on after a reload')

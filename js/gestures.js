@@ -148,15 +148,16 @@ Object.values(MQ).forEach((m) => {
   if (m.addEventListener) m.addEventListener('change', f);
   else if (m.addListener) m.addListener(f);
 });
-/* keyboard: Cmd + 1–4 (Ctrl off Apple devices) switch sections, by the tab bar's rules (Q13): not on a session's
+/* keyboard: Cmd + 1–5 (Ctrl off Apple devices) switch sections, by the tab bar's rules (Q13): not on a session's
    step or while recording (the tab bar isn't there then), not while typing or with a sheet or picker open, once per
    press, and with the same side effects as tapping the tab (sgTabTap) */
 KEYS.add({
-  when: (e) => KEYS.mod(e) && !e.altKey && /^[1-4]$/.test(e.key) && !(X && isFlow(U.view)),
+  when: (e) => KEYS.mod(e) && !e.altKey && /^[1-5]$/.test(e.key) && !(X && isFlow(U.view)),
   run(e) {
     const t = TABS()[+e.key - 1][0];
     U.clock = false;
     if (sgTabTap(t)) return;
+    if (t === 'find') return FIND.open(); // Q77 with its field ready to type in, as a tap does
     go(() => {
       U.tab = t;
       U.view = null;
@@ -228,8 +229,7 @@ setInterval(() => {
 /* Q41 (D01) the tab bar never folds away (the parts kit's tabBar.fold is off): scrolling only brings the soft edge.
    Q45 the app scrolls the page, not a .pk-scroll box, so the kit's .pk-scrolled (its soft edge and small title, after
    36 pt) is set here */
-// Q44 Today rests: its background shapes (.tgrad) hold still while the page scrolls (body.scrolling, until no scroll
-// has come for SCROLL_REST ms, or scrollend) and while they're scrolled out of view (body.tg-away). app.css pauses them
+// Q44 body.scrolling while the page scrolls, until no scroll has come for SCROLL_REST ms, or scrollend
 const SCROLL_REST = 150;
 let scrollRest = 0;
 const scrolled = () => {
@@ -247,53 +247,16 @@ window.addEventListener(
     document.body.classList.add('scrolling');
     clearTimeout(scrollRest);
     scrollRest = setTimeout(scrolled, SCROLL_REST);
-    const g = document.querySelector('#app .tgrad');
-    document.body.classList.toggle('tg-away', !!g && g.getBoundingClientRect().bottom <= 0);
+    if (U.tab === 'today') onStage();
   },
   { passive: true }
 );
+// Q77 the top bar is over Today's red stage until the stage has scrolled up past it
+function onStage() {
+  const st = document.querySelector('#app .stage');
+  document.body.classList.toggle('on-stage', !!st && st.getBoundingClientRect().bottom > $('bar').offsetHeight);
+}
 window.addEventListener('scrollend', scrolled, { passive: true });
-/* Q69 (decision B) Today's shapes settle: they drift for TG_SETTLE ms after Today appears, then hold still where they
-   are (body.tg-settled; app.css pauses them), so the glass over them isn't blurred again every frame at rest. A redraw
-   of Today carries their drift on from where it was (a negative animation-delay from the old shapes' time) instead
-   of starting again, and keeps them still once settled. Leaving Today and coming back drifts again. Time paused under
-   a sheet or while scrolling (Q44) doesn't count. */
-const TG_SETTLE = 20000;
-const TGR = (() => {
-  let at = null,
-    timer = 0;
-  const shapes = () => [...document.querySelectorAll('#app .tgrad i')];
-  const time = () => {
-    const a = shapes().flatMap((i) => i.getAnimations())[0];
-    // the drift's own time: the animation's clock less its delay (a carried-on drift starts with a negative one)
-    return a && a.currentTime != null ? a.currentTime - (a.effect.getTiming().delay || 0) : null;
-  };
-  const settle = (on) => document.body.classList.toggle('tg-settled', on);
-  function check() {
-    clearTimeout(timer);
-    const t = time();
-    if (t == null) return;
-    if (t >= TG_SETTLE) return settle(true);
-    timer = setTimeout(check, TG_SETTLE - t + 50);
-  }
-  return {
-    // before #app is drawn again: how long the shapes on screen have drifted (null when Today isn't there)
-    before() {
-      at = shapes().length ? (time() ?? 0) : null;
-    },
-    after() {
-      const s = shapes();
-      if (!s.length) {
-        clearTimeout(timer);
-        return settle(false);
-      }
-      const t = at == null ? 0 : Math.min(at, TG_SETTLE);
-      if (at == null) settle(false);
-      if (t > 0) s.forEach((i) => (i.style.animationDelay = -t + 'ms'));
-      check();
-    },
-  };
-})();
 // iOS pauses the mic when you leave the app, so stop and save the take, then say so on return
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -314,7 +277,7 @@ document.addEventListener('visibilitychange', () => {
    With a mouse or trackpad (never on touch), resting the pointer on an icon-only button shows a short label after a
    pause, as on the Mac. The label is the button's own spoken label (aria-label), so the two always agree. Used on
    both track player transports and the top bar's glass circles. */
-const HINT_SEL = '#bar .circ[aria-label], .scirc[aria-label], .trktr button[aria-label], .trkpads button[aria-label]';
+const HINT_SEL = '#bar .circ[aria-label], .trktr button[aria-label], .trkpads button[aria-label]';
 const HINT_WAIT = 600;
 const HINT = { el: null, on: null, t: 0 };
 const hintPointer = () => window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -384,7 +347,7 @@ const KITPRESS = (() => {
   const BAR = '.toptabs button, .trkb, .trkpp, .fwbtn, .pstep button, .pvstep .pk-stepper > button';
   const SOLID =
     '.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .chip.add, .calbtn, .cal button, ' +
-    '.tddot, .tdsongs, .tdrot, .tdbkb, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt';
+    '.tddot, .tdsongs, .tdgo, .tdmore, .tdrot, .tdbkb, .fbtns button, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt';
   const ALL = GLASS + ', ' + BAR + ', ' + SOLID;
   const KINDS = ['pk-press', 'pk-press-bar', 'pk-press-solid'];
   const ours = new WeakSet(); // the buttons this gave a class to (the kit's own markup keeps its own)

@@ -19,7 +19,7 @@ GROWING = "(()=>{const c=document.querySelector('.zm .zm-c');return !!c&&c.getAn
 BACK = '#barL [aria-label^="Back"]'
 # 3.23 (Q08): the Exercises list, songs and Settings rows push (test_native.py); the zoom's own checks start from Today's
 # suggested rotation, armed as a zoom (AS_ZOOM, Q50)
-SUG = '.dash [data-zk^="ex:"]'
+SUG = '.tdrot[data-zk^="ex:"]'
 TODAY = "go(()=>{U.tab='today';U.view=null})"
 # freeze every animation (after the zoom's first frames), to look at exact moments
 FREEZE = """async js=>{(new Function(js))();for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));
@@ -35,7 +35,7 @@ COVER = """()=>{const z=document.querySelector('.zm');if(!z)return null;const o=
 # Their zoom is the same code iPad and Mac still run for every row, so the zoom's own checks keep them as zooms here:
 # the tap is armed as it was before data-push was added. Exercises rows keep their push (the hand-off checks use it).
 AS_ZOOM = """(()=>{const T=ZOOM.tap;ZOOM.tap=el=>{const c=el&&el.closest&&el.closest('[data-zk][data-push]');
-  const z=!!c&&(!!c.closest('.dash')||/^all:/.test(c.dataset.zk));if(z)c.removeAttribute('data-push');
+  const z=!!c&&(!!c.closest('.tdrot')||/^all:/.test(c.dataset.zk));if(z)c.removeAttribute('data-push');
   try{T(el)}finally{if(z)c.setAttribute('data-push','')}}})()"""
 
 
@@ -70,7 +70,7 @@ def cards(b, t):
     CASES = [
         # (name, how to get to the list, the card, the page it opens)
         # (3.23: rows in Exercises, songs, and Settings rows push instead: test_native.py)
-        ('Today\'s suggested rotation', "go(()=>{U.tab='today';U.view=null})", '.dash [data-zk^="ex:"]', 'today|ex'),
+        ('Today\'s suggested rotation', "go(()=>{U.tab='today';U.view=null})", '.tdrot[data-zk^="ex:"]', 'today|ex'),
         ('Show all sessions on Progress', "go(()=>{U.tab='history';U.view=null})", '[data-zk="all:sessions"]', 'history|all'),
         ('Show all song practice on Progress', "go(()=>{U.tab='history';U.view=null})", '[data-zk="all:songs"]', 'history|all'),
         ('the Start session capsule', "go(()=>{U.tab='today';U.view=null})", '[data-zk="start"]', 'today|found'),
@@ -92,7 +92,7 @@ def cards(b, t):
         ok(where(pg) == dest and pg.evaluate(CLEAN), f'{name}: opens {dest} and the zoom clears away')
         pg.click(BACK)
         k = pg.evaluate("ZOOM.busy()&&document.querySelector('#app .zm-src')?document.querySelector('#app .zm-src').dataset.zk:''")
-        ok(k and pg.locator('#app ' + card.replace('.dash ', '')).first.get_attribute('data-zk') == k,
+        ok(k and pg.locator('#app ' + card).first.get_attribute('data-zk') == k,
            f'{name}: Back shrinks the page into the same card (hidden until the page lands on it)')
         quiet(pg)
         ok(where(pg) == back_to and pg.evaluate(CLEAN), f'{name}: back on {back_to}, the card is shown again and nothing is left over')
@@ -366,7 +366,7 @@ def capsules(b, t):
     quiet(pg)
     pg.click('[data-zk=start]')
     tint = pg.evaluate("(()=>{const e=document.querySelector('.zm-tint');return e?getComputedStyle(e).backgroundColor:'no zoom'})()")
-    ok(tint in ('rgb(0, 0, 0)',), f'the window starts in the capsule\'s black ({tint})')
+    ok(tint in ('rgb(255, 255, 255)',), f'the window starts in the capsule\'s white (Q77) ({tint})')
     quiet(pg)
     ok(where(pg) == 'today|found', 'Start session expands into Foundation')
     ok(pg.locator('#dock .cta').count() == 1, 'with its own button in place of the tab bar')

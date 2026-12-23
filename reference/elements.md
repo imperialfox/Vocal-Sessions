@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 404 names by action, 244 parts named on their screens. 254 of 673 in use read from the app.**
+**35 shared parts, 405 names by action, 251 parts named on their screens. 250 of 680 in use read from the app.**
 
 ## Shared
 
@@ -20,7 +20,7 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 | `progress-tab` | `[data-a="tab"][data-v="history"]` | 1 Glass, 4 Tab bar | none | none | none |  | In use |
 | `songs-tab` | `[data-a="tab"][data-v="songs"]` | 1 Glass, 4 Tab bar | none | none | none |  | In use |
 | `exercises-tab` | `[data-a="tab"][data-v="exercises"]` | 1 Glass, 4 Tab bar | none | none | none |  | In use |
-| `search-button` | `[data-a="findOpen"]` | 1 Glass, 6 Tab bar search, 12 Glass button | Glass, grows | circle | `--ease-out`, `pill` |  | In use |
+| `search-tab` | `[data-a="tab"][data-v="find"]` | 1 Glass, 4 Tab bar | none | none | none |  | In use |
 | `settings-button` | `[data-a="openSettings"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
 | `back-button` | `#barL button[aria-label^="Back"], [data-a="allBack"], [data-a="takesBack"], [data-a="tkBack"], [data-a="ckCheckBack"], [data-a="coachBack"], [data-a="exBack"], [data-a="gdBack"], [data-a="keyBack"], [data-a="logBack"], [data-a="patBack"], [data-a="setBack"], [data-a="setPgBack"], [data-a="sgBack"], [data-a="trkBack"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
 | `close-button` | `.shbtn[data-a="close"], .pk-sheet-close` | 12 Glass button | Glass, grows | circle | none |  | In use |
@@ -30,7 +30,7 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 | `grabber` | `.pk-grabber` | 41 Sheet | none | capsule | none |  | In use |
 | `undo-button` | `.pk-toast-undo` | 49 Toast | — | — | — |  | In use |
 | `search-field` | `#fq` | 1 Glass, 6 Tab bar search | none | none | none |  | In use |
-| `song-search-field` | `#sgqi` | 26 Search field | none | none | none |  | In use |
+| `song-search-field` | `#sgqi` |  | — | — | — |  | In use |
 | `note-field` | `.notebox .field` |  | — | — | — |  | In use |
 | `minutes-field` | `#longMins, #edMins` |  | none | `--r-medium` | none | The app's own text field, not kit part 27 | In use |
 | `date-field` | `#edDate` |  | — | — | — |  | In use |
@@ -93,7 +93,9 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `back-up-button` | `[data-a="exportPrep"]` |  | none | none | none | A plain text button; the kit has no plain text button | In use |
 | `page-picker` | `[data-a="exTab"]` | 23 Segmented control | none | capsule | `--ease-out` |  | In use |
 | `cancel-button` | `[data-a="findCancel"]` |  | — | — | — |  | In use |
-| `close-search-button` | `[data-a="findClose"]` | 1 Glass, 6 Tab bar search, 12 Glass button | Glass, grows | circle | `--ease-out`, `pill` |  | In use |
+| `close-search-button` | `[data-a="sgSearchEnd"]` |  | — | — | — |  | In use |
+| `kind-chip` | `[data-a="findKind"]` |  | — | — | — |  | In use |
+| `player-button` | `[data-a="findTrack"]` |  | — | — | — |  | In use |
 | `finish-here-button` | `[data-a="finHere"]` |  | — | — | — |  | In use |
 | `step-summary` | `[data-a="flowOpen"]` |  | — | — | — |  | In use |
 | `guide-row` | `[data-a="gdOpen"]` | 35 List row | Row, highlights | none | none |  | In use |
@@ -124,7 +126,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `loop-button` | `[data-a="mpLoop"]` |  | — | — | — |  | In use |
 | `my-note-button` | `[data-a="mpMy"]` |  | — | — | — |  | In use |
 | `play-button` | `[data-a="mpPP"]` |  | — | — | — |  | In use |
-| `show-all-row` | `[data-a="openAll"]` |  | — | — | — |  | In use |
+| `show-all-button` | `[data-a="openAll"]` |  | — | — | — |  | In use |
 | `date-line` | `[data-a="openCal"]` |  | — | — | — |  | In use |
 | `exercise-row` | `[data-a="openEx"]` |  | — | — | — |  | In use |
 | `changelog-row` | `[data-a="openLog"]` |  | — | — | — |  | In use |
@@ -171,7 +173,6 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `song-practice-row` | `[data-a="sgPractise"]` | 35 List row | Row, highlights | none | none |  | In use |
 | `play-button` | `[data-a="sgRowPlay"]` |  | — | — | — |  | In use |
 | `save-button` | `[data-a="sgSave"]` |  | — | — | — |  | In use |
-| `song-search-field` | `[data-a="sgSearch"]` |  | — | — | — |  | In use |
 | `sort-menu` | `[data-a="sgSortMenu"]` |  | — | — | — |  | In use |
 | `share-button` | `[data-a="shareTake"]` |  | — | — | — |  | In use |
 | `add-exercise-row` | `[data-a="sheet"][data-v="addEx"]` | 35 List row | Row, highlights | none | none |  | In use |
@@ -549,7 +550,7 @@ How each kind of button presses (Q53, 3.67). `KITPRESS` in `js/gestures.js` give
 |---|---|---|---|---|---|
 | Glass button | 12 · `.pk-press` | `.glass:is(.circ, .shbtn, .txtbtn, .cta, .trkpad, .trkpill, .ppill, .prep, .mktp), #timer[data-a="clock"]` | Grows 17 pt on its longest side, lights up | Reused (the kit's) | In use |
 | Button on a glass bar | 15 · `.pk-press-bar` | `.toptabs button, .trkb, .trkpp, .fwbtn, .pstep button, .pvstep .pk-stepper > button` | Lights up, same size | Reused (the kit's) | In use |
-| Solid button | 14 · `.pk-press-solid` | `.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .chip.add, .calbtn, .cal button, .tddot, .tdsongs, .tdrot, .tdbkb, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt` | Shrinks to `--press` (0.93), back on `release` | Reused (the kit's) | In use |
+| Solid button | 14 · `.pk-press-solid` | `.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .chip.add, .calbtn, .cal button, .tddot, .tdsongs, .tdgo, .tdmore, .tdrot, .tdbkb, .fbtns button, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt` | Shrinks to `--press` (0.93), back on `release` | Reused (the kit's) | In use |
 | Picking chip | 18 · `.pk-chip` in `.pk-chips.pk-static` | `.chip.pk-chip` | No press; the colour fades as it's picked | Reused (the kit's) | In use |
 | Note stepper | 24 · `.pk-stepper.pk-glass` | `.pvstep .pk-stepper` | Its halves are buttons on a glass bar (15) | Reused (the kit's) | In use |
 | Tab bar bubble | 4 · `.pk-tabbar` (Parts kit 1.4) | `#dock .pk-tabbar > .pk-tab` | Touched, a separate Liquid Glass bubble rises out of the tab and follows the finger; the icons under it turn the accent colour, the bar swells (Q58, 3.72) | Reused (the kit's) | In use |
@@ -604,20 +605,23 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
-| `date-line` | `[data-a="openCal"]` | 3 Large title, 14 Solid press | Solid, shrinks · none | circle · none | none |  | In use |  |
+| `date-line` | `[data-a="openCal"]` | 14 Solid press | Solid, shrinks · none | circle · none | none |  | In use |  |
 | `backup-nudge` | `[data-a="exportPrep"]` |  | — | — | — |  | Retired · 3.73 |  |
-| `day-dot` | `[data-a="tdDay"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |  |
+| `day-dot` | `[data-a="tdDay"]` | 14 Solid press | Solid, shrinks | none | none |  | In use |  |
 | `week-minutes-button` | `[data-a="goalOpen"]` |  | none | none | none | Today's own text on the week line and the Latest take card (Q62); the kit has no text link | In use | week-goal |
-| `rotation-pill` | `[data-a="openEx"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use | rotation-row |
-| `songs-card` | `[data-a="tdSong"]` | 14 Solid press | Solid, shrinks | `--r-card` | none |  | In use |  |
+| `rotation-pill` | `[data-a="openEx"]` | 14 Solid press | Solid, shrinks | none | none |  | In use | rotation-row |
+| `song-tile` | `.covtile[data-a="sgOpen"]` |  | — | — | — |  | In use |  |
+| `play-button` | `[data-a="sgRowPlay"]` |  | — | — | — |  | In use |  |
+| `all-songs-button` | `[data-a="sgAll"]` |  | — | — | — |  | In use |  |
+| `songs-card` | `[data-a="tdSong"]` | 14 Solid press | Solid, shrinks | `--r-large` | none |  | In use |  |
 | `start-session-button` | `[data-a="start"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
 | `resume-session-button` | `[data-a="resume"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
-| `session-more-button` | `[data-a="sheet"][data-v="tdMore"]` | 12 Glass button | Glass, grows | circle | none |  | In use |  |
+| `session-more-button` | `[data-a="sheet"][data-v="tdMore"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |  |
 | `discard-session-button` | `[data-a="sheet"][data-v="discard"]` |  | — | — | — |  | Retired · 3.73 |  |
 | `song-practice-card` | `[data-a="songStart"]` |  | — | — | — |  | Retired · 3.73 |  |
 | `take-song-button` | `[data-a="tdTakeSong"]` |  | none | none | none | Today's own text on the week line and the Latest take card (Q62); the kit has no text link | In use |  |
 | `play-take-button` | `.tdtake [data-a="playTake"]` |  | none | circle | none | A take's own controls, drawn with its row in the takes list | In use |  |
-| `all-takes-row` | `[data-a="tdTakes"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `all-takes-button` | `[data-a="tdTakes"]` |  | none | none | none | A section heading that opens the whole list, as Apple Music's do (Q77); the kit has no heading button | In use | all-takes-row |
 | `back-up-button` | `[data-a="exportPrep"]` | 14 Solid press | Solid, shrinks | none | none |  | In use |  |
 
 ### VS-002 · Session · Foundation
@@ -682,7 +686,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `range-picker` | `[data-a="prange"]` | 23 Segmented control | none | capsule | `--ease-out` |  | In use |  |
 | `earlier-button` | `[data-a="pnav"]` |  | none | circle | none | The Progress chart's own arrows, drawn with the chart | In use |  |
 | `session-row` | `[data-a="sheet"][data-v="session"],[data-a="sheet"][data-v="songSession"]` | 35 List row | Row, highlights | none | none |  | In use |  |
-| `show-all-row` | `[data-a="openAll"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `show-all-button` | `[data-a="openAll"]` |  | none | none | none | A section heading that opens the whole list, as Apple Music's do (Q77); the kit has no heading button | In use | show-all-row |
 
 ### VS-007 · All sessions
 
@@ -697,8 +701,8 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 |---|---|---|---|---|---|---|---|---|
 | `edit-button` | `[data-a="sgListEdit"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
 | `new-song-button` | `[data-a="sgNew"]` | 12 Glass button | Glass, grows | circle | none |  | In use |  |
-| `song-search-field` | `[data-a="sgSearch"]` | 26 Search field | none | `--r-medium` | `sheet` |  | In use | search-field |
-| `close-search-button` | `.pk-search-close[data-a="findClose"]` | 1 Glass, 6 Tab bar search, 12 Glass button | Glass, grows | circle | `--ease-out`, `pill` |  | In use |  |
+| `song-search-field` | `#sgqi` | 26 Search field | none | none | none |  | In use | search-field |
+| `close-search-button` | `[data-a="sgSearchEnd"]` |  | — | — | — |  | In use |  |
 | `sort-menu` | `[data-a="sgSortMenu"]` |  | none | none | none | A list heading that opens the sort menu; the kit has no heading button | In use |  |
 | `song-row` | `[data-a="sgOpen"]` | 35 List row, 46 Long-press menu | Row, highlights | none | `--dur-fade`, `ease`, `gentle` |  | In use |  |
 | `play-button` | `[data-a="sgRowPlay"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |  |
@@ -770,7 +774,11 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 |---|---|---|---|---|---|---|---|---|
 | `search-field` | `#fq` | 1 Glass, 6 Tab bar search | none | none | none |  | In use |  |
 | `cancel-button` | `[data-a="findCancel"]` |  | — | — | — |  | In use |  |
-| `close-search-button` | `[data-a="findClose"]` | 1 Glass, 6 Tab bar search, 12 Glass button | Glass, grows | circle | `--ease-out`, `pill` |  | In use |  |
+| `close-search-button` | `[data-a="findClose"]` |  | — | — | — |  | Retired · 3.88 |  |
+| `kind-chip` | `[data-a="findKind"]` |  | — | — | — |  | In use |  |
+| `open-button` | `.fbtns .main` |  | — | — | — |  | In use |  |
+| `latest-take-button` | `.fbtns [data-a="findTake"]` |  | — | — | — |  | In use |  |
+| `player-button` | `[data-a="findTrack"]` |  | — | — | — |  | In use |  |
 
 ### VS-018 · Settings
 
@@ -1223,9 +1231,10 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (419)</summary>
+<details><summary>Not reached (430)</summary>
 
 - `undo-button`
+- `song-search-field`
 - `note-field`
 - `date-field`
 - `foundation-minutes-field`
@@ -1257,6 +1266,9 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `add-video-row` (by action: `[data-a="coachAdd"]`)
 - `coach-video-row` (by action: `[data-a="coachSettings"]`)
 - `cancel-button` (by action: `[data-a="findCancel"]`)
+- `close-search-button` (by action: `[data-a="sgSearchEnd"]`)
+- `kind-chip` (by action: `[data-a="findKind"]`)
+- `player-button` (by action: `[data-a="findTrack"]`)
 - `finish-here-button` (by action: `[data-a="finHere"]`)
 - `step-summary` (by action: `[data-a="flowOpen"]`)
 - `close-button` (by action: `[data-a="gdPeekClose"]`)
@@ -1285,7 +1297,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `loop-button` (by action: `[data-a="mpLoop"]`)
 - `my-note-button` (by action: `[data-a="mpMy"]`)
 - `play-button` (by action: `[data-a="mpPP"]`)
-- `show-all-row` (by action: `[data-a="openAll"]`)
+- `show-all-button` (by action: `[data-a="openAll"]`)
 - `date-line` (by action: `[data-a="openCal"]`)
 - `exercise-row` (by action: `[data-a="openEx"]`)
 - `changelog-row` (by action: `[data-a="openLog"]`)
@@ -1329,7 +1341,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `song-row` (by action: `[data-a="sgOpen"]`)
 - `play-button` (by action: `[data-a="sgRowPlay"]`)
 - `save-button` (by action: `[data-a="sgSave"]`)
-- `song-search-field` (by action: `[data-a="sgSearch"]`)
 - `sort-menu` (by action: `[data-a="sgSortMenu"]`)
 - `share-button` (by action: `[data-a="shareTake"]`)
 - `history-row` (by action: `[data-a="sheet"][data-v="bkLog"]`)
@@ -1562,6 +1573,9 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `hear-it-button` (by action: `[data-a="luHear"]`)
 - `add-point-button` (by action: `[data-a="luAdd"]`)
 - `remove-point-button` (by action: `[data-a="luDrop"]`)
+- `VS-001 › song-tile`
+- `VS-001 › play-button`
+- `VS-001 › all-songs-button`
 - `VS-004 › stop-button`
 - `VS-004 › compare-button`
 - `VS-004 › done-button`
@@ -1577,6 +1591,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-004 › key-change-button`
 - `VS-004 › practise-play-button`
 - `VS-004 › practise-pattern-row`
+- `VS-008 › close-search-button`
 - `VS-009 › controls-button`
 - `VS-010 › add-sheet-music-button`
 - `VS-010 › view-picker`
@@ -1589,6 +1604,10 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-014 › bridge-line`
 - `VS-014 › listen-switch`
 - `VS-017 › cancel-button`
+- `VS-017 › kind-chip`
+- `VS-017 › open-button`
+- `VS-017 › latest-take-button`
+- `VS-017 › player-button`
 - `VS-020 › remove-prints-row`
 - `VS-040 › save-button`
 - `VS-048 › done-button`

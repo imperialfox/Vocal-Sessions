@@ -62,16 +62,22 @@ def sizes(b, t):
 
 def colours(b, t):
     ok = t.ok
-    want = {'light': {'--coral': (255, 59, 48), '--star': (255, 149, 0), '--pause': (255, 149, 0), '--cF': (88, 86, 214),
-                      '--cR': (48, 176, 199), '--cA': (255, 149, 0), '--trk-mk': (175, 82, 222), '--trk-loop': (255, 149, 0)},
-            'dark': {'--coral': (255, 69, 58), '--star': (255, 159, 10), '--pause': (255, 159, 10), '--cF': (94, 92, 230),
-                     '--cR': (64, 200, 224), '--cA': (255, 159, 10), '--trk-mk': (191, 90, 242), '--trk-loop': (255, 159, 10)}}
+    want = {'light': {'--coral': (255, 59, 48), '--star': (255, 149, 0), '--pause': (255, 149, 0), '--cF': (139, 108, 246),
+                      '--cR': (18, 165, 148), '--cA': (245, 158, 11), '--trk-mk': (175, 82, 222), '--trk-loop': (255, 149, 0)},
+            'dark': {'--coral': (255, 69, 58), '--star': (255, 159, 10), '--pause': (255, 159, 10), '--cF': (164, 139, 255),
+                     '--cR': (47, 196, 176), '--cA': (255, 185, 46), '--trk-mk': (191, 90, 242), '--trk-loop': (255, 159, 10)}}
     for sc in ['light', 'dark']:
         pg = t.page(b, 390, 844, sc)
         got = {k: tuple(round(x) for x in rgba(pg.evaluate(RES, k))[:3]) for k in want[sc]}
         bad = {k: v for k, v in got.items() if v != want[sc][k]}
-        ok(not bad, f'{sc}: the app’s colours are Apple’s system colours ({bad})')
-        ok(got['--cA'] == got['--trk-loop'], f'{sc}: the Progress gradient’s A stop is the loop’s orange')
+        ok(not bad, f'{sc}: the app’s colours are Apple’s system colours, and the bars’ the new look’s ({bad})')
+        # Q77 text on every page and card, and on the strong colours, light and dark: at least 4.5:1
+        for fg, bg in (('--fg', '--bg'), ('--fg', '--surface'), ('--fg2', '--bg'), ('--fg2', '--surface'), ('--accent', '--bg'), ('--accent', '--surface'),
+                       ('--danger', '--bg'), ('--danger', '--surface'), ('--on-danger', '--danger'), ('--on-pri', '--pri'), ('--on-accent', '--accent'),
+                       ('--on-stage', '--stage'), ('--go-ink', '--on-stage'), ('--today', '--bg'), ('--ink', '--sky'), ('--ink', '--marigold'), ('--ink', '--pink'),
+                       ('--ink', '--lilac'), ('--ink', '--teal'), ('--sky-v', '--bg'), ('--marigold-v', '--bg'), ('--pink-v', '--bg'), ('--lilac-v', '--bg'), ('--teal-v', '--bg')):
+            r = contrast(rgba(pg.evaluate(RES, fg)), rgba(pg.evaluate(RES, bg)))
+            ok(r >= 4.5, f'{sc}: {fg} on {bg} meets 4.5:1 ({r:.2f})')
         # marker numbers: a purple wash, a dark (or, in dark mode, light) number, a purple dot; the number passes 4.5:1
         pg.evaluate("""(()=>{const d=document.createElement('div');d.id='mkp';d.innerHTML='<div class=\"trkchb\"><b>3</b></div><div class=\"trktl\"><div class=\"trktlb\"><b>12</b></div></div><div class=\"trktl play\"><div class=\"trktlb\"><b>4</b></div></div>';document.getElementById('app').appendChild(d)})()""")
         surf = rgba(pg.evaluate(RES, '--surface'))
@@ -216,11 +222,10 @@ def hints(b, t):
     ok(pg.evaluate(shown) == '', 'pressing the button hides it')
     pg.mouse.up(); pg.wait_for_timeout(300)
     ok(pg.locator('#hint.show').count() == 0, 'no hint left behind after the page changes')
-    # the search circle and an ordinary row get / don't get hints
+    # Today's gear and an ordinary button get / don't get hints (the search circle had one until Q77: it's a tab now)
     pg.evaluate("U.view=null;U.tab='today';render()"); pg.wait_for_timeout(300)
-    if pg.locator('.scirc').count():
-        pg.hover('.scirc >> nth=0'); pg.wait_for_timeout(900)
-        ok(pg.evaluate(shown) == pg.get_attribute('.scirc >> nth=0', 'aria-label'), 'the search circle has a hint')
+    pg.hover('#barR .circ >> nth=0'); pg.wait_for_timeout(900)
+    ok(pg.evaluate(shown) == pg.get_attribute('#barR .circ >> nth=0', 'aria-label'), 'the gear has a hint')
     pg.hover('[data-a=start]'); pg.wait_for_timeout(900)
     ok(pg.evaluate(shown) == '', 'a button with its own words has no hint')
     pg.close()

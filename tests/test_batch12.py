@@ -188,12 +188,12 @@ def rows(b, t):
     btn.click(); settle(pg)
     ok(not pg.evaluate("TRACK.state().playing") and 'on' not in btn.get_attribute('class'), 'tapping it again pauses')
     ok(pg.evaluate(GONE), 'paused from the row (not the window), no window stays')
-    # Today's pinned rows have one too
+    # Today's pinned covers have one too
     pg.evaluate(f"(()=>{{songById('{sid}').pinned=true;save();go(()=>{{U.tab='today';U.view=null}})}})()"); settle(pg)
-    ok(pg.locator(f'#app .sgtprow [data-a=sgRowPlay][data-k="{sid}"]').count() == 1, 'Today’s pinned songs have the play button too')
-    pg.click(f'#app .sgtprow [data-a=sgRowPlay][data-k="{sid}"]'); pg.wait_for_function("TRACK.state().playing", timeout=5000); settle(pg)
+    ok(pg.locator(f'#app .covtile [data-a=sgRowPlay][data-k="{sid}"]').count() == 1, 'Today’s pinned songs have the play button too')
+    pg.click(f'#app .covtile [data-a=sgRowPlay][data-k="{sid}"]'); pg.wait_for_function("TRACK.state().playing", timeout=5000); settle(pg)
     ok(pg.evaluate("U.tab") == 'today' and pg.evaluate("FW.shown") == 'track', 'it plays there without leaving Today')
-    pg.click(f'#app .sgtprow [data-a=sgRowPlay][data-k="{sid}"]'); settle(pg)
+    pg.click(f'#app .covtile [data-a=sgRowPlay][data-k="{sid}"]'); settle(pg)
     # a take: the row says so
     pg.evaluate(wav_take(), ['tk1', sid, None, 1]); pg.evaluate(LIST); settle(pg)
     rm = pg.inner_text(f'#app [data-fk="sg:{sid}"] .rmeta')

@@ -408,6 +408,7 @@ const MELODY = (() => {
     await put(id, s, old ? old.rev || 0 : 0);
     setNote(sg, r.ug && r.ug.id, at, r.sha);
     save();
+    RIBBONS.sync(); // Q77: its ribbon follows the new notes
     try {
       await MDB.tx('prints', 'readwrite', (p) =>
         p.put({ name: String(file.name || 'Sheet music.pdf').slice(0, 200), size: file.size, type: 'application/pdf', pages: r.pages || 0, ug: r.ug || null, sha: r.sha || null, at, blob: file }, id)

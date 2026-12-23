@@ -661,4 +661,5 @@ async function refreshTakes() {
   if (!all) return; // couldn't read them this time: keep the list as it was rather than show none
   TAKES = all.sort((a, b) => a.created - b.created);
   TAKES_READ = true;
+  RIBBONS.sync(); // Q77: a song drawn from its first take
 }

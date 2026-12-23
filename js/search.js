@@ -1,6 +1,6 @@
 /* Vocal Sessions · search.js
-   3.22 Search (Q01): a search circle beside the tab bar on every main tab (iPad: at the end of the top capsule; wide
-   sidebar: a Search row at the top) opens the search page, U.tab = 'find'. It finds songs, lyrics, exercises,
+   3.22 Search (Q01): the tab bar's fifth tab (Q77, D24; before it, a circle beside the bar), in iPad's top capsule too
+   and a row at the top of the wide sidebar, opens the search page, U.tab = 'find'. It finds songs, lyrics, exercises,
    sessions and takes, grouped, with the same forgiving matching as the Songs list (fold, scoreText, hlWords in
    songs.js). Each group shows its top few, with "Show all n" to expand in place. Results redraw in place as you type,
    so the keyboard stays up and nothing eases (motion rule 5). Search is a tab of its own, so every Back that returns
@@ -18,17 +18,9 @@ const FIND = (() => {
     ['takes', 'Takes'],
   ];
 
-  /* ----- the tiles beside each kind of result ----- */
-  const T = (col, p) => '<span class="tile" style="background:' + col + '">' + GL(p) + '</span>';
-  const TILE = {
-    song: T('var(--coral)', '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
-    lyric: T('var(--note)', '<path d="M5 7h14M5 12h14M5 17h9"/>'),
-    session: T(
-      'var(--accent)',
-      '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'
-    ),
-    take: T('var(--sys-orange)', '<path d="M4 12h1.5M8 8.5v7M11.5 5v14M15 9v6M18.5 11v2"/>'),
-  };
+  /* ----- the picture beside each kind of result (Q77): a song's own cover, a glyph on its kind's colour ----- */
+  const pic = (cls, inner) => '<span class="cov s ' + cls + '" aria-hidden="true">' + inner + '</span>';
+  const SESSION = GL('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>');
 
   /* ----- recent searches: this device only (vocalSongPrefs.findRecent), never in backups ----- */
   function recents() {
@@ -184,7 +176,7 @@ const FIND = (() => {
     const lp = lastPractised(s, pm);
     return row(
       'data-zk="sg:' + s.id + '" data-push data-a="sgOpen" data-v="find" data-k="' + s.id + '"',
-      TILE.song,
+      songCover(s.id, 's'),
       hlWords(songTitle(s), toks),
       (s.artist ? hlWords(s.artist, toks) + ' · ' : '') + (lp ? practisedText(lp) : 'Not practised yet')
     );
@@ -197,7 +189,7 @@ const FIND = (() => {
       return R.lyrics.map((r, i) =>
         row(
           'data-zk="fl:' + i + '" data-push data-a="findLyr" data-k="' + r.s.id + '" data-o="' + esc(r.o) + '"',
-          TILE.lyric,
+          songCover(r.s.id, 's'),
           '<span class="fline">' + hlWords(r.t, toks) + '</span>',
           esc(songTitle(r.s)) + ' · ' + esc(occLabel(r.s, r.oi))
         )
@@ -206,7 +198,7 @@ const FIND = (() => {
       return R.exercises.map((r) =>
         row(
           'data-zk="ex:' + r.e.id + '" data-push data-a="openEx" data-k="' + r.e.id + '"',
-          tile(r.e),
+          pic(focusCls(r.e), exGlyph(r.e)),
           hlWords(r.e.name, toks),
           r.lab
             ? '<span class="fsnip"><i>' + r.lab + ' ·</i> ' + hlWords(r.snip, toks) + '</span>'
@@ -217,7 +209,7 @@ const FIND = (() => {
       return R.sessions.map((r) =>
         row(
           'data-a="sheet" data-v="' + (r.song ? 'songSession' : 'session') + '" data-k="' + r.x.id + '"',
-          r.song ? songTile : TILE.session,
+          r.song ? songCover(r.x.songId, 's') : pic('c-lilac', SESSION),
           esc(dayLabel(r.x.date)) +
             (r.song ? ' · Song practice' + (r.x.songName ? ' · ' + esc(r.x.songName) : '') : ''),
           '<span class="fsnip">' + hlWords(r.t, toks) + '</span>'
@@ -232,7 +224,7 @@ const FIND = (() => {
           r.tk.id +
           '"' +
           (r.at != null ? ' data-t="' + r.at + '"' : ''),
-        TILE.take,
+        pic(songCol(r.s.id), ICON.play),
         '<span class="fline">' + hlWords(r.text, toks) + '</span>',
         esc(songTitle(r.s)) +
           ' · Take ' +
@@ -242,6 +234,70 @@ const FIND = (() => {
           (r.at != null ? ' · ' + fmt(r.at) : '')
       )
     );
+  }
+  // Q77 the kinds of result there are, as chips: All, or just one kind
+  const kinds = (found, only) =>
+    '<div class="fkinds" role="group" aria-label="Show">' +
+    [['all', 'All', null]]
+      .concat(found)
+      .map(
+        ([k, title, rows]) =>
+          '<button class="chip' +
+          (k === only ? ' on' : '') +
+          '" data-a="findKind" data-v="' +
+          k +
+          '" aria-pressed="' +
+          (k === only) +
+          '">' +
+          title +
+          (rows ? ' ' + rows.length : '') +
+          '</button>'
+      )
+      .join('') +
+    '</div>';
+  // Q77 the best match, as a card: a song whose title or artist matches, else an exercise by its name
+  function best(R) {
+    const s = R.songs.length && R.songs[0].s,
+      e = !s && R.exercises.length && !R.exercises[0].lab && R.exercises[0].e;
+    if (s) {
+      const tk = TAKES.filter((t) => t.songId === s.id).pop(),
+        lp = lastPractised(s, practisedMap());
+      return (
+        '<div class="fbest ' +
+        songCol(s.id) +
+        '"><voice-ribbon place="songHit" of="' +
+        s.id +
+        '"></voice-ribbon><b>' +
+        esc(songTitle(s)) +
+        '</b><small>' +
+        (lp ? practisedText(lp) : 'Not practised yet') +
+        '</small><div class="fbtns"><button class="main" data-zk="fb:' +
+        s.id +
+        '" data-push data-a="sgOpen" data-v="find" data-k="' +
+        s.id +
+        '">Open</button>' +
+        (tk ? '<button data-a="findTake" data-k="' + tk.id + '">' + ICON.play + 'Latest take</button>' : '') +
+        (TRACK.has(s.id) ? '<button data-a="findTrack" data-k="' + s.id + '">Player</button>' : '') +
+        '</div></div>'
+      );
+    }
+    if (e)
+      return (
+        '<div class="fbest ex ' +
+        focusCls(e) +
+        '"><span class="fglyph" aria-hidden="true">' +
+        exGlyph(e) +
+        '</span><b>' +
+        esc(e.name) +
+        '</b><small>' +
+        tdCap(lastDone(e.id)) +
+        '</small><div class="fbtns"><button class="main" data-zk="fb:' +
+        e.id +
+        '" data-push data-a="openEx" data-k="' +
+        e.id +
+        '">Open</button></div></div>'
+      );
+    return '';
   }
   function listHTML() {
     const q = (U.fq || '').trim();
@@ -280,12 +336,13 @@ const FIND = (() => {
       return h || '<p class="note fnote">Search your songs, lyrics, exercises and sessions.</p>';
     }
     const R = find(q),
-      open = U.fAll || [];
-    let h = '';
-    GROUPS.forEach(([k, title]) => {
-      const rows = rowsFor(k, R);
-      if (!rows.length) return;
-      const all = open.includes(k) || rows.length <= SHOW + 1;
+      open = U.fAll || [],
+      found = GROUPS.map(([k, title]) => [k, title, rowsFor(k, R)]).filter(([, , rows]) => rows.length),
+      only = found.some(([k]) => k === U.fKind) ? U.fKind : 'all';
+    let h = found.length ? kinds(found, only) + (only === 'all' ? best(R) : '') : '';
+    found.forEach(([k, title, rows]) => {
+      if (only !== 'all' && only !== k) return;
+      const all = only !== 'all' || open.includes(k) || rows.length <= SHOW + 1;
       h +=
         '<div class="hdr">' +
         title +
@@ -347,8 +404,6 @@ const FIND = (() => {
     if (b) b.classList.toggle('on', has || document.activeElement === $('fq'));
   }
   const shown = () => U.tab === 'find' && !U.view;
-  // Q51 the Songs list's own search (iPhone) borrows the same field in the dock: it filters the list (U.sq), not Search
-  const songs = () => U.tab === 'songs' && !U.view && !!U.sFocus && !split() && D.songs.length > 0;
   function after() {
     if (!shown() || !U.fFocus) return;
     U.fFocus = false;
@@ -359,71 +414,31 @@ const FIND = (() => {
     }
   }
 
-  /* ----- the circle and the other doors ----- */
-  // Q45 on Search itself the circle has opened into the field (the kit's part 6), so it's marked only on a page opened
-  // from the results, where the tab bar shows again
-  const circle = () =>
-    '<button class="pk-btn pk-circle pk-glass pk-press pk-search-circle scirc' + // Q41 the parts kit's search circle (D02)
-    (U.tab === 'find' && U.view ? ' on' : '') +
-    '" data-a="findOpen" aria-label="Search" aria-current="' +
-    (U.tab === 'find' && U.view ? 'page' : 'false') +
-    '"><span class="ring" aria-hidden="true"></span>' +
-    SGI.search +
-    '</button>';
-  /* Q45 the parts kit's search field in the dock (part 6): always there beside the circle, so tapping the circle opens
-     it in the tab bar's place on the kit's pill spring (the kit toggles .pk-searching on the tap; dock() keeps it in
-     step with the page). ✕ closes it and goes back to the tab you came from. The kit lifts the dock above the iPhone
-     keyboard (1.2) and publishes the lift as --pk-kb, which main's bottom room adds. What's typed isn't part of the
-     markup, so typing never makes the dock draw again (the field and the keyboard stay) */
+  /* ----- the field above the tab bar (iPhone) ----- */
+  /* Q77 (D24) the parts kit's search field (part 6) in a dock of its own, just above the tab bar, which stays in reach.
+     It's always in the markup and opens on the kit's pill spring when Search is on screen (dock()), so the bar is never
+     drawn again for it. The kit lifts it above the iPhone keyboard (1.2) and publishes the lift as --pk-kb, which main's
+     bottom room adds. What's typed isn't part of the markup, so typing never makes the dock draw again */
   const field = () =>
-    '<label class="pk-search-field pk-glass">' +
+    '<div class="findrow pk-dock pk-inline"><label class="pk-search-field pk-glass">' +
     SGI.search +
     '<input id="fq" type="search" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search"><button class="sclear" data-a="findClear" aria-label="Clear search" hidden>' +
     SGI.xc +
-    '</button></label><button class="pk-btn pk-circle pk-glass pk-press pk-search-close" data-a="findClose" aria-label="Close search">' +
-    SGI.x +
-    '</button>';
-  // the tab the tab bar keeps marked: on Search, the one you came from (hidden while searching, so ✕ needs no change)
-  const dockTab = () => (U.tab === 'find' && !U.view ? U.fFrom || 'today' : U.tab);
-  // after the dock is drawn or kept: searching on Search, or (Q51) on the Songs list while it's being searched; the hidden
-  // parts out of reach; the field showing what's typed there. Its wording is set here, not in the markup, so the dock
-  // isn't drawn again and the kit's spring plays
-  function dock(row) {
-    if (!row || !row.classList.contains('pk-dock')) return;
-    const sg = !shown() && songs(),
-      on = shown() || sg,
-      i = row.querySelector('#fq');
+    '</button></label></div>';
+  // after the dock is drawn or kept: the field open on Search, out of reach elsewhere, showing what's typed
+  function dock(d) {
+    const row = d && d.querySelector(':scope > .findrow'),
+      on = shown() && !!row;
+    document.body.classList.toggle('finding', on);
+    if (!row) return;
+    const i = row.querySelector('#fq'),
+      want = U.fq || '';
     row.classList.toggle('pk-searching', on);
-    row.querySelectorAll(':scope > .pk-tabbar, :scope > .pk-search-circle').forEach((x) => (x.inert = on));
-    row.querySelectorAll(':scope > .pk-search-field, :scope > .pk-search-close').forEach((x) => (x.inert = !on));
-    if (!i) return;
-    const want = on ? (sg ? U.sq : U.fq) || '' : '',
-      ph = sg ? 'Search songs' : 'Search';
+    row.inert = !on;
     if (i.value !== want) i.value = want;
-    if (i.placeholder !== ph) {
-      i.placeholder = ph;
-      i.setAttribute('aria-label', ph);
-    }
-    const c = i.parentElement.querySelector('.sclear');
-    if (c) c.hidden = !want.trim();
+    row.querySelector('.sclear').hidden = !want.trim();
     if (!on && document.activeElement === i) i.blur();
   }
-  const capsuleBtn = () =>
-    '<button class="tsr' +
-    (U.tab === 'find' ? ' on' : '') +
-    '" data-a="findOpen" aria-label="Search" aria-current="' +
-    (U.tab === 'find' ? 'page' : 'false') +
-    '">' +
-    SGI.search +
-    '</button>';
-  const sideRow = () =>
-    '<button class="sbi' +
-    (U.tab === 'find' ? ' on' : '') +
-    '" data-a="findOpen" aria-current="' +
-    (U.tab === 'find' ? 'page' : 'false') +
-    '">' +
-    SGI.search +
-    '<span>Search</span></button>';
   function open() {
     if (U.sheet) return;
     U.clock = false;
@@ -437,7 +452,6 @@ const FIND = (() => {
       return;
     }
     go(() => {
-      if (U.tab !== 'find') U.fFrom = U.tab;
       U.tab = 'find';
       U.view = null;
       U.fFocus = true;
@@ -489,11 +503,7 @@ const FIND = (() => {
 
   /* ----- actions (data-a="find…") ----- */
   Object.assign(SG_ACT, {
-    findOpen() {
-      open();
-    },
     findClear() {
-      if (songs()) return SG_ACT.sgQClear(); // Q51
       U.fq = '';
       U.fAll = [];
       const i = $('fq');
@@ -502,17 +512,6 @@ const FIND = (() => {
         i.focus();
       }
       update();
-    },
-    // Q45 ✕ beside the field at the bottom: closes Search, back to the tab you came from (the kit has already cleared
-    // the field, which empties U.fq through the input event)
-    findClose() {
-      if (songs()) return endSearch(); // Q51 ✕ ends the Songs search: the whole list and the tab bar come back
-      U.fq = '';
-      U.fAll = [];
-      go(() => {
-        U.tab = U.fFrom || 'today';
-        U.view = null;
-      });
     },
     findCancel() {
       U.fq = '';
@@ -523,6 +522,14 @@ const FIND = (() => {
         i.blur();
       }
       update();
+    },
+    findKind(el, v) {
+      U.fKind = v;
+      update();
+    },
+    findTrack(el, v, k) {
+      U.sRet = 'find';
+      TRACK.open(k);
     },
     findMore(el, v, k) {
       U.fAll = (U.fAll || []).concat(k);
@@ -559,27 +566,15 @@ const FIND = (() => {
   document.addEventListener('input', (e) => {
     if (e.target.id !== 'fq') return;
     const v = e.target.value;
-    if (songs()) {
-      // Q51 typing filters the Songs list; only the list is drawn again
-      U.sq = v;
-      updateSongList();
-      return;
+    if (v.trim() !== (U.fq || '').trim()) {
+      U.fAll = [];
+      U.fKind = 'all';
     }
-    if (v.trim() !== (U.fq || '').trim()) U.fAll = [];
     U.fq = v;
     update();
   });
   document.addEventListener('keydown', (e) => {
     if (e.target.id !== 'fq') return;
-    if (songs()) {
-      // Q51 Enter keeps the Songs search as a recent one; Escape is the Songs keyboard's (it ends the search)
-      if (KEYS.enter(e)) {
-        e.preventDefault();
-        addRecent(U.sq);
-        e.target.blur();
-      }
-      return;
-    }
     if (KEYS.enter(e)) {
       e.preventDefault();
       remember(U.fq);
@@ -591,12 +586,12 @@ const FIND = (() => {
     }
   });
   document.addEventListener('focusin', (e) => {
-    if (e.target.id === 'fq' && !songs()) update();
+    if (e.target.id === 'fq') update();
   });
   document.addEventListener('focusout', (e) => {
     if (e.target.id !== 'fq') return;
     // Q65 only the bar: rebuilding #flist here swapped the result out from under a click held 30 ms or more
-    if (!songs()) setTimeout(bar, 0);
+    setTimeout(bar, 0);
     // the keyboard is away: a floating window can come back straight away (window.js also checks a moment later)
     if (document.activeElement !== e.target && typeof fwUpdate === 'function') fwUpdate();
   });
@@ -613,15 +608,10 @@ const FIND = (() => {
   return {
     page,
     after,
-    circle,
     field,
-    dockTab,
     dock,
-    capsuleBtn,
-    sideRow,
     open,
     shown,
-    songs,
     // tests
     find: (q) => {
       const R = find(q);
