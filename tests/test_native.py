@@ -595,6 +595,13 @@ def rests(b, t):
     pg.evaluate("document.getElementById('app').style.paddingBottom='1200px'"); pg.evaluate("scrollTo(0,900)")
     ok(until(pg, "!document.body.classList.contains('on-stage')", 3000), 'scrolled past the stage, the bar is back to normal')
     pg.context.close()
+    # iPad's tabs live in that bar: they show on every tab, Today's stage included
+    ip = t.page(b, 820, 1180, 'light', data=data())
+    for tab in ['today', 'history', 'songs', 'exercises', 'find']:
+        ip.evaluate("v=>{U.tab=v;U.view=null;render();scrollTo(0,0)}", tab); ip.wait_for_timeout(200)
+        seen = ip.evaluate("(()=>{const n=document.querySelector('.toptabs');let o=1;for(let e=n;e;e=e.parentElement)o*=+getComputedStyle(e).opacity;return[o,n.querySelectorAll('button').length,n.querySelectorAll('.on').length]})()")
+        ok(seen == [1, 5, 1], f'iPad: the five tabs show at the top on {tab} ({seen})')
+    ip.context.close()
 
     # VS-014's glow
     GLOW = "(()=>{const a=document.querySelector('#app .exglow').getAnimations()[0];return a?{n:a.effect.getTiming().iterations,t:a.currentTime-a.effect.getTiming().delay,s:a.playState}:null})()"

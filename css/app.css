@@ -2671,9 +2671,9 @@ main.ptr-snap {
   fill: none;
   stroke: currentColor;
 }
-/* over the stage (body.on-stage, gestures.js) the top bar has no edge or small title, and the Settings button is a soft
+/* over the stage (body.on-stage, gestures.js) the top bar has no edge or small title (iPad's tabs stay), and the Settings button is a soft
    white circle; once the stage has scrolled away the bar is as on every page */
-body.on-stage #bar > :is(.pk-edge, #barT) {
+body.on-stage #bar > :is(.pk-edge, #barT:not(.tabs)) {
   opacity: 0;
 }
 body.on-stage #barR .circ.glass {
@@ -2682,6 +2682,24 @@ body.on-stage #barR .circ.glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
+}
+/* iPad's tabs over it: white words, the picked one on white as Start session is */
+body.on-stage .toptabs.glass {
+  background: var(--stage-deep);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+/* Mac's sidebar is nearly solid while Today is up, so its words and blue icons read over the red */
+body.on-stage #side {
+  background: var(--glass-strong);
+}
+body.on-stage .toptabs button {
+  color: var(--on-stage);
+}
+body.on-stage .toptabs button.on {
+  background: var(--on-stage);
+  color: var(--go-ink);
 }
 .tdy > div:first-child .sech {
   margin-top: 20px;
