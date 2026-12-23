@@ -123,11 +123,10 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q73 — on hold until its launch ripple has a design (Ivan, 21 Dec 2026, 17:00; work so far is on the branch `q73-new-app-icon`); the new ribbon-wave app icon, the launch screen's logo and all 50 launch screens redrawn to match, `icon.png?v=4` (Ivan, 19 Dec 2026)
-2. Q77 — needs Q76 (shipped in 3.87) and Ivan's iPhone check of it first; the redesign's colours, the nav bar with search inside it, the ribbon, Today, Progress and Search (Ivan, 22 Dec 2026)
-3. Q78 — needs Q77; Songs, the song page, takes and the song player in the new look (Ivan, 22 Dec 2026)
-4. Q79 — needs Q78; sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
-5. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026)
+1. Q77 — needs Q76 (shipped in 3.87) and Ivan's iPhone check of it first; the redesign's colours, the nav bar with search inside it, the ribbon, Today, Progress and Search (Ivan, 22 Dec 2026)
+2. Q78 — needs Q77; Songs, the song page, takes and the song player in the new look (Ivan, 22 Dec 2026)
+3. Q79 — needs Q78; sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
+4. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
 
 ### Any time
 
@@ -135,7 +134,7 @@ Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
 
-**Q76 to Q80** (Render 22 Dec 2026, 21:34, "Render"): the Opus 5.6 redesign as version 4.0, in five builds, every *Default if unanswered* taken; Classic is the 3.x app kept whole (Ivan, 22 Dec 2026, 00:31). Each needs the one before it. Classic stays the default until Q80, which is 4.0. Q75 goes first, so Classic keeps song hub phase 2b. Q76 doesn't wait for Q73, which is on hold.
+**Q73** joined to Q80 (23 Dec 2026, 15:03, "Wait for version 4.0" on the decision card): Build was given again at 13:34; while Classic is the default it sends the page to `classic/` before the icon links load, so shipping now would give the new icon only to the New look and Classic would flash the ribbon launch picture before its old bars. It ships in 4.0 with Q80 from the branch `q73-new-app-icon`; its own number stays for the record. **Q76 to Q80** (Render 22 Dec 2026, 21:34, "Render"): the Opus 5.6 redesign as version 4.0, in five builds, every *Default if unanswered* taken; Classic is the 3.x app kept whole (Ivan, 22 Dec 2026, 00:31). Each needs the one before it. Classic stays the default until Q80, which is 4.0. Q75 goes first, so Classic keeps song hub phase 2b. Q76 doesn't wait for Q73, which is on hold.
 
 **Q76** shipped in 3.87 (Build 22 Dec 2026, 23:42, "next build"): Classic is 3.86 kept whole in `classic/` (from commit `7748ae5`, checked against `tests/classic.json`), Theme on VS-025 in both looks (`vocalLook.theme`, Classic the default), the opening script at the top of `index.html`, a saved copy and helper for each look, the data rules while Classic exists, and `tests/test_theme.py` (MAINTAINING › Theme and Classic). Ivan's iPhone check of it comes before Q77 starts.
 
@@ -315,7 +314,7 @@ Nothing is waiting here right now.
 
 ## Q73 · Interface: New App Icon
 
-**Status:** Approved — awaiting Build. **Render:** 19 Dec 2026, 19:22 ("Render"), for the New App Icon Blueprint, every *Default if unanswered* taken. **Build:** awaiting. The build handoff is in Ivan's project notes as `q73_interface_new_app_icon_handoff.md`.
+**Status:** Approved — ships with Q80. **Render:** 19 Dec 2026, 19:22 ("Render"), for the New App Icon Blueprint, every *Default if unanswered* taken. **Build:** given 21 Dec 2026, 16:51, then held (17:00) until its launch ripple has a design; given again 23 Dec 2026, 13:34, and Ivan chose (15:03, "Wait for version 4.0") that it ships with Q80, not before, since Classic is the default until then and keeps the old icon. The work is on the branch `q73-new-app-icon` (3.88 on top of 3.87; `tools/make_icon.py` makes the icon, the logo, the launch screen's WebP and the 50 launch pictures; `classic/` untouched). The ribbon launch ripple is still open: not prototyped or Rendered. The build handoff is in Ivan's project notes as `q73_interface_new_app_icon_handoff.md`.
 
 - **Goal:** the Home Screen icon and the launch screen show the new ribbon-wave icon Ivan picked on 19 Dec 2026.
 - **Scope:**
@@ -443,7 +442,8 @@ Nothing is waiting here right now.
   4. **The new look becomes the default** and "(in progress)" goes. A look picked by hand is kept.
   5. **README, reference sheets and the Atlas** brought up to date for 4.0.
   6. One app version (4.0, as a redesign is a major version), changelog headline ending "(Q80)".
-- **Out of scope:** Q73's icon: it keeps its own item and its hold, unless Ivan asks to join them. If it hasn't shipped, ask him before redrawing the launch pictures, so they're drawn once.
+- **Q73 joins this release** (Ivan, 23 Dec 2026, 15:03, "Wait for version 4.0"): bring in the branch `q73-new-app-icon` (rebase it, drop its own 3.88 version and fold its changelog notes into 4.0's), run `tools/make_icon.py` first and repaint the launch pictures' backgrounds after it, so they're drawn once. Its launch ripple is still open (Q73 was held for a ribbon ripple on 21 Dec 2026): if no ripple has been designed and Rendered by then, ask Ivan before shipping the still icon.
+- **Out of scope:** Classic's icon and launch screen (`classic/` stays as it is).
 - **Needs:** Q79.
 - **Done when:** Every live screen in the register is in the new look. Turning the default back to Classic is a one-line change, written down in MAINTAINING. Every changed page matches the prototype at iPhone, iPad and Mac sizes, light and dark, and keeps every button the 3.x page had (checked by part name in `js/register.js`). Classic's checksum is unchanged; what's made in one look opens in the other with nothing lost. Text reaches 4.5:1 in light and dark (`test_hig`). Finally, the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** on Ivan's iPhone: open from the Home Screen in light and dark; Theme both ways; Settings and a backup; the Changelog chart; a delete alert. One receipt.
