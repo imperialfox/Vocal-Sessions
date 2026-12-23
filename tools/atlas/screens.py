@@ -534,6 +534,7 @@ SKIP = [
     (ACTION + r'(?:rec|sgRec|apSing|recOver)$', 'Not tested: needs the microphone'),
     (ACTION + r'(?:trkAdd|trkReplace|coachAdd|importPick|checkPick|sgAddPick|ckAddTrack)$', 'Not tested: needs a file from the Files app'),
     (ACTION + r'(?:.*[eE]xport|shareTake$|saveReadme$)', 'Not tested: saves or shares a file'),
+    (ACTION + r'setTheme$', 'Not tested: opens the other look, which is another page (Q76)'),
     (ACTION + r'(?:importYes|undoYes|rescueSave)$', 'Not tested: replaces or rewrites your data'),
     (ACTION + r'(?:.*(?:Del|[rR]emove|[cC]lear|[rR]eset|[dD]iscard|[wW]ipe|Rm$|Rm[A-Z])|del[A-Z]|rm[A-Z])', 'Not tested: deletes or clears something'),
 ]

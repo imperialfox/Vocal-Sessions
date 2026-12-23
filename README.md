@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.86](https://img.shields.io/badge/version-3.86-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 3.87](https://img.shields.io/badge/version-3.87-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.86 · 22 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 3.87 · 23 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -163,7 +163,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 - **Coach video:** add, replace or remove it (see Coach video below)
 - **Your voice:** your voice type (Bass to Soprano, tenor to start) and its lowest and highest comfortable notes and falsetto top, which the exercise pages check patterns against, **Stop at my top note** and **Stop one past last time** (when both are on, the earlier stop wins), and **Your bridge**, which opens Find your bridge. In backups.
 - **Pattern player:** the sound, the held note underneath, the chord before each round, the ending (home chord, home note or off), the vowel cue, dots or music notes on the drawing, the **Bridge cue** and **Listen while I sing**. In backups.
-- **Appearance:** **Gradient background**, the soft moving wash behind Today's header, on unless you switch it off, and (3.50) **Show screen IDs**, a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. Both are for this device only, not in backups.
+- **Appearance:** **Theme** (3.87) picks between **Classic**, the app as it was before the redesign, and **New look (in progress)**; both use the same songs, takes and sessions, and switching reopens the app. **Gradient background**, the soft moving wash behind Today's header, on unless you switch it off, and (3.50) **Show screen IDs**, a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. All three are for this device only, not in backups.
 - **Accessibility:** **Reduce motion** (Match iPhone, On or Off) swaps zooms and slides for short fades; **Reduce transparency** makes the glass more solid, so what's on it is easier to read; **Slow motion** plays every animation four times slower, for checking how it feels. All are for this device only and aren't in backups.
 - **Changelog:** every version on a timeline, with a growth chart of improvements by area. It's built from [CHANGELOG.md](CHANGELOG.md).
 - **View on GitHub:** this repo
@@ -255,7 +255,7 @@ Text sizes, colours and backgrounds follow Apple's: one set of text styles, Appl
 ## On iPhone
 
 1. Open the GitHub Pages URL in **Safari**
-2. Tap Share → **Add to Home Screen** → Add
+2. Tap Share → **Add to Home Screen** → Add (if the address ends in `/classic/`, switch to New look first in Settings › Appearance › Theme, or the icon will always open Classic)
 
 iOS sets a Home Screen app's icon when you add it. To pick up a new icon:
 1. Export a backup
@@ -290,7 +290,7 @@ Since 3.16 the coach video can play inside the app, from a copy kept on your iPh
 
 ## Offline
 
-A small service worker (`sw.js`) keeps a copy of the app on your device. When you're online, the app loads fresh and picks up updates. With no signal, or a connection too slow to answer within 4 seconds, it opens from the saved copy. The changelog is kept for offline use the same way.
+A small service worker (`sw.js`) keeps a copy of the app on your device. When you're online, the app loads fresh and picks up updates. With no signal, or a connection too slow to answer within 4 seconds, it opens from the saved copy. The changelog is kept for offline use the same way. Classic and the new look (Settings › Appearance › Theme) each keep their own copy.
 
 ## Data and privacy
 

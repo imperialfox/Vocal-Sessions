@@ -122,6 +122,7 @@ VIS=r"""(()=>{document.querySelectorAll('[data-fz]').forEach(e=>e.removeAttribut
 # no microphone here: Record shows on a selected section, but recording itself is covered by test_recording and test_sections
 SKIP = {'importPick', 'checkPick', 'exportSave', 'saveReadme', 'rec', 'sgRec', 'apSing', 'coachAdd', 'coachFS', 'trkAdd', 'trkReplace', 'sgAddPick', 'ckAddTrack',
         'melAdd', 'sgAddPdf', 'melReplaceAsk',  # Q42: the sheet music file pickers, like the track's
+        'setTheme',  # Q76: opens Classic, another page (test_theme covers it)
         'tkAgain'}  # Q70: the Takes page's Record again records, as sgRec does
 HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu','sgSetHint','sgRMenu','sgOrder','sgAnywhere','sgEdit','sgWord','sgEditMode','mkLayer','mkPick','mkOpt','mkText','mkRm','mkKeep','mkClear','sgOMove','sgORemove','sgNew','sgSplit','sgSave','sgSearch','sgListEdit','sgToggle','sgCue','sgUnlink','start','songStart','resume','cta','ring','rcue','rown','flowOpen','flowDone','rSort','rSortPick','finHere','wTog','saveHow','skipHow','editSess','saveEdit','exNote','takeNote','addWord','saveWord',
          'openNote','longOk','pauseToggle','fwOpen','fwToggle','clock','sheet','calDay','calSession','eflv','input','textarea',

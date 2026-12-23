@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**841 rows: 194 toasts, 87 alerts and action sheets, 13 empty states, 279 button labels, 239 screen reader labels, 29 fixed word lists. 11 couldn't be read.**
+**844 rows: 196 toasts, 87 alerts and action sheets, 13 empty states, 279 button labels, 240 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
 
 ## Toasts
 
@@ -148,6 +148,8 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Take saved | Toast | `session.js` |  | In use |
 | {done} takes saved | Toast | `session.js` |  | In use |
 | Couldn’t play this take | Toast | `session.js`, `window.js` |  | In use |
+| Switching needs a connection the first time. Try again when you’re online. | Toast | `settings.js` |  | In use |
+| Couldn’t save your choice | Toast | `settings.js` |  | In use |
 | Also updated in {n} linked section | Toast | `songs.js` |  | In use |
 | Also updated in {n} linked sections | Toast | `songs.js` |  | In use |
 | Mark moved | Toast | `songs.js` |  | In use |
@@ -756,6 +758,7 @@ What VoiceOver reads for a part (aria-label).
 | Clear search | Label | `search.js`, `songs.js` |  | In use |
 | Search | Label | `search.js` |  | In use |
 | Close search | Label | `search.js` |  | In use |
+| Theme | Label | `settings.js` |  | In use |
 | Vocal Sessions {APP_VERSION}, {RELEASE_DATE}. Open the changelog | Label | `settings.js` |  | In use |
 | {mb} used: {shown} | Label | `settings.js` |  | In use |
 | Peek length | Label | `settings.js` |  | In use |
@@ -902,6 +905,7 @@ Text the code builds entirely from a value, so the scan can't say what it is. Ea
 | `toast` | `needText()` | `onepage.js` |  |
 | `toast` | `MIC_FAIL[why] \|\| MIC_FAIL.none` | `patterns.js` |  |
 | `toastBtn` | `what` | `sclock.js` |  |
+| `toast` | `THEME_WAIT[themeWait()]` | `settings.js` |  |
 | `toast` | `TRK_BAD` | `track.js` |  |
 | `toast` | `msg` | `track.js` |  |
 

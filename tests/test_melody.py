@@ -484,9 +484,9 @@ def part_offline(b, t, ok):
     ok(until(pg, "navigator.serviceWorker&&navigator.serviceWorker.controller!==null", 15000) or (pg.reload() or ready(pg) or until(pg, "navigator.serviceWorker.controller!==null", 15000)), 'the service worker looks after the page')
     pg.evaluate(TOASTS)
     ok(read_save(pg, 'paper-lanterns.pdf'), 'a first import, online')
-    ok(pg.evaluate("async()=>{const c=await caches.open('vocal-sessions-v3');return !!(await c.match(new URL('js/vendor/pdfjs-4.10.38/pdf.min.js',location.href).href))&&!!(await c.match(new URL('js/vendor/pdfjs-4.10.38/pdf.worker.min.js',location.href).href))}"),
+    ok(pg.evaluate("async()=>{const c=await caches.open('vocal-sessions-v4');return !!(await c.match(new URL('js/vendor/pdfjs-4.10.38/pdf.min.js',location.href).href))&&!!(await c.match(new URL('js/vendor/pdfjs-4.10.38/pdf.worker.min.js',location.href).href))}"),
        'pdf.js is saved for offline use after the first import')
-    ok(pg.evaluate("async()=>{const c=await caches.open('vocal-sessions-v3');return !!(await c.match(document.querySelector('link[href^=\"js/melodyread.js\"]').getAttribute('href')))}"), 'the reader is saved with the app’s files')
+    ok(pg.evaluate("async()=>{const c=await caches.open('vocal-sessions-v4');return !!(await c.match(document.querySelector('link[href^=\"js/melodyread.js\"]').getAttribute('href')))}"), 'the reader is saved with the app’s files')
     pg.evaluate("D.songs.push({id:'g_2',name:'Rain On The Ferry'});save()")
     fetched = pg.evaluate("async()=>{const r=await fetch('tests/fixtures/melody/rain-on-the-ferry.pdf');return Array.from(new Uint8Array(await r.arrayBuffer()))}")
     offline(APP_PATH)

@@ -156,6 +156,7 @@ const SCREENS = {
     { name: 'add-button', sel: '[data-a="saveWord"]' },
     { name: 'main-button', sel: '[data-a="sckMain"]' },
     { name: 'times', sel: '[data-a="sckSwap"]' },
+    { name: 'theme-option', sel: '[data-a="setTheme"]' },
     { name: 'gradient-switch', sel: '[data-a="setGrad"]' },
     { name: 'screen-ids-switch', sel: '[data-a="setIds"]' },
     { name: 'settings-row', sel: '[data-a="setPg"]' },
@@ -894,6 +895,7 @@ const SCREENS = {
       docs: 'MAINTAINING.md#native-bars-323-q08',
       status: 'Live',
       parts: [
+        { name: 'theme-option', sel: '[data-a="setTheme"]' },
         { name: 'gradient-switch', sel: '[data-a="setGrad"]' },
         { name: 'screen-ids-switch', sel: '[data-a="setIds"]' },
       ],

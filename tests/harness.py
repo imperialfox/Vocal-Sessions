@@ -14,11 +14,21 @@ APP_PATH = os.path.abspath(os.environ.get('VS_APP', os.path.join(ROOT, 'index.ht
 # which a file:// address can't do). One small server per folder, started on first use.
 class _Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self):
+        # Q76: until 4.0 the main page opens Classic unless the new look was picked. The tests cover the new look, so
+        # they get the page with that default already changed; test_theme serves the real page (url(path, real=True))
+        page = os.path.join(self.directory, 'index.html')
+        if self.path.split('?')[0] in ('/', '/index.html') and self.directory not in _real and os.path.exists(page):
+            body = open(page, 'rb').read().replace(b"DEFAULT = 'classic'", b"DEFAULT = 'new'")
+            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+        else: super().do_GET()
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store'); super().end_headers()
-_servers = {}
-def url(path):
+_servers, _real = {}, set()
+def url(path, real=False):
     path = os.path.abspath(path); folder = os.path.dirname(path)
+    if real: _real.add(folder)
     if folder not in _servers:
         srv = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=folder))
         threading.Thread(target=srv.serve_forever, daemon=True).start()

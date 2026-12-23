@@ -187,7 +187,7 @@ def part_offline(b, t, ok):
     pg.goto(url(APP_PATH)); pg.evaluate(SEED, {'v2': True}); pg.reload(); ready(pg)
     ok(until(pg, "navigator.serviceWorker&&navigator.serviceWorker.controller!==null", 15000) or (pg.reload() or ready(pg) or until(pg, "navigator.serviceWorker.controller!==null", 15000)), 'the service worker looks after the page')
     ok(warm(pg), 'the recordings load online'); pg.evaluate("PAT.toneStop()")
-    kept = pg.evaluate("async()=>{const c=await caches.open('vocal-sessions-v3');let n=0;for(const k of await c.keys())if(/\\/audio\\/piano\\/[A-G]s?\\d\\.mp3$/.test(new URL(k.url).pathname))n++;return n}")
+    kept = pg.evaluate("async()=>{const c=await caches.open('vocal-sessions-v4');let n=0;for(const k of await c.keys())if(/\\/audio\\/piano\\/[A-G]s?\\d\\.mp3$/.test(new URL(k.url).pathname))n++;return n}")
     ok(kept == 17, f'all 17 are saved for offline use ({kept})')
     offline(APP_PATH)
     try:

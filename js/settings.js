@@ -6,7 +6,7 @@
      and Storage open with a hero card (big icon, title and a short explanation); the others are plain pages.
    - Every row pushes its page in from the right (data-zk="set:<page>" with data-push, 3.23) and Back slides it away.
    - Appearance (3.23, Q08) holds this device's look: Gradient background, the soft moving wash behind Today's header
-     (on unless switched off; localStorage 'vocalLook', never in a backup), and (Q36) Show screen IDs. Later look options join that page.
+     (on unless switched off; localStorage 'vocalLook', never in a backup), (Q36) Show screen IDs and (Q76) Theme. Later look options join that page.
    - Accessibility holds this device's motion settings: Reduce motion (Match iPhone, On or Off, kept in localStorage
      'vocalReduce') and Slow motion (MOTION speed 4), and (Q33) Reduce transparency ('vocalTransp'). None is ever in a
      backup.
@@ -148,6 +148,79 @@ const SET = (() => {
       else localStorage.removeItem(LKEY);
     } catch (e) {}
   }
+  /* ----- Q76 Theme: which look opens, the new one (this repo's main page) or Classic (the 3.x app kept whole in classic/).
+     {theme: 'new' | 'classic'} in vocalLook, this device only; nothing saved means the default in index.html's opening
+     script. Each look is its own page on the same saved data, so switching saves the choice and opens the other page ----- */
+  const THEME = 'new'; // the look this copy of the app is
+  const THEMES = [
+    ['new', 'New look (in progress)', THEME === 'new' ? './' : '../'],
+    ['classic', 'Classic', THEME === 'new' ? 'classic/' : './'],
+  ];
+  // not while recording, nor while a take that couldn't be saved is waiting in memory: opening the other page would lose it
+  const themeWait = () => (rec || recBusy ? 'rec' : UNSAVED.length ? 'take' : '');
+  const THEME_WAIT = {
+    rec: 'You can switch once the recording has finished.',
+    take: 'You can switch once the take that’s waiting has been saved.',
+  };
+  function saveTheme(v) {
+    const o = look();
+    o.theme = v;
+    try {
+      localStorage.setItem(LKEY, JSON.stringify(o));
+    } catch (e) {}
+    return look().theme === v;
+  }
+  // the other look can open: it's saved on this device, or it answers now. Without this, a switch with no signal before
+  // that look was ever opened would leave the app on the browser's error page, every time it's opened
+  async function themeReady(url) {
+    try {
+      if (window.caches && (await caches.match(url))) return true;
+    } catch (e) {}
+    try {
+      const r = await Promise.race([fetch(url, { cache: 'no-store' }), new Promise((_, no) => setTimeout(no, 6000))]);
+      return r.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+  let themeBusy = false;
+  async function setTheme(v) {
+    const t = THEMES.find((x) => x[0] === v);
+    if (!t || themeBusy) return;
+    if (v === THEME) return void saveTheme(v); // picked by hand, so it's kept when the default changes
+    if (themeWait()) return toast(THEME_WAIT[themeWait()]);
+    const url = new URL(t[2], location.href).href;
+    themeBusy = true;
+    const ready = await themeReady(url);
+    themeBusy = false;
+    if (themeWait()) return toast(THEME_WAIT[themeWait()]);
+    if (!ready) return toast('Switching needs a connection the first time. Try again when you’re online.', 5000, 'long');
+    if (!saveTheme(v)) return toast('Couldn’t save your choice');
+    location.replace(url);
+  }
+  const themeRows = () =>
+    '<div class="hdr">Theme</div><div class="grp" role="radiogroup" aria-label="Theme">' +
+    THEMES.map(
+      (t) =>
+        '<button class="row" data-a="setTheme" data-v="' +
+        t[0] +
+        '" role="radio" aria-checked="' +
+        (t[0] === THEME) +
+        '"' +
+        (themeWait() ? ' aria-disabled="true" style="opacity:0.4"' : '') +
+        '><span class="lbl">' +
+        t[1] +
+        '</span><span class="acc setchk" aria-hidden="true">' +
+        (t[0] === THEME ? ICON.check : '') +
+        '</span></button>'
+    ).join('') +
+    '</div>' +
+    '<p class="foot">' +
+    (THEME_WAIT[themeWait()] ||
+      'Classic is the app as it was before the redesign. Both use the same songs, takes and sessions, and switching reopens the app. This ' +
+        deviceName() +
+        ' only, never in backups.') +
+    '</p>';
   // the wash behind Today's header: three soft blobs drifting very slowly, and a faint grain. It scrolls with the
   // page; Reduce motion (and motion off) holds the blobs still
   const wash = () =>
@@ -444,6 +517,7 @@ const SET = (() => {
     const g = gradOn();
     return (
       '<h1>Appearance</h1>' +
+      themeRows() +
       '<div class="grp setgap">' +
       '<button class="row" data-a="setGrad" role="switch" aria-checked="' +
       g +
@@ -564,6 +638,7 @@ const SET = (() => {
       setGrad(!gradOn());
       rerender();
     },
+    setTheme: (el, v) => setTheme(v),
     setIds: () => {
       setIds(!idsOn());
       rerender();

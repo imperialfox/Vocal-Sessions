@@ -103,13 +103,13 @@ def run(b, t):
     for d in ['js', 'css', 'splash']: shutil.copytree(os.path.join(ROOT, d), os.path.join(site, d))
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Europe/London'); pg = ctx.new_page()
     pg.goto(url(os.path.join(site, 'index.html'))); ready(pg); pg.evaluate("navigator.serviceWorker.ready"); pg.reload(); ready(pg)
-    pg.wait_for_function("caches.open('vocal-sessions-v3').then(c=>c.match('./')).then(r=>!!r)", timeout=10000)
+    pg.wait_for_function("caches.open('vocal-sessions-v4').then(c=>c.match('./')).then(r=>!!r)", timeout=10000)
     v_old = pg.evaluate("APP_VERSION")
     html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
     broken = _re.sub(r'\?v=[\d.]+"', '?v=99.0"', html).replace("const APP_VERSION='" + v_old, "const APP_VERSION='99.0").replace('js/boot.js?v=99.0', 'js/not-there.js?v=99.0')
     open(os.path.join(site, 'index.html'), 'w', encoding='utf-8').write(broken)
     pg.reload(); pg.wait_for_timeout(2500)  # the new page arrives, but one of its files is missing
-    ok(pg.evaluate("caches.open('vocal-sessions-v3').then(c=>c.match('./')).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='" + v_old + "'\"))"),
+    ok(pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.match('./')).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='" + v_old + "'\"))"),
        'an update with a missing file is not saved for offline use')
     site_page = os.path.join(site, 'index.html')
     offline(site_page); pg.reload(); ready(pg)
@@ -117,11 +117,11 @@ def run(b, t):
     online(site_page)
     open(os.path.join(site, 'index.html'), 'w', encoding='utf-8').write(html.replace("const APP_VERSION='" + v_old, "const APP_VERSION='99.1").replace('?v=' + v_old + '"', '?v=99.1"'))
     pg.reload(); ready(pg); pg.wait_for_timeout(1500)
-    ok(pg.evaluate("caches.open('vocal-sessions-v3').then(c=>c.match('./')).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='99.1'\"))"),
+    ok(pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.match('./')).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='99.1'\"))"),
        'a complete update is saved for offline use')
     offline(site_page); pg.reload(); ready(pg)
     ok(pg.evaluate("APP_VERSION") == '99.1' and pg.locator('[data-a=tab]').count() > 0, 'and opens offline')
-    ok(pg.evaluate("caches.open('vocal-sessions-v3').then(c=>c.keys()).then(k=>k.filter(r=>/\\/js\\//.test(r.url)&&!r.url.includes('v=99.1')).length)") == 0,
+    ok(pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.keys()).then(k=>k.filter(r=>/\\/js\\//.test(r.url)&&!r.url.includes('v=99.1')).length)") == 0,
        'files from older versions are cleared from the offline copy')
     online(site_page)
     ctx.close()

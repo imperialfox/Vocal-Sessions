@@ -9,6 +9,25 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.87 · 23 Dec 2026
+*Theme: Classic and the new look, side by side (Q76)*
+<!-- area: look -->
+
+The first of five steps to the redesign (4.0). The new look's pages start changing in the next one, so for now both looks are the same apart from this.
+
+**Theme**
+- Settings › Appearance now starts with **Theme**: New look (in progress) and Classic. Classic is the app exactly as it was in 3.86, kept whole.
+- Classic is what opens until you pick the new look. A look you pick yourself stays picked.
+- Both use the same songs, takes and sessions, so anything you add in one is there in the other.
+- Switching reopens the app. It waits while you're recording, or while a take is still waiting to be saved.
+- The choice is for this device only and never in a backup.
+
+**With no signal**
+- Each look keeps its own saved copy, so both open offline once you've been online with this version.
+- If the other look isn't saved yet and there's no signal, the app stays where it is and says so.
+
+Screens: VS-025
+
 ## 3.86 · 22 Dec 2026
 *Your sheet music times the lyrics (Q75)*
 <!-- area: songs -->

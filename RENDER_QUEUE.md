@@ -100,7 +100,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q73 | Interface: New App Icon | Approved — awaiting Build | Light | The coral icon options and two Gemini-made icons (19 Dec 2026); Ivan picked the ribbon wave, made iOS-ready, and the New App Icon Blueprint, 19 Dec 2026 |
 | Q74 | Interface: Friendly Look | Retired | Medium | Gemini's warm "Unedo-inspired" redesign Blueprint and its vetting, the friendly look Recon and the three-then-four-look look-book (21 Dec 2026), and the Friendly Look Blueprint, 21 Dec 2026 |
 | Q75 | Songs: Song Hub Phase 2b | Shipped 3.86 | Medium | Sheet as a timing input; song hub phase 2 Recon (11 Dec 2026), Gemini's phase 2 research and its vetting, and the Song hub phase 2b Blueprint draft 1, 21 Dec 2026 (M5 of the Sheet Music Reader Blueprint, second half) |
-| Q76 | Interface: Theme Switch | Approved — awaiting Build | Medium | The Opus 5.6 redesign (21 Dec 2026), item 1 of 5 of its version 4.0 Blueprint; replaces Q74 |
+| Q76 | Interface: Theme Switch | Shipped 3.87 | Medium | The Opus 5.6 redesign (21 Dec 2026), item 1 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q77 | Interface: New Look Core | Approved — awaiting Build | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 2 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q78 | Songs: New Look | Approved — awaiting Build | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 3 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q79 | Session: New Look | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
@@ -124,11 +124,10 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
 1. Q73 — on hold until its launch ripple has a design (Ivan, 21 Dec 2026, 17:00; work so far is on the branch `q73-new-app-icon`); the new ribbon-wave app icon, the launch screen's logo and all 50 launch screens redrawn to match, `icon.png?v=4` (Ivan, 19 Dec 2026)
-2. Q76 — ready: Q75 shipped in 3.86, so Classic includes it; the original app kept whole in `classic/` and a Theme choice in Settings, with Classic the default until 4.0 (Ivan, 22 Dec 2026)
-3. Q77 — needs Q76; the redesign's colours, the nav bar with search inside it, the ribbon, Today, Progress and Search (Ivan, 22 Dec 2026)
-4. Q78 — needs Q77; Songs, the song page, takes and the song player in the new look (Ivan, 22 Dec 2026)
-5. Q79 — needs Q78; sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
-6. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026)
+2. Q77 — needs Q76 (shipped in 3.87) and Ivan's iPhone check of it first; the redesign's colours, the nav bar with search inside it, the ribbon, Today, Progress and Search (Ivan, 22 Dec 2026)
+3. Q78 — needs Q77; Songs, the song page, takes and the song player in the new look (Ivan, 22 Dec 2026)
+4. Q79 — needs Q78; sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
+5. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026)
 
 ### Any time
 
@@ -137,6 +136,8 @@ Nothing is waiting here right now.
 ## Order (3 Nov 2026)
 
 **Q76 to Q80** (Render 22 Dec 2026, 21:34, "Render"): the Opus 5.6 redesign as version 4.0, in five builds, every *Default if unanswered* taken; Classic is the 3.x app kept whole (Ivan, 22 Dec 2026, 00:31). Each needs the one before it. Classic stays the default until Q80, which is 4.0. Q75 goes first, so Classic keeps song hub phase 2b. Q76 doesn't wait for Q73, which is on hold.
+
+**Q76** shipped in 3.87 (Build 22 Dec 2026, 23:42, "next build"): Classic is 3.86 kept whole in `classic/` (tag `classic-3.86`, checked against `tests/classic.json`), Theme on VS-025 in both looks (`vocalLook.theme`, Classic the default), the opening script at the top of `index.html`, a saved copy and helper for each look, the data rules while Classic exists, and `tests/test_theme.py` (MAINTAINING › Theme and Classic). Ivan's iPhone check of it comes before Q77 starts.
 
 **Q75** shipped in 3.86 (Build 22 Dec 2026, 21:36, "Okay do them in order, build q75"): the print's section names on the waveform and in Notes, Time from the sheet through the timing guard, and Sheet music differs on Check timing. "In order" means Q76 to Q80 follow one after another, each with its own fresh thread. On Ivan's five Download PDFs all 53 section names were found (the planned 54 counted a "Capo 1").
 
@@ -370,27 +371,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q76 · Interface: Theme Switch
-
-**Status:** Approved — awaiting Build. **Render:** 22 Dec 2026, 21:34 ("Render"), for item 1 of the redesign's Blueprint (`opus_56_redesign_blueprint.md` in Ivan's project notes), every *Default if unanswered* taken. **Build:** awaiting. The build handoff is in the same notes as `q76_interface_theme_switch_handoff.md`.
-
-- **Goal:** You can switch between Classic (the 3.x app, exactly) and the new look in Settings, with the same songs, takes and sessions in both.
-- **Scope:**
-  1. **`classic/`:** a copy of the 3.x app as it is on `main` when this is built, minus the launch pictures. Only its offline helper and the Theme rows in its Settings differ.
-  2. **Theme** at the top of VS-025 · Appearance, on both sides: "New look (in progress)" and "Classic", with a tick.
-  3. **Saved on this device only** in `vocalLook.theme`, never in a backup. Nothing saved means Classic for now; a look picked by hand is kept when the default changes in Q80.
-  4. **Opening:** a small script at the top of `index.html` goes to the right look before anything is drawn. Switching reloads the app, and isn't offered while recording.
-  5. **Offline:** each look has its own saved copy (its own cache name). Neither helper clears the other's, and the main one ignores `classic/`.
-  6. **Data rules in MAINTAINING while Classic exists:** changes only add; no IndexedDB version goes up; new stores go in a new database. Classic only gets fixes for something that could lose data.
-  7. **Tests:** Classic's checksum, data both ways (recordings included), both looks offline after a switch, a reload and an update, and the choice staying out of backups. A tag marks the last 3.x app.
-  8. One app version (the next 3.x), changelog headline ending "(Q76)".
-- **Out of scope:** Any change to how the new look's pages look (that starts in Q77).
-- **Needs:** Q75 (song hub phase 2b, shipped in 3.86), so Classic includes it.
-- **Done when:** Both looks open the same data and both open offline. The app opens in the chosen look with nothing of the other drawn first. Finally, the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: switch each way, then close and reopen from the Home Screen (right look, no flash, no browser bar); songs and recordings play in both; each opens in Airplane Mode. **Ivan's phone check comes before Q77 starts.** One receipt.
 
 ---
 

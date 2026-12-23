@@ -12,14 +12,18 @@
    - Sound files in audio/ (Q43: the piano's 17 notes in audio/piano/) are fetched the first time the pattern player
      makes its sound, then always come from the saved copy. Their addresses carry no version, so a release never
      fetches them again, and the clean-up below never removes them.
+   - Classic (Q76), the 3.x app in classic/, has its own helper (classic/sw.js) and its own saved copy. This one answers
+     nothing under classic/, and neither clears the other's copy: it only removes its own older ones (MINE).
    With no signal, or a network too slow to answer within 4 seconds, the saved copy is used. */
-const CACHE = 'vocal-sessions-v3';
+const CACHE = 'vocal-sessions-v4';
+const MINE = /^vocal-sessions-/;
 const EXTRA = ['./CHANGELOG.md', './icon.png?v=3', './splash/logo.png'];
 const NET_TIMEOUT = 4000;
 const IMAGE = /\.(png|jpe?g|webp|gif|svg|ico)$/i;
 const APP_FILE = /\/(js|css)\/[^/]+$/;
 const VENDOR = /\/js\/vendor\/[a-z0-9.-]+-\d[^/]*\/[^/]+$/i;
 const SOUND = /\/audio\/.+\.mp3$/i;
+const CLASSIC = new URL('classic/', self.registration.scope).pathname;
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -31,14 +35,29 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    for (const k of (await caches.keys()).filter(k => MINE.test(k) && k !== CACHE)) {
+      await keepFetched(k).catch(() => {});
+      await caches.delete(k);
+    }
+    await self.clients.claim();
+  })());
 });
+
+// An older saved copy's libraries and sounds move to this one, so they aren't fetched again
+async function keepFetched(name) {
+  const from = await caches.open(name), to = await caches.open(CACHE);
+  for (const req of await from.keys()) {
+    const path = new URL(req.url).pathname;
+    if (!path.startsWith(CLASSIC) && (VENDOR.test(path) || SOUND.test(path)) && !(await to.match(req))) await to.put(req, await from.match(req));
+  }
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || url.pathname.startsWith(CLASSIC)) return;
   if (isPage(req, url)) e.respondWith(page(e));
   else if ((APP_FILE.test(url.pathname) && url.search) || VENDOR.test(url.pathname) || SOUND.test(url.pathname) || IMAGE.test(url.pathname)) e.respondWith(cacheFirst(req));
   else e.respondWith(networkFirst(req, url));
