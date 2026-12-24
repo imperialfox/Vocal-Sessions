@@ -1848,22 +1848,6 @@ main::after {
   text-align: left;
   padding: 4px 0;
 }
-.addnote {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-radius: var(--r-medium);
-  background: var(--surface);
-  color: var(--accent);
-  font-size: var(--t-callout);
-}
-.addnote svg {
-  width: 20px;
-  height: 20px;
-}
 .notebox {
   margin-top: 14px;
   animation: grow var(--dur-appear) var(--ease-out);
@@ -8028,14 +8012,6 @@ body:has(#dock .ophint) .dock .in {
   width: 26px;
   height: 26px;
 }
-.apeye {
-  display: block;
-  font-size: var(--t-caption1);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--accent);
-}
 .apname {
   display: block;
   font-size: var(--t-title3);
@@ -8165,64 +8141,6 @@ body:has(#dock .ophint) .dock .in {
   min-height: 44px;
   justify-content: center;
 }
-.tkn {
-  font-size: var(--t-subhead);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tkn em {
-  font-style: normal;
-  font-size: var(--t-caption1);
-  color: var(--accent);
-  margin-left: 4px;
-}
-.tkn .tkd {
-  display: inline;
-  font-weight: 400;
-  margin-left: 4px;
-}
-.tkwv {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 20px;
-}
-.tkwv i {
-  flex: 1;
-  min-width: 1px;
-  height: 14%;
-  border-radius: 2px;
-  background: var(--fg3);
-  opacity: 0.7;
-}
-.tkwv.wait i {
-  opacity: 0.35;
-}
-.tkrow.playing .tkwv i {
-  background: var(--accent);
-  opacity: 0.5;
-}
-.tkpg {
-  position: absolute;
-  left: 0;
-  top: -2px;
-  bottom: -2px;
-  width: 0;
-  border-right: 2px solid var(--accent);
-  pointer-events: none;
-}
-.tkrow:not(.playing) .tkpg {
-  display: none;
-}
-.tklen {
-  font-size: var(--t-footnote);
-  color: var(--fg2);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
 .tkrow .ibtn.star {
   color: var(--fg3);
 }
@@ -8259,18 +8177,6 @@ body:has(#dock .ophint) .dock .in {
   font-size: var(--t-title2);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-.apcard .apmeter {
-  flex: none;
-  display: flex;
-  width: 100%;
-  height: 34px;
-  gap: 4px;
-}
-.apmeter i {
-  flex: 1;
-  width: auto;
-  background: var(--rec);
 }
 .aply p {
   margin: 0;
@@ -8415,21 +8321,10 @@ body.apprec #dock {
   flex-direction: column;
   gap: 10px;
 }
-.ladrn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--t-body);
-}
 .ladhow {
   margin: 0;
   font-size: var(--t-callout);
   line-height: 1.4;
-  color: var(--fg2);
-}
-.ladnext {
-  padding-left: 32px;
-  font-size: var(--t-footnote);
   color: var(--fg2);
 }
 .aply.faint p {
@@ -9032,9 +8927,6 @@ body.apprec #dock {
   fill: var(--warn);
   stroke: var(--bg2);
   stroke-width: 1.5;
-}
-.bfhint {
-  margin: 4px 0 12px;
 }
 .bftop {
   margin-top: 4px;
@@ -11311,4 +11203,755 @@ body:is(.c-sky, .c-marigold, .c-pink, .c-lilac, .c-teal) main h1 {
 /* the layer chips run to the screen's edge, past the big lyric view, so they wait while it's up */
 body:has(#ckpa:not([hidden])) .mkchips {
   visibility: hidden;
+}
+
+/* ===== Q79 The session and the exercises in the new look =====
+   The parts keep their names and their moves; this is only how they look. An exercise's colour is its focus area's
+   (focusCls, screens.js) and a song's is its own (songCol, ribbon.data.js): --c the field, --v the words in it */
+.tile[class*='c-'] {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-medium);
+  background: var(--c);
+  color: var(--ink);
+}
+.tile[class*='c-'] svg {
+  width: 26px;
+  height: 26px;
+}
+/* a main button is solid: navy, or near white in the dark. One that steps past something is soft */
+.cta.glass {
+  background: var(--pri);
+  color: var(--on-pri);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.cta.glass:is(.opwait, .opskip) {
+  background: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  color: var(--fg);
+}
+.cta.glass.opwait {
+  color: var(--fg2);
+}
+/* the one-page session */
+.onep .note {
+  margin: 6px 0 14px;
+  font-size: var(--t-callout);
+  line-height: 1.35;
+}
+.onep h1 {
+  margin-left: 0;
+}
+.onep .osec.active:not(:first-child) h1 {
+  margin-top: 22px;
+}
+.osnext {
+  margin: 0 0 2px;
+  font-size: var(--t-subhead);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.osum {
+  gap: 14px;
+  min-height: 60px;
+}
+.osum .lbl {
+  font-weight: 600;
+}
+.osum .lbl small {
+  font-weight: 400;
+}
+.otick {
+  width: 28px;
+  height: 28px;
+  background: var(--teal-v);
+  color: var(--bg);
+}
+.oedit {
+  font-size: var(--t-callout);
+  color: var(--fg2);
+}
+.sorthdr {
+  margin: 22px 0 4px;
+  padding: 0;
+  font-size: var(--t-callout);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.sorthdr > span:first-child {
+  color: var(--fg);
+}
+.eyebrow {
+  margin-bottom: 4px;
+  font-size: var(--t-subhead);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.rgi .rgrow {
+  gap: 14px;
+  min-height: 72px;
+  padding: 10px 16px;
+}
+.rgrow .lbl {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rgrow .lbl small {
+  font-weight: 400;
+  line-height: 1.3;
+}
+.rgi.peak .lbl small {
+  color: var(--fg2);
+}
+.grp.rings > * + *::before {
+  left: 16px;
+  right: 16px;
+}
+.rgi.big .lbl {
+  font-weight: 700;
+}
+.rgi.big .tile[class*='c-'] {
+  border-radius: var(--r-medium);
+}
+.cuebox {
+  padding-left: 74px;
+}
+/* a level is a filled circle with its number; not set, an outline */
+.ring,
+.rgi.big .ring {
+  width: 40px;
+  height: 40px;
+}
+.ring .rtrack {
+  fill: transparent;
+  stroke: var(--sep);
+  stroke-width: 2;
+  transition: fill var(--dur-gentle) var(--ease-gentle);
+}
+.ring.lit .rtrack {
+  fill: var(--pri);
+  stroke: var(--pri);
+  stroke-width: 4;
+}
+.ring .arc,
+.ring.peak .arc {
+  stroke: var(--pri);
+}
+.ring text {
+  font-size: var(--t-callout);
+}
+.ring text.on {
+  fill: var(--on-pri);
+}
+/* Application: the song's card */
+.apcard {
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--r-large);
+}
+.aphead .cov.s {
+  width: 56px;
+}
+.apname {
+  font-weight: 700;
+}
+.appill.on {
+  background: var(--c);
+  color: var(--ink);
+  font-weight: 600;
+}
+.apcard .aptrk {
+  background: var(--fill);
+}
+.apsing,
+.apsoft,
+.apstop {
+  background: var(--fill);
+  color: var(--fg);
+}
+.apsing .dot,
+.apsoft .dot {
+  background: var(--rec);
+}
+.apcard .aplinks button {
+  min-height: 44px;
+}
+.apcard .tkgrp .tkitem {
+  padding: 14px;
+}
+.apcard .tkgrp:not(.tkolder) .tkitem {
+  border-radius: var(--r-card);
+  background: var(--fill);
+}
+.apcard .tkgrp:not(.tkolder) b {
+  font-size: var(--t-title3);
+}
+.apcard .tkolder .tkitem {
+  padding: 14px 0;
+}
+.apcard .tkgrp .sw {
+  border-radius: var(--r-card);
+}
+.apcard .tkolder .sw {
+  border-radius: 0;
+}
+.tkrow b em {
+  font-style: normal;
+}
+.apwave {
+  border-radius: var(--r-card);
+  background: var(--c);
+  overflow: hidden;
+}
+.aply p {
+  font-size: var(--t-title3);
+}
+.aply small,
+.ladhd {
+  font-size: var(--t-subhead);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.apsongs .row {
+  gap: 14px;
+  min-height: 72px;
+  text-align: left;
+}
+.apsongs .row .lbl {
+  font-weight: 600;
+}
+.apsongs .row .lbl small {
+  font-weight: 400;
+}
+.apsongs > * + *::before {
+  left: 16px;
+  right: 16px;
+}
+/* the ladder: the rung to sing now is filled with the song's colour, the ones after it wait */
+.ladnow {
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--c);
+  color: var(--ink);
+  font-size: var(--t-body);
+}
+.ladnow .ladhow {
+  margin-top: 4px;
+  font-size: var(--t-subhead);
+  color: inherit;
+}
+.ladlater {
+  padding: 12px 16px;
+  border-radius: var(--r-card);
+  background: var(--fill);
+  color: var(--fg2);
+  font-size: var(--t-callout);
+  font-weight: 600;
+}
+.ladsum .lbl {
+  font-weight: 600;
+}
+.ladsum .lbl small {
+  font-weight: 400;
+}
+/* Session saved is Today's red, the whole screen, with Done at its foot */
+.stage.svd {
+  min-height: calc(100dvh - 2 * var(--pk-bar-top) - 12px);
+  margin-top: 0;
+  padding: 28px 0 calc(var(--dockb) + 8px);
+}
+.stage.svd::before {
+  position: fixed;
+  inset: 0;
+}
+body:has(#app .svd) main {
+  padding-bottom: 0;
+}
+.svd h1.svd-t {
+  margin: 0 0 6px;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+}
+.svd-line {
+  order: 0;
+  margin: 0;
+  font-size: var(--t-body);
+  color: inherit;
+}
+.svd-arch {
+  margin-top: 26px;
+}
+.svd-arch .c small {
+  color: inherit;
+}
+.svd-arch .c b {
+  font-weight: 800;
+}
+.svd .week {
+  max-width: 300px;
+  margin: 24px auto 14px;
+}
+.svd .week span {
+  width: 36px;
+  height: 36px;
+  border-color: var(--stage-soft);
+  color: inherit;
+}
+.svd .week span.done {
+  background: var(--stage-deep);
+  border-color: transparent;
+}
+.svd .week span.svd-now {
+  background: var(--on-stage);
+  border-color: var(--on-stage);
+  color: var(--go-ink);
+}
+.svd-done {
+  flex: none;
+  width: 100%;
+  margin-top: auto;
+}
+/* the session clock: names in the text colour with a dot, a thicker ring, flat buttons */
+.sck .circ.glass {
+  background: var(--fill);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.scktl {
+  font-size: var(--t-body);
+}
+.sckring {
+  width: 212px;
+  height: 212px;
+}
+.scktk {
+  stroke: var(--fg);
+}
+.sckbig {
+  font-size: var(--t-num-s);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.sckbig.long {
+  font-size: var(--t-title1);
+}
+.sckc small {
+  font-weight: 600;
+  color: var(--fg);
+}
+.scksub {
+  font-size: var(--t-subhead);
+}
+.sckrow {
+  min-height: 50px;
+  padding: 0 16px;
+  font-size: var(--t-body);
+  color: var(--fg);
+}
+.sckrow.todo {
+  color: var(--fg2);
+}
+.sckrows > * + *::before {
+  left: 16px;
+  right: 16px;
+}
+.sckn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sckn::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sc);
+}
+.sckt.fixable {
+  color: var(--accent);
+  font-weight: 600;
+}
+.sckfh b {
+  color: var(--fg);
+}
+/* the sheets: words as chips, the note's box open, titles to the left */
+.shbtn.ok {
+  background: var(--pri);
+  color: var(--on-pri);
+}
+.sheet .notebox {
+  margin-top: 16px;
+}
+#focusChips .chip.on {
+  background: var(--c);
+  color: var(--ink);
+}
+.sheet .hdr {
+  margin-left: 2px;
+  font-size: var(--t-subhead);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Song practice */
+.spsong,
+.splist .row {
+  gap: 14px;
+  min-height: 72px;
+  text-align: left;
+}
+.spsong .lbl {
+  font-weight: 600;
+}
+.spsong .lbl small {
+  font-weight: 400;
+}
+.splist {
+  margin-top: 10px;
+}
+.recbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 0;
+  color: var(--fg2);
+  font-size: var(--t-callout);
+}
+.recbtn.on {
+  color: var(--fg);
+}
+.recring {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 4px solid var(--fg);
+}
+.recring i {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--rec);
+  transition:
+    border-radius var(--dur-fade),
+    scale var(--dur-fade);
+}
+.recbtn.on .recring i {
+  border-radius: var(--r-medium);
+  scale: 0.5;
+}
+.apwave + .recbtn {
+  margin-top: 14px;
+}
+.cta.glass.wait {
+  opacity: 1;
+  background: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  color: var(--fg2);
+}
+/* the dots of a pattern, a little deeper than their field so they stand out on a card */
+:is(.c-sky, .c-marigold, .c-pink, .c-lilac, .c-teal) {
+  --dot: color-mix(in srgb, var(--c) 74%, var(--ink));
+}
+@media (prefers-color-scheme: dark) {
+  :is(.c-sky, .c-marigold, .c-pink, .c-lilac, .c-teal) {
+    --dot: var(--c);
+  }
+}
+/* Exercises: a tile for each, in its focus's colour */
+.exgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.exbig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 132px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: var(--c);
+  color: var(--ink);
+  text-align: left;
+}
+.exbig svg {
+  width: 36px;
+  height: 36px;
+  margin-bottom: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.exbig b {
+  margin-top: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.exbig small {
+  margin-top: 2px;
+  font-size: var(--t-footnote);
+}
+.exbig.sel {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--c);
+}
+/* an exercise's page */
+.exti {
+  align-items: center;
+}
+.exti h1 {
+  margin: 0;
+}
+.exti .tile.big {
+  margin: 0;
+}
+.tile.big[class*='c-'] {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-card);
+}
+.tile.big[class*='c-'] svg {
+  width: 38px;
+  height: 38px;
+}
+.exsub {
+  font-size: var(--t-callout);
+}
+.ex-h {
+  margin: 12px 0 14px;
+}
+.patcard,
+.pwin {
+  border-radius: var(--r-large);
+  background: var(--surface);
+}
+.pdraw .pline {
+  stroke: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+.pvowel b {
+  color: var(--fg);
+}
+.pvowel .pvn {
+  color: var(--fg2);
+}
+.pstat b {
+  font-size: var(--t-body);
+}
+.pstat span {
+  font-size: var(--t-subhead);
+}
+.pbridge {
+  align-items: center;
+  min-height: 60px;
+  margin-top: 10px;
+  border-top: 0.5px solid var(--sep);
+}
+.pbridge b {
+  display: block;
+  font-size: var(--t-body);
+}
+.pbridge .pbgo {
+  font-size: var(--t-callout);
+}
+.plisten {
+  min-height: 60px;
+  margin-top: 0;
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+.plisten .lbl small {
+  font-weight: 400;
+}
+.exfact {
+  padding: 12px 10px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.exfact .l {
+  font-size: var(--t-footnote);
+  font-weight: 400;
+}
+.exfact .v {
+  font-size: var(--t-subhead);
+  font-weight: 700;
+}
+.extip {
+  display: block;
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--marigold) 28%, var(--bg));
+  color: var(--fg);
+  font-size: var(--t-callout);
+}
+.hdr.exs,
+body:is(.c-sky, .c-marigold, .c-pink, .c-lilac, .c-teal) .hdr.exs {
+  margin: 32px 0 10px;
+  color: var(--fg);
+  font-size: var(--t-title3);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+.exlvls,
+.exsteps,
+.exwhere {
+  margin: 0;
+}
+.exlvl {
+  border-color: var(--dot);
+  color: var(--fg);
+}
+.exlvl.on {
+  border-color: var(--c);
+  background: var(--c);
+  color: var(--ink);
+}
+.exlvt,
+.foot.exlog {
+  margin-left: 0;
+  margin-right: 0;
+}
+.exsteps li::before {
+  background: var(--c);
+  color: var(--ink);
+  font-weight: 700;
+}
+/* its History: a bar for each session, as tall as its level */
+.exbars {
+  display: flex;
+  gap: 6px;
+  margin-top: 20px;
+}
+.exbars button {
+  flex: 1;
+  min-width: 0;
+  max-width: 64px;
+}
+.exbars span {
+  display: flex;
+  align-items: flex-end;
+  height: 150px;
+}
+.exbars i {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: 8px;
+  border-radius: var(--r-small);
+  background: var(--c);
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 700;
+}
+.exbars small {
+  display: block;
+  margin-top: 6px;
+  color: var(--fg2);
+  font-size: var(--t-footnote);
+  text-align: center;
+}
+.foot.exbarnote {
+  margin: 8px 0 24px;
+}
+/* Patterns */
+body:not(.scrolled) .pfix::before {
+  display: none; /* it covers what scrolls behind the picked group, and at the top that is the page's own title */
+}
+.pnum {
+  background: color-mix(in srgb, var(--c) 45%, var(--bg));
+  color: var(--fg);
+}
+.pwh b {
+  font-size: var(--t-body);
+  font-weight: 700;
+}
+.pwh .pst {
+  font-size: var(--t-footnote);
+}
+.pt {
+  min-height: 158px;
+  background: var(--surface);
+}
+.ptune {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  fill: var(--dot);
+}
+.pnm {
+  font-size: var(--t-callout);
+  font-weight: 700;
+}
+.pt .pst {
+  font-size: var(--t-footnote);
+}
+.pchk {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font-size: var(--t-footnote);
+  font-weight: 600;
+}
+.pmini {
+  width: 36px;
+  height: 36px;
+}
+.bfpic {
+  margin: 14px 0;
+  border-radius: var(--r-card);
+  background: var(--c);
+}
+.bfpic svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the coach video */
+.cvnow b {
+  font-size: var(--t-title3);
+  font-weight: 800;
+}
+.cvnow small {
+  font-size: var(--t-subhead);
+}
+:is([data-screen='VS-012'], [data-screen='VS-013'], [data-screen='VS-015'], [data-screen='VS-016']) h1 {
+  margin-left: 0;
+}
+:is([data-screen='VS-012'], [data-screen='VS-015']) .note {
+  margin-left: 0;
+  margin-right: 0;
+  font-size: var(--t-callout);
+}
+/* two lines' room for the level's words, so the slider under them never moves while you drag it */
+.cvnow #cvLevel:not(:empty) {
+  min-height: 2.7em;
+  line-height: 1.35;
+}
+[data-screen='VS-012'] .apcard .tkolder .tkitem {
+  padding: 14px;
+}
+@media (max-height: 500px) {
+  .svd-arch {
+    max-width: 300px; /* a phone on its side */
+    margin-top: 10px;
+  }
 }

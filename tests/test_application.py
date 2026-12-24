@@ -62,7 +62,7 @@ def carry_on(b, t):
     st = pg.evaluate("APPL.state()")
     ok(st['id'] == sid and st['o'] == ch and st['carry'], 'Carry on picks up the last song and section: ' + json.dumps(st))
     txt = pg.inner_text(CARD)
-    ok('CARRY ON' in txt.upper() and 'Harbour Lights · Chorus' in txt and 'Last sung 2 days ago · 1 take' in txt, 'the card says where you left off: ' + txt.replace('\n', ' | '))
+    ok('Harbour Lights · Chorus' in txt and 'Last sung 2 days ago · 1 take' in txt, 'the card says where you left off: ' + txt.replace('\n', ' | '))
     ok(pg.locator(f'{CARD} [data-a=apSing]').inner_text().strip() == 'Sing' and pg.locator(f'{CARD} [data-a=apNoRec]').count() == 1
        and pg.locator(f'{CARD} [data-a=apSecs]').count() == 1, 'Sing, Change section and Practised, not recorded')
     ok(pg.locator(f'{CARD} [data-a=apOver]').count() == 0, 'no Sing over the track without a track on this device')
@@ -151,10 +151,10 @@ def singing(b, t):
        'the take is the Chorus’s, and joins the session')
     ok(pg.locator(f'{CARD} .tkrow').count() == 1 and 'Take 2' in pg.inner_text(f'{CARD} .tkrow') and 'new' in pg.inner_text(f'{CARD} .tkrow'),
        'the new take shows, as Take 2')
-    ok(until(pg, "!!document.querySelector('#apcard .tkwv:not(.wait)')", 8000), 'with its waveform once it’s been read')
+    ok(until(pg, "!!document.querySelector('#apcard .tkrow voice-ribbon[place=take] svg')", 8000), 'with its waveform once it’s been read')
     ok(pg.locator(f'{CARD} .apcmp').count() == 1 and pg.locator(f'{CARD} .apcmp button').all_inner_texts() == ['This take', 'Take 1'],
        'Compare: This take | Take 1 (the one before, from another day)')
-    ok(pg.locator(f'{CARD} [data-a=apSing]').inner_text().strip() == '↻ Again' and pg.locator(f'{CARD} [data-a=apDone]').count() == 1, '↻ Again and Done')
+    ok(pg.locator(f'{CARD} [data-a=apSing]').inner_text().strip() == 'Again' and pg.locator(f'{CARD} [data-a=apDone]').count() == 1, 'Again and Done')
     ok(pg.inner_text('#dock [data-a=cta]').strip() == 'Finish session', 'something sung: Finish session')
     t.shot(pg, 'take')
     # ↻ Again: headphones remembered, so it records over the track straight away
@@ -310,7 +310,7 @@ def song_practice(b, t):
     for i in range(2):
         pg.click('[data-a=rec]'); until(pg, "!!rec", 6000); pg.wait_for_timeout(1100)
         pg.click('[data-a=rec]'); until(pg, f"!rec&&TAKES.length==={i + 1}", 8000); pg.wait_for_timeout(250)
-    ok(pg.locator('#app .tkrow').count() == 2 and pg.locator('#app .apcmp').count() == 1 and pg.locator('#app .tkwv').count() == 2,
+    ok(pg.locator('#app .tkrow').count() == 2 and pg.locator('#app .apcmp').count() == 1 and pg.locator('#app .tkrow voice-ribbon[place=take]').count() == 2,
        'Song practice: take rows with waveforms, and Compare')
     ok(pg.inner_text('#recLbl').strip() == '↻ Again', 'its record button is ↻ Again once it has a take')
     pg.click('#app .tkrow >> nth=0 >> [data-a=takeNote]'); until(pg, "U.sheet==='takeNote'")

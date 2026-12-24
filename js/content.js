@@ -334,7 +334,7 @@ const DESC = {
      above its key (Humming 2 on the third, Half squeaky 1 on the fifth, Upper to lower at the top) onto key notes. No
      notes: no "Hear it" (Vocal slides). Squeaky hinge's notes were never saved, so its route is made up (C3 down to A2,
      then up to G3).
-   - facts: each level's three facts, [icon, label, value], from the coach video (Q24). Icons are FACT_ICON in config.js. */
+   - facts: each level's three facts, [icon, label, value], from the coach video (Q24); the page shows the words. */
 const EX_PAGE = {
   slides: {
     syl: 'hee hoo hoe hah hay',

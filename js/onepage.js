@@ -46,6 +46,7 @@ const OP = (() => {
     tx.setAttribute('class', v === 0 && s === 'f' ? 'sk' : v > 0 ? 'on' : '');
     btn.querySelector('small').textContent = ringSub(s, id);
     btn.classList.toggle('skipped', v === 0 && s === 'f');
+    item.querySelector('.ring').classList.toggle('lit', v > 0);
     btn.setAttribute('aria-label', ringLabel(e, s));
   }
   function setBox(key, st) {

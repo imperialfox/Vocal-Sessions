@@ -102,7 +102,7 @@ def run(b, t):
     pg.click('[data-a=song][data-k=g_1]')
     pg.evaluate("putTake({id:'tTest',songId:'g_1',created:Date.now(),len:42,size:20000,type:'audio/mp4',star:false,blob:new Blob([new Uint8Array(20000)],{type:'audio/mp4'})}).then(()=>{X.takes.push('tTest');saveDraft();return refreshTakes()}).then(rerender)")
     pg.wait_for_timeout(500); t.shot(pg, 'song', full_page=True)
-    pg.click('[data-a=takeNote]'); pg.wait_for_timeout(500); pg.click('.sheet [data-a=wTog][data-v="Breathy"]'); pg.click('.sheet [data-a=openNote]'); pg.fill('#tnText', 'Ran out of air'); pg.click('.sheet .cta'); pg.wait_for_timeout(500)
+    pg.click('[data-a=takeNote]'); pg.wait_for_timeout(500); pg.click('.sheet [data-a=wTog][data-v="Breathy"]'); pg.fill('#tnText', 'Ran out of air'); pg.click('.sheet .cta'); pg.wait_for_timeout(500)
     ok(pg.evaluate("allTakes().then(t=>t.find(x=>x.id==='tTest').note)") == {'w': ['Breathy'], 't': 'Ran out of air'}, 'take note saved')
     pg.click('[data-a=cta]'); pg.wait_for_timeout(600)
     ok(pg.evaluate("U.sheet") == 'long', 'over 90 minutes asks how long you practised'); t.shot(pg, 'long')

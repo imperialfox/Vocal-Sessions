@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.90](https://img.shields.io/badge/version-3.90-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 3.91](https://img.shields.io/badge/version-3.91-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.90 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 3.91 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -142,7 +142,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 
 **Exercises**
 - **Coach video** at the top: the coach video you've added to this iPhone, or **Add coach video** before you have (see [Coach video](#coach-video))
-- Every exercise with its own glyph (coloured by focus area) and when you last did it
+- Every exercise with its own glyph (coloured by focus area; in the new look, a tile in that colour) and when you last did it
 - Tap an exercise for its own page:
   - **Summary:** the exercise explained and ready to sing. A drawing of the pattern with a red playhead, three facts for the level, a fix tip, **How to do it**, **Where you feel it**, the level dots (on the level you last logged), why it helps and where it shows up in songs.
   - **Hear it:** the app plays the pattern itself, with a recorded piano (or notes it makes itself), starting on the coach's notes for the level and moving up a key each round. A chord sets up each key, a low note holds underneath, and it ends back on the starting key. The dock has the pattern, its speed (a slider from 0.5× to 2×, or speeding up each round), the sound (Piano, the default, Soft tone or Electric piano), the starting note, Stay on this key and Play. It plays with the silent switch on and keeps the screen awake. Vocal slides has a picture instead.
@@ -150,7 +150,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
   - **Your voice:** the card warns when a pattern goes above or below your range (set in **Settings › Your voice**), and can stop at your top note.
   - **Your bridge** (3.53), where your voice flips: **Find your bridge** listens to one slow slide on "ee", draws it as you go and marks where your voice jumps, then suggests a zone around it (two notes below to one above) that you can change before **Use this bridge**. No jump? Set it by feel. Once it's set, the drawing shades the bridge and rings its notes, the line under it says which rounds cross it, those reference notes play softer, and while one plays a cue says **Thinner · quieter** (on a hum) or the narrower vowel (ah → uh, ee → ih) and quieter. The cue can be switched off in Settings › Pattern player.
   - **Listen while I sing** (off to start): while the pattern plays, the microphone shows your voice as a dot with a short trail on the drawing. Headphones in, so it only hears you. Nothing is recorded. When you hold a round's top note cleanly, **Last time** moves up quietly ("Last time: F4 · today"), and **Stop one past last time** (Settings › Your voice) ends the exercise one round past it. No scores, no right or wrong.
-  - **History:** a chart of your level over time, plus every session it was in, with your notes
+  - **History:** a chart of your level over time (in the new look, a bar for each of the last eight sessions), plus every session it was in, with your notes
 - Add your own exercises (with an optional description). Swipe left to delete them.
 
 

@@ -146,5 +146,36 @@ const RIBBONS = (() => {
     if (SET.gradOn()) r.grow(shown || [0, 0, 0, 0, 0, 0, 0]); // Settings › Appearance › Moving wave
     shown = now;
   }
-  return { sync, clean, read, after, week };
+  // Q79 your voice as it's heard, on the recording card and in Song practice: the reference's live wave, drawn from the
+  // recording's own microphone. Its element is found again only when the page has been drawn again. With motion off or
+  // reduced the reference draws one still picture, so it's drawn afresh now and then, as loud as you are at that moment
+  function listen(r) {
+    const an = r.mic && r.mic.analyser(512);
+    if (!an) return;
+    const buf = new Uint8Array(an.fftSize);
+    let el = null;
+    const level = () => {
+      an.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) sum += (buf[i] - 128) * (buf[i] - 128);
+      return Math.min(1, (Math.sqrt(sum / buf.length) / 128) * 4);
+    };
+    const box = () => {
+      if (rec !== r || r.stopping) return null;
+      if (!el || !el.isConnected) el = document.querySelector('#app voice-ribbon[place=recording]');
+      return { el, w: el ? el.clientWidth : 0, h: el ? el.clientHeight : 0 };
+    };
+    let stop = RIBBON.record(level, box);
+    const again = setInterval(() => {
+      if (rec !== r || r.stopping) return clearInterval(again);
+      if (Parts.motion.on() && !Parts.motion.reduced()) return;
+      stop();
+      stop = RIBBON.record(level, box);
+    }, 500);
+    r.meterOff = () => {
+      clearInterval(again);
+      stop();
+    };
+  }
+  return { sync, clean, read, after, week, listen };
 })();

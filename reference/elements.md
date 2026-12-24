@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 408 names by action, 260 parts named on their screens. 251 of 691 in use read from the app.**
+**35 shared parts, 408 names by action, 261 parts named on their screens. 250 of 691 in use read from the app.**
 
 ## Shared
 
@@ -31,7 +31,7 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 | `undo-button` | `.pk-toast-undo` | 49 Toast | — | — | — |  | In use |
 | `search-field` | `#fq` | 1 Glass, 6 Tab bar search | none | none | none |  | In use |
 | `song-search-field` | `#sgqi` |  | — | — | — |  | In use |
-| `note-field` | `.notebox .field` |  | — | — | — |  | In use |
+| `note-field` | `.notebox .field` |  | none | `--r-medium` | none | The app's own text field, not kit part 27 | In use |
 | `minutes-field` | `#longMins, #edMins` |  | none | `--r-medium` | none | The app's own text field, not kit part 27 | In use |
 | `date-field` | `#edDate` |  | — | — | — |  | In use |
 | `foundation-minutes-field` | `#edF` |  | — | — | — |  | In use |
@@ -211,7 +211,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `day-tile` | `[data-a="calDay"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |
 | `time-split-option` | `[data-a="esplit"]` |  | — | — | — |  | In use |
 | `exercise-note-button` | `[data-a="exNote"]` |  | — | — | — |  | In use |
-| `add-note-button` | `[data-a="openNote"]` |  | none | `--r-medium` | none | A small text link on the page; the kit has no text link | In use |
+| `add-note-button` | `[data-a="openNote"]` |  | — | — | — |  | Retired · 3.91 |
 | `add-word-button` | `[data-a="addWord"]` | 14 Solid press, 18 Chips | Solid, shrinks | capsule | none |  | In use |
 | `word-chip` | `[data-a="wTog"]` | 18 Chips | none | capsule | `--ease-out` |  | In use |
 | `clear-notes-button` | `[data-a="xnClear"]` |  | — | — | — |  | In use |
@@ -241,7 +241,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `take-note-button` | `[data-a="takeNote"]` |  | none | capsule · none | none | A take's own controls, drawn with its row in the takes list | In use |
 | `cue-chip` | `[data-a="rcue"]` |  | — | — | — |  | In use |
 | `own-cue-chip` | `[data-a="rown"]` |  | — | — | — |  | In use |
-| `add-song-button` | `[data-a="sheet"][data-v="addSong"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `add-song-button` | `[data-a="sheet"][data-v="addSong"]` |  | — | — | — |  | In use |
 | `headphones-button` | `[data-a="recOver"][data-v="hp"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |
 | `speaker-button` | `[data-a="recOver"][data-v="spk"]` |  | none | none | none | A plain text button; the kit has no plain text button | In use |
 
@@ -654,7 +654,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `step-button` | `#dock [data-a="cta"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
 | `clock-pill` | `[data-a="clock"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
 | `step-summary` | `[data-a="flowOpen"]` | 35 List row | Row, highlights | `--r-card` | none |  | In use |  |
-| `carry-on-card` | `#apcard` | 23 Segmented control | none | `--r-card` | none |  | In use |  |
+| `carry-on-card` | `#apcard` | 23 Segmented control | none | `--r-large` | none |  | In use |  |
 | `sing-button` | `[data-a="apSing"]` |  | none | capsule | none | Application card's own buttons, drawn with the card | In use |  |
 | `stop-button` | `[data-a="apStop"]` |  | — | — | — |  | In use |  |
 | `compare-button` | `[data-a="apCmp"]` |  | — | — | — |  | In use |  |
@@ -745,15 +745,16 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
 | `save-button` | `#dock [data-a="cta"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
-| `song-row` | `[data-a="song"]` | 35 List row | Row, highlights | none | none |  | In use |  |
-| `record-button` | `[data-a="rec"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `song-row` | `[data-a="song"]` |  | — | — | — |  | In use |  |
+| `change-song-row` | `[data-a="spChange"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `record-button` | `[data-a="rec"]` |  | none | none | none | Song practice's round record button (Q79); the kit has no record button | In use |  |
 
 ### VS-013 · Exercises
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
 | `coach-video-row` | `[data-a="coachSettings"]` | 35 List row | Row, highlights | none | none |  | In use |  |
-| `exercise-row` | `[data-a="openEx"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `exercise-row` | `[data-a="openEx"]` | 35 List row | Row, highlights · none | `--r-card` · none | none |  | In use |  |
 
 ### VS-014 · Exercise page
 
@@ -1248,11 +1249,10 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (440)</summary>
+<details><summary>Not reached (441)</summary>
 
 - `undo-button`
 - `song-search-field`
-- `note-field`
 - `date-field`
 - `foundation-minutes-field`
 - `rotation-minutes-field`
@@ -1392,6 +1392,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `change-section-button` (by action: `[data-a="apSecs"]`)
 - `cue-chip` (by action: `[data-a="rcue"]`)
 - `own-cue-chip` (by action: `[data-a="rown"]`)
+- `add-song-button` (by action: `[data-a="sheet"][data-v="addSong"]`)
 - `coach-video-row` (by action: `[data-a="openCoach"]`)
 - `video-exercise-row` (by action: `[data-a="coachEx"]`)
 - `full-screen-button` (by action: `[data-a="coachFS"]`)
@@ -1627,6 +1628,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-010 › sheet-view`
 - `VS-010 › my-note-button`
 - `VS-010 › speed-slider`
+- `VS-012 › song-row`
 - `VS-014 › bridge-line`
 - `VS-014 › listen-switch`
 - `VS-017 › cancel-button`

@@ -1306,8 +1306,8 @@ const PAT = (() => {
     let b = '';
     if (FB.phase === 'ready')
       b =
-        '<p class="note">Slide slowly up on “ee”, from a low note to as high as is easy, like a siren. Take about five seconds. Where your voice jumps is your bridge.</p>' +
-        '<p class="note bfhint">Nothing plays while it listens, and nothing is recorded.</p>' +
+        '<p class="note">Slide slowly up on “ee”, from a low note to as high as is easy, like a siren. Take about five seconds. Where your voice jumps is your bridge. Nothing plays while it listens, and nothing is recorded.</p>' +
+        '<div class="bfpic c-teal" aria-hidden="true"><svg viewBox="0 0 300 118"><path d="M14 98C70 98 118 74 172 56L176 40C214 28 240 20 286 20"/></svg></div>' +
         '<button class="cta" data-a="bfStart">Start</button>' +
         '<button class="ghost" data-a="bfFeel">Set it by feel</button>';
     else if (FB.phase === 'listening')
@@ -1492,7 +1492,7 @@ const PAT = (() => {
           (qk ? 3.6 : 6) +
           '" fill="' +
           c +
-          '" opacity=".35"/>';
+          '" opacity=".85"/>';
       if (bad)
         h +=
           '<text x="' +
@@ -1819,7 +1819,7 @@ const PAT = (() => {
   // Q38 the bridge line: where your bridge is and which rounds cross it, a door to Find your bridge
   function bridgeHTML() {
     const b = bridge();
-    if (!b) return '<span><b>Find your bridge</b></span><span class="pbgo">Find it</span>';
+    if (!b) return '<span><b>Find your bridge</b>Where your voice changes gear</span><span class="pbgo">Find it</span>';
     const p = pat(),
       xs = [];
     route().forEach((k, i) => {
@@ -1830,7 +1830,7 @@ const PAT = (() => {
       : xs.length === 1
         ? 'round ' + xs[0] + ' crosses it. Those notes play softer.'
         : 'rounds ' + xs[0] + '–' + xs[xs.length - 1] + ' cross it. Those notes play softer.';
-    return '<span>Bridge ' + zoneName(b) + ' · ' + where + '</span><span class="pbgo">Change</span>';
+    return '<span><b>Bridge ' + zoneName(b) + '</b>' + cap1(where) + '</span><span class="pbgo">Change</span>';
   }
   // Q38 Last time on this exercise: a fact, never a score
   function lastHTML() {
@@ -1849,8 +1849,9 @@ const PAT = (() => {
     const on = !!opt('listen');
     return (
       '<span class="lbl">Listen while I sing' +
-      (on ? '<small>Headphones in, so it only hears you</small>' : '') +
-      '</span>' +
+      '<small>' +
+      (on ? 'Headphones in, so it only hears you' : 'Shows your voice as a dot') +
+      '</small></span>' +
       switchHTML(on) +
       ''
     );
@@ -1901,9 +1902,7 @@ const PAT = (() => {
     const r = rangeHTML(),
       v = vowelHTML(false);
     return (
-      '<div class="patcard" id="pcCard" style="--pc:' +
-      cfg.col +
-      '">' +
+      '<div class="patcard" id="pcCard">' +
       '<div class="pvowel" id="pcVowel"' +
       (v ? '' : ' hidden') +
       '>' +
@@ -1949,7 +1948,6 @@ const PAT = (() => {
       '<svg class="pstar' +
       (on ? ' on' : '') +
       '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.7l5.9-.9z"/></svg>',
-    chk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     reset:
       '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg>',
     tort: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 16a7.5 6 0 0 1 15 0z"/><path d="M18.5 14.5c1.5 0 2.5-.8 2.5-2"/><path d="M6.5 16v2.5M15.5 16v2.5"/><path d="M8 11.5l3 4.5 3-4.5"/></svg>',
@@ -2028,6 +2026,19 @@ const PAT = (() => {
   }
 
   /* ===== The Patterns page (U.view 'pat') ===== */
+  // Q79 a pattern's group has a colour, and its tile a small drawing of its tune
+  const GROUP_CLS = { w: 'c-teal', a: 'c-marigold', r: 'c-pink', x: 'c-lilac' };
+  const tiny = (p) =>
+    '<svg class="ptune" viewBox="0 0 ' +
+    W +
+    ' ' +
+    H +
+    '" aria-hidden="true">' +
+    geom(p)
+      .filter(Boolean)
+      .map((q) => '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (quick(p, q.i) ? 5 : 8) + '"/>')
+      .join('') +
+    '</svg>';
   function tilesOf(list) {
     const cur = pat().n,
       def = cfg ? cfg.def : 0,
@@ -2039,7 +2050,9 @@ const PAT = (() => {
           const f = fv.includes(p.n),
             nm = p.name.replace(/&amp;/g, '&');
           return (
-            '<div class="ptw"><button class="pt' +
+            '<div class="ptw ' +
+            GROUP_CLS[p.g] +
+            '"><button class="pt' +
             (p.n === cur ? ' on' : '') +
             (S.preview === p.n ? ' live' : '') +
             '" data-a="patPick" data-v="' +
@@ -2056,8 +2069,9 @@ const PAT = (() => {
             '<span class="ptop"><span class="pnum">' +
             p.n +
             '</span>' +
-            (p.n === cur ? '<span class="pchk">' + IC.chk + '</span>' : '') +
+            (p.n === cur ? '<span class="pchk">Chosen</span>' : '') +
             '</span>' +
+            tiny(p) +
             '<span class="pnm">' +
             p.name +
             '</span><span class="pst"><span class="psteps">' +
@@ -2121,7 +2135,9 @@ const PAT = (() => {
     const p = byN(S.preview) || pat(),
       live = S.preview === p.n;
     return (
-      '<div class="pwin" id="pWin"><div class="pwh"><span class="pnum">' +
+      '<div class="pwin ' +
+      GROUP_CLS[p.g] +
+      '" id="pWin"><div class="pwh"><span class="pnum">' +
       p.n +
       '</span><b>' +
       p.name +
@@ -2137,7 +2153,7 @@ const PAT = (() => {
       '">' +
       (live ? IC.stop : IC.play) +
       '</button></div>' +
-      svg(p, 'pw', null, cfg ? cfg.col : 'var(--accent)', 'Pitch shape of ' + p.name.replace(/&amp;/g, '&')) +
+      svg(p, 'pw', null, 'var(--dot)', 'Pitch shape of ' + p.name.replace(/&amp;/g, '&')) +
       '</div>'
     );
   }
@@ -2159,7 +2175,7 @@ const PAT = (() => {
           '" aria-selected="' +
           (g === k) +
           '"' +
-          (k === 'f' ? ' aria-label="Favourites">' + IC.star(g === 'f') : '>' + l) +
+          (k === 'f' ? ' aria-label="Favourites">' + IC.star(g === 'f') : k === 'r' ? ' aria-label="Riffs and runs">Riffs' : '>' + l) +
           '</button>'
       ).join('') +
       '</div>' +

@@ -125,7 +125,7 @@ SKIP = {'importPick', 'checkPick', 'exportSave', 'saveReadme', 'rec', 'sgRec', '
         'setTheme',  # Q76: opens Classic, another page (test_theme covers it)
         'tkAgain'}  # Q70: the Takes page's Record again records, as sgRec does
 HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu','sgSetHint','sgRMenu','sgOrder','sgAnywhere','sgEdit','sgWord','sgEditMode','mkLayer','mkPick','mkOpt','mkText','mkRm','mkKeep','mkClear','sgOMove','sgORemove','sgNew','sgSplit','sgSave','sgSearchEnd','sgListEdit','sgToggle','sgCue','sgUnlink','start','songStart','resume','cta','ring','rcue','rown','flowOpen','flowDone','rSort','rSortPick','finHere','wTog','saveHow','skipHow','editSess','saveEdit','exNote','takeNote','addWord','saveWord',
-         'openNote','longOk','pauseToggle','fwOpen','fwToggle','clock','sheet','calDay','calSession','eflv','input','textarea',
+         'longOk','pauseToggle','fwOpen','fwToggle','clock','sheet','calDay','calSession','eflv','input','textarea',
          # 3.18 Song Clock
          'ckGrid','ckTile','ckLine','ckPP','ckNudge','ckCheckDone','ckLen','ckPickSet','ckPencil','ckHeadDone',
          # Q05 Song Clock: Tap Re-Anchor (Retime, Flag, the hold menu, suggested breaths, the line lane's row)

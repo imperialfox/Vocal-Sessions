@@ -83,13 +83,13 @@ def numbers(b, t):
     ok(pg.evaluate("getComputedStyle(document.querySelector('#app .svd-was')).opacity") == '0.4', 'the week so far drawn lighter')
     dot = pg.evaluate("(()=>{const d=document.querySelector('#app .week .svd-now');return d?[d.getAttribute('aria-label'),getComputedStyle(d).backgroundColor,"
                       "getComputedStyle(document.querySelector('.svd-line')).color]:null})()")
-    green = pg.evaluate("(()=>{const p=document.createElement('i');p.style.color='var(--good)';document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c})()")
-    ok(dot and dot[0].startswith(n['day']) and dot[1] == green and pg.locator('#app .week .svd-now').count() == 1, f"that day's circle is green ({dot and dot[0]})")
+    white = pg.evaluate("(()=>{const p=document.createElement('i');p.style.color='var(--on-stage)';document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c})()")
+    ok(dot and dot[0].startswith(n['day']) and dot[1] == white and pg.locator('#app .week .svd-now').count() == 1, f"that day's circle is filled, white on the red page (Q79) ({dot and dot[0]})")
     ok(pg.locator('#dock .pk-tabbar').count() == 0 and pg.inner_text('#barT').strip() == 'Session saved' and pg.inner_text('#barR').strip() == '',
        'no tab bar and no top-bar buttons: Done is the way on')
     done = pg.evaluate(RECT, '#app .svd-done'); st = pg.evaluate(RECT, '#app [data-sv=streak]')
-    ok(done and abs(done['l'] + done['w'] / 2 - 195) < 1 and 8 <= done['t'] - st['b'] <= 40 and done['b'] <= 844 - 100,
-       'Done is centred just below the streak line, not pinned at the bottom')
+    ok(done and abs(done['l'] + done['w'] / 2 - 195) < 1 and done['t'] - st['b'] >= 8 and 844 - 130 <= done['b'] <= 844,
+       'Done is centred at the foot of the page, clear of the streak line (Q79)')
     t.shot(pg, 'reached')
     # Done: Today (motion off: straight there)
     pg.click('[data-a=savedDone]')
@@ -106,8 +106,8 @@ def numbers(b, t):
     ok(line == f"{n['mins']} min · {n['day']}" and n['wm'] < 70, f'under the goal, the line is minutes and day only ({line})')
     ok(n['streak'] == 0 and pg.locator('#app [data-sv=streak]').count() == 0, 'with no streak, the streak line is left out')
     ok(pg.locator('#app .svd-was').count() == 0 and pg.locator('#app .svd-new').count() == 1, 'nothing from earlier in the week: all of the arch is today')
-    accent = pg.evaluate("(()=>{const p=document.createElement('i');p.style.color='var(--accent)';document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c})()")
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .svd-new')).stroke") == accent, 'in Today’s blue while under the goal, as Today draws it')
+    ink = pg.evaluate("(()=>{const p=document.createElement('i');p.style.color='var(--on-stage)';document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c})()")
+    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .svd-new')).stroke") == ink, 'in white on the red page while under the goal, as Today draws it (Q79)')
     t.shot(pg, 'first')
     # the session deleted from somewhere else: plain Today
     pg.evaluate("D.sessions=[];render()")
@@ -133,8 +133,8 @@ def motion(b, t):
     finish(pg, 41)
     sv = pg.evaluate(ANIM, '#app [data-sv]')
     ok(len(sv) >= 6 and all('transform' in a['k'] and 'opacity' in a['k'] for a in sv), f'its parts rise in ({len(sv)})')
-    order = {k: pg.evaluate(ANIM, f'#app [data-sv={k}]') for k in ['title', 'arc', 'line', 'week', 'streak', 'btn']}
-    ds = [order[k][0]['d'] for k in ['title', 'arc', 'line', 'week', 'streak', 'btn']]
+    order = {k: pg.evaluate(ANIM, f'#app [data-sv={k}]') for k in ['title', 'line', 'arc', 'week', 'streak', 'btn']}
+    ds = [order[k][0]['d'] for k in ['title', 'line', 'arc', 'week', 'streak', 'btn']]
     ok(ds == sorted(ds) and ds[0] == 0, f'top to bottom ({ds})')
     draw = pg.evaluate(ANIM, '#app .svd-new')
     ok(len(draw) == 1 and draw[0]['k'] == 'strokeDasharray', "only today's minutes draw into the arch")

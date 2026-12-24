@@ -32,7 +32,7 @@ SCREEN_FUNCS = {
 # calls that only pass their text through, so the slot is named after what's inside
 WRAP = {'esc', 'String', 'Number', 'escA', 'attr', 'encodeURIComponent', 'trim', 'Math', 'round'}
 # values that are pictures, not words: they add nothing to the text
-ICONS = {'ICON', 'GLYPH', 'FACT_ICON', 'icon', 'ic', 'svgIcon', 'IC'}
+ICONS = {'ICON', 'GLYPH', 'icon', 'ic', 'svgIcon', 'IC'}
 KEYWORDS = {'return', 'typeof', 'case', 'do', 'else', 'in', 'of', 'new', 'delete', 'void', 'throw', 'instanceof', 'yield', 'await'}
 KINDS = [('toast', 'Toasts', 'Short messages at the bottom of the screen (toast(), toastBtn(); a button is shown in brackets).'),
          ('alert', 'Alerts and action sheets', 'confirmSheet() (the kit\'s alert) and choiceSheet() (the kit\'s action sheet): the title, the message, each button.'),

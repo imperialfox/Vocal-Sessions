@@ -343,7 +343,7 @@ FLOWS = [
                 dict(tap='VS-004 › sing-button', capture=False),
                 dict(js=_wait("!!rec&&!!document.querySelector('#apcard.rec')", 'the recording didn’t start'), wait=1200, label='Sing', moment='recording'),
                 dict(tap='VS-004 › stop-button', capture=False),
-                dict(js=_wait("!rec&&TAKES.length===1&&!document.querySelector('#apcard .tkwv.wait')", 'the take wasn’t saved'), label='Stop', moment='takes'),
+                dict(js=_wait("!rec&&TAKES.length===1&&!!TAKE.peaks(TAKES[TAKES.length-1].id)", 'the take wasn’t saved'), label='Stop', moment='takes'),
                 dict(tap='VS-004 › done-button', moment='song done'),
                 dict(tap='VS-004 › step-button', moment='Session saved'),
                 dict(tap='VS-005 › done-button', moment='back on Today')]),

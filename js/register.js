@@ -203,7 +203,7 @@ const SCREENS = {
     { name: 'day-tile', sel: '[data-a="calDay"]' },
     { name: 'time-split-option', sel: '[data-a="esplit"]' },
     { name: 'exercise-note-button', sel: '[data-a="exNote"]' },
-    { name: 'add-note-button', sel: '[data-a="openNote"]' },
+    { name: 'add-note-button', sel: '[data-a="openNote"]', status: 'Retired in 3.91' }, // Q79 the note's box is always there
     { name: 'add-word-button', sel: '[data-a="addWord"]' },
     { name: 'word-chip', sel: '[data-a="wTog"]' },
     { name: 'clear-notes-button', sel: '[data-a="xnClear"]' },
@@ -717,6 +717,7 @@ const SCREENS = {
       parts: [
         { name: 'save-button', sel: '#dock [data-a="cta"]' },
         { name: 'song-row', sel: '[data-a="song"]' },
+        { name: 'change-song-row', sel: '[data-a="spChange"]' }, // Q79 the song picked; its Change opens the list
         { name: 'record-button', sel: '[data-a="rec"]' },
       ],
     },

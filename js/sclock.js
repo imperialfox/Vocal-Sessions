@@ -180,12 +180,12 @@ const SCLOCK = (() => {
   function centre(m) {
     if (fin) return '<b class="sckbig">' + fin.mins + ' min</b><small>Session saved</small>';
     const s = m.steps[m.cur],
-      big = (t, col) => '<b class="sckbig' + (t.length > 5 ? ' long' : '') + '"' + (col ? ' style="color:var(' + col + ')"' : '') + '>' + t + '</b>';
+      big = (t) => '<b class="sckbig' + (t.length > 5 ? ' long' : '') + '">' + t + '</b>';
     if (X.paused)
       return big(clk(m.e)) + '<small class="sckp">Paused · for ' + mins((Date.now() - (X.pausedAt || Date.now())) / 1000) + ' min</small>';
     if (m.song) return big(clk(m.e)) + '<small>Song practice</small>';
-    if (prefs.swap) return big(clk(s.secs), s.col) + '<small>Total ' + clk(m.e) + '</small>';
-    return big(clk(m.e)) + '<small style="color:var(' + s.col + ')">' + s.name + ' · ' + clk(s.secs) + '</small>';
+    if (prefs.swap) return big(clk(s.secs)) + '<small>Total ' + clk(m.e) + '</small>';
+    return big(clk(m.e)) + '<small>' + s.name + ' · ' + clk(s.secs) + '</small>';
   }
   function centreLabel(m) {
     if (fin) return 'Session saved, ' + fin.mins + ' minutes';

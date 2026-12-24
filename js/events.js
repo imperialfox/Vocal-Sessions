@@ -379,7 +379,12 @@ document.addEventListener('click', (e) => {
       if (rec) return toast('Stop recording first');
       stopPlayback();
       X.song = k;
+      U.spPick = false;
       saveDraft();
+      rerender();
+      break;
+    case 'spChange': // Q79 Song practice's card opens the list of songs
+      U.spPick = !U.spPick;
       rerender();
       break;
     case 'rec':
@@ -619,17 +624,6 @@ document.addEventListener('click', (e) => {
       rerender();
       break;
     }
-    case 'openNote':
-      U.noteOpen = k;
-      rerender();
-      setTimeout(() => {
-        const t = $(k);
-        if (t) {
-          t.focus();
-          t.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        }
-      }, 80);
-      break;
     case 'editSess': {
       const ss = findSess(k);
       if (!ss) break;

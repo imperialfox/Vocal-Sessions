@@ -178,17 +178,17 @@ def page(b, t):
     ok(pg.locator('#pcDraw .pring').count() == len(zone), f'notes in the zone are ringed ({len(zone)})')
     ok(pg.evaluate("[...document.querySelectorAll('#pcDraw .pring')].every(e=>getComputedStyle(e).stroke.startsWith('rgb(255, 149'))"), 'in orange')
     xs = [i + 1 for i, k in enumerate(s['route']) if any(x is not None and r0 + 2 <= k + x <= r0 + 4 for x in semi)]
-    want = f'Bridge {name(r0 + 2)}–{name(r0 + 4)} · rounds {xs[0]}–{xs[-1]} cross it. Those notes play softer.'
+    want = f'Bridge {name(r0 + 2)}–{name(r0 + 4)}\nRounds {xs[0]}–{xs[-1]} cross it. Those notes play softer.'
     ok(want in pg.inner_text('#pcBridge') and 'Change' in pg.inner_text('#pcBridge'), f'the line names the rounds that cross it: {pg.inner_text("#pcBridge")!r}')
     # a zone no round reaches
     pg.evaluate("PAT.setBridge(100,102);rerender()")
-    ok('no round crosses it' in pg.inner_text('#pcBridge') and pg.locator('#pcDraw .pband').count() == 0, 'a zone no round reaches says so, with no band')
+    ok('No round crosses it' in pg.inner_text('#pcBridge') and pg.locator('#pcDraw .pband').count() == 0, 'a zone no round reaches says so, with no band')
     pg.evaluate(f"PAT.setBridge({r0 + 2},{r0 + 4});rerender()")
     # the start note moves: the line follows
     for _ in range(6): pg.click('[data-a=patShift][data-v="1"]'); pg.wait_for_timeout(40)
     r2 = pg.evaluate(ST)['route']
     xs2 = [i + 1 for i, k in enumerate(r2) if any(x is not None and r0 + 2 <= k + x <= r0 + 4 for x in semi)]
-    ok(xs2 and f'rounds {xs2[0]}–{xs2[-1]}' in pg.inner_text('#pcBridge') or (len(xs2) == 1 and f'round {xs2[0]} ' in pg.inner_text('#pcBridge')),
+    ok(xs2 and f'Rounds {xs2[0]}–{xs2[-1]}' in pg.inner_text('#pcBridge') or (len(xs2) == 1 and f'Round {xs2[0]} ' in pg.inner_text('#pcBridge')),
        f'starting higher, the line follows ({pg.inner_text("#pcBridge")!r})')
     pg.evaluate("D.prefs.pat.ex={};save();rerender()")
     # softer notes: 55% in the zone, as many as are ringed

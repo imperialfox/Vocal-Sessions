@@ -121,13 +121,11 @@ const APPL = (() => {
     if (!recNow && !(c && c.st !== 'open')) h += others(c);
     return h;
   }
-  function head(c, eye, sub) {
+  function head(c, sub) {
     return (
       '<div class="aphead">' +
-      songTile +
-      '<span class="lbl"><span class="apeye">' +
-      eye +
-      '</span><b class="apname">' +
+      songCover(c.sg.id, 's') +
+      '<span class="lbl"><b class="apname">' +
       esc(songTitle(c.sg)) +
       (c.o ? ' · ' + esc(secName(c.sg, c.o)) : '') +
       '</b><small>' +
@@ -167,11 +165,12 @@ const APPL = (() => {
       ago = at ? 'Last sung ' + relDay(new Date(at)) : 'Not sung yet',
       sub = mine.length
         ? mine.length + ' take' + (mine.length === 1 ? '' : 's') + ' today'
-        : ago + (all.length ? ' · ' + all.length + ' take' + (all.length === 1 ? '' : 's') : ''),
-      eye = mine.length ? 'Today' : at ? 'Carry on' : 'Up next';
+        : ago + (all.length ? ' · ' + all.length + ' take' + (all.length === 1 ? '' : 's') : '');
     let h =
-      '<div class="apcard" id="apcard"><span class="rsweep apsweep" aria-hidden="true"></span>' +
-      head(c, eye, esc(sub));
+      '<div class="apcard ' +
+      songCol(sg.id) +
+      '" id="apcard"><span class="rsweep apsweep" aria-hidden="true"></span>' +
+      head(c, esc(sub));
     const secs = hasLyrics(sg) ? sg.order : [];
     if (U.apSec && secs.length)
       h +=
@@ -198,7 +197,7 @@ const APPL = (() => {
       const prev = prevOf(c, mine[0]);
       h +=
         takesBlock(mine, { fresh: true, prev, name: short }) +
-        '<div class="aprow"><button class="apsoft" data-a="apSing">↻ Again</button><button class="apsoft" data-a="apDone">Done</button></div>';
+        '<div class="aprow"><button class="apsoft" data-a="apSing"><span class="dot" aria-hidden="true"></span>Again</button><button class="apsoft" data-a="apDone">Done</button></div>';
     } else {
       if (TRACK.has(sg.id))
         h +=
@@ -217,23 +216,25 @@ const APPL = (() => {
     }
     return h + '</div>';
   }
-  // the card while it records: the section, the time, the meter, its words and Stop. Nothing else moves
+  // the card while it records: the section, the time, your voice as it's heard, its words and Stop. Nothing else moves
   function recCard() {
     const sg = songById(rec.songId),
       o = sg ? okO(sg, rec.o) : null,
       r = rungOf(rec.rung), // Q37: a rung of the ladder: its lyric view and the live pitch line
       words = sg ? lyricsOf(sg, o, r ? r.lyr : null) : '';
     return (
-      '<div class="apcard rec" id="apcard" role="group" aria-label="Recording"><div class="aphead"><span class="lbl"><b class="apname">' +
+      '<div class="apcard rec ' +
+      (sg ? songCol(sg.id) : '') +
+      '" id="apcard" role="group" aria-label="Recording"><div class="aphead">' +
+      (sg ? songCover(sg.id, 's') : '') +
+      '<span class="lbl"><b class="apname">' +
       esc(sg ? secName(sg, o) : 'Recording') +
       '</b><small><span class="recdot" aria-hidden="true"></span>Recording' +
       (r ? ' · ' + esc(r.name) : '') +
       (rec.over && rec.from != null ? ' · track from ' + mmss(rec.from) : '') +
       '</small></span><span class="aptime" id="recT">' +
       mmss(rec.t) +
-      '</span></div><span class="meter apmeter" id="recMeter" aria-hidden="true">' +
-      '<i></i>'.repeat(14) +
-      '</span>' +
+      '</span></div><div class="apwave"><voice-ribbon place="recording"></voice-ribbon></div>' +
       (r
         ? '<div class="aplive" id="apLive" style="--rc:' + r.col + '">' + liveSVG([], r.col, null, null, SONGKEY.lanesFor(sg)) + '</div>'
         : '') +
@@ -289,7 +290,7 @@ const APPL = (() => {
       SORTS.find((x) => x[0] === k)[1] +
       '</span>' +
       ICON.down +
-      '</button><div class="grp tiled apsongs">' +
+      '</button><div class="grp apsongs">' +
       list
         .map((s) => {
           const at = m[s.id],
@@ -298,7 +299,7 @@ const APPL = (() => {
             '<button class="row" data-a="apSong" data-k="' +
             s.id +
             '">' +
-            songTile +
+            songCover(s.id, 's') +
             '<span class="lbl">' +
             esc(songTitle(s)) +
             '<small>' +
@@ -312,47 +313,6 @@ const APPL = (() => {
         .join('') +
       '</div>'
     );
-  }
-  // a take's waveform: bars from its peaks once they've been read (TAKE.analyse), flat until then
-  const BARS = 32;
-  function bars(id) {
-    const p = TAKE.peaks(id);
-    if (!p || !p.length) return null;
-    const out = [];
-    for (let i = 0; i < BARS; i++) {
-      const a = Math.floor((i * p.length) / BARS),
-        b = Math.max(a + 1, Math.floor(((i + 1) * p.length) / BARS));
-      let mx = 0;
-      for (let j = a; j < b && j < p.length; j++) if (p[j] > mx) mx = p[j];
-      out.push(Math.max(12, Math.round((mx / 255) * 100)));
-    }
-    return out;
-  }
-  const barsHTML = (b) => (b ? b.map((h) => '<i style="height:' + h + '%"></i>').join('') : '<i></i>'.repeat(BARS));
-  function wave(id) {
-    const b = bars(id);
-    return (
-      '<span class="tkwv' +
-      (b ? '' : ' wait') +
-      '" data-wv="' +
-      id +
-      '" aria-hidden="true">' +
-      barsHTML(b) +
-      '<span class="tkpg" id="pg-' +
-      id +
-      '"></span></span>'
-    );
-  }
-  // a take's waveform has just been read: its rows show it, in place
-  function waved(id) {
-    const b = bars(id);
-    if (!b) return;
-    document.querySelectorAll('.tkwv.wait[data-wv="' + id + '"]').forEach((w) => {
-      const pg = w.querySelector('.tkpg');
-      w.classList.remove('wait');
-      w.innerHTML = barsHTML(b);
-      if (pg) w.appendChild(pg);
-    });
   }
   // Compare: one tap between this take and the one before, from the same moment
   function cmpHTML(t, prev, prevName) {
@@ -483,15 +443,14 @@ const APPL = (() => {
       h +=
         '<div class="ladcur" data-rung="' +
         r.id +
-        '"><div class="ladrn"><span class="laddot hollow" style="--rc:' +
-        r.col +
-        '" aria-hidden="true"></span><b>' +
+        '"><div class="ladnow"><b>' +
         (i + 1) +
         ' · ' +
         esc(r.name) +
-        '</b></div><p class="ladhow">' +
+        '</b><p class="ladhow">' +
         esc(r.how) +
-        '</p>' +
+        '</p></div>' +
+        L.later.map((x) => '<div class="ladlater">' + (RUNGS.indexOf(x) + 1) + ' · ' + esc(x.name) + '</div>').join('') +
         lyricsOf(c.sg, c.o, r.lyr) +
         (TRACK.has(c.sg.id)
           ? '<button class="row aptrk" data-a="apOver" role="switch" aria-checked="' +
@@ -510,7 +469,6 @@ const APPL = (() => {
           : '') +
         (!n ? '<span aria-hidden="true">·</span><button data-a="apNoRec">Practised, not recorded</button>' : '') +
         '</div></div>';
-      if (L.later.length) h += '<div class="ladnext">Up next: ' + esc(L.later.map((x) => x.name).join(', ')) + '</div>';
     } else if (!n)
       h +=
         '<p class="ladhow">Every rung skipped.</p><div class="aplinks"><button data-a="apLadAgain">Start the ladder again</button>' +
@@ -951,14 +909,12 @@ const APPL = (() => {
       const id = r.dataset.tk,
         on = takePlaying(id),
         b = r.querySelector('.tkplay'),
-        pg = r.querySelector('.tkpg'),
         wave = r.querySelector('voice-ribbon');
       if (r.classList.contains('playing') !== on) {
         r.classList.toggle('playing', on);
         b.innerHTML = on ? ICON.pause : ICON.play;
         b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^(Play|Pause) /, on ? 'Pause ' : 'Play '));
       }
-      if (!on && pg && playingId !== id) pg.style.width = '0';
       if (wave && playingId !== id) wave.style.removeProperty('--p');
     });
     const c = q('#app .apcmp');
@@ -1118,8 +1074,6 @@ const APPL = (() => {
 
   return {
     body,
-    wave,
-    waved,
     cmpHTML,
     over,
     quietPause,

@@ -103,7 +103,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q76 | Interface: Theme Switch | Shipped 3.87 | Medium | The Opus 5.6 redesign (21 Dec 2026), item 1 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q77 | Interface: New Look Core | Shipped 3.88 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 2 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q78 | Songs: New Look | Shipped 3.89 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 3 of 5 of its version 4.0 Blueprint; replaces Q74 |
-| Q79 | Session: New Look | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
+| Q79 | Session: New Look | Shipped 3.91 | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q80 | Interface: Version 4.0 | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
 
@@ -124,8 +124,7 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q79 — needs Q78 (shipped in 3.89); sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
-2. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
+1. Q80 — needs Q79 (shipped in 3.91); Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
 
 ### Any time
 
@@ -378,24 +377,6 @@ Nothing is waiting here right now.
 
 ---
 
-## Q79 · Session: New Look
-
-**Status:** Approved — awaiting Build. **Render:** 22 Dec 2026, 21:34 ("Render"), for item 4 of the redesign's Blueprint (`opus_56_redesign_blueprint.md` in Ivan's project notes), every *Default if unanswered* taken. **Build:** awaiting. The build handoff is in the same notes as `q79_session_new_look_handoff.md`.
-
-- **Goal:** A whole session, song practice and every exercise page wear the new look.
-- **Scope:**
-  1. **Sessions:** VS-002 to VS-005 (the one-page session; Session saved with its arc), VS-031 to VS-037.
-  2. **Session clock:** VS-092 with the ring, and its small window.
-  3. **Song practice:** VS-012 and VS-044, with Straight or Ladder on the song's card.
-  4. **Exercises:** VS-013, VS-014 (History as bars and sessions), VS-016 · Patterns, VS-096 · Find your bridge, VS-015 · Coach video, VS-074 to VS-076.
-  5. One app version (the next 3.x), changelog headline ending "(Q79)".
-- **Out of scope:** The song practice merge, exercise takes and the breathing exercise (separate ideas).
-- **Needs:** Q78 (shipped in 3.89).
-- **Done when:** The F-01 session journey takes no more taps than in 3.85. Every changed page matches the prototype at iPhone, iPad and Mac sizes, light and dark, and keeps every button the 3.x page had (checked by part name in `js/register.js`). Classic's checksum is unchanged; what's made in one look opens in the other with nothing lost. Text reaches 4.5:1 in light and dark (`test_hig`). Finally, the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: a full session from Today to Done; the clock and its small window; Song practice in Straight and Ladder; an exercise with the pattern player. One receipt.
-
----
-
 ## Q80 · Interface: Version 4.0
 
 **Status:** Approved — awaiting Build. **Render:** 22 Dec 2026, 21:34 ("Render"), for item 5 of the redesign's Blueprint (`opus_56_redesign_blueprint.md` in Ivan's project notes), every *Default if unanswered* taken. **Build:** awaiting. The build handoff is in the same notes as `q80_interface_version_4_0_handoff.md`.
@@ -410,7 +391,7 @@ Nothing is waiting here right now.
   6. One app version (4.0, as a redesign is a major version), changelog headline ending "(Q80)".
 - **Q73 joins this release** (Ivan, 23 Dec 2026, 15:03, "Wait for version 4.0"): bring in the branch `q73-new-app-icon` (rebase it, drop its own 3.88 version and fold its changelog notes into 4.0's), run `tools/make_icon.py` first and repaint the launch pictures' backgrounds after it, so they're drawn once. Its launch ripple (Q73 was held for one on 21 Dec 2026): the redesign prototype's Launch screen (VS-094), its ribbon turns growing from flat one after another, then fading with a slight zoom (Ivan, 23 Dec 2026, 16:26, "Sure I'm happy with that"); it replaces the branch's still placeholder.
 - **Out of scope:** Classic's icon and launch screen (`classic/` stays as it is).
-- **Needs:** Q79.
+- **Needs:** Q79 (shipped in 3.91).
 - **Done when:** Every live screen in the register is in the new look. Turning the default back to Classic is a one-line change, written down in MAINTAINING. Every changed page matches the prototype at iPhone, iPad and Mac sizes, light and dark, and keeps every button the 3.x page had (checked by part name in `js/register.js`). Classic's checksum is unchanged; what's made in one look opens in the other with nothing lost. Text reaches 4.5:1 in light and dark (`test_hig`). Finally, the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** on Ivan's iPhone: open from the Home Screen in light and dark; Theme both ways; Settings and a backup; the Changelog chart; a delete alert. One receipt.
 

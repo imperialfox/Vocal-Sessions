@@ -9,6 +9,34 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.91 · 24 Dec 2026
+*The session and the exercises in the new look (Q79)*
+<!-- area: look -->
+
+The fourth of five steps to the redesign (4.0). Everything here is in the **new look** only (Settings › Appearance › Theme). Classic hasn't changed, and anything you make in one opens in the other.
+
+**Your session**
+- Foundation, Rotation and Application have calmer pages with bigger names. Every exercise shows its picture in its own colour, and its line says what the level you've picked is.
+- In Application, your song has its cover and colour. While you sing, your voice is drawn as a live wave. Ladder shows the step you're on in the song's colour, with the steps still to come under it.
+- Session saved is the same red page as Today, with your week drawn in white and Done at the foot.
+
+**Session clock**
+- The ring and the numbers are larger, and the words in the middle are easier to read.
+
+**Song practice**
+- The song you pick is one card with its cover. Change opens the list again. The record button is round, with the live wave above it.
+
+**Exercises**
+- Each exercise is a tile in the colour of what it works on, and its page keeps that colour.
+- History shows your last eight sessions as bars, as tall as the level. Tap one for that session.
+- Patterns are drawn in one colour for each group. Find your bridge shows what to listen for.
+- The coach video says what each level is.
+
+**How did it go?**
+- The box for a note is always there, so there's no Add a note to tap first.
+
+Screens: VS-002, VS-003, VS-004, VS-005, VS-012, VS-013, VS-014, VS-015, VS-016, VS-031, VS-032, VS-033, VS-034, VS-035, VS-036, VS-037, VS-044, VS-074, VS-075, VS-076, VS-092, VS-096
+
 ## 3.90 · 24 Dec 2026
 *Search: the field stays just above the keyboard (Q81)*
 <!-- area: look -->

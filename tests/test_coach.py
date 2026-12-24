@@ -163,7 +163,7 @@ def player(b, t):
     # the list: Q25, every exercise opens at Level 1 (falsetto has none logged; the rung's latest is L3)
     pg.click('#app [data-a=coachEx][data-k=falsetto]'); pg.wait_for_timeout(700)
     ok(near(pg, CH[4][0]) and not pg.evaluate(PAUSED), 'tapping Falsetto voice plays it from Level 1')
-    ok(pg.inner_text('#cvTitle') == 'Exercise 4 · Falsetto voice' and pg.inner_text('#cvLevel') == 'Level 1 of 3', 'it says Exercise 4 · Falsetto voice, Level 1 of 3')
+    ok(pg.inner_text('#cvTitle') == 'Exercise 4 · Falsetto voice' and pg.inner_text('#cvLevel') == 'Level 1 of 3 · ' + pg.evaluate("EX_PAGE.falsetto.L[0][0]"), 'it says Exercise 4 · Falsetto voice, Level 1 of 3')
     ok(pg.locator('#app [data-a=coachEx][data-k=falsetto] .cvwave').count() == 1, 'its row shows the wave bars')
     ok(pg.locator('#app .cvsegs i').count() == 3, 'the scrubber is the exercise’s three levels')
     ok('Level 1' in pg.evaluate("navigator.mediaSession.metadata&&navigator.mediaSession.metadata.title||''"), 'the lock screen gets the exercise and level')
@@ -211,7 +211,7 @@ def player(b, t):
     pg.click('#app [data-a=coachLoop]'); settle(pg)
     pg.evaluate(f"COACH.el().currentTime={CH[4][2] - 1}"); pg.wait_for_timeout(2000)
     ok(pg.evaluate(T) > CH[4][2], 'with Loop off it carries on into Level 3')
-    ok(pg.inner_text('#cvLevel') == 'Level 3 of 3' and pg.locator('#app .cvlv button.on[data-v="3"]').count() == 1, 'and the level picker follows along')
+    ok(pg.inner_text('#cvLevel').startswith('Level 3 of 3 · ') and pg.locator('#app .cvlv button.on[data-v="3"]').count() == 1, 'and the level picker follows along')
 
     # Speed: 0.75× · 1× · 1.25×, pitch kept
     sp = []

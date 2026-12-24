@@ -421,10 +421,6 @@ const chipsHTML = (list, sel, key) =>
   esc(key) +
   '">+ Your own</button></div>';
 function noteBlock(id, val, ph) {
-  if (U.noteOpen !== id && !val)
-    return (
-      '<button class="addnote" data-a="openNote" data-k="' + id + '">' + ICON.pen + '<span>Add a note</span></button>'
-    );
   return (
     '<div class="notebox"><textarea class="field" id="' +
     id +

@@ -11,9 +11,7 @@ LAUNCH_ARGS = ['--autoplay-policy=no-user-gesture-required']
 _only = [x for x in os.environ.get('VS_RIBBON', '').split(',') if x]
 VERSION, SUM = '1.0', '2c41cb4185413608e5d122d7e430017467fd87decaa96995a27191f0de25bc61'
 # files that still draw a wave of their own, each with the item that moves it to the ribbon. This list only shrinks
-OWN_WAVES = {
-    'js/application.js': "Application's small take waveforms (Q79)",
-}
+OWN_WAVES = {}
 KEPT = "id=>{const s=JSON.parse(localStorage.getItem('vocalTracker')).songs.find(x=>x.id===id);return (s.ext||{}).ribbon||null}"
 # a made-up score: a climb to one long high note, and a far-away low verse
 SCORE = """async([id,at,top])=>{const T=MELODY.TPB,n=[];for(let i=0;i<40;i++)n.push({tick:i*T,len:T,midi:52+i%3});

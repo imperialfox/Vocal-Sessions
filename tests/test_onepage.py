@@ -53,7 +53,7 @@ def levels(b, t):
         seen.append([pg.evaluate("X.f.slides"), pg.text_content(f"{ROW('f', 'slides')} .ring text"), pg.inner_text(f"{ROW('f', 'slides')} small")])
     ok([x[0] for x in seen] == [1, 2, 3, 0, 1] and [x[1] for x in seen] == ['1', '2', '3', 'Skip', '1'],
        'tapping a Foundation row cycles 1 → 2 → 3 → Skip → 1: ' + json.dumps(seen))
-    ok(seen[3][2] == 'Skipped' and seen[0][2].startswith('Level 1'), 'its line says the level, or Skipped')
+    ok(seen[3][2] == 'Skipped' and seen[0][2] == pg.evaluate("EX_PAGE.slides.L[0][0]"), 'its line says what the level is, or Skipped (Q79)')
     ok(pg.evaluate("JSON.parse(localStorage.getItem('vocalDraft')).f.slides") == 1, 'each tap is saved on the draft')
     off = pg.evaluate(f"getComputedStyle(document.querySelector('{ROW('f', 'slides')} .arc')).strokeDashoffset")
     ok(abs(float(off.replace('px', '')) - 100.53 * 2 / 3) < 0.5, 'the ring is a third full at level 1')

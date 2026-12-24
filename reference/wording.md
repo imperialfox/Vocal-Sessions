@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**853 rows: 196 toasts, 88 alerts and action sheets, 10 empty states, 282 button labels, 248 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
+**859 rows: 196 toasts, 88 alerts and action sheets, 10 empty states, 287 button labels, 249 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
 
 ## Toasts
 
@@ -328,8 +328,8 @@ The words on a button (<button>…</button>), icons left out.
 | Add song | Button | `application.js`, `screens.js`, `ui.js` | VS-045 | In use |
 | {line} · Edit | Button | `application.js` |  | In use |
 | – · {line} · Edit | Button | `application.js` |  | In use |
+| Again | Button | `application.js` |  | In use |
 | Done | Button | `application.js`, `backup.js`, `clock.js`, `lineup.js`, `patterns.js`, `saved.js`, `sclock.js`, `screens.js`, `songs.js`, `takes.js`, `ui.js` | VS-011, VS-033, VS-038, VS-048, VS-077, VS-085 | In use |
-| ↻ Again | Button | `application.js`, `screens.js` |  | In use |
 | ♪ Sing over the track | Button | `application.js` |  | In use |
 | Change section | Button | `application.js` |  | In use |
 | Keep {secName} | Button | `application.js` |  | In use |
@@ -401,7 +401,6 @@ The words on a button (<button>…</button>), icons left out.
 | Learn more | Button | `guide.js` |  | In use |
 | Skip | Button | `helpers.js` |  | In use |
 | + Your own | Button | `helpers.js`, `screens.js` |  | In use |
-| Add a note | Button | `helpers.js` |  | In use |
 | Delete | Button | `helpers.js`, `songs.js`, `takes.js`, `ui.js` | VS-055, VS-065 | In use |
 | Change | Button | `key.js`, `melodyplay.js` |  | In use |
 | Other… | Button | `key.js` |  | In use |
@@ -439,8 +438,11 @@ The words on a button (<button>…</button>), icons left out.
 | Use this bridge | Button | `patterns.js` |  | In use |
 | Set it by feel | Button | `patterns.js` |  | In use |
 | Start | Button | `patterns.js` |  | In use |
-| {n} · {name} · {steps} · {line} · Default | Button | `patterns.js` |  | In use |
+| {n} · Chosen · {tiny} · {name} · {steps} · {line} | Button | `patterns.js` |  | In use |
+| {n} · Chosen · {tiny} · {name} · {steps} · {line} · Default | Button | `patterns.js` |  | In use |
+| {n} · {tiny} · {name} · {steps} · {line} · Default | Button | `patterns.js` |  | In use |
 | Back to default | Button | `patterns.js` |  | In use |
+| Riffs | Button | `patterns.js` |  | In use |
 | Voice type · {type} ▾ | Button | `patterns.js` |  | In use |
 | Your bridge · Not set · {chev} | Button | `patterns.js` |  | In use |
 | Your bridge · {zoneName} · {chev} | Button | `patterns.js` |  | In use |
@@ -471,9 +473,12 @@ The words on a button (<button>…</button>), icons left out.
 | Edit description | Button | `screens.js` | VS-014 | In use |
 | {dayLabel} · Level {lv} · {chev} | Button | `screens.js` | VS-014 | In use |
 | More | Button | `screens.js` |  | In use |
-| {nm} new · {wave} | Button | `screens.js` |  | In use |
+| {songCover} · {songTitle} · Change | Button | `screens.js` |  | In use |
+| {songCover} · {songTitle} · Keep | Button | `screens.js` |  | In use |
+| {nm} · new | Button | `screens.js` |  | In use |
 | Record a take | Button | `screens.js` |  | In use |
 | Stop · {mmss} of {mmss} | Button | `screens.js` |  | In use |
+| ↻ Again | Button | `screens.js` |  | In use |
 | {tile} · Suggested · {name} | Button | `screens.js` |  | In use |
 | More exercises · · {find} | Button | `screens.js` |  | In use |
 | {FLOW_STEPS} · Edit | Button | `screens.js` |  | In use |
@@ -729,6 +734,7 @@ What VoiceOver reads for a part (aria-label).
 | {n}, {nm}, default | Label | `patterns.js` |  | In use |
 | Pattern groups | Label | `patterns.js` |  | In use |
 | Favourites | Label | `patterns.js` |  | In use |
+| Riffs and runs | Label | `patterns.js` |  | In use |
 | Speed | Label | `patterns.js`, `track.js` |  | In use |
 | Speed up each round | Label | `patterns.js` |  | In use |
 | Sound | Label | `patterns.js` |  | In use |
@@ -745,9 +751,6 @@ What VoiceOver reads for a part (aria-label).
 | Suggested rotation, {name} | Label | `screens.js` | VS-001 | In use |
 | This week, {mins} of your {WEEK_TARGET}-minute goal, {streak}-week streak. Open Progress | Label | `screens.js` | VS-001 | In use |
 | This week, {mins} of your {WEEK_TARGET}-minute goal. Open Progress | Label | `screens.js` | VS-001 | In use |
-| Notes for {nm} | Label | `screens.js` |  | In use |
-| Star {nm} | Label | `screens.js` |  | In use |
-| Unstar {nm} | Label | `screens.js` |  | In use |
 | Nothing, {bucketName} | Label | `screens.js` |  | In use |
 | Practice time by {unitOf} | Label | `screens.js` |  | In use |
 | Earlier | Label | `screens.js` |  | In use |
@@ -755,9 +758,12 @@ What VoiceOver reads for a part (aria-label).
 | Show all sessions | Label | `screens.js` | VS-006 | In use |
 | Range | Label | `screens.js` | VS-006 | In use |
 | Show all song practice | Label | `screens.js` | VS-006 | In use |
-| Level over the last {n} sessions | Label | `screens.js` | VS-014 | In use |
+| {dayLabel}, level {lv} | Label | `screens.js` | VS-014 | In use |
 | Short, medium and full-range slides | Label | `screens.js` |  | In use |
 | Notes for {name} | Label | `screens.js` |  | In use |
+| Notes for {nm} | Label | `screens.js` |  | In use |
+| Star {nm} | Label | `screens.js` |  | In use |
+| Unstar {nm} | Label | `screens.js` |  | In use |
 | {FLOW_STEPS}, not today. Tap to change | Label | `screens.js` |  | In use |
 | {FLOW_STEPS}, {sum}. Tap to change | Label | `screens.js` |  | In use |
 | Show | Label | `search.js` |  | In use |

@@ -483,13 +483,15 @@ const COACH = (() => {
       paintLevel();
     }
   }
+  // "Level 2 of 3 · Medium slides on hee, hoo, hah, hay."
+  const lvWords = (a) => (a.lv === 3 ? 'Level ' + a.l + ' of 3' + (EX_PAGE[a.id] ? ' · ' + EX_PAGE[a.id].L[a.l - 1][0] : '') : '');
   function paintLevel() {
     const a = here();
     if (!a) return;
     const tt = $('cvTitle'),
       lt = $('cvLevel');
     if (tt) tt.textContent = 'Exercise ' + a.n + ' · ' + exName(a.id);
-    if (lt) lt.textContent = a.lv === 3 ? 'Level ' + a.l + ' of 3' : '';
+    if (lt) lt.textContent = lvWords(a);
     const sg = document.querySelector('#app .cvlv');
     if (sg) {
       const on = sg.querySelector('button.on');
@@ -615,7 +617,7 @@ const COACH = (() => {
           ' · ' +
           esc(exName(a.id)) +
           '</b><small id="cvLevel">' +
-          (a.lv === 3 ? 'Level ' + a.l + ' of 3' : '') +
+          esc(lvWords(a)) +
           '</small></div>'
         : '') +
       '<div class="cvscrub" id="cvScrub" data-own-gesture role="slider" tabindex="0" aria-label="' +

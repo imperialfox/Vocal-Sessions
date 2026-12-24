@@ -544,7 +544,7 @@ function renderSheet() {
       '</span><button class="shbtn ok" data-a="saveHow" aria-label="Save">' +
       ICON.check +
       '</button></div></div>' +
-      '<h2 class="c">How did it go?</h2><p class="note" style="text-align:center">Tap any that fit. It’s all optional.</p>' +
+      '<h2>How did it go?</h2><p class="note">Tap any that fit. It’s all optional.</p>' +
       chipsHTML(wordList('how', HOW_WORDS), X.how, 'how') +
       noteBlock('howNote', X.howNote, 'Anything else about today') +
       '</div></div>';
@@ -613,10 +613,10 @@ function renderSheet() {
   else if (s === 'addEx')
     h = sheetWrap(
       'Add exercise',
-      '<input class="field" id="exName" maxlength="40" placeholder="Siren on ng" autocomplete="off"><div class="err" id="exErr" hidden></div><div class="hdr">Focus</div><div class="chips pk-chips pk-static" id="focusChips">' +
+      '<input class="field" id="exName" maxlength="40" placeholder="Siren on ng" autocomplete="off"><div class="err" id="exErr" hidden></div><div class="hdr">It works on</div><div class="chips pk-chips pk-static" id="focusChips">' +
         FOCI.map(
           (f, i) =>
-            '<button class="chip pk-chip' + (i === 0 ? ' on' : '') + '" data-a="focus" data-v="' + f + '">' + f + '</button>'
+            '<button class="chip pk-chip ' + FOCUS_CLS[f] + (i === 0 ? ' on' : '') + '" data-a="focus" data-v="' + f + '">' + f + '</button>'
         ).join('') +
         '</div><div class="hdr">What it is (optional)</div><textarea class="field" id="exWhat" maxlength="400" placeholder="Slide up and down on ng, keeping it light"></textarea><div style="margin-top:14px"><button class="cta" data-a="saveEx">Add exercise</button></div><button class="ghost" data-a="close" data-v="cancel">Cancel</button>'
     );
@@ -1334,6 +1334,9 @@ function render(keepScroll) {
   // Q78 a song's pages, its sheets and its dock take the song's colour (--c, --v)
   document.body.classList.remove(...SONG_COLS.map((c) => 'c-' + c));
   if (U.songId && U.tab === 'songs' && v) document.body.classList.add(songCol(U.songId));
+  // Q79 Song practice takes its song's colour too, and an exercise's page (with its player and Patterns) its own
+  else if (v === 'song' && X && X.song) document.body.classList.add(songCol(X.song));
+  else if ((v === 'ex' || v === 'pat') && exById(U.exId)) document.body.classList.add(focusCls(exById(U.exId)));
   renderBar();
   renderSheet();
   const dk = DET.dockKids();

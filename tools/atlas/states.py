@@ -85,7 +85,7 @@ CHECK_TIMING = SONG_CONTROLS + [T('VS-050 › control-tile[data-v="check"]')]
 APPL_REC = UNTIL("!!rec&&!!document.querySelector('#apcard.rec')", 'the recording didn’t start')
 APPL_SING = [T('VS-001 › resume-session-button'), T('VS-004 › song-row' + SONG), T('VS-004 › sing-button'), APPL_REC]
 APPL_STOP = lambda n: [('wait', 1200), T('VS-004 › stop-button'),
-                       UNTIL("!rec&&TAKES.length===" + str(n) + "&&!document.querySelector('#apcard .tkwv.wait')", 'take ' + str(n) + ' wasn’t saved')]
+                       UNTIL("!rec&&TAKES.length===" + str(n) + "&&!!TAKE.peaks(TAKES[TAKES.length-1].id)", 'take ' + str(n) + ' wasn’t saved')]
 # Q64: the song page's one Track row opens the song player; Notes has Add sheet music
 NOTES = [T('VS-009 › track-row'), T('VS-010 › player-view-option[data-v="notes"]')]
 READ_PRINT = NOTES + [T('VS-010 › add-sheet-music-button'), UNTIL("U.sheet==='melTitle'", 'the print wasn’t read', 20000)]

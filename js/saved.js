@@ -1,9 +1,9 @@
 /* Vocal Sessions · saved.js
    The Session saved screen (Q21, 3.41): finishing a focused session lands here (U.view 'saved', with U.tab 'today'),
    then Done turns it into Today. Song practice keeps its own finish (the summary sheet and the zoom into its card).
-   - The screen: "Session saved"; the week arch, where only today's minutes draw in on top of the week so far; the line
-     "N min · Day · weekly goal reached" (the last part only once the goal is reached); the week row, where the day
-     just practised turns green; "N-week streak continues" (left out with no streak); Done, centred below.
+   - The screen, on Today's red (Q79): "Session saved"; the week arch, where only today's minutes draw in on top of the
+     week so far; the line "N min · Day · weekly goal reached" (the last part only once the goal is reached); the week
+     row, where the day just practised turns white; "N-week streak continues" (left out with no streak); Done, at the foot.
    - Done: the arch, the week row and the streak line move onto their places on Today (FLIP, on the nav spring), Done
      moves to Start session's place and becomes it, "Today" fades up and the rest of Today rises in. Only on iPhone
      upright, with a streak line, and with every piece's place on Today on screen; otherwise (iPad, landscape, a page
@@ -14,8 +14,8 @@
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 const SAVED = (() => {
   const q = (s) => document.querySelector(s);
-  // the prototype's timings (ms at normal speed): the arch's new minutes, then the week row, its dot, the streak, Done
-  const T = { arc: 80, draw: 350, drawMs: 1100, line: 500, week: 1250 };
+  // the prototype's timings (ms at normal speed): the line, the arch and its new minutes, then the week row, its dot, the streak, Done
+  const T = { line: 60, arc: 120, draw: 390, drawMs: 1100, week: 1250 };
 
   // what the screen shows, from the session just saved and this week's data (null if that session has gone)
   function info() {
@@ -50,8 +50,7 @@ const SAVED = (() => {
 
   // the arch, drawn as Today draws it: the week so far a little lighter, today's minutes on top (the part that draws in)
   function arch(n) {
-    const col = n.pa >= 100 ? 'var(--good)' : 'var(--accent)',
-      path = (cls, len, off) =>
+    const path = (cls, len, off) =>
         '<path class="' +
         cls +
         '" d="' +
@@ -60,9 +59,7 @@ const SAVED = (() => {
         len +
         ' 100"' +
         (off ? ' stroke-dashoffset="' + -off + '"' : '') +
-        ' fill="none" stroke="' +
-        col +
-        '" stroke-width="16" stroke-linecap="round"/>';
+        ' fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>';
     return (
       '<div class="arch svd-arch" data-sv="arc" role="img" aria-label="This week, ' +
       Math.round(n.w.mins) +
@@ -70,7 +67,7 @@ const SAVED = (() => {
       WEEK_TARGET +
       '-minute goal"><svg viewBox="0 0 300 165" aria-hidden="true"><path d="' +
       ARC_D +
-      '" fill="none" stroke="var(--fill)" stroke-width="16" stroke-linecap="round"/>' +
+      '" fill="none" stroke="var(--stage-soft)" stroke-width="16" stroke-linecap="round"/>' +
       (n.pb > 0 ? path('svd-was', n.pb) : '') +
       (n.pa > n.pb ? path('svd-new', n.pa - n.pb, n.pb) : '') +
       '</svg><div class="c" aria-hidden="true"><small>This week</small><b>' +
@@ -90,17 +87,17 @@ const SAVED = (() => {
       return scrToday();
     }
     return (
-      '<div class="svd">' +
+      '<div class="stage svd">' +
       '<h1 class="svd-t" data-sv="title">Session saved</h1>' +
-      (n.goal ? arch(n) : '') +
       '<p class="svd-line" data-sv="line">' +
-      lineOf(n) +
+      lineOf(n).replace(/^\d+ min/, '<b>$&</b>') +
       '</p>' +
+      (n.goal ? arch(n) : '') +
       '<div class="week" data-sv="week" role="list" aria-label="This week">' +
       weekSpans(n.w, n.day) +
       '</div>' +
       (n.w.streak > 0 ? '<div class="streak" data-sv="streak">' + n.w.streak + '-week streak continues</div>' : '') +
-      '<button class="cta ink svd-done" data-sv="btn" data-a="savedDone">Done</button>' +
+      '<button class="tdgo svd-done" data-sv="btn" data-a="savedDone">Done</button>' +
       '</div>'
     );
   }
@@ -124,6 +121,7 @@ const SAVED = (() => {
           { spring: 'gentle', delay: d, fill: 'backwards' }
         );
     rise(q('#app [data-sv=title]'), 0);
+    rise(q('#app [data-sv=line]'), T.line);
     rise(q('#app [data-sv=arc]'), T.arc);
     const nw = q('#app .svd-new');
     if (nw) {
@@ -135,7 +133,6 @@ const SAVED = (() => {
         fill: 'backwards',
       });
     }
-    rise(q('#app [data-sv=line]'), T.line);
     rise(q('#app [data-sv=week]'), T.week);
     // the day just practised turns from today's outline to green, with a small pop
     const dot = q('#app .week .svd-now');

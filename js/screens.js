@@ -186,7 +186,7 @@ function tdSongCard() {
     '"></voice-ribbon></button></div>'
   );
 }
-// the colour each kind of exercise has on Today's stage and in Search (the exercise pages keep FOCUS_COL until Q79)
+// the colour each kind of exercise has, everywhere it's shown
 const FOCUS_CLS = {
   agility: 'c-marigold',
   'cord-closure': 'c-teal',
@@ -277,48 +277,11 @@ function scrTakes() {
     '</div><p class="foot">Tap a take’s name for its notes. Swipe left to delete.</p>'
   );
 }
-// Q77 one take in the new look: play, its song (a tap opens its notes), when, how long and what it's called, its note,
-// its star, and its sound wave underneath
+// one take on Your takes: called by its song, with what it's called in its line
 function takeItem(t) {
   const sg = songById(t.songId),
-    own = TAKE.nameOf(t.id),
-    nm = (sg ? songTitle(sg) + ' · ' : '') + (own || 'Take'),
-    n = noteStr(t.note);
-  return sw(
-    '<div class="tkitem tkrow ' +
-      songCol(t.songId) +
-      (takePlaying(t.id) ? ' playing' : '') +
-      '" data-tk="' +
-      t.id +
-      '"><div class="takehd">' +
-      takePlay(t, nm) +
-      '<button class="lbl tk" data-a="takeNote" data-k="' +
-      t.id +
-      '" aria-label="Notes for ' +
-      esc(nm) +
-      '"><b>' +
-      esc(sg ? songTitle(sg) : own || 'Take') +
-      '</b><small>' +
-      [tdCap(relDay(t.created)), mmss(t.len)].concat(sg && own ? [esc(own)] : []).join(' · ') +
-      '</small>' +
-      (n ? '<small>' + esc(n) + '</small>' : '') +
-      '</button><button class="ibtn star' +
-      (t.star ? ' on' : '') +
-      '" data-a="star" data-k="' +
-      t.id +
-      '" aria-label="' +
-      (t.star ? 'Unstar ' : 'Star ') +
-      esc(nm) +
-      '" aria-pressed="' +
-      !!t.star +
-      '">' +
-      ICON.star +
-      '</button></div>' +
-      takeWave(t) +
-      '</div>',
-    'delTake',
-    t.id
-  );
+    own = TAKE.nameOf(t.id) || '';
+  return takeRow(t, sg ? { name: songTitle(sg), say: songTitle(sg) + ' · ' + (own || 'Take'), more: own } : { name: own || 'Take' });
 }
 function histSel(songs) {
   const arr = songs ? D.songSessions : D.sessions;
@@ -902,15 +865,34 @@ function scrExercises() {
     '</small></span>' +
     chev +
     '</button>';
+  // Q79 the app's own exercises are tiles of their focus's colour
+  const big = (e) =>
+    '<button class="exbig ' +
+    focusCls(e) +
+    (sp && U.exId === e.id ? ' sel' : '') +
+    '" data-zk="ex:' +
+    e.id +
+    '" data-push data-a="openEx" data-k="' +
+    e.id +
+    '">' +
+    exGlyph(e) +
+    '<b>' +
+    esc(e.name) +
+    '</b><small>' +
+    cap1(lastDone(e.id)) +
+    '</small></button>';
   const list =
     COACH.exercisesRow() + // 3.16: the coach video on this device (coach.js)
-    '<div class="hdr">Foundation</div><div class="grp tiled">' +
-    FOUND.map(row).join('') +
+    secHead('Foundation') +
+    '<div class="exgrid">' +
+    FOUND.map(big).join('') +
     '</div>' +
-    '<div class="hdr">Rotation</div><div class="grp tiled">' +
-    ROT.map(row).join('') +
+    secHead('Rotation') +
+    '<div class="exgrid">' +
+    ROT.map(big).join('') +
     '</div>' +
-    '<div class="hdr">Your exercises</div><div class="grp tiled" data-gk="custom">' +
+    secHead('Your exercises') +
+    '<div class="grp tiled" data-gk="custom">' +
     D.custom.map((e) => sw(row(e), 'delEx', e.id)).join('') +
     '<button class="row acc" data-a="sheet" data-v="addEx"><span class="lbl">Add exercise</span>' +
     ICON.plus +
@@ -918,7 +900,7 @@ function scrExercises() {
     (D.custom.length ? '<p class="foot">Swipe left on your own exercises to delete them.</p>' : '');
   return (
     '<h1>Exercises</h1>' +
-    (sp ? '<div class="split"><div class="sl">' + list + '</div><div class="pane">' + scrEx() + '</div></div>' : list)
+    (sp ? '<div class="split"><div class="sl">' + list + '</div><div class="pane ' + (exById(U.exId) ? focusCls(exById(U.exId)) : '') + '">' + scrEx() + '</div></div>' : list)
   );
 }
 function exHistory(id) {
@@ -1007,72 +989,32 @@ function scrEx() {
           : '') +
         '</div></div>';
     } else {
-      const pts = hist.slice(-20);
-      const W = 320,
-        H = 150,
-        L = 34,
-        R = 12,
-        T = 14,
-        B = 26;
-      const n = pts.length;
-      const xs = (i) => (n === 1 ? L + (W - L - R) / 2 : L + (i * (W - L - R)) / (n - 1));
-      const ys = (v) => T + ((3 - v) * (H - T - B)) / 2;
-      let svg =
-        '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Level over the last ' + n + ' sessions">';
-      [1, 2, 3].forEach((v) => {
-        svg +=
-          '<line x1="' +
-          L +
-          '" x2="' +
-          (W - R) +
-          '" y1="' +
-          ys(v) +
-          '" y2="' +
-          ys(v) +
-          '" stroke="var(--sep)"/><text x="' +
-          (L - 10) +
-          '" y="' +
-          (ys(v) + 4) +
-          '" text-anchor="end" font-size="12" fill="var(--fg2)">L' +
-          v +
-          '</text>';
-      });
-      if (n > 1)
-        svg +=
-          '<polyline points="' +
-          pts.map((p, i) => xs(i) + ',' + ys(p.lv)).join(' ') +
-          '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>';
-      pts.forEach((p, i) => {
-        svg +=
-          '<circle cx="' + xs(i) + '" cy="' + ys(p.lv) + '" r="' + (i === n - 1 ? 5.5 : 4) + '" fill="var(--accent)"/>';
-      });
-      svg +=
-        '<text x="' +
-        xs(0) +
-        '" y="' +
-        (H - 6) +
-        '" text-anchor="' +
-        (n === 1 ? 'middle' : 'start') +
-        '" font-size="12" fill="var(--fg2)">' +
-        shortDate(pts[0].s.date) +
-        '</text>';
-      if (n > 1)
-        svg +=
-          '<text x="' +
-          xs(n - 1) +
-          '" y="' +
-          (H - 6) +
-          '" text-anchor="end" font-size="12" fill="var(--fg2)">' +
-          shortDate(pts[n - 1].s.date) +
-          '</text>';
-      svg += '</svg>';
-      const lastLv = pts[n - 1].lv;
+      // Q79 (his pick) a bar for each of the last eight sessions, as tall as its level; a tap opens that session
+      const pts = hist.slice(-8),
+        months = [...new Set(pts.map((p) => fmtDate(new Date(p.s.date), { month: 'long' })))];
       h +=
-        '<div class="hdr">Level · <span style="text-transform:none">latest L' +
-        lastLv +
-        '</span></div><div class="grp"><div class="chart">' +
-        svg +
-        '</div></div>' +
+        '<div class="exbars">' +
+        pts
+          .map(
+            (p) =>
+              '<button data-a="sheet" data-v="session" data-k="' +
+              p.s.id +
+              '" aria-label="' +
+              dayLabel(p.s.date) +
+              ', level ' +
+              p.lv +
+              '"><span><i style="height:' +
+              Math.round((p.lv / 3) * 100) +
+              '%">' +
+              p.lv +
+              '</i></span><small>' +
+              new Date(p.s.date).getDate() +
+              '</small></button>'
+          )
+          .join('') +
+        '</div><p class="foot exbarnote">' +
+        (months.length > 1 ? months[0] + ' to ' + months[months.length - 1] : months[0]) +
+        '. Tap a bar for that session.</p>' +
         '<div class="hdr">Sessions</div><div class="grp">' +
         hist
           .slice()
@@ -1110,30 +1052,6 @@ function exLevel(id) {
 function exLogged(id) {
   const h = exHistory(id);
   return h.length ? Math.min(3, Math.max(1, +h[h.length - 1].lv || 1)) : 0;
-}
-// a colour dark enough to read on white (4.5:1), for the facts' icons in light mode; dark mode uses the colour as it is
-function exInk(col) {
-  const hex =
-    { 'var(--sys-blue)': '007aff', 'var(--coral)': 'ff3b30' }[col] ||
-    (/^#([0-9a-f]{6})$/i.exec(col) || [])[1] ||
-    '8e8e93';
-  const rgb = (h) => h.match(/\w\w/g).map((x) => parseInt(x, 16));
-  const lum = (h) => {
-    const v = rgb(h).map((x) => ((x /= 255), x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
-    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
-  };
-  const mix = (a, p) =>
-    rgb(a)
-      .map((v) =>
-        Math.round(v * (1 - p))
-          .toString(16)
-          .padStart(2, '0')
-      )
-      .join('');
-  let p = 0.3,
-    k = mix(hex, p);
-  while (1.05 / (lum(k) + 0.05) < 4.5 && p < 0.8) k = mix(hex, (p += 0.02));
-  return '#' + k;
 }
 // Q44 the glow on the spot pulses three times when the page opens, then rests. The page is redrawn on every tap, so
 // each new glow carries on from where the last one was (a negative delay), and the pattern player starting stops it
@@ -1199,7 +1117,7 @@ function exSlides(col) {
 function exSummary(e, d, P) {
   const lv = exLevel(e.id),
     L = P.L[lv - 1],
-    col = FOCUS_COL[e.focus] || 'var(--sys-gray)';
+    col = 'var(--dot)';
   const route = L[1] ? PAT.notes(L[1], L[2] || 0) : [];
   PAT.use(
     route.length
@@ -1210,23 +1128,16 @@ function exSummary(e, d, P) {
     tip = why[why.length - 1],
     facts = P.facts[lv - 1] || [],
     logged = exLogged(e.id),
-    more = U.exMore === e.id,
-    ink = exInk(col);
+    more = U.exMore === e.id;
   return (
     (route.length ? PAT.card() : exSlides(col)) +
-    '<div class="exfacts" style="--fi:' +
-    ink +
-    ';--fid:' +
-    col +
-    ';grid-template-columns:repeat(' +
+    '<div class="exfacts" style="grid-template-columns:repeat(' +
     facts.length +
     ',minmax(0,1fr))">' +
     facts
       .map(
         (f) =>
-          '<div class="exfact">' +
-          (FACT_ICON[f[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + FACT_ICON[f[0]] + '</svg>' : '') +
-          '<span class="l">' +
+          '<div class="exfact"><span class="l">' +
           esc(f[1]) +
           '</span><span class="v">' +
           esc(f[2]) +
@@ -1234,20 +1145,10 @@ function exSummary(e, d, P) {
       )
       .join('') +
     '</div>' +
-    '<div class="extip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span>' +
+    '<p class="extip">' +
     tip +
-    '</span></div>' +
-    '<div class="hdr exs">How to do it</div><ol class="exsteps">' +
-    P.how.map((s) => '<li><span>' + s + '</span></li>').join('') +
-    '</ol>' +
-    '<div class="hdr exs">Where you feel it</div><div class="exwhere">' +
-    exHead(P.where[0], col) +
-    '<span>' +
-    P.where[1] +
-    '</span></div>' +
-    '<div class="hdr exs">Levels</div><div class="exlvls" role="radiogroup" aria-label="Level" style="--c:' +
-    col +
-    '">' +
+    '</p>' +
+    '<div class="hdr exs">Levels</div><div class="exlvls" role="radiogroup" aria-label="Level">' +
     [1, 2, 3]
       .map(
         (n) =>
@@ -1268,10 +1169,21 @@ function exSummary(e, d, P) {
     esc(L[0]) +
     '</p>' +
     (logged ? '<p class="foot exlog">Last logged at level ' + logged + '</p>' : '') +
+    '<div class="hdr exs">How to do it</div><ol class="exsteps">' +
+    P.how.map((s) => '<li><span>' + s + '</span></li>').join('') +
+    '</ol>' +
+    '<div class="hdr exs">Where you feel it</div><div class="exwhere">' +
+    exHead(P.where[0], col) +
+    '<span>' +
+    P.where[1] +
+    '</span></div>' +
     '<div class="hdr exs">Why it helps</div><div class="grp"><div class="prose">' +
     (more || why.length < 3
       ? why.slice(0, -1).join(' ') || why[0]
       : why[0] + ' <button class="exmore" data-a="exMore">More</button>') +
+    '</div></div>' +
+    '<div class="hdr exs">What it is</div><div class="grp"><div class="prose">' +
+    d.what +
     '</div></div>' +
     COACH.exerciseRow(e.id) +
     '<div class="hdr exs">In a song</div><div class="grp"><div class="prose"><ul>' +
@@ -1305,19 +1217,39 @@ function exBlock(e, a, v, skip, T, src) {
     '</div>'
   );
 }
+// Song practice's song: its card, whose Change opens the list; the list itself until one is picked
 function songPicker() {
-  const sid = X.song;
+  const sg = songById(X.song),
+    at = sg && Math.max(0, ...TAKES.filter((t) => t.songId === sg.id).map((t) => t.created));
+  let h = '<div class="hdr">Song</div>';
+  if (sg)
+    h +=
+      '<div class="grp"><button class="row spsong" data-a="spChange" aria-expanded="' +
+      !!U.spPick +
+      '">' +
+      songCover(sg.id, 's') +
+      '<span class="lbl">' +
+      esc(songTitle(sg)) +
+      '<small>' +
+      (at ? 'Sung ' + relDay(new Date(at)) : 'Not sung yet') +
+      '</small></span><span class="acc">' +
+      (U.spPick ? 'Keep' : 'Change') +
+      '</span></button></div>';
+  if (sg && !U.spPick) return h;
   return (
-    '<div class="hdr">Song</div><div class="grp">' +
+    h +
+    '<div class="grp apsongs splist">' +
     D.songs
       .map(
         (s) =>
           '<button class="row" data-a="song" data-k="' +
           s.id +
-          '"><span class="lbl">' +
+          '">' +
+          songCover(s.id, 's') +
+          '<span class="lbl">' +
           esc(s.name) +
           '</span>' +
-          (sid === s.id ? '<span class="acc">' + ICON.check + '</span>' : '') +
+          (X.song === s.id ? '<span class="acc">' + ICON.check + '</span>' : '') +
           '</button>'
       )
       .join('') +
@@ -1326,63 +1258,57 @@ function songPicker() {
     '</button></div>'
   );
 }
-// Q20 one take: play, its name and waveform (the playhead drawn over it while it plays), its length and its star.
-// Shared by Application's card and Song practice. Tap the name for its notes (and Save or share, Delete); swipe left
-// to delete. o: {fresh: marked new, name: what it's called, date: show the day it was sung}
+// Q20 one take: play, its name (a tap opens its notes, with Save or share and Delete), when, how long, its star and its
+// sound wave underneath; swipe left to delete. Shared by Application's card, Song practice and Your takes (Q79).
+// o: {name: what it's called, fresh: marked new, more: anything else for its line}
 function takeRow(t, o) {
-  o = o || {};
   const n = noteStr(t.note),
-    on = takePlaying(t.id),
-    nm = o.name || 'Take';
+    nm = o.name;
   return sw(
-    '<div class="row tkrow' +
-      (on ? ' playing' : '') +
+    '<div class="tkitem tkrow ' +
+      songCol(t.songId) +
+      (takePlaying(t.id) ? ' playing' : '') +
       '" data-tk="' +
       t.id +
-      '"><button class="tkplay" data-a="playTake" data-k="' +
-      t.id +
-      '" aria-label="' +
-      (on ? 'Pause ' : 'Play ') +
-      esc(nm) +
-      '">' +
-      (on ? ICON.pause : ICON.play) +
-      '</button><button class="lbl tk" data-a="takeNote" data-k="' +
+      '"><div class="takehd">' +
+      takePlay(t, o.say || nm) +
+      '<button class="lbl tk" data-a="takeNote" data-k="' +
       t.id +
       '" aria-label="Notes for ' +
+      esc(o.say || nm) +
+      '"><b>' +
       esc(nm) +
-      '"><span class="tkn">' +
-      esc(nm) +
-      (o.fresh ? ' <em>new</em>' : '') +
-      (o.date ? ' <small class="tkd">' + shortDate(t.created) + '</small>' : '') +
-      '</span>' +
-      APPL.wave(t.id) +
-      (n ? '<small class="acc">' + esc(n) + '</small>' : '') +
-      '</button><span class="tklen">' +
-      mmss(t.len) +
-      '</span><button class="ibtn star' +
+      (o.fresh ? ' · <em>new</em>' : '') +
+      '</b><small>' +
+      [tdCap(relDay(t.created)), mmss(t.len)].concat(o.more ? [esc(o.more)] : []).join(' · ') +
+      '</small>' +
+      (n ? '<small>' + esc(n) + '</small>' : '') +
+      '</button><button class="ibtn star' +
       (t.star ? ' on' : '') +
       '" data-a="star" data-k="' +
       t.id +
       '" aria-label="' +
       (t.star ? 'Unstar ' : 'Star ') +
-      esc(nm) +
+      esc(o.say || nm) +
       '" aria-pressed="' +
       !!t.star +
       '">' +
       ICON.star +
-      '</button></div>',
+      '</button></div>' +
+      takeWave(t) +
+      '</div>',
     'delTake',
     t.id
   );
 }
 // Q20 the takes, newest first: the newest, then Compare ("This take | Take N", from the second take on), then the
-// rest. list: newest first; o: {fresh: the newest was just sung, prev: the take to compare it with, name(t), date}
+// rest. list: newest first; o: {fresh: the newest was just sung, prev: the take to compare it with, name(t)}
 function takesBlock(list, o) {
   if (!list.length) return '';
   const nm = (t) => (o.name ? o.name(t) : 'Take');
   let h =
     '<div class="grp tkgrp">' +
-    takeRow(list[0], { fresh: o.fresh, name: nm(list[0]), date: o.date && !sameDay(list[0].created) }) +
+    takeRow(list[0], { fresh: o.fresh, name: nm(list[0]) }) +
     '</div>';
   if (o.prev) h += APPL.cmpHTML(list[0], o.prev, nm(o.prev));
   if (list.length > 1)
@@ -1390,7 +1316,7 @@ function takesBlock(list, o) {
       '<div class="grp tkgrp tkolder">' +
       list
         .slice(1)
-        .map((t) => takeRow(t, { name: nm(t), date: o.date && !sameDay(t.created) }))
+        .map((t) => takeRow(t, { name: nm(t) }))
         .join('') +
       '</div>';
   return h;
@@ -1403,18 +1329,19 @@ function takeRows(sid) {
     fresh = !!(tk.length && mine.includes(tk[0].id)),
     again = tk.some((t) => mine.includes(t.id));
   return (
-    '<div class="hdr">Takes</div><div class="grp"><button class="row recbtn' +
+    '<div class="hdr">Takes</div>' +
+    (rec ? '<div class="apwave"><voice-ribbon place="recording"></voice-ribbon></div>' : '') +
+    '<button class="recbtn' +
     (rec ? ' on' : '') +
-    '" data-a="rec"><span class="dot" aria-hidden="true"></span><span id="recLbl">' +
+    '" data-a="rec"><span class="recring" aria-hidden="true"><i></i></span><span id="recLbl">' +
     (rec ? 'Stop · ' + mmss(rec.t) + ' of ' + mmss(MAX_TAKE) : again ? '↻ Again' : 'Record a take') +
-    '</span></button></div>' +
+    '</span></button>' +
     (tk.length
       ? '<div class="apcard tkcard">' +
         takesBlock(tk, {
           fresh,
           prev: fresh && tk[1] ? tk[1] : null,
           name: (t) => TAKE.nameOf(t.id) || 'Take',
-          date: true,
         }) +
         '</div>'
       : '') +
@@ -1460,8 +1387,10 @@ function ringState(s, id) {
 function ringSub(s, id) {
   const v = ringLv(s, id);
   if (v > 0) {
-    const n = ringState(s, id) === 'fold' ? noteStr(X.xn[id]) : '';
-    return 'Level ' + v + (n ? ' · ' + n : '');
+    if (ringState(s, id) === 'fold') return 'Level ' + v + ' · ' + noteStr(X.xn[id]);
+    // Q79 what the level is, since the circle has its number (an exercise of your own has no words for it)
+    const P = EX_PAGE[id];
+    return P ? P.L[v - 1][0] : 'Level ' + v;
   }
   if (s === 'f') return v === 0 ? 'Skipped' : 'Tap to set';
   return v === 0 ? 'Tap to set a level' : agoTxt(id);
@@ -1471,6 +1400,7 @@ function ringSVG(s, v) {
   const t = v > 0 ? v : v === 0 ? (s === 'f' ? 'Skip' : '–') : s === 'f' ? '–' : '+';
   return (
     '<svg class="ring' +
+    (v > 0 ? ' lit' : '') +
     (v === 3 ? ' peak' : '') +
     '" viewBox="0 0 40 40" aria-hidden="true"><circle class="rtrack" cx="20" cy="20" r="16"/><circle class="arc" cx="20" cy="20" r="16" stroke-dasharray="' +
     RING_C +

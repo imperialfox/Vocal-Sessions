@@ -62,7 +62,7 @@ def switch(b, t):
     txt = pg.inner_text(CARD)
     ok('1 · Lip trill' in txt and 'Sing the section on a lip trill' in txt and pg.inner_text(f'{CARD} [data-a=apSing]').strip() == 'Sing · Trill',
        'the first rung: Lip trill, its instruction and Sing · Trill')
-    ok('Up next: Hum, Vowels only, Words' in txt, 'the rungs still to come are one line: ' + txt.replace('\n', ' | '))
+    ok(pg.locator(f'{CARD} .ladlater').all_inner_texts() == ['2 · Hum', '3 · Vowels only', '4 · Words'], 'the rungs still to come wait under it (Q79): ' + txt.replace('\n', ' | '))
     ok(pg.locator(f'{CARD} .ladcur').count() == 1 and pg.locator(f'{CARD} .ladsum').count() == 0, 'only the current rung is open; nothing sung yet')
     ok(pg.locator(f'{CARD} .aply.faint').count() == 1 and 'Hold on hold on' in pg.inner_text(f'{CARD} .aply'), 'the trill’s words are there, faded')
     # another song is still Straight
@@ -100,7 +100,7 @@ def rungs(b, t):
     st = pg.evaluate("APPL.state()")
     ok(st['sung'] == ['trill'] and st['cur'] == 'hum', 'the next rung is the hum')
     txt = pg.inner_text(CARD)
-    ok('1 of 4 sung' in txt and 'Trill' in txt and '2 · Hum' in txt and 'Up next: Vowels only, Words' in txt, 'the sung rung folds into one row: ' + txt.replace('\n', ' | '))
+    ok('1 of 4 sung' in txt and 'Trill' in txt and '2 · Hum' in txt and '3 · Vowels only' in txt and '4 · Words' in txt, 'the sung rung folds into one row: ' + txt.replace('\n', ' | '))
     ok(pg.locator(f'{CARD} .ladrows').count() == 0 and pg.get_attribute(f'{CARD} .ladsum', 'aria-expanded') == 'false', 'folded until tapped')
     ok(pg.locator(f'{CARD} [data-a=apNoRec]').count() == 0 and pg.locator(f'{CARD} [data-a=apDone]').count() == 0, 'one rung in: no Done yet, no Practised, not recorded')
     # Skip this rung
@@ -168,7 +168,7 @@ def live(b, t):
     ok(until(pg, "(document.querySelector('#apLive path')||{getAttribute:()=>''}).getAttribute('d').length>20"), 'and draws it')
     st = pg.evaluate("AUDIO.state()")
     ok(st['made'] == 1 and st['users'] == 1 and pg.evaluate("__an.slice().sort((a,b)=>a-b)") == [512, 2048], 'from the recording’s own microphone: one context, the meter and one 2048 analyser')
-    ok(pg.evaluate("AUDIO.state().frames") == 2, 'the meter and the line share the one frame clock')
+    ok(pg.evaluate("AUDIO.state().frames") == 1 and pg.locator(f'{CARD} voice-ribbon[place=recording] svg').count() >= 1, 'the line is on the one frame clock, and the live wave is the ribbon reference’s own (Q79)')
     # nothing looked up on the page per frame: the box is found once
     calls = pg.evaluate("""async()=>{let n=0;const g=document.getElementById.bind(document);document.getElementById=(id)=>{if(id==='apLive')n++;return g(id)};
       await new Promise(r=>setTimeout(r,600));document.getElementById=g;return n}""")

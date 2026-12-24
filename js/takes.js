@@ -200,7 +200,6 @@ const TAKE = (() => {
       });
     } catch (e) {}
     RIBBONS.read(id);
-    if (typeof APPL !== 'undefined') APPL.waved(id); // Q20: rows on the page show its waveform now
   }
   async function forgetExtras(ids) {
     ids.forEach((id) => {

@@ -48,8 +48,8 @@ def library(b, t):
     defs = pg.evaluate("Object.fromEntries(Object.entries(EX_PAGE).map(([k,v])=>[k,v.def||0]))")
     ok(defs == {'slides': 0, 'humming': 1, 'lip': 1, 'straw': 1, 'falsetto': 2, 'upperlower': 6, 'rung': 3, 'hinge': 4, 'half': 2, 'vertical': 2, 'nasal': 1, 'flex': 5},
        'each exercise opens on its agreed default pattern (none for Vocal slides)')
-    bad = pg.evaluate("""Object.entries(EX_PAGE).filter(([k,v])=>!DESC[k]||v.how.length<4||v.L.length!==3||v.facts.length!==3||v.facts.some(f=>!f.length||f.some(x=>!FACT_ICON[x[0]]))||!['palate','mask','nose','lips','head','centre'].includes(v.where[0])).map(e=>e[0])""")
-    ok(not bad, f'every exercise page has its steps, Where you feel it, three levels and facts with icons ({bad})')
+    bad = pg.evaluate("""Object.entries(EX_PAGE).filter(([k,v])=>!DESC[k]||v.how.length<4||v.L.length!==3||v.facts.length!==3||v.facts.some(f=>!f.length)||!['palate','mask','nose','lips','head','centre'].includes(v.where[0])).map(e=>e[0])""")
+    ok(not bad, f'every exercise page has its steps, Where you feel it, three levels and facts ({bad})')
     pg.context.close()
 
 
@@ -88,7 +88,7 @@ def routes(b, t):
     ok(pg.evaluate("PAT.state().route[0]") == midi('E3') - 4 and 'Hum through a melodic pattern.' in pg.inner_text('#app')
        and pg.locator('#app .exlvl.on').inner_text() == '2', 'tapping level 2 shows its words and its starting notes')
     facts = pg.evaluate("[...document.querySelectorAll('#app .exfact .l')].map(e=>e.textContent)")
-    ok(facts == ['Feel the buzz', 'Placement', 'Keep it'] and pg.locator('#app .exfact svg').count() == 3, f'and its three facts with their icons ({facts})')
+    ok(facts == ['Feel the buzz', 'Placement', 'Keep it'], f'and its three facts ({facts})')
     # the starting note: the stepper, remembered for the exercise
     pg.click('[data-a=patShift][data-v="1"]'); pg.wait_for_timeout(100)
     ok(pg.evaluate("PAT.state().route[0]") == midi('E3') - 3 and pg.inner_text('#pStart') == 'C♯3' and pg.evaluate("D.prefs.pat.ex.humming.off") == 1,

@@ -235,12 +235,12 @@ def swipe(b, t):
     for d, name in [(1, 'right'), (-1, 'left')]:
         opened(pg)
         r = box(pg, '#layer .sck')
-        y = r['t'] + 260
+        y = r['t'] + r['h'] - 145  # on the times, clear of the ring's buttons
         drag(pg, r['l'] + r['w'] / 2, y, r['l'] + r['w'] / 2 + d * r['w'] * 0.32, y + 6)
         ok(until(pg, SHUT), f'swiping {name} past a fifth of its width closes it')
     opened(pg)
     r = box(pg, '#layer .sck')
-    x0, y = r['l'] + r['w'] / 2, r['t'] + 260
+    x0, y = r['l'] + r['w'] / 2, r['t'] + r['h'] - 145
     cdp = drag(pg, x0, y, x0 + 70, y + 4, end=False)
     m = box(pg, '#layer .sck')
     ok(pg.evaluate("SCLOCK.state().swiping") and m['l'] > r['l'] + 40 and m['w'] < r['w'], 'mid-swipe it follows the finger and shrinks towards the pill')

@@ -27,6 +27,7 @@ function newSession() {
   SCLOCK.started(); // Q22: the screen stays on, and the clock notes the app is on screen
 }
 function newSong() {
+  U.spPick = false;
   const last = D.songSessions.length ? D.songSessions[D.songSessions.length - 1].songId : null;
   X = {
     kind: 'song',
@@ -400,12 +401,12 @@ async function startRec(target, over) {
     if (rec.t >= MAX_TAKE) stopRec();
   }, 250);
   if (rec.app) {
-    recMeter(rec);
+    RIBBONS.listen(rec);
     if (rec.rung) APPL.liveLine(rec); // Q37: the live pitch line, from the same microphone
   } else if (rec.o) {
     recMeter(rec);
     U.sSec = rec.o;
-  }
+  } else RIBBONS.listen(rec);
   rerender();
   if (rec.o && !rec.app) scrollToSec(rec.o);
   if (rec.app) {
