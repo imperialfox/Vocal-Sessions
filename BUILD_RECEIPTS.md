@@ -4,7 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
-| 24 Dec 2026 | Q77 | 3.88 | Heavy | Heavy | not readable here | not readable here | not readable here | 3 (plus GitHub's 3) | Moving the old checks to the new pages, then the five-tab bar, Today and Search themselves |
+| 24 Dec 2026 | Q77 | 3.88, 3.88.1 | Heavy | Heavy | not readable here | not readable here | not readable here | 3 (plus GitHub's 5) | Moving the old checks to the new pages, then the five-tab bar, Today and Search themselves |
 | 23 Dec 2026 | Q76 | 3.87 | Medium | Medium | about 60 | not readable here | not readable here | 1 (plus GitHub's 2) | Tests (test_theme's 39 checks, both looks offline) and re-running the full suite's four flukes |
 | 22 Dec 2026 | Q75 | 3.86 | Medium | Medium to heavy | about 150 | not readable here | not readable here | 1 (plus GitHub's 2) | New code (the words-to-lyrics matcher and Time from the sheet) and its made-up print and checks |
 | 21 Dec 2026 | Q72 | 3.85 | Light to medium | Medium | about 150 | not readable here | not readable here | 3 | Timing full runs (before, after at both job counts) and the ~400 waits moved to settle() |
