@@ -438,7 +438,57 @@ const FIND = (() => {
     if (i.value !== want) i.value = want;
     row.querySelector('.sclear').hidden = !want.trim();
     if (!on && document.activeElement === i) i.blur();
+    typing();
   }
+  /* Q81 typing with the iPhone keyboard up: the tab bar goes and the field takes its place (body.fqtyping), so the bar
+     can't show between the field and the keyboard when Safari has shifted the page. Only a real keyboard counts (the
+     visible area at least 120 pt shorter, wherever Safari has shifted it): with a hardware keyboard the tabs stay in
+     reach. It needs the focus too, so the tabs always come back with it. The kit measures the lift from where the field
+     rests, so it reads again at once and the field doesn't jump */
+  const KB_MIN = 120;
+  function typing() {
+    const i = $('fq'),
+      vv = window.visualViewport,
+      on =
+        shown() &&
+        !!i &&
+        document.activeElement === i &&
+        !!i.closest('.findrow') &&
+        !!vv &&
+        Math.abs((vv.scale || 1) - 1) < 0.01 &&
+        document.documentElement.clientHeight - vv.height >= KB_MIN;
+    if (document.body.classList.contains('fqtyping') !== on) {
+      document.body.classList.toggle('fqtyping', on);
+      Parts.keyboard();
+    }
+    const bar = document.querySelector('#dock .dockrow > .pk-tabbar');
+    if (bar && bar.inert !== on) bar.inert = on;
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', typing);
+    window.visualViewport.addEventListener('scroll', typing);
+  }
+  window.addEventListener('resize', typing);
+  document.addEventListener('pk:keyboard', typing); // iOS can move the keyboard between those events; the kit watches
+  // a tap on the field focuses it without Safari shifting the page to show it, as the Search tab does: only the kit
+  // moves it. Once it has the focus a tap is left alone, so it still places the cursor
+  const tapped = (e) => {
+    const l = e.target.closest && e.target.closest('.findrow .pk-search-field');
+    return l && !e.target.closest('button') ? l.querySelector('#fq') : null;
+  };
+  document.addEventListener('mousedown', (e) => {
+    const i = tapped(e);
+    if (!i || e.button || document.activeElement === i) return;
+    e.preventDefault();
+    i.focus({ preventScroll: true });
+  });
+  // the glass around the text is the field's label: its click would focus the field again, and shift the page
+  document.addEventListener('click', (e) => {
+    const i = tapped(e);
+    if (!i || e.target === i) return;
+    e.preventDefault();
+    if (document.activeElement !== i) i.focus({ preventScroll: true });
+  });
   function open() {
     if (U.sheet) return;
     U.clock = false;
@@ -502,7 +552,7 @@ const FIND = (() => {
       const i = $('fq');
       if (i) {
         i.value = '';
-        i.focus();
+        i.focus({ preventScroll: true });
       }
       update();
     },
@@ -579,12 +629,17 @@ const FIND = (() => {
     }
   });
   document.addEventListener('focusin', (e) => {
-    if (e.target.id === 'fq') update();
+    if (e.target.id !== 'fq') return;
+    update();
+    typing();
   });
   document.addEventListener('focusout', (e) => {
     if (e.target.id !== 'fq') return;
     // Q65 only the bar: rebuilding #flist here swapped the result out from under a click held 30 ms or more
-    setTimeout(bar, 0);
+    setTimeout(() => {
+      bar();
+      typing();
+    }, 0);
     // the keyboard is away: a floating window can come back straight away (window.js also checks a moment later)
     if (document.activeElement !== e.target && typeof fwUpdate === 'function') fwUpdate();
   });

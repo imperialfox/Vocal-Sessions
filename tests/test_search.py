@@ -76,6 +76,7 @@ def tab(b, t):
     ok(until(pg, "U.tab==='find'&&!U.view"), 'tapping the tab opens Search')
     ok(until(pg, "document.activeElement&&document.activeElement.id==='fq'"), 'with its field focused')
     ok(until(pg, f"{DOCK}.op===1"), 'the field appears')
+    until(pg, f"Math.abs({DOCK}.l)<1.5")  # the pressed bar is a little bigger until it settles
     st = pg.evaluate(DOCK)
     ok(st['open'] and not st['inert'] and not st['barIn'] and 6 <= st['gap'] <= 16 and abs(st['l']) < 1.5 and abs(st['r']) < 1.5 and abs(st['bar'] - rest) < 0.6,
        f'just above the tab bar, as wide as it; the bar stays where it was and in reach ({st})')
@@ -466,7 +467,65 @@ def songs_field(b, t):
     pg.context.close()
 
 
-PARTS = ['tab', 'kinds', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_field', 'held']
+PARTS = ['tab', 'kinds', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_field', 'held', 'shifted']
+
+# a stand-in for the visible area that can also be shifted: __vv(height, shift), as Safari shifts the page to show a field
+VV_FAKE = """(()=>{const e=new EventTarget();let s=null;const g=k=>()=>s?s[k]:k==='height'?innerHeight:0;
+for(const k of ['height','offsetTop'])Object.defineProperty(e,k,{get:g(k)});e.scale=1;e.offsetLeft=0;Object.defineProperty(e,'width',{get:()=>innerWidth});
+Object.defineProperty(window,'visualViewport',{configurable:true,value:e});
+window.__vv=(h,p)=>{const r=h!==e.height;s={height:h,offsetTop:p};e.dispatchEvent(new Event(r?'resize':'scroll'))}})()"""
+FOCUSES = """(()=>{const f=HTMLElement.prototype.focus;window.__f=[];HTMLElement.prototype.focus=function(o){if(this.id==='fq')__f.push(!!(o&&o.preventScroll));return f.call(this,o)}})()"""
+# the field against the keyboard's top edge, and how much the tab bar shows above it
+OVER = """(()=>{const f=document.querySelector('#dock .pk-search-field').getBoundingClientRect(),b=document.querySelector('#dock .pk-tabbar'),v=visualViewport,k=v.offsetTop+v.height;
+ return {gap:+(k-f.bottom).toFixed(1),op:+getComputedStyle(b).opacity,inert:b.inert,tap:getComputedStyle(b).pointerEvents!=='none',bot:+f.bottom.toFixed(1)}})()"""
+
+
+def shifted(b, t):
+    """Q81: with the iPhone keyboard up only the kit's lift places the field, however far Safari has shifted the page, and
+    the tab bar is out of the way until the keyboard goes."""
+    ok = t.ok
+    for w, h, kb, most in ((390, 844, 336, 21), (375, 667, 260, 21), (844, 390, 200, 21)):
+        n = f'{w}×{h}'
+        pg = t.page(b, w=w, h=h, touch=True, data=data(), init=VV_FAKE)
+        seed(pg); pg.evaluate(FOCUSES)
+        pg.tap(FTAB); until(pg, "document.activeElement&&document.activeElement.id==='fq'")
+        pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(50)
+        rest = pg.evaluate(OVER)
+        # every door into the field: its text, and the glass around it (its magnifying glass)
+        for what, sel in (('its text', '#dock #fq'), ('its magnifying glass', '#dock .pk-search-field > svg')):
+            pg.evaluate("document.activeElement.blur();__f=[]")
+            pg.tap(sel)
+            ok(until(pg, "document.activeElement.id==='fq'") and pg.evaluate("__f.length&&__f.every(Boolean)"), f'{n}: a tap on {what} focuses the field without shifting the page ({pg.evaluate("__f")})')
+        st = pg.evaluate(OVER)
+        ok(st['bot'] == rest['bot'] and st['op'] == 1 and not st['inert'], f'{n}: focused with no keyboard on screen (a hardware one), the field and the tabs stay where they are ({st})')
+        for shift in (0, kb // 3, kb * 2 // 3, kb):
+            pg.evaluate("([a,b])=>__vv(a,b)", [h - kb, shift]); pg.wait_for_timeout(60)
+            st = pg.evaluate(OVER)
+            ok((abs(st['gap'] - 8) < 1 if shift < kb else 7 <= st['gap'] <= most) and st['op'] == 0 and st['inert'] and not st['tap'],
+               f'{n}: the page shifted {shift} pt, the field sits just above the keyboard, with no tab bar ({st})')
+        # typing and clearing with it up
+        typed(pg, 'river')
+        ok('River Song' in pg.inner_text('#flist'), f'{n}: typing searches')
+        pg.evaluate("__vv(innerHeight-%d,0);__f=[]" % kb)
+        pg.tap('#dock .pk-search-field .sclear'); pg.wait_for_timeout(100)
+        st = pg.evaluate(OVER)
+        ok(pg.input_value('#fq') == '' and pg.evaluate("document.activeElement.id") == 'fq' and pg.evaluate("__f.every(Boolean)") and abs(st['gap'] - 8) < 1,
+           f'{n}: the clear button clears it and the field stays put ({st})')
+        # the keyboard goes: the field loses the focus first, then the visible area grows back
+        pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(100)
+        st = pg.evaluate(OVER)
+        ok(abs(st['gap'] - 8) < 1 and st['op'] == 1, f'{n}: as the keyboard starts to go the field is still 8 pt above it ({st})')
+        pg.evaluate("__vv(innerHeight,0)"); pg.wait_for_timeout(100)
+        st = pg.evaluate(OVER)
+        ok(st['bot'] == rest['bot'] and st['op'] == 1 and not st['inert'] and st['tap'], f'{n}: with it gone, the tab bar and the field are back ({st})')
+        # leaving with the keyboard up, and coming back
+        pg.tap('#dock #fq'); pg.evaluate("__vv(innerHeight-%d,0)" % kb); pg.wait_for_timeout(60)
+        pg.evaluate(TODAY); pg.wait_for_timeout(100)
+        ok(pg.evaluate("!document.body.classList.contains('fqtyping')") and pg.evaluate(OVER)['op'] == 1 and not pg.evaluate(OVER)['inert'], f'{n}: leaving Search brings the tab bar back')
+        pg.evaluate("__vv(innerHeight,0)"); pg.tap(FTAB)
+        ok(until(pg, "U.tab==='find'&&document.activeElement.id==='fq'") and pg.evaluate(OVER)['bot'] == rest['bot'], f'{n}: and Search opens again as before')
+        pg.context.close()
+
 
 def held(b, t):
     """Q65 a result clicked with the field still focused, held 150 ms as a real mouse or trackpad click is: the field's

@@ -9,6 +9,18 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.90 · 24 Dec 2026
+*Search: the field stays just above the keyboard (Q81)*
+<!-- area: look -->
+
+In the **new look** only (Settings › Appearance › Theme). Classic hasn't changed.
+
+- While you type in Search, the tab bar goes and the search field takes its place, just above the keyboard. They come back when the keyboard closes.
+- Tapping the field no longer lets Safari move the page as well, which could leave the field too high, with the tab bar showing under it.
+- With a keyboard connected to the iPhone, the tabs stay where they are.
+
+Screens: VS-017
+
 ## 3.89 · 24 Dec 2026
 *Songs in the new look (Q78)*
 <!-- area: look -->

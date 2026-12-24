@@ -105,7 +105,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q78 | Songs: New Look | Shipped 3.89 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 3 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q79 | Session: New Look | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q80 | Interface: Version 4.0 | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
-| Q81 | Search: Field and Keyboard | Approved — awaiting Build | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
+| Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -124,9 +124,8 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q81 — needs Q78 (shipped in 3.89); the search field sits just above the iPhone keyboard, new look only (Ivan, 24 Dec 2026)
-2. Q79 — needs Q78 (shipped in 3.89); sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
-3. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
+1. Q79 — needs Q78 (shipped in 3.89); sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
+2. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
 
 ### Any time
 
@@ -134,7 +133,7 @@ Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
 
-**Q81** (Render 24 Dec 2026, 17:02, "Do what you think is best for it", answering the offer to go with the app's lift): goes straight after Q78, because both change `js/search.js` and `css/app.css`. It needs nothing from Q79, and Q79 doesn't need it.
+**Q81** shipped in 3.90 (Render 24 Dec 2026, 17:02, "Do what you think is best for it"; Build 24 Dec 2026, 18:40, "build q81"): while Search's field is typed in with the keyboard up, the tab bar goes and the field takes its place, and a tap on the field no longer lets Safari shift the page. New look only.
 
 **Q73** joined to Q80 (23 Dec 2026, 15:03, "Wait for version 4.0" on the decision card): Build was given again at 13:34; while Classic is the default it sends the page to `classic/` before the icon links load, so shipping now would give the new icon only to the New look and Classic would flash the ribbon launch picture before its old bars. It ships in 4.0 with Q80 from the branch `q73-new-app-icon`; its own number stays for the record. **Q76 to Q80** (Render 22 Dec 2026, 21:34, "Render"): the Opus 5.6 redesign as version 4.0, in five builds, every *Default if unanswered* taken; Classic is the 3.x app kept whole (Ivan, 22 Dec 2026, 00:31). Each needs the one before it. Classic stays the default until Q80, which is 4.0. Q75 goes first, so Classic keeps song hub phase 2b. Q76 doesn't wait for Q73, which is on hold.
 
@@ -376,23 +375,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q81 · Search: Field and Keyboard
-
-**Status:** Approved — awaiting Build. **Render:** 24 Dec 2026, 17:02 ("Do what you think is best for it", answering "Shall I go with the app's lift? If so, say "Render""), for the scope below. **Build:** awaiting. The build handoff is in Ivan's project notes as `q81_search_field_and_keyboard_handoff.md`, with the Recon, `search_bar_keyboard_recon_2026-12-24.md`.
-
-- **Goal:** In the new look, the search field sits just above the iPhone keyboard, with only the app positioning it.
-- **Scope:**
-  1. A tap on Search's field focuses it without Safari shifting the page (`preventScroll`), as a tap on the Search tab already does.
-  2. While the field is being typed in, the tab bar is hidden and the field takes its place; both come back when the keyboard closes.
-  3. A test with the page shifted under the keyboard; today's only covers no shift.
-  4. One app version (the next 3.x), changelog headline ending "(Q81)".
-- **Out of scope:** Classic, the parts kit, every other text box (they keep Safari's default), and Search's look and results.
-- **Needs:** Q78 (shipped in 3.89; both change the search field's files).
-- **Done when:** With a simulated 336 pt keyboard at 390 × 844, the field sits 8 pt above it with no page shift and at most 21 pt above it with the page fully shifted, and the tab bar doesn't show between them. Tapping the field, clearing it, leaving Search and coming back all still work. Classic's checksum is unchanged. The full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone, because the cause is worked out from a simulated keyboard and WebKit's source, not seen on a phone: tap the search bar itself, then the Search tab, and scroll the results with the keyboard open; the bar stays just above the keyboard each time. Close the keyboard and the tabs come back. One receipt.
 
 ---
 

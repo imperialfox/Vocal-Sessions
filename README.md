@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.89](https://img.shields.io/badge/version-3.89-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 3.90](https://img.shields.io/badge/version-3.90-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.89 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 3.90 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -83,6 +83,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 **Search** (the circle beside the tab bar)
 - A search circle sits beside the tab bar on every tab (iPad: at the end of the tabs at the top; a wide window: a Search row at the top of the sidebar; Cmd + F from a keyboard).
 - On iPhone the circle opens the search field at the bottom, in the tab bar's place, riding just above the keyboard; ✕ closes it and takes you back to the tab you were on. iPad and Mac have the field at the top of Search.
+  - **In the new look:** Search is the last tab, and its field sits just above the tab bar. While you type, the field takes the tab bar's place just above the keyboard; both come back when the keyboard closes.
 - **In the new look (3.88):** Search is the fifth tab instead of a circle, and its field sits just above the tab bar. The best match comes first, and you can look at one kind of result at a time.
 - Before you type: your recent searches (kept on this device only) and your pinned songs.
 - As you type, results appear grouped: **Songs**, **Lyrics** (the line, highlighted, with its song and section), **Exercises** (their names and write-ups), **Sessions** (their notes and feedback words) and **Takes** (names you've given them and your comments). Each group shows its top three, with **Show all**.

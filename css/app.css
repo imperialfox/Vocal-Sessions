@@ -3404,6 +3404,14 @@ html.motion-reduced *::after {
 .pk-search-field input::placeholder {
   color: var(--fg2);
 }
+/* Q81 typing with the keyboard up: the tab bar goes and the field takes its place (search.js, typing()) */
+body.fqtyping .findrow.pk-dock.pk-inline {
+  bottom: 0;
+}
+body.fqtyping .dockrow > .pk-tabbar {
+  opacity: 0;
+  pointer-events: none;
+}
 /* Q45 the kit lifts the searching dock above the iPhone keyboard and publishes the lift as --pk-kb (0 otherwise), so a
    page's last row still scrolls clear of the field */
 main {
