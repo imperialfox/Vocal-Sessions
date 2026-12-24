@@ -9,6 +9,14 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.88.1 · 24 Dec 2026
+*Backups work while older takes are being read (Q77)*
+<!-- area: fixes -->
+
+- In the new look, making a backup could stop with "Couldn't create the backup" while the app was still working out your songs' ribbons, mostly just after 3.88 first opened. No backup file was made and nothing was lost. The backup now keeps to the moment you asked for it.
+
+Screens: none
+
 ## 3.88 · 24 Dec 2026
 *The new look: Today, Progress and Search (Q77)*
 <!-- area: look -->

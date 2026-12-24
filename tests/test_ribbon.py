@@ -103,6 +103,7 @@ def take(b, t):
     until(pg, 'TAKES_READ')
     pg.evaluate(wav_take(4), ['loud', 'g_1', None, 5]); ok(until(pg, "!!TAKE.peaks('loud')", 10000), 'a take is read')
     H = "id=>{const p=[...document.querySelectorAll('#pg-'+id+' .rb-off path, #pg-'+id+' .rb-off rect')].map(e=>e.getBBox().height);return Math.max(...p)}"
+    until(pg, '(' + H + ")('loud')>10")  # it's drawn a moment after it's read
     loud = pg.evaluate(H, 'loud')
     top = pg.evaluate("TAKE.top('loud')")
     ok(0.15 < top < 0.22, f'its true loudest level is kept ({top:.2f} of full scale)')
@@ -111,6 +112,12 @@ def take(b, t):
     pg.evaluate('rerender()'); until(pg, "!!document.querySelector('#pg-hush .rb-off')")
     hush = pg.evaluate(H, 'hush')
     ok(pg.evaluate("TAKE.top('hush')") < 0.02 and hush < loud / 3, f'a nearly silent take draws flat ({hush:.0f} against {loud:.0f} px)')
+    # 3.88.1 a ribbon worked out while a backup is being made mustn't spoil it (the file failed its own check)
+    r = pg.evaluate("""async()=>{let n=0,busy=true;const sg=songById('g_1'),was=codeOf;
+      codeOf=async(...a)=>{const c=await was(...a);if(busy){n++;sg.ext={...(sg.ext||{}),ribbon:{key:'take:x'+n,peaks:[n],secs:1}};save()}return c};
+      await prepareExport(false);busy=false;codeOf=was;const f=pendingExport&&pendingExport.file;const t=f?await f.text():'';
+      U.sheet=null;RIBBONS.sync();rerender();return [n,!!f&&!!pendingExport.verified,t.includes('"hush"')]}""")
+    ok(r[0] > 0 and r[1:] == [True, True], f'a song’s ribbon changing while a backup is made doesn’t spoil it ({r})')
     # an old record, read before the level was kept, is read again
     pg.evaluate("""()=>new Promise((res,rej)=>{const q=indexedDB.databases().then(async l=>{for(const d of l){await new Promise(r=>{const o=indexedDB.open(d.name);o.onsuccess=()=>{const db=o.result;
       if(!db.objectStoreNames.contains('peaks')){db.close();return r()}const x=db.transaction('peaks','readwrite'),s=x.objectStore('peaks'),g=s.get('loud');g.onsuccess=()=>{if(g.result){delete g.result.top;s.put(g.result,'loud')}};x.oncomplete=()=>{db.close();r()}}})}res()}).catch(rej)})""")

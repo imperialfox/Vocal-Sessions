@@ -606,6 +606,7 @@ def together(b, t):
     k2 = pg.evaluate("MAP.key('g_1')"); pg.evaluate("MAP.try(null)")
     ok(k1 != k2, 'the bar lane’s cache key changes with the anchors (G8)')
     # the track replaced with another length: Check line-up, and playing together is off until Done
+    pg.evaluate("(()=>{const o=Parts.toast;Parts.toast=(t,x)=>{if(/^Check line-up/.test(t))window.__ckMsg=1;return o(t,x)}})()")
     pg.evaluate("TRACK.expect('g_1')"); pg.set_input_files('#trackIn', track()); loaded(pg)
     ok(pg.evaluate("LINEUP.check('g_1')") and not pg.evaluate("LINEUP.ready('g_1')") and len(pg.evaluate("MELODY.get('g_1').anchors")) == 2, 'a track of another length keeps the line-up, marked Check line-up')
     pg.click('#trkPP'); pg.wait_for_timeout(300)
@@ -616,7 +617,8 @@ def together(b, t):
     pg.click('#layer [data-a=luOpen]'); until(pg, "U.sheet==='luSheet'")
     pg.click('#layer [data-a=luDone]'); until(pg, "!U.sheet")
     ok(until(pg, "LINEUP.ready('g_1')&&!LINEUP.check('g_1')"), 'Done there plays them together again')
-    # Clear line-up, with Undo
+    # Clear line-up, with Undo. The replaced track's own message comes 1.8 s after it, and would take Undo's place
+    until(pg, "window.__ckMsg", 4000)
     hold_toasts(pg)
     pg.click('#barR [data-a=trkMenu]'); until(pg, "U.sheet==='trkMenu'")
     pg.click('#layer [data-a=luClear]')

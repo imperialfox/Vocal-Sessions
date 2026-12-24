@@ -269,8 +269,11 @@ async function prepareExport(noRec, quiet) {
     // Q67 each recording becomes its own piece of the file
     let parts = [];
     for (const t of takes) parts.push(await takePart(t));
+    // 3.88.1 the data as it is now: anything saved while the file is being made (a song's ribbon, worked out as an older
+    // take is read) would otherwise be in the file but not in its check code, and the file would fail its own check
     const now = new Date(),
-      sm = sumOf(D, takes);
+      data = JSON.parse(JSON.stringify(D)),
+      sm = sumOf(data, takes);
     takes.length = 0; // let go of the recordings themselves: their pieces hold what the file needs
     const p = Object.assign(
       {
@@ -281,8 +284,8 @@ async function prepareExport(noRec, quiet) {
         exportedAt: now.toISOString(),
         device: deviceName(),
         summary: sm,
-        data: D,
-        draft: X && X.start ? X : null,
+        data,
+        draft: X && X.start ? JSON.parse(JSON.stringify(X)) : null,
       },
       noRec ? { recordingsExcluded: true } : {},
       { takes: null }
