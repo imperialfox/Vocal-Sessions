@@ -533,6 +533,8 @@ def handoff(b, t):
             tag = f'{sat} pt top area, {name}'
             pg.evaluate(to)
             quiet(pg)
+            pg.locator(card).first.evaluate("e=>e.scrollIntoView({block:'center'})")  # Q77: clear of the tab bar first, so the click itself doesn't scroll
+            quiet(pg)
             was = pg.evaluate(TOP, '#app h1')
             pg.locator(card).first.click()
             pg.evaluate(FREEZE, '')

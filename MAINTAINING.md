@@ -876,7 +876,7 @@ Milestone M1b of Ivan's Sheet Music Reader Blueprint (Render 5 Nov 2026, 00:56, 
 
 **Wording on screen:** "Sheet music · N bars · tempo T", "Dots", "Sheet", "Speed", "Bars", "Looping · bars a–b", "Loop off · bars a–b", "Change", "Tap the first bar of the loop", "Now tap its last bar", "Cancel", "Getting the print ready…", "Print not on this device", "The dots still play. Add the print again from the ⋯ menu’s Sheet music group to see its lines.", "The print couldn't be opened", "No lines of music found in the print", "No notes after here", "This note was caught as a misread, so it stays silent", "Sound isn't available on this device", "Finish the take first".
 
-### Today (3.73, Q62; new look Q77)
+### Today (3.73, Q62)
 
 Today (VS-001, `scrToday()` in screens.js) is a practice room. Q77 gave it the redesign prototype's look; every door it had is still there.
 - **The stage** (`.stage`, see Native bars): the title and calendar button (`.calbtn`), then the date. All three open the Calendar (VS-038, `openCal`).
