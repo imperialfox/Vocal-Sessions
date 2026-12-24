@@ -132,6 +132,8 @@ def speed(b, t):
     ok(pg.evaluate("TRACK.hubSpeed()") <= 1.2 and not pg.evaluate("TRACK.fast()"), f'Cancel keeps the lock ({pg.evaluate("TRACK.hubSpeed()")}×)')
     pg.evaluate("TRACK.hudClose&&TRACK.hudClose()")
     # set 1.5× on Notes: the speed is kept; on Waveform the track plays at 1.2× with the toast
+    # (Notes also offers Line up, once per song, 0.4 s after it opens: landing after Play, it took this toast's place)
+    pg.evaluate("sgp().luOffered={g_1:1};saveSGP()")
     pg.click('#app [data-a=hubView][data-v=notes]'); on(pg, 'g_1', 'notes')
     pg.evaluate("TRACK.setSpeed(1.5)")
     ok(pg.evaluate("MELPLAY.state().speed") == 1.5 and pg.inner_text('#hubSpd') == '1.5×', 'on Notes 1.5× is just the speed: the guide plays at it')
