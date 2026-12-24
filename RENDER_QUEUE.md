@@ -101,7 +101,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q74 | Interface: Friendly Look | Retired | Medium | Gemini's warm "Unedo-inspired" redesign Blueprint and its vetting, the friendly look Recon and the three-then-four-look look-book (21 Dec 2026), and the Friendly Look Blueprint, 21 Dec 2026 |
 | Q75 | Songs: Song Hub Phase 2b | Shipped 3.86 | Medium | Sheet as a timing input; song hub phase 2 Recon (11 Dec 2026), Gemini's phase 2 research and its vetting, and the Song hub phase 2b Blueprint draft 1, 21 Dec 2026 (M5 of the Sheet Music Reader Blueprint, second half) |
 | Q76 | Interface: Theme Switch | Shipped 3.87 | Medium | The Opus 5.6 redesign (21 Dec 2026), item 1 of 5 of its version 4.0 Blueprint; replaces Q74 |
-| Q77 | Interface: New Look Core | Approved — awaiting Build | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 2 of 5 of its version 4.0 Blueprint; replaces Q74 |
+| Q77 | Interface: New Look Core | Shipped 3.88 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 2 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q78 | Songs: New Look | Approved — awaiting Build | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 3 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q79 | Session: New Look | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q80 | Interface: Version 4.0 | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
@@ -123,10 +123,9 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q77 — needs Q76 (shipped in 3.87) and Ivan's iPhone check of it first; the redesign's colours, the nav bar with search inside it, the ribbon, Today, Progress and Search (Ivan, 22 Dec 2026)
-2. Q78 — needs Q77; Songs, the song page, takes and the song player in the new look (Ivan, 22 Dec 2026)
-3. Q79 — needs Q78; sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
-4. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
+1. Q78 — needs Q77 (shipped in 3.88); Songs, the song page, takes and the song player in the new look (Ivan, 22 Dec 2026)
+2. Q79 — needs Q78; sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
+3. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
 
 ### Any time
 
@@ -135,6 +134,8 @@ Nothing is waiting here right now.
 ## Order (3 Nov 2026)
 
 **Q73** joined to Q80 (23 Dec 2026, 15:03, "Wait for version 4.0" on the decision card): Build was given again at 13:34; while Classic is the default it sends the page to `classic/` before the icon links load, so shipping now would give the new icon only to the New look and Classic would flash the ribbon launch picture before its old bars. It ships in 4.0 with Q80 from the branch `q73-new-app-icon`; its own number stays for the record. **Q76 to Q80** (Render 22 Dec 2026, 21:34, "Render"): the Opus 5.6 redesign as version 4.0, in five builds, every *Default if unanswered* taken; Classic is the 3.x app kept whole (Ivan, 22 Dec 2026, 00:31). Each needs the one before it. Classic stays the default until Q80, which is 4.0. Q75 goes first, so Classic keeps song hub phase 2b. Q76 doesn't wait for Q73, which is on hold.
+
+**Q77** shipped in 3.88 (Build 24 Dec 2026, 01:25, "build"): the new look's colours, Search as the tab bar's fifth tab (D24, replacing D02), the solid coral pill (D25) and darker bar glass in dark mode only (D26, Ivan's pick on 24 Dec, 00:57), the ribbon as a pinned copy of the reference 1.0 (`js/ribbon.js`, data in `js/ribbon.data.js`), and Today, Progress, Search, All sessions, All takes, the calendar, Day and the session sheets redrawn (MAINTAINING › Search, Native bars, Today, The ribbon). Classic is untouched.
 
 **Q76** shipped in 3.87 (Build 22 Dec 2026, 23:42, "next build"): Classic is 3.86 kept whole in `classic/` (from commit `7748ae5`, checked against `tests/classic.json`), Theme on VS-025 in both looks (`vocalLook.theme`, Classic the default), the opening script at the top of `index.html`, a saved copy and helper for each look, the data rules while Classic exists, and `tests/test_theme.py` (MAINTAINING › Theme and Classic). Ivan's iPhone check of it comes before Q77 starts.
 
@@ -370,26 +371,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q77 · Interface: New Look Core
-
-**Status:** Approved — awaiting Build. **Render:** 22 Dec 2026, 21:34 ("Render"), for item 2 of the redesign's Blueprint (`opus_56_redesign_blueprint.md` in Ivan's project notes), every *Default if unanswered* taken. **Build:** awaiting. The build handoff is in the same notes as `q77_interface_new_look_core_handoff.md`.
-
-- **Goal:** The new look has its foundation, and Today, Progress and Search wear it.
-- **Scope:**
-  1. **Colours as tokens,** light and dark, from the prototype. Red only for delete, Today and the nav bar; navy main buttons; blue links; the system font stays.
-  2. **Nav bar with Search as its fifth tab,** the parts kit unmodified. Kept: every tuned glass value (Q58), the bar kept rather than redrawn and the tap speed (Q69), the keyboard lift, the shortcuts, and the pattern player taking the bar's place. The search circle and the field that opened in the bar's place go; Search's field sits just above the bar; the Songs list filters in its own field. iPad's top bar has the same five tabs, and the Mac sidebar keeps its Search row. This replaces decision D02 with a new D-number.
-  3. **Dark mode's picked tab:** a solid coral pill with dark text. The other tabs' words are measured over bright covers too, and shown to Ivan before any glass value changes.
-  4. **The ribbon:** a pinned, checksummed copy of the ribbon reference 1.0 (`js/ribbon.js`). Screens only name a place and its data; a test fails if a screen draws a ribbon or sound wave itself.
-  5. **Glass** sheets, menus and alerts through the kit's settings; alerts stay Cancel left, red action right (D08).
-  6. **Pages:** VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-017 · Search, VS-038 · Calendar, VS-039 to VS-043, VS-109 · All takes, VS-110 · Session options, VS-111 · Day.
-  7. One app version (the next 3.x), changelog headline ending "(Q77)".
-- **Out of scope:** Changes to the parts kit, the glass values or the ribbon's look. Songs, session, exercise and Settings pages (Q78 to Q80).
-- **Needs:** Q76.
-- **Done when:** A nav bar tap responds as fast as in 3.85 on the same machine, and `test_parts` › tabtap passes with five tabs. The search checks in test_search, test_songs, test_parts, test_native, test_glass, test_hig and test_fuzz are moved, none dropped without a replacement. Every changed page matches the prototype at iPhone, iPad and Mac sizes, light and dark, and keeps every button the 3.x page had (checked by part name in `js/register.js`). Classic's checksum is unchanged; what's made in one look opens in the other with nothing lost. Text reaches 4.5:1 in light and dark (`test_hig`). Finally, the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: tap and drag along the nav bar, Search included; scroll bright covers behind it in dark mode; Today and Progress in light and dark; search for a song. One receipt.
 
 ---
 

@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.87](https://img.shields.io/badge/version-3.87-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 3.88](https://img.shields.io/badge/version-3.88-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.87 · 23 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 3.88 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -83,6 +83,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 **Search** (the circle beside the tab bar)
 - A search circle sits beside the tab bar on every tab (iPad: at the end of the tabs at the top; a wide window: a Search row at the top of the sidebar; Cmd + F from a keyboard).
 - On iPhone the circle opens the search field at the bottom, in the tab bar's place, riding just above the keyboard; ✕ closes it and takes you back to the tab you were on. iPad and Mac have the field at the top of Search.
+- **In the new look (3.88):** Search is the fifth tab instead of a circle, and its field sits just above the tab bar. The best match comes first, and you can look at one kind of result at a time.
 - Before you type: your recent searches (kept on this device only) and your pinned songs.
 - As you type, results appear grouped: **Songs**, **Lyrics** (the line, highlighted, with its song and section), **Exercises** (their names and write-ups), **Sessions** (their notes and feedback words) and **Takes** (names you've given them and your comments). Each group shows its top three, with **Show all**.
 - A song or exercise zooms open from its result, and Back returns to the same results. A lyric opens its song scrolled to that section, focused. A session opens its details. A take opens its song's Takes page with that take expanded; a comment also moves to its time and shows it.
@@ -92,7 +93,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 - **Lyrics:** paste lyrics from anywhere. Labels like `[Chorus]`, `Verse 2:` or `PRECHORUS` start sections, and blank lines split them too. Website clutter (links, "You might also like", "Embed") is removed, a chorus that repeats itself is split in two, and exact repeats are linked. Check the labels, change any marked **Guessed**, and save. The original paste is kept untouched.
 - **The list:** up to 3 pinned songs at the top, then the rest sorted by Recently practised, Recently added or Title A–Z (tap the heading). Each row says when you last practised it and how many takes it has ("Practised today · 2 takes", or "Not practised yet"), never graded, and has a **play button** for the song's track (greyed, with "Upload a track to play", when there's no track on this device).
   - Swipe right to pin, left to delete. Press and hold (or right-click) for Pin, Rename and Delete. **Edit** selects several songs to pin or delete.
-  - **Search songs** (the field under the title) filters the list by titles, artists and lyrics. On iPhone it opens the same search bar as Search, at the bottom in the tab bar's place; ✕ closes it. It ignores case, punctuation and accents, finds words in any order, even across lines, and forgives a slipped letter in longer words. Lyric matches show the line with the words highlighted.
+  - **Search songs** (the field under the title) filters the list by titles, artists and lyrics. On iPhone it opens the same search bar as Search, at the bottom in the tab bar's place; ✕ closes it. It ignores case, punctuation and accents, finds words in any order, even across lines, and forgives a slipped letter in longer words. Lyric matches show the line with the words highlighted. In the new look (3.88) you type in that field itself, with Cancel beside it.
 - **A song:** one continuous page, one phrase per line, with a small label above each section, repeats numbered (Chorus 1, Chorus 2) and linked sections marked with a chain.
   - **Tap a section to focus it:** a soft patch appears behind it with **Record**, its takes and **Marks** (which opens the Marks side there). The rest of the song dims and softly blurs with distance, while labels stay sharp. Tap it again, or away from the lyrics, to clear it. With Reduce Motion on, the rest only dims.
   - **Takes** beside the title opens every take of the song (see Takes below).
@@ -163,7 +164,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 - **Coach video:** add, replace or remove it (see Coach video below)
 - **Your voice:** your voice type (Bass to Soprano, tenor to start) and its lowest and highest comfortable notes and falsetto top, which the exercise pages check patterns against, **Stop at my top note** and **Stop one past last time** (when both are on, the earlier stop wins), and **Your bridge**, which opens Find your bridge. In backups.
 - **Pattern player:** the sound, the held note underneath, the chord before each round, the ending (home chord, home note or off), the vowel cue, dots or music notes on the drawing, the **Bridge cue** and **Listen while I sing**. In backups.
-- **Appearance:** **Theme** (3.87) picks between **Classic**, the app as it was before the redesign, and **New look (in progress)**; both use the same songs, takes and sessions, and switching reopens the app. **Gradient background**, the soft moving wash behind Today's header, on unless you switch it off, and (3.50) **Show screen IDs**, a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. All three are for this device only, not in backups.
+- **Appearance:** **Theme** (3.87) picks between **Classic**, the app as it was before the redesign, and **New look (in progress)**; both use the same songs, takes and sessions, and switching reopens the app. **Gradient background**, the soft moving wash behind Today's header, on unless you switch it off (in the new look it's **Moving wave**, this week's ribbon growing in as Today opens), and (3.50) **Show screen IDs**, a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. All three are for this device only, not in backups.
 - **Accessibility:** **Reduce motion** (Match iPhone, On or Off) swaps zooms and slides for short fades; **Reduce transparency** makes the glass more solid, so what's on it is easier to read; **Slow motion** plays every animation four times slower, for checking how it feels. All are for this device only and aren't in backups.
 - **Changelog:** every version on a timeline, with a growth chart of improvements by area. It's built from [CHANGELOG.md](CHANGELOG.md).
 - **View on GitHub:** this repo
@@ -224,7 +225,7 @@ The layout follows the device, like a native Apple app:
 
 | Screen | Layout |
 |---|---|
-| iPhone | A floating tab bar at the bottom, placed as in Apple's own apps, with the search circle beside it. Scrolling down a long page shrinks it to a small pill at the left; scrolling up, or tapping the pill, brings it back |
+| iPhone | A floating tab bar at the bottom, placed as in Apple's own apps, with the search circle beside it (in the new look, Search is its fifth tab). Scrolling down a long page shrinks it to a small pill at the left; scrolling up, or tapping the pill, brings it back |
 | iPhone on its side | A compact tab bar, with Today in two columns |
 | iPad, or a narrower Mac window | Tabs at the top, Today in two columns, and split views for History, Exercises and Songs |
 | Mac, or iPad in landscape | A sidebar |

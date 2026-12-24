@@ -9,6 +9,34 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.88 · 24 Dec 2026
+*The new look: Today, Progress and Search (Q77)*
+<!-- area: look -->
+
+The second of five steps to the redesign (4.0). Everything here is in the **new look** only: pick it in Settings › Appearance › Theme. Classic hasn't changed and is still what opens until you do.
+
+**Colours**
+- White pages in light mode and dark navy ones in dark mode. Main buttons are navy and links are blue. Red is kept for delete, Today and the tab bar.
+- Every song has its own colour, the same everywhere.
+
+**Tab bar**
+- Search is the fifth tab, on iPhone and iPad. On iPhone its field sits just above the bar, so the other tabs stay in reach.
+- In dark mode the picked tab is a solid coral pill, and the bar's glass is darker so its words read over bright covers. Light mode keeps the same glass.
+- Songs has its own search field under the title, with Cancel beside it.
+
+**The ribbon**
+- A song's ribbon follows the notes round its highest one, from its sheet music. With no sheet music it follows your first take.
+- This week on Today is a ribbon too, taller on the days you sang longer. Takes show their sound as a wave, and a silent one stays flat.
+- Settings › Appearance › Moving wave turns off the week growing in as Today opens. It takes the place of Gradient background.
+
+**Pages**
+- Today, Progress, All sessions, All takes, the calendar, a day and the session sheets are redrawn, with every button they had.
+- Search shows the best match first, with buttons to open it, play its latest take or go to its player, and lets you look at one kind of result at a time.
+
+Songs' own pages, sessions, exercises and Settings have the new colours for now. Their new pages come in the next steps.
+
+Screens: VS-001, VS-006, VS-007, VS-008, VS-017, VS-025, VS-038, VS-039, VS-040, VS-041, VS-042, VS-043, VS-109, VS-110, VS-111
+
 ## 3.87 · 23 Dec 2026
 *Theme: Classic and the new look, side by side (Q76)*
 <!-- area: look -->
