@@ -351,7 +351,7 @@ def part_guards(b, t, ok):
     pg.evaluate("SG_ACT.close?SG_ACT.close():0"); pg.locator('.pk-alert-btn[data-a="no"]').click()
     ok(until(pg, "MELODY.reading()===null"), 'Cancel stops it')
     pg.evaluate(START, ['long.pdf', {'id': 'g_1'}, None, False]); until(pg, "U.sheet==='melBig'", 15000)
-    pg.evaluate("window.__toasts=[]"); pg.locator('.pk-alert-btn.pk-red').click()
+    pg.evaluate("window.__toasts=[]"); pg.locator('.pk-alert-btn.pk-blue').click()
     ok(until(pg, "MELODY.reading()===null", 15000) and last().startswith('This doesn’t look like'), 'Read it anyway carries on (this one has no music)')
     # over 30 MB: asks first, before reading anything
     pg.evaluate("""async()=>{const f=new File([new Uint8Array(31*1048576)],'big.pdf');await MELODY.start(f,{id:'g_1'})}""")

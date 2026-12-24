@@ -135,9 +135,9 @@ def add_sheet(b, t):
     pg.fill('#sgTitle', 'Custom length'); pg.fill('#sgArtist', 'Someone')
     pg.click('.sheet [data-a=sgAddLen]'); settle(pg)
     ok(pg.evaluate("U.sheet") == 'sgLenUnlink' and 'Unlink from track?' in pg.inner_text('#layer .pk-alert')
-       and 'stop matching the uploaded audio' in pg.inner_text('#layer .pk-alert') and pg.locator('#layer .pk-alert .pk-red').inner_text() == 'Unlink',
-       'tapping a linked length asks “Unlink from track?” (Unlink in red)')
-    pg.click('#layer .pk-alert .pk-red'); pg.wait_for_timeout(400)
+       and 'stop matching the uploaded audio' in pg.inner_text('#layer .pk-alert') and pg.locator('#layer .pk-alert .pk-blue').inner_text() == 'Unlink',
+       'tapping a linked length asks “Unlink from track?” (Unlink in navy: nothing is lost)')
+    pg.click('#layer .pk-alert .pk-blue'); pg.wait_for_timeout(400)
     ok(pg.evaluate("U.sheet") == 'sgNew' and pg.locator('#ckpk').count() == 1, 'Unlink goes back to the sheet with the length picker open')
     ok(pg.input_value('#sgTitle') == 'Custom length' and pg.input_value('#sgArtist') == 'Someone', 'what was typed is kept')
     pg.evaluate("CK.pk.vals.m=3;CK.pk.vals.s=30"); pg.click('#ckpk [data-a=ckPickSet]'); settle(pg)
@@ -397,7 +397,7 @@ def length(b, t):
     pg.click('#layer .pk-alert [data-a=no]'); settle(pg)
     ok(pg.evaluate("id=>songById(id).timing.lenLink", sid) is True, 'Cancel keeps it linked')
     pg.click('#app .cklen'); settle(pg)
-    pg.click('#layer .pk-alert .pk-red'); pg.wait_for_timeout(400)
+    pg.click('#layer .pk-alert .pk-blue'); pg.wait_for_timeout(400)
     ok(pg.locator('#ckpk').count() == 1 and not pg.evaluate("id=>!!songById(id).timing.lenLink", sid), 'Unlink, then the picker opens')
     pg.evaluate("CK.pk.vals.m=3;CK.pk.vals.s=30"); pg.click('#ckpk [data-a=ckPickSet]'); settle(pg)
     ok(pg.locator('#app [data-a=ckRelink].lnk.off').count() == 1 and 'Custom · track is 1:00' in pg.inner_text('#app'),
