@@ -305,9 +305,9 @@ const LINEUP = (() => {
     const g = c.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
-    const cs = getComputedStyle(document.documentElement),
-      ink = cs.getPropertyValue('--fg3').trim() || '#a3a3a8',
-      acc = cs.getPropertyValue('--accent').trim() || '#007aff',
+    const cs = getComputedStyle(document.body),
+      ink = cs.getPropertyValue('--trk-wave').trim() || '#a3a3a8',
+      acc = cs.getPropertyValue('--trk-line').trim() || '#007aff',
       head = cs.getPropertyValue('--trk-playhead').trim() || '#ff3b30',
       pps = w / SPAN,
       t0 = a.t - SPAN / 2,

@@ -92,11 +92,18 @@ function renderBar1() {
     } else $('barT').textContent = 'All takes';
     $('barL').innerHTML = '<button class="circ glass" data-a="takesBack" aria-label="Back">' + ICON.back + '</button>';
     $('barR').innerHTML = '';
-  } else if (U.view === 'sgtakes') {
-    // Q70 a song's Takes page (VS-115), pushed from the song page: Back to it
-    $('barT').textContent = 'Takes';
+  } else if (U.view === 'sgtakes' || U.view === 'sgtake') {
+    // Q70 a song's Takes page (VS-115), pushed from the song page: Back to it. Q78 and one take's own page (VS-117)
+    if (tabsMode) {
+      bar.classList.add('tabsmode');
+      $('barT').classList.add('tabs');
+      $('barT').innerHTML = topTabs();
+    } else $('barT').textContent = U.view === 'sgtake' ? 'Take' : 'Takes';
     $('barL').innerHTML = '<button class="circ glass" data-a="tkBack" aria-label="Back">' + ICON.back + '</button>';
-    $('barR').innerHTML = '';
+    $('barR').innerHTML =
+      U.view === 'sgtake'
+        ? '<button class="circ glass" data-a="tkMenu" aria-label="Take options">' + SGI.more + '</button>'
+        : '';
   } else if (U.view === 'log') {
     if (tabsMode) {
       bar.classList.add('tabsmode');
@@ -172,9 +179,10 @@ function renderBar1() {
     bar.classList.add('always');
   } else if (U.view === 'lyr') {
     const b = songViewBar();
-    if (b.tabs) {
+    if (tabsMode && !b.always && !U.sEdit) {
+      bar.classList.add('tabsmode');
       $('barT').classList.add('tabs');
-      $('barT').innerHTML = b.t;
+      $('barT').innerHTML = topTabs();
     } else $('barT').innerHTML = b.t;
     if (b.always) bar.classList.add('always');
     $('barL').innerHTML = b.l;
@@ -220,7 +228,7 @@ function renderBar1() {
               l: '<button class="circ glass" data-a="setBack" aria-label="Back to Today">' + ICON.back + '</button>',
               r: '',
             }
-          : U.tab === 'songs' && !split()
+          : U.tab === 'songs'
             ? songListBar()
             : { l: '', r: '' };
     $('barL').innerHTML = x.l;
@@ -354,7 +362,7 @@ function renderDock1() {
     return null;
   }
   // Q70 the Takes page: a section's view has Record again in the dock
-  if (U.view === 'sgtakes') {
+  if (U.view === 'sgtakes' || U.view === 'sgtake') {
     const td = TAKE.dock();
     if (td || MQ.reg.matches) {
       $('dock').innerHTML = td;
@@ -578,8 +586,12 @@ function renderSheet() {
     if (t) {
       if (!t.note || typeof t.note !== 'object') t.note = { w: [], t: '' };
       h = sheetWrap(
-        'Take · ' + shortDate(t.created) + ' · ' + mmss(t.len),
-        '<p class="note">Tap words that describe this take.</p>' +
+        'How was this take?',
+        '<p class="note">' +
+          [songById(t.songId) ? esc(songTitle(songById(t.songId))) : '', esc(TAKE.nameOf(t.id)), shortDate(t.created), mmss(t.len)]
+            .filter(Boolean)
+            .join(' · ') +
+          '</p>' +
           chipsHTML(wordList('take', TAKE_WORDS), t.note.w, 'take') +
           noteBlock('tnText', t.note.t, 'More detail on this take') +
           '<div style="margin-top:14px"><button class="cta" data-a="close" data-v="done">Done</button></div>' +
@@ -1245,7 +1257,7 @@ function render(keepScroll) {
   // keep what's typed in the lyrics editor, and leave editing when the song is no longer on screen
   if (U.sEdit === 'lyrics' && !SG.noSync && document.querySelector('.lyred')) applyLyrics();
   SG.noSync = false;
-  if (U.sEdit && !(U.view === 'lyr' || songOpenInPane())) {
+  if (U.sEdit && U.view !== 'lyr') {
     U.sEdit = null;
     SG.sel = null;
     SG.drag = null;
@@ -1276,7 +1288,7 @@ function render(keepScroll) {
           ? scrAll()
         : v === 'takes'
           ? scrTakes() // Q62 All takes
-        : v === 'sgtakes'
+        : v === 'sgtakes' || v === 'sgtake'
           ? TAKE.page() // Q70 a song's Takes page (takes.js)
           : v === 'lyr'
             ? scrSongView()
@@ -1299,6 +1311,7 @@ function render(keepScroll) {
                   find: FIND.page,
                 }[U.tab]();
   $('app').className =
+    (!v && U.tab === 'songs' ? 'sglist ' : '') +
     (isFlow(v) ? 'flow' : 'tabv') +
     (isFlow(v) ||
     (!v && U.tab === 'settings') ||
@@ -1313,9 +1326,14 @@ function render(keepScroll) {
     v === 'pat' ||
     v === 'keyp' ||
     v === 'sgtakes' ||
+    v === 'sgtake' ||
+    v === 'lyr' ||
     (v === 'ex' && !split())
       ? ' narrow'
       : '');
+  // Q78 a song's pages, its sheets and its dock take the song's colour (--c, --v)
+  document.body.classList.remove(...SONG_COLS.map((c) => 'c-' + c));
+  if (U.songId && U.tab === 'songs' && v) document.body.classList.add(songCol(U.songId));
   renderBar();
   renderSheet();
   const dk = DET.dockKids();

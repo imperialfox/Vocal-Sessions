@@ -95,14 +95,18 @@ const DET = (() => {
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
       const g = el.closest('[data-gk]');
       if ((g ? g.dataset.gk : '') !== p.gk) {
-        // into another group (a pin): a copy travels, so no group clips it on the way
-        const w = ghost(p, r);
+        // into another group (a pin, or a sort that groups by letter): a copy travels, so no group clips it on the way
+        // (one that starts and lands off the screen just lands)
+        const seen = (b) => b.bottom > 0 && b.top < innerHeight;
+        if (!seen(p.r) && !seen(r)) return;
+        const w = ghost(p, r),
+          wait = prev.stagger ? MOTION.stagger(Math.min(i++, 10), 'row') : 0;
         el.style.visibility = 'hidden';
         w.style.zIndex = '31';
         const a = MOTION.animate(
           w,
           [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }],
-          { spring: 'gentle' }
+          { spring: 'gentle', delay: wait }
         );
         const end = () => {
           el.style.visibility = '';
@@ -110,8 +114,8 @@ const DET = (() => {
         };
         if (a) a.onfinish = end;
         else end();
-        gone(w, MOTION.dur('gentle') / MOTION.speed());
-        setTimeout(() => (el.style.visibility = ''), MOTION.dur('gentle') + 400);
+        gone(w, MOTION.dur('gentle') / MOTION.speed() + wait);
+        setTimeout(() => (el.style.visibility = ''), MOTION.dur('gentle') + wait * MOTION.speed() + 400);
         return;
       }
       MOTION.animate(el, [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], {

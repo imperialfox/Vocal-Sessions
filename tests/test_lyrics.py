@@ -48,7 +48,7 @@ def run(b, t):
     ok(pg.locator('.sgsong .sgsec').count() == len(o) and all(pg.evaluate(BG, x) == CLEAR for x in o),
        'no section cards: sections have no background of their own')
     ok(pg.locator('.sgsong .sglab').count() == len(o), 'every section keeps its label')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('.sgsong .sgl')).fontSize") == '17px', 'lyrics are body size')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('.sgsong .sgl')).fontSize") == pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--t-title3').trim()"), 'lyrics are Title 3 size (Q78)')
     rows = pg.evaluate(ROWS)
     ok(all(r['op'] == 1 and r['blur'] == 0 for r in rows), 'with nothing focused, nothing is dimmed or blurred')
     t.shot(pg, 'page')
@@ -103,8 +103,8 @@ def run(b, t):
     ok(pg.evaluate("[...document.querySelectorAll('.sgsong .sgsec')].every(s=>getComputedStyle(s).backgroundColor==='rgba(0, 0, 0, 0)')"),
        'Annotate is the continuous page too')
     pg.click('[data-a=sgEditMode][data-v=lyrics]'); pg.wait_for_timeout(300)
-    ok(pg.evaluate("getComputedStyle(document.querySelector('.lyred').closest('.sgsec')).backgroundColor") != CLEAR,
-       'the lyrics editor keeps its cards for editing')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('.lyred')).backgroundColor") != CLEAR,
+       'the lyrics editor keeps each section’s words in a box')
     pg.click('[data-a=sgDone]'); pg.wait_for_timeout(300)
 
     # Recall: lines peek, labels focus

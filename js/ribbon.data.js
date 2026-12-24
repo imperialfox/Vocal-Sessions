@@ -115,6 +115,8 @@ const RIBBONS = (() => {
     });
     return mins;
   }
+  // the wave on New song's Choose audio tile: a picture of a sound, not of a recording
+  const ANY = [0.3, 0.55, 0.42, 0.8, 1, 0.62, 0.35, 0.7, 0.92, 0.5, 0.28, 0.6, 0.85, 0.72, 0.4, 0.66, 0.95, 0.58, 0.32, 0.5].flatMap((p, i, a) => [p, (p + a[(i + 1) % a.length]) / 2]);
   RIBBON.connect({
     song(id) {
       const sg = songById(id),
@@ -122,7 +124,7 @@ const RIBBONS = (() => {
       if (!r) return {};
       return r.notes ? { notes: r.notes.map(([tick, len, midi]) => ({ tick, len, midi })) } : { peaks: r.peaks, secs: r.secs };
     },
-    take: (id) => ({ peaks: heard(id) }),
+    take: (id) => ({ peaks: id === 'new' ? ANY : heard(id) }),
     week,
     calm: () => !Parts.motion.on() || Parts.motion.reduced(),
     speed: () => MOTION.speed(),

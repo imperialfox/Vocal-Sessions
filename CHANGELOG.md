@@ -9,6 +9,35 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 3.89 · 24 Dec 2026
+*Songs in the new look (Q78)*
+<!-- area: look -->
+
+The third of five steps to the redesign (4.0). Everything here is in the **new look** only (Settings › Appearance › Theme). Classic hasn't changed, and anything you make in one opens in the other.
+
+**Songs**
+- Every song has its cover: its own colour with its ribbon. On iPad and Mac the songs are covers across the page, and a song opens on its own page.
+- A long list has an A to Z strip down its right edge. Slide along it to jump to a letter.
+- The list can also go By artist, and By title and By artist show a letter over each group.
+- New song has its two ways in side by side: Choose audio and Choose sheet music.
+
+**A song's page**
+- It opens on the song's colour with its ribbon, name and buttons, and the lyrics are a size larger.
+- Marks keep a colour for each layer, on the lyrics, the mark buttons and the hold card.
+
+**Takes**
+- Tap a take to open it on its own page: its sound wave to drag along, comments, how it went, Share, and the take before it to compare with. Its round button plays it from the list.
+
+**The song player, Check timing and sheet music**
+- The waveform, the notes and the lines are in the song's colour. The jog wheel, red playhead, Start here and End here work as before.
+- Sheet music read shows the first line as notes, and the song's range on a keyboard against your voice.
+- The floating window of a take, a track, play along or the guide is the song's colour with its ribbon.
+
+**Tab bar**
+- The hidden search field no longer blurs what's behind it while it's put away. It looks the same.
+
+Screens: VS-008, VS-009, VS-010, VS-011, VS-045, VS-046, VS-048, VS-050, VS-051, VS-055, VS-064, VS-066, VS-068, VS-093, VS-095, VS-097, VS-098, VS-100, VS-112, VS-115, VS-116, VS-117
+
 ## 3.88.1 · 24 Dec 2026
 *Backups work while older takes are being read (Q77)*
 <!-- area: fixes -->

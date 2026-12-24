@@ -489,7 +489,7 @@ def sizes(b, t):
     for sc in ('light', 'dark'):
         for name, w, h in SIZES:
             pg = t.page(b, w=w, h=h, sc=sc)
-            pg.evaluate("go(()=>{U.tab='songs';U.view=split()?null:'lyr';U.songId='g_1'})"); pg.wait_for_timeout(250)
+            pg.evaluate("go(()=>{U.tab='songs';U.view='lyr';U.songId='g_1'})"); pg.wait_for_timeout(250)
             pg.evaluate("TRACK.expect('g_1')"); pg.set_input_files('#trackIn', track()); loaded(pg)
             pg.evaluate("songById('g_1').loop={start:2,end:4,on:true};TRACK.seek(3);rerender()"); pg.wait_for_timeout(200)
             sw = pg.evaluate("document.documentElement.scrollWidth-innerWidth")

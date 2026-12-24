@@ -214,6 +214,8 @@ ROOTS = [
     dict(id='vs-055', screen='VS-055', steps=TAKES + [HOLD('#app .tkr .pk-hold', 900)], setup=['track', 'takes']),
     dict(id='vs-056', screen='VS-056', steps=TAKES + [SWIPE('#app .tkr .pk-swipe-front'), T('VS-115 › delete-take-button')], setup=['track', 'takes']),
     dict(id='vs-058', screen='VS-058', steps=TAKES + [T('VS-115 › take-row'), HOLD('#app .tkcm')], setup=['track', 'takes', 'take-comment']),
+    # Q78 one take's own page (VS-117), from its row
+    dict(id='vs-117', screen='VS-117', steps=TAKES + [T('VS-115 › take-row')], setup=['track', 'takes', 'take-comment']),
     # the track player and its sheets
     dict(id='vs-010', screen='VS-010', steps=TRACK, setup=['track', 'takes']),
     dict(id='vs-066', screen='VS-066', steps=TRACK + [T('VS-010 › track-settings-button')], setup=['track', 'takes']),

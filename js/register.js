@@ -401,7 +401,10 @@ const SCREENS = {
     { name: 'delete-comment-button', sel: '[data-a="tkCDel"]' },
     { name: 'edit-comment-button', sel: '[data-a="tkCEdit"]' },
     { name: 'comment-chip', sel: '[data-a="tkCJump"]' },
-    { name: 'collapse-button', sel: '[data-a="tkCollapse"]' },
+    { name: 'collapse-button', sel: '[data-a="tkCollapse"]', status: 'Retired in 3.89' }, // Q78 a take opens on its own page (VS-117)
+    { name: 'take-menu-button', sel: '[data-a="tkMenu"]' },
+    { name: 'pick-song-row', sel: '[data-a="sgToggle"]' }, // choosing several songs, under Edit
+    { name: 'how-it-went-item', sel: '[data-a="tkMenuNote"]' },
     { name: 'delete-take-button', sel: '[data-a="tkDel"]' },
     { name: 'fold-button', sel: '[data-a="tkFold"]', status: 'Retired in 3.83' }, // Q70 All takes has a header per section
     { name: 'rename-take-button', sel: '[data-a="tkMenuRename"]' },
@@ -2056,6 +2059,27 @@ const SCREENS = {
       parts: [
         { name: 'position-slider', sel: '#luStrip' },
         { name: 'done-button', sel: '[data-a="luDone"]' },
+      ],
+    },
+    {
+      id: 'VS-117',
+      name: 'Take', // Q78 one take on its own page: its wave, comments and what to compare it with
+      area: 'Songs',
+      kind: 'Screen',
+      key: 'view:sgtake',
+      aliases: ['Screen:sgtake'],
+      docs: 'MAINTAINING.md#recordings',
+      status: 'Live',
+      parts: [
+        { name: 'position-slider', sel: '#tkWave' },
+        { name: 'take-menu-button', sel: '[data-a="tkMenu"]' },
+        { name: 'play-take-button', sel: '[data-a="tkPlay"]' },
+        { name: 'skip-back-button', sel: '[data-a="tkSkip"][data-v="-5"]' },
+        { name: 'skip-forward-button', sel: '[data-a="tkSkip"][data-v="5"]' },
+        { name: 'star-button', sel: '[data-a="tkStar"]' },
+        { name: 'share-button', sel: '[data-a="shareTake"]' },
+        { name: 'post-comment-button', sel: '[data-a="tkPost"]' },
+        { name: 'take-row', sel: '[data-a="tkTap"]' },
       ],
     },
   ],

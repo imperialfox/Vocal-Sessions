@@ -214,21 +214,23 @@ def takes(b, t):
     pg.wait_for_timeout(3200)
     n = pg.evaluate("TAKES.length")
     pg.click('[data-a=sgStop]'); pg.wait_for_function(f"!rec&&TAKES.length>{n}&&!!document.querySelector('.pk-toast-undo')", timeout=5000); pg.wait_for_timeout(300)
-    pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtakes'", timeout=3000); pg.wait_for_timeout(300)
+    pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtake'", timeout=3000); pg.wait_for_timeout(300)
     pg.click('#app #tkPP'); pg.wait_for_function("!!player&&!player.paused", timeout=3000)
     ok(not pg.evaluate(SHOWN), 'no window over the Takes page')
+    pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(300)
+    ok(not pg.evaluate(SHOWN), 'nor over its song’s takes, where its own row pauses it')
     pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("!!player&&!player.paused"), 'Back from the Takes page lets the take carry on')
     ok(pg.evaluate("FW.shown") == 'take' and pg.evaluate(TEXT).startswith('Verse'), 'with its window on the song, naming the section')
     pg.click('[data-a=tab][data-v=today]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("FW.shown") == 'take', 'switching tab, the take’s window shows')
     pg.click('#fw .fwopen'); pg.wait_for_timeout(400)
-    ok(pg.evaluate("U.view") == 'sgtakes' and pg.evaluate("U.sheet") is None and pg.evaluate("U.tkp.o") == o1
-       and pg.evaluate("TAKE.state().open") == pg.evaluate("playingId") and pg.locator('#app .tkr.open').count() == 1,
-       'Q70: tapping it goes back to the Takes page on that section, the take open')
+    ok(pg.evaluate("U.view") == 'sgtake' and pg.evaluate("U.sheet") is None and pg.evaluate("U.tkp.o") == o1
+       and pg.evaluate("TAKE.state().open") == pg.evaluate("playingId"),
+       'Q78: tapping it goes back to the take’s own page')
     pg.click('#app #tkPP'); pg.wait_for_timeout(200)
     ok(pg.evaluate("!!player&&player.paused"), 'pausing it there pauses it')
-    pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(250)
+    pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(250); pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(250)
     ok(not pg.evaluate("!!player"), 'Back with it paused ends it')
     ok(not pg.evaluate(SHOWN), 'and the window goes')
     pg.context.close()

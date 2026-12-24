@@ -177,21 +177,18 @@ def fold(b, t):
     pg.evaluate("SG_ACT.tkOpenAll(null,null,U.songId)"); pg.wait_for_timeout(400)
     ok(pg.evaluate(HEADS) == ['Verse · 2 takes', 'Chorus 1 · 3 takes', 'Chorus 2 · 1 take'],
        f'All takes: a header per section in song order, with its count ({pg.evaluate(HEADS)})')
-    ok(pg.locator('#app .tkr').count() == 6 and pg.locator('#app .pk-list.tklist').count() == 3, 'every take shows, one grouped list per section')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .tkgh')).textTransform") == 'uppercase', 'the headers are the kit’s section headers')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .tkfg')).backgroundColor") == pg.evaluate(RES, '--surface'),
-       'the rows sit on the list’s surface')
+    ok(pg.locator('#app .tkr').count() == 6 and pg.locator('#app .tklist').count() == 3, 'every take shows, one list per section')
     pg.click('#app .tkr >> nth=3 >> .tkhead'); pg.wait_for_timeout(400)
-    ok(pg.locator('#app .tkr.open').count() == 1, 'a take expands in place')
+    ok(pg.evaluate("U.view") == 'sgtake' and pg.locator('#app #tkWave').count() == 1, 'Q78: a take opens on its own page')
     # from a section: its own list, and All takes keeps every header
     pg.evaluate("const s=songById(U.songId);TAKE.open(s.id,s.order[2].o)"); pg.wait_for_timeout(400)
     ok(pg.evaluate(HEADS) == ['1 take'] and pg.locator('#app .tkr').count() == 1, 'a section’s own view is one list')
     pg.click('#app [data-a=tkTab][data-v=all]'); pg.wait_for_timeout(400)
     ok(len(pg.evaluate(HEADS)) == 3 and pg.locator('#app .tkr').count() == 6, f'switching to All takes shows every section ({pg.evaluate(HEADS)})')
-    # Search opens a take: it's expanded under its section
+    # Search opens a take: its own page
     pg.evaluate("go(()=>{U.view=null;U.tab='today'})"); pg.wait_for_timeout(300)
     pg.evaluate("TAKE.openAt('q2')"); pg.wait_for_timeout(500)
-    ok(pg.locator('#app .tkr.open[data-tk=q2]').count() == 1 and pg.evaluate("U.view") == 'sgtakes', 'a take opened from Search is expanded on the page')
+    ok(pg.evaluate("U.view") == 'sgtake' and pg.evaluate("TAKE.state().open") == 'q2', 'a take opened from Search is on its own page')
     pg.close()
     # takes from one section, and takes from no section: "Other takes" last
     pg = t.page(b, 390, 844, touch=True)

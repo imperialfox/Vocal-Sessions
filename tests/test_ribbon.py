@@ -13,7 +13,6 @@ VERSION, SUM = '1.0', '2c41cb4185413608e5d122d7e430017467fd87decaa96995a27191f0d
 # files that still draw a wave of their own, each with the item that moves it to the ribbon. This list only shrinks
 OWN_WAVES = {
     'js/application.js': "Application's small take waveforms (Q79)",
-    'js/takes.js': "the Takes page's own waveform (Q78); it also reads every take's loudness",
 }
 KEPT = "id=>{const s=JSON.parse(localStorage.getItem('vocalTracker')).songs.find(x=>x.id===id);return (s.ext||{}).ribbon||null}"
 # a made-up score: a climb to one long high note, and a far-away low verse

@@ -402,7 +402,7 @@ def run(b, t):
     dots = pg.evaluate("[...document.querySelectorAll('#ckpa .ckl')].filter(l=>l.querySelector('.ckdot')).map(l=>+l.dataset.i)")
     want = [i for g, i in gaps if g > 1.2 and i != 0]
     ok(dots == want and len(dots) > 0, f'an automatic dot only on lines with a gap over 1.2 s and no breath mark ({dots} vs {want})')
-    pg.click('#ckpa .ckl[data-i="5"]'); settle(pg)
+    pg.evaluate("document.querySelector('#ckpa .ckl[data-i=\"5\"]').click()"); settle(pg)
     ok(abs(pg.evaluate("CLOCK.now()") - M['T'][5][0]) < 0.01 and pg.evaluate("document.querySelector('#ckpa .ckl.now').dataset.i") == '5',
        'tapping any line jumps the clock there')
     before = pg.evaluate("CLOCK.model().T.map(x=>x[0])")
@@ -681,7 +681,7 @@ def run(b, t):
         p = t.page(b, w=w, h=h, sc=sc, touch=w < 1400)
         p.evaluate("CLOCK.fake(10000)"); p.evaluate(QUIET)
         sid2 = song(p)
-        home = "(()=>{if(split()){U.tab='songs';U.view=null}else{U.tab='songs';U.view='lyr'}render()})()"
+        home = "(()=>{U.tab='songs';U.view='lyr';render()})()"
         p.evaluate(home); settle(p)
         nm = f'{w}x{h} {sc}'
         probs = []

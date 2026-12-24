@@ -988,10 +988,11 @@ const TRACK = (() => {
     return m + ':' + (x < 10 ? '0' : '') + x.toFixed(1);
   };
   function colours() {
-    const cs = getComputedStyle(document.documentElement),
+    const cs = getComputedStyle(document.body), // Q78 the song's colours (--trk-wave and the rest) are set there
       g = (k, d) => cs.getPropertyValue(k).trim() || d;
     C = {
       fg: g('--fg', '#000'),
+      wave: g('--trk-wave', '#000'),
       dim: g('--trk-dim', '#bbb'),
       loop: g('--trk-loop', '#ff9500'),
       head: g('--trk-playhead', '#ff3b30'), // Q02: the playhead is red in both themes
@@ -1003,7 +1004,7 @@ const TRACK = (() => {
       secfg: g('--trk-secfg', '#fff'),
       bar: g('--fg3', '#a3a3a8'), // Q71 the bar lane
       // Q05 the line lane: placed lines solid, estimated ones dashed, the selected one stronger
-      ln: g('--accent', '#007aff'),
+      ln: g('--trk-line', '#007aff'),
       lnfg: g('--fg', '#000'),
       lnfg2: g('--fg2', '#6c6c72'),
       lnfg3: g('--fg3', '#a3a3a8'),
@@ -1053,7 +1054,7 @@ const TRACK = (() => {
       const v = peak(s, s + bt),
         h = Math.max(1.5, v * amp * 2),
         m = s + bt / 2;
-      g.fillStyle = !L || (m >= L.start && m < L.end) ? C.fg : C.dim;
+      g.fillStyle = !L || (m >= L.start && m < L.end) ? C.wave : C.dim;
       g.fillRect(x, mid - h / 2, bw, h);
     }
   }
@@ -3091,7 +3092,7 @@ const TRACK = (() => {
     ret = null;
     go(() => {
       U.tab = 'songs';
-      U.view = ok && r === 'ckCheck' ? 'ckCheck' : ok && !split() ? 'lyr' : null;
+      U.view = ok && r === 'ckCheck' ? 'ckCheck' : ok ? 'lyr' : null;
       U.sheet = null;
       U.sd = {};
     });
@@ -3611,6 +3612,7 @@ const TRACK = (() => {
         on = playing();
       return {
         k: sg ? songTitle(sg) : 'Track', // Q26: the name first, no "Playing ·"
+        song: sg ? sg.id : '',
         t: fmt(now()),
         p: Math.min(1, now() / Math.max(1, len())),
         on,

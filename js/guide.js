@@ -571,7 +571,9 @@ const MKG = (() => {
     const d = MK_DEF[t],
       g = GUIDE.marks[t];
     return (
-      '<div class="mkpeek glass" id="mkpeek" role="dialog" aria-label="' +
+      '<div class="mkpeek glass ' +
+      mkCol(t) +
+      '" id="mkpeek" role="dialog" aria-label="' +
       esc(d.n) +
       '" data-v="' +
       t +
@@ -585,7 +587,7 @@ const MKG = (() => {
       esc(g.peek) +
       '</p>' +
       example(t) +
-      '<div class="pkbtns"><button class="sgpill" data-a="gdPeekClose">Close</button><button class="sgpill blue" data-a="gdPeekMore" data-v="' +
+      '<div class="pkbtns"><button class="sgpill" data-a="gdPeekClose">Close</button><button class="sgpill main" data-a="gdPeekMore" data-v="' +
       t +
       '">Learn more</button></div></div>'
     );

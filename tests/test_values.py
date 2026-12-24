@@ -361,8 +361,6 @@ KNOWN_JS_EASE = [
 # Q54 shadows. Rings and strokes drawn with a shadow (inset, or no offset and no blur) are exempt, like small graphic
 # corners. The parts kit's three (--shadow-lifted, --shadow-floating, --shadow-glow) are the names.
 KNOWN_SHADOW = [
-    ('.cta', 'the capsule’s own glass depth: rim light, hairline and its drop'),
-    ('.cta.ink', 'the black or white capsule’s drop, as the glass ones'),
     ('.fw.dragging', 'the floating window lifted by a finger: its glass layers (Q26)'),
     ('.sckknob', 'the session clock’s knob, as an iOS slider knob'),
     ('#splash .sp-icon', 'the app icon’s red glow on the launch screen (the app’s signature)'),

@@ -156,8 +156,9 @@ def take(b, t):
     pg.click('#barL [data-a=takesBack]')
     ok(until(pg, "!U.view&&U.tab==='today'"), 'Back returns to Today')
     pg.click('#app .tdtake [data-a=tdTakeSong]')
-    ok(until(pg, "U.view==='sgtakes'&&!U.sheet&&TAKE.state().open===document.querySelector('#app .tkr.open').dataset.tk"),
-       "Q70: the take's song opens its Takes page with the take open")
+    ok(until(pg, "U.view==='sgtake'&&!U.sheet&&TAKE.state().open==='t1'"), "Q78: the take opens on its own page")
+    pg.click('#barL [data-a=tkBack]')
+    ok(until(pg, "U.view==='sgtakes'"), "Back goes to its song's takes")
     pg.click('#barL [data-a=tkBack]')
     ok(until(pg, "U.view==='lyr'"), 'and Back goes to the song page')
     pg.context.close()

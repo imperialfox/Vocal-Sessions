@@ -74,7 +74,7 @@ def add_sheet(b, t):
     on = pg.locator('.sheet .sgaddseg button.on')
     ok(on.count() == 1 and on.inner_text() == 'Add media' and 'Manually' in pg.inner_text('.sheet .sgaddseg'),
        'the + sheet opens with a two-part switch, Add media on the left and chosen')
-    ok(pg.locator('.sheet .sgdrop[data-a=sgAddPick]').count() == 1 and 'Choose audio file' in pg.inner_text('.sheet'), 'with a drop area: Choose audio file')
+    ok(pg.locator('.sheet .sgway[data-a=sgAddPick]').count() == 1 and 'Choose audio' in pg.inner_text('.sheet') and pg.locator('.sheet .sgway[data-a=sgAddPdf]').count() == 1, 'with its two ways in: Choose audio and Choose sheet music (Q78)')
     ok(pg.locator('#sgTitle').count() == 0, 'the form waits for a file')
     t.shot(pg, 'add-media')
     # Manually: the form as before, a Length with no link
@@ -195,7 +195,7 @@ def rows(b, t):
     ok(pg.evaluate("U.tab") == 'today' and pg.evaluate("FW.shown") == 'track', 'it plays there without leaving Today')
     pg.click(f'#app .covtile [data-a=sgRowPlay][data-k="{sid}"]'); settle(pg)
     # a take: the row says so
-    pg.evaluate(wav_take(), ['tk1', sid, None, 1]); pg.evaluate(LIST); settle(pg)
+    pg.evaluate(f"songById('{sid}').pinned=false;save()"); pg.evaluate(wav_take(), ['tk1', sid, None, 1]); pg.evaluate(LIST); settle(pg)
     rm = pg.inner_text(f'#app [data-fk="sg:{sid}"] .rmeta')
     ok('Practised today' in rm and '1 take' in rm, 'with a take: “Practised today · 1 take”: ' + rm)
     pg.context.close()
@@ -391,7 +391,7 @@ def length(b, t):
     pg.evaluate(SONG, sid); settle(pg)
     tm = pg.evaluate("id=>songById(id).timing", sid)
     ok(tm['len'] == 60 and tm['lenLink'] is True, 'adding a track sets the length to the track’s, linked')
-    ok(pg.locator('#app .ckrow .cklen .lnk.on').count() == 1 and pg.inner_text('#app .cklen').startswith('1:00'), 'the header shows 1:00 with the link icon')
+    ok(pg.locator('#app .cklen .lnk.on').count() == 1 and pg.inner_text('#app .cklen').startswith('1:00'), 'the header shows 1:00 with the link icon')
     pg.click('#app .cklen'); settle(pg)
     ok(pg.evaluate("U.sheet") == 'sgLenUnlink' and pg.locator('#ckpk').count() == 0, 'tapping it asks “Unlink from track?” before any picker')
     pg.click('#layer .pk-alert [data-a=no]'); settle(pg)
@@ -400,7 +400,7 @@ def length(b, t):
     pg.click('#layer .pk-alert .pk-red'); pg.wait_for_timeout(400)
     ok(pg.locator('#ckpk').count() == 1 and not pg.evaluate("id=>!!songById(id).timing.lenLink", sid), 'Unlink, then the picker opens')
     pg.evaluate("CK.pk.vals.m=3;CK.pk.vals.s=30"); pg.click('#ckpk [data-a=ckPickSet]'); settle(pg)
-    ok(pg.locator('#app .ckrow [data-a=ckRelink].lnk.off').count() == 1 and 'Custom · track is 1:00' in pg.inner_text('#app'),
+    ok(pg.locator('#app [data-a=ckRelink].lnk.off').count() == 1 and 'Custom · track is 1:00' in pg.inner_text('#app'),
        'a custom length shows the broken link and “Custom · track is 1:00”')
     t.shot(pg, 'length-custom')
     pg.click('#app [data-a=ckRelink]'); settle(pg)
@@ -492,9 +492,9 @@ def takes(b, t):
         pg.evaluate(wav_take(6), ['k%d' % i, sid, oo, m])
     pg.evaluate(SONG, sid); settle(pg)
     hb = pg.locator('#app .sgtkb')
-    ok(hb.count() == 1 and hb.inner_text().strip() == 'Takes · 5', 'a Takes button sits beside the title, with the count')
-    ok(pg.evaluate("(()=>{const h=document.querySelector('#app .sgtrow h1').getBoundingClientRect(),b=document.querySelector('#app .sgtkb').getBoundingClientRect();return b.left>=h.right-1&&Math.abs((b.top+b.bottom)/2-(h.top+h.bottom)/2)<14})()"),
-       'beside the title, on its line')
+    ok(hb.count() == 1 and hb.inner_text().strip() == 'Takes · 5', 'the song’s head has a Takes button, with the count')
+    ok(pg.evaluate("(()=>{const h=document.querySelector('#app .flood h1').getBoundingClientRect(),b=document.querySelector('#app .sgtkb').getBoundingClientRect(),m=document.querySelector('#app .ckrow [data-a=ckGrid]').getBoundingClientRect();return b.top>=h.bottom&&Math.abs((b.top+b.bottom)/2-(m.top+m.bottom)/2)<14})()"),
+       'Q78: under the title, in one row with the controls and ⋯')
     hb.click(); pg.wait_for_function("U.view==='sgtakes'", timeout=5000); settle(pg)
     heads = pg.evaluate("[...document.querySelectorAll('#app .tkgh')].map(h=>h.textContent)")
     ok(pg.evaluate("U.sheet") is None and pg.locator('#app .tkseg').count() == 0 and pg.locator('#app .tkr').count() == 5
@@ -517,19 +517,22 @@ def takes(b, t):
     ok(pg.locator('#app .tkgh').count() == 3 and pg.locator('#app .tkr').count() == 5 and pg.locator('#app .tkseg').count() == 1,
        'All takes switches in place, every section under its header')
     pg.click('#app [data-a=tkTab][data-v=sec]'); settle(pg)
-    # tap a row: it expands and plays
-    pg.click('#app .tkr >> nth=0 >> .tkhead .tktx'); pg.wait_for_function("!!player&&!player.paused", timeout=5000); settle(pg)
-    ok(pg.locator('#app .tkr.open').count() == 1 and pg.evaluate("playingId") == 'k2', 'tapping a row expands it (one at a time) and plays it')
-    ok(pg.locator('#app .tkr.open #tkWave canvas').count() == 1 and pg.locator('#app .tkr.open [data-a=tkSkip]').count() == 2
-       and pg.locator('#app .tkr.open #tkCIn').count() == 1, 'expanded: a waveform scrubber, −5 s and +5 s, and the comment field')
+    # Q78 a row's round button plays it there; tapping the row opens the take's own page
+    pg.click('#app .tkr >> nth=0 >> .tkplay'); pg.wait_for_function("!!player&&!player.paused", timeout=5000); settle(pg)
+    ok(pg.evaluate("U.view") == 'sgtakes' and pg.evaluate("playingId") == 'k2', 'a row’s round button plays it on the list')
+    pg.click('#app .tkr >> nth=0 >> .tkhead .tktx'); settle(pg)
+    ok(pg.evaluate("U.view") == 'sgtake' and pg.evaluate("playingId") == 'k2' and pg.evaluate("!player.paused"), 'tapping the row opens the take’s page, still playing')
+    ok(pg.locator('#app #tkWave voice-ribbon').count() == 1 and pg.locator('#app [data-a=tkSkip]').count() == 2
+       and pg.locator('#app #tkCIn').count() == 1, 'on it: a waveform scrubber, −5 s and +5 s, and the comment field')
     ok(pg.get_attribute('#app #tkWave', 'data-own-gesture') is not None, 'the scrubber has its own gesture')
     pg.wait_for_timeout(500)
-    ink = pg.evaluate("(()=>{const c=document.getElementById('tkC');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n})()")
-    ok(ink > 500, 'the waveform is drawn on a canvas')
+    ink = pg.evaluate("[...document.querySelectorAll('#tkWave voice-ribbon path')].reduce((n,p)=>n+p.getAttribute('d').length,0)")
+    ok(ink > 500, f'the waveform is drawn from its saved peaks ({ink})')
     ok(pg.evaluate("TAKE.ext('k2')") and pg.evaluate("TAKE.ext('k2').n") > 200, 'peaks are worked out once and kept on the device')
-    # second row: only one expanded
-    pg.click('#app .tkr:not(.open) .tktx'); settle(pg)
-    ok(pg.locator('#app .tkr.open').count() == 1 and pg.evaluate("playingId") == 'k1', 'another row: it expands in place of the first and plays')
+    # the other take of the section, from Compare with
+    pg.click('#app .tklist .tkr .tkhead'); settle(pg)
+    ok(pg.evaluate("TAKE.state().open") == 'k1' and pg.locator('#app #tkWave').count() == 1, 'the take under Compare with opens its own page')
+    pg.click('#app #tkPP'); pg.wait_for_function("playingId==='k1'&&!!player&&!player.paused", timeout=5000)
     pg.click('#app #tkPP'); settle(pg)
     ok(pg.evaluate("player.paused"), 'its play button pauses')
     # scrub follows the finger
@@ -549,7 +552,7 @@ def takes(b, t):
     pg.fill('#tkNameIn', 'Best so far'); pg.press('#tkNameIn', 'Enter'); settle(pg)
     ok(pg.evaluate("id=>songById(id).takeNotes.k1.name", sid) == 'Best so far' and pg.evaluate("TAKES.find(t=>t.id==='k1').o") == o[1],
        'Enter saves it as a separate label; the take’s place is unchanged')
-    ok('Take 2 · Chorus 1' in pg.inner_text('#app .tkr.open .tkname'), 'the renamed take shows its original details underneath')
+    ok('Take 2 · Chorus 1' in pg.inner_text('#app .tkabout'), 'the renamed take shows its original details underneath')
     pg.click('#app [data-a=tkRename]'); settle(pg)
     pg.click('#app [data-a=tkNameClear]'); pg.click('#app [data-a=tkNameDone]'); settle(pg)
     ok(pg.evaluate("id=>!(songById(id).takeNotes&&songById(id).takeNotes.k1)", sid) and pg.evaluate("TAKE.nameOf('k1')") == 'Take 2 · Chorus 1',
@@ -612,17 +615,18 @@ def takes(b, t):
     pg.click('.pk-actions [data-a=tkCDel]'); settle(pg)
     ok(pg.evaluate("id=>songById(id).takeNotes.k1.comments.length", sid) == 1, 'Delete removes it')
     t.shot(pg, 'takes-open')
-    # collapse: doesn't stop a playing take
+    # going back to the list doesn't stop a playing take
     pg.click('#app #tkPP'); settle(pg)
-    pg.click('#app [data-a=tkCollapse]'); settle(pg)
-    ok(pg.locator('#app .tkr.open').count() == 0 and pg.evaluate("!!player&&!player.paused"), 'collapsing doesn’t stop it')
+    pg.click('#barL [data-a=tkBack]'); settle(pg)
+    ok(pg.evaluate("U.view") == 'sgtakes' and pg.evaluate("!!player&&!player.paused"), 'going back to the list doesn’t stop it')
     pg.evaluate("stopPlayback();rerender()"); settle(pg)
     ok(pg.locator('#app .tkr[data-tk=k1] .tkcmn').count() == 1 and pg.inner_text('#app .tkr[data-tk=k1] .tktx b') == 'Keeper',
-       'a collapsed row shows its name and a comment icon with the count')
+       'its row shows its name and a comment icon with the count')
     # Q70 swipes: the kit's swipe row, left shows Star (orange) and Delete (red), and a tap on one acts
     pg.click('#app [data-a=tkTab][data-v=all]'); settle(pg)
 
     def swipe(tk, dx):
+        pg.locator(f'#app .tkr[data-tk={tk}]').evaluate("e=>e.scrollIntoView({block:'center'})"); pg.wait_for_timeout(100)
         bb = pg.locator(f'#app .tkr[data-tk={tk}]').bounding_box()
         y = bb['y'] + bb['height'] / 2; x0 = bb['x'] + bb['width'] / 2
         pg.mouse.move(x0, y); pg.mouse.down(); pg.mouse.move(x0 + dx, y, steps=8)
@@ -648,6 +652,7 @@ def takes(b, t):
        and pg.evaluate("U.sheet") is None and 'Take deleted' in pg.inner_text('.pk-toast'), 'deleting removes the take with its name and comments')
     ok(pg.evaluate("TAKE.ext('k1')") is None, 'and its waveform on the device')
     # hold a row: Star · Rename · Delete
+    pg.locator('#app .tkr[data-tk=k2]').evaluate("e=>e.scrollIntoView({block:'center'})"); pg.wait_for_timeout(100)
     bb = pg.locator('#app .tkr[data-tk=k2]').bounding_box()
     pg.mouse.move(bb['x'] + 60, bb['y'] + 20); pg.mouse.down(); held(pg); let_go(pg)
     ok(pg.evaluate("U.sheet") == 'sgTakeMenu' and all(x in pg.inner_text('#layer .pk-actions') for x in ('Star', 'Rename', 'Delete')), 'holding a row: Star · Rename · Delete')
@@ -722,12 +727,12 @@ def replay(b, t):
     sid = lyric_song(pg)
     pg.evaluate(wav_take(1), ['r1', sid, None, 1])
     pg.evaluate("id=>TAKE.open(id)", sid); settle(pg)
-    pg.click('#app .tkr .tkpp'); pg.wait_for_function("!!player&&!player.paused", timeout=5000)
+    pg.click('#app .tkr .tkplay'); pg.wait_for_function("!!player&&!player.paused", timeout=5000)
     pg.wait_for_function("!player", timeout=5000); settle(pg)
-    pg.click('#app .tkr #tkPP'); pg.wait_for_function("!!player&&!player.paused", timeout=5000)
-    ok(pg.evaluate("player.currentTime") < 0.6, 'a take that finished plays again from 0:00 (the expanded take’s button)')
+    pg.click('#app .tkr .tkhead'); settle(pg); pg.click('#app #tkPP'); pg.wait_for_function("!!player&&!player.paused", timeout=5000)
+    ok(pg.evaluate("player.currentTime") < 0.6, 'a take that finished plays again from 0:00 (the button on its page)')
     pg.wait_for_function("!player", timeout=5000); settle(pg)
-    pg.click('#barL [data-a=tkBack]'); settle(pg)
+    pg.click('#barL [data-a=tkBack]'); settle(pg); pg.click('#barL [data-a=tkBack]'); settle(pg)
     pg.evaluate("playTake('r1')"); pg.wait_for_function("!!player&&!player.paused", timeout=5000)
     # the take's length is known only once its metadata has loaded (slow on a busy runner): wait for it
     pg.wait_for_function("!!player&&isFinite(player.duration)&&player.duration>0", timeout=10000)
@@ -914,15 +919,16 @@ def layout(b, t):
             if not pg.evaluate(FITS): bad.append('add sheet scrolls sideways')
             t.shot(pg, f'{name}-{sc}-add')
             pg.evaluate("closeSheet()"); settle(pg)
-            pg.evaluate("id=>{go(()=>{U.tab='songs';U.view=split()?null:'lyr';U.songId=id})}", sid); settle(pg)
+            pg.evaluate("id=>{go(()=>{U.tab='songs';U.view='lyr';U.songId=id})}", sid); settle(pg)
             if pg.locator('#app .sgtkb').count() != 1: bad.append('no Takes button')
             if not pg.evaluate(FITS): bad.append('song page scrolls sideways')
             pg.click('#app .sgtkb'); settle(pg)
             pg.click('#app .tkr .tktx'); pg.wait_for_timeout(400)
             pg.evaluate("stopPlayback()")
-            if pg.locator('#app .tkr.open #tkWave').count() != 1 or not pg.evaluate(FITS): bad.append('Takes page')
-            if pg.evaluate("(()=>{const s=document.querySelector('#app .tkr.open'),r=s.getBoundingClientRect();return r.left<0||r.right>innerWidth+0.5})()"): bad.append('Takes page off screen')
+            if pg.locator('#app #tkWave').count() != 1 or not pg.evaluate(FITS): bad.append('Takes page')
+            if pg.evaluate("(()=>{const s=document.querySelector('#app .tkwave'),r=s.getBoundingClientRect();return r.left<0||r.right>innerWidth+0.5})()"): bad.append('Take page off screen')
             t.shot(pg, f'{name}-{sc}-takes')
+            pg.click('#barL [data-a=tkBack]'); settle(pg)
             pg.click('#barL [data-a=tkBack]'); settle(pg)
             pg.evaluate("id=>go(()=>{U.tab='songs';U.view='trk';U.songId=id})", sid); loaded(pg, sid)
             for v in (5, 9, 14):

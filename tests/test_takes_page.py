@@ -1,4 +1,4 @@
-"""Q70 · the Takes page (VS-115). Both doors on a song page push the page on iPhone (zoom on iPad and Mac), Back and
+"""Q70 · the Takes page (VS-115) and, since Q78, one take's own page (VS-117). Both doors on a song page push the page on iPhone (zoom on iPad and Mac), Back and
 swipe back (below and past the threshold) return to the song page, a take row's own swipe isn't a swipe back and shows
 Star and Delete, hold opens the take menu, a section take ends on the lyrics with a Listen toast that pushes the page
 with that take open, Record again in a section's dock, and the Search door. Every fixture is a tone written by the test."""
@@ -44,7 +44,7 @@ def doors(b, t):
     ok(pg.evaluate(WHERE) == 'songs|sgtakes' and pg.evaluate(CLEAN) and pg.evaluate("U.sheet") is None, 'and lands on the Takes page, not a sheet')
     ok(pg.inner_text('#barT').strip() == 'Takes' and pg.locator('#app h1.pk-large-title').inner_text().strip() == 'Takes'
        and pg.inner_text('#app .tksub').strip().endswith('· 4 takes'), 'a large title, and the song and its count under it')
-    ok(pg.locator('#app .tkseg').count() == 0 and pg.locator('#app .pk-section-head.tkgh').count() == 3, 'All takes, a kit section header per section')
+    ok(pg.locator('#app .tkseg').count() == 0 and pg.locator('#app .tkgh').count() == 3, 'All takes, a header per section')
     ok(pg.locator('#dock .tkagain').count() == 0, 'no Record again on All takes')
     pg.click('#barL [data-a=tkBack]'); quiet(pg)
     ok(pg.evaluate(WHERE) == 'songs|lyr' and pg.evaluate("U.songId") == sid and pg.evaluate(CLEAN), 'Back returns to the song page')
@@ -85,6 +85,32 @@ def doors(b, t):
     ok(pg.evaluate("U.sheet") == 'sgTakeMenu' and pg.evaluate("U.sd.t") == 'k0', 'holding a take opens its menu (VS-055)')
     pg.evaluate("closeSheet()"); quiet(pg)
     ok(pg.evaluate(WHERE) == 'songs|sgtakes', 'closing it leaves the page')
+
+    # Q78 a take's row pushes its own page (VS-117), in the song's colour; its round button plays it where it is
+    pg.click('#app .tkr[data-tk=k2] .tkplay'); pg.wait_for_function("playingId==='k2'&&!!player&&!player.paused", timeout=5000)
+    ok(pg.evaluate(WHERE) == 'songs|sgtakes' and pg.get_attribute('#app .tkr[data-tk=k2] .tkplay', 'aria-label').startswith('Pause'),
+       'Q78: a take’s round button plays it on the list')
+    pg.evaluate("stopPlayback()"); quiet(pg)
+    pg.click('#app .tkr[data-tk=k2] .tkhead'); pg.wait_for_timeout(320)
+    p = pg.evaluate(PUSH)
+    ok(p and not p['ghost'] and 1 < p['page'] < 389, f'Q78: tapping the take pushes its page ({p})')
+    quiet(pg)
+    ok(pg.evaluate(WHERE) == 'songs|sgtake' and pg.evaluate(CLEAN) and pg.get_attribute('#app', 'data-screen') == 'VS-117'
+       and pg.inner_text('#barT').strip() == 'Take' and pg.evaluate("playingId") is None, 'and lands on VS-117 · Take, not playing')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('.tkpage')).backgroundColor===getComputedStyle(document.querySelector('#app')).getPropertyValue('--c').trim()"
+                   "||[...document.body.classList].some(c=>c==='c-'+songCol(U.songId).slice(2))"), 'in the song’s colour')
+    ok(pg.locator('#app [data-a=tkStar], #app [data-a=takeNote], #app [data-a=shareTake]').count() >= 3 and pg.locator('#app #tkCIn').count() == 1,
+       'with Star, How it went, Share and its comments')
+    ok(pg.locator('#app .tklist .tkr').get_attribute('data-tk') == 'k1', 'and the take before it from the same section, to compare with')
+    pg.click('#barR [data-a=tkMenu]'); quiet(pg)
+    ok(pg.evaluate("[U.sheet,U.sd.t].join()") == 'sgTakeMenu,k2', 'its ⋯ opens the same menu (VS-055)')
+    pg.evaluate("closeSheet()"); quiet(pg)
+    pg.click('#barL [data-a=tkBack]'); quiet(pg)
+    ok(pg.evaluate(WHERE) == 'songs|sgtakes' and pg.evaluate(CLEAN), 'Back returns to the list')
+    pg.click('#app .tkr[data-tk=k2] .tkhead'); quiet(pg)
+    y = pg.evaluate("(()=>{const r=document.querySelector('#app .tkabout').getBoundingClientRect();return r.top+r.height/2})()")
+    drag(pg, 60, y, 300, y + 4, steps=12, ms=16); quiet(pg)
+    ok(pg.evaluate(WHERE) == 'songs|sgtakes' and pg.evaluate(CLEAN), 'and so does a swipe back')
     pg.context.close()
 
 
@@ -104,9 +130,9 @@ def listen(b, t):
     txt = pg.inner_text('.pk-toast')
     ok('Take 1 saved · Verse 1' in txt and pg.inner_text('.pk-toast .pk-toast-undo').strip() == 'Listen', f'a toast says it was saved, with Listen ({txt!r})')
     tid = pg.evaluate("TAKES[0].id")
-    pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtakes'", timeout=3000); pg.wait_for_timeout(400)
-    ok(pg.evaluate("U.tkp.o") == o[0] and pg.evaluate("TAKE.state().open") == tid and pg.locator('#app .tkr.open').count() == 1,
-       'Listen opens the Takes page on that section, the take open')
+    pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtake'", timeout=3000); pg.wait_for_timeout(400)
+    ok(pg.evaluate("U.tkp.o") == o[0] and pg.evaluate("TAKE.state().open") == tid and pg.locator('#app #tkWave').count() == 1,
+       'Listen opens that take’s page')
     pg.click('#dock .tkagain'); pg.wait_for_function("!!rec", timeout=5000)
     ok(pg.evaluate(WHERE) == 'songs|lyr' and pg.evaluate("rec.o") == o[0] and pg.evaluate("U.sSec") == o[0],
        'Record again goes back to the lyrics and records that section')
@@ -117,10 +143,11 @@ def listen(b, t):
     # the Search door: the page on All takes, that take open, no push from Search
     pg.evaluate("go(()=>{U.tab='find';U.view=null})"); pg.wait_for_timeout(200)
     pg.evaluate("id=>TAKE.openAt(id,null,'find')", tid); pg.wait_for_timeout(400)
-    ok(pg.evaluate(WHERE) == 'songs|sgtakes' and pg.evaluate("TAKE.state().tab") == 'all' and pg.evaluate("TAKE.state().open") == tid,
-       'Search opens the page on All takes with the take open')
+    ok(pg.evaluate(WHERE) == 'songs|sgtake' and pg.evaluate("TAKE.state().open") == tid, 'Search opens the take’s page')
     pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(300)
-    ok(pg.evaluate(WHERE) == 'songs|lyr', 'Back goes to the song page')
+    ok(pg.evaluate(WHERE) == 'songs|sgtakes' and pg.evaluate("TAKE.state().tab") == 'all', 'Back goes to all the song’s takes')
+    pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(300)
+    ok(pg.evaluate(WHERE) == 'songs|lyr', 'and Back again to the song page')
     pg.context.close()
 
 

@@ -85,6 +85,9 @@ const MKI = {
   link: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1"/></svg>',
 };
 const mkLayerName = (L) => (MK_LAYERS.find((x) => x[0] === L) || [0, 'Note'])[1];
+// Q78 the colour a kind of mark has on the marks palette and the peek card: its layer's, or pink for your own note
+const mkCol = (t) =>
+  'c-' + ({ notes: 'sky', phrasing: 'teal', words: 'marigold', delivery: 'lilac' }[Object.keys(MK_BY).find((L) => MK_BY[L].includes(t))] || 'pink');
 const mkLayerNum = (L) => MK_LAYERS.findIndex((x) => x[0] === L) + 1;
 // where a mark of this type and option lands in a selection
 function mkAt(type, opt) {

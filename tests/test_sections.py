@@ -92,10 +92,10 @@ def run(b, t):
        'Q70: the toast says the take is saved, with Listen: ' + pg.inner_text('.pk-toast'))
     ok(pg.locator(sec(o4) + ' [data-a=sgTakes]').inner_text().strip() == '1 take', 'Q70: the section’s pill counts the new take')
     ok(pg.evaluate("isSong()&&X.song===U.songId&&X.start>0&&X.takes.length===1"), '3.20: a take on the song page starts song practice for that song, timed from it')
-    pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtakes'", timeout=5000); pg.wait_for_timeout(300)
+    pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtake'", timeout=5000); pg.wait_for_timeout(300)
     txt = pg.text_content('#app')
-    ok('Chorus 2 · 1' in txt and 'All takes · 1' in txt and pg.locator('#app .tkr.open').count() == 1 and 'Fresh ears help' in txt,
-       'Q70: Listen opens the Takes page on this section, with the new take expanded')
+    ok('Take 1 · Chorus 2' in txt and 'Fresh ears help' in txt and pg.evaluate("TAKE.state().open") == tk[0]['id'],
+       'Q78: Listen opens the new take’s own page')
     ok(pg.evaluate("playingId") is None, 'not playing yet')
     ok(pg.locator('#dock [data-a=tkAgain]').inner_text().strip() == 'Record again', 'with Record again in the dock')
     t.shot(pg, 'takes-page')
@@ -104,8 +104,8 @@ def run(b, t):
     ok(pg.evaluate("playingId") == tk[0]['id'], 'the new take plays')
     ok(pg.evaluate(f"TAKE.now('{tk[0]['id']}')") > 0, 'with its progress showing')
     pg.click('#app #tkPP'); pg.wait_for_timeout(150)
-    pg.click('#app .tkr.open .tkstb'); pg.wait_for_timeout(400)
-    ok(pg.evaluate("TAKES[0].star") is True and pg.locator('#app .tkr.open .tkstb.on').count() == 1, 'starring the new take')
+    pg.click('#app .tkstb'); pg.wait_for_timeout(400)
+    ok(pg.evaluate("TAKES[0].star") is True and pg.locator('#app .tkstb.on').count() == 1, 'starring the new take')
 
     pg.click('#dock [data-a=tkAgain]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
     ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate("U.sSec") == o4 and pg.evaluate("rec.o") == o4,
@@ -115,8 +115,8 @@ def run(b, t):
     ok(a['made'] == 1 and a['users'] == 0 and a['frames'] == 0, f'Q16: the second take reused the same audio context, let go of when it stopped ({a})')
     ok(pg.locator(sec(o4) + ' [data-a=sgTakes]').inner_text().strip() == '2 takes', 'the selected section shows "2 takes"')
     pg.click(sec(o4) + ' [data-a=sgTakes]'); pg.wait_for_function("U.view==='sgtakes'", timeout=5000); pg.wait_for_timeout(300)
-    ok(pg.locator('#app .tkr').count() == 2 and pg.locator('#app .tkr.open').count() == 0 and pg.locator('#app .tkr .tkstar').count() == 1,
-       'Q70: the takes pill pushes the Takes page on this section, nothing expanded, the starred take under the new one')
+    ok(pg.locator('#app .tkr').count() == 2 and pg.locator('#app .tkr .tkstar').count() == 1,
+       'Q70: the takes pill pushes the Takes page on this section, the starred take under the new one')
     pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate("U.sSec") == o4, 'Q70: Back returns to the song page')
     pg.click(sec(o4) + ' .sglab'); pg.wait_for_timeout(200)

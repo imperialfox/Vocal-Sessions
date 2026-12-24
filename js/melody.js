@@ -1144,14 +1144,20 @@ const MELODY = (() => {
     return null;
   }
   // the settings a read or a score has: the octave (Lower · As written · Higher) and the tempo (± by 1, or typed)
-  function controls(oct, tempo, note, tfoot) {
+  const controls = (oct, tempo, note, tfoot) =>
+    '<div class="hdr">Octave</div>' + octSeg(oct) + (note ? '<p class="foot">' + note + '</p>' : '') + '<div class="hdr">Tempo</div>' + tempoRow(tempo, tfoot);
+  function octSeg(oct) {
     return (
-      '<div class="hdr">Octave</div><div class="seg pk-seg wide meloct" role="group" aria-label="Octave"><span class="pk-seg-ind" aria-hidden="true"></span>' +
+      '<div class="seg pk-seg wide meloct" role="group" aria-label="Octave"><span class="pk-seg-ind" aria-hidden="true"></span>' +
       [[-1, 'Lower'], [0, 'As written'], [1, 'Higher']]
         .map((x) => '<button data-a="melOct" data-v="' + x[0] + '" class="' + (x[0] === oct ? 'on' : '') + '" aria-pressed="' + (x[0] === oct) + '">' + x[1] + '</button>')
         .join('') +
-      '</div>' + (note ? '<p class="foot">' + note + '</p>' : '') +
-      '<div class="hdr">Tempo</div><div class="grp"><div class="row meltempo"><span class="lbl">Beats a minute</span>' +
+      '</div>'
+    );
+  }
+  function tempoRow(tempo, tfoot) {
+    return (
+      '<div class="grp"><div class="row meltempo"><span class="lbl">Beats a minute</span>' +
       '<button class="shbtn glass" data-a="melTempo" data-v="-1" aria-label="Slower">−</button>' +
       '<input class="field" id="melTempoIn" type="number" inputmode="numeric" min="20" max="300" value="' + tempo + '" aria-label="Tempo">' +
       '<button class="shbtn glass" data-a="melTempo" data-v="1" aria-label="Faster">+</button></div></div>' +
@@ -1183,6 +1189,142 @@ const MELODY = (() => {
   const octNote = (k, set) =>
     !set ? 'Your voice isn’t set, so it’s as written in the tab.' : k === 0 ? 'As written suits Your voice.' : 'Moved ' + (k < 0 ? 'down' : 'up') + ' an octave to suit Your voice.';
   const voiceSet = () => !!(D.prefs && D.prefs.pat && D.prefs.pat.voice);
+  /* ----- Q78 Sheet music read (VS-100): the first sung line drawn as notes, and the song against your voice ----- */
+  // how a note is written in a key: its letter (0 is C), its step up the staff and the sign it needs beside it, if any
+  const LETTER = [0, 2, 4, 5, 7, 9, 11],
+    SHARPS = [3, 0, 4, 1, 5, 2, 6]; // F C G D A E B, as a key adds them
+  const keySign = (key, l) => (key > 0 ? (SHARPS.slice(0, key).includes(l) ? 1 : 0) : key < 0 ? (SHARPS.slice(7 + key).includes(l) ? -1 : 0) : 0);
+  function spell(midi, key) {
+    const at = (l, sign) => {
+      const o = (midi - sign - LETTER[l]) / 12;
+      return Number.isInteger(o) ? { step: l + 7 * (o - 1), sign: sign === keySign(key, l) ? null : sign } : null;
+    };
+    for (let l = 0; l < 7; l++) if (at(l, keySign(key, l))) return at(l, keySign(key, l));
+    for (const sign of [0, key < 0 ? -1 : 1]) for (let l = 0; l < 7; l++) if (at(l, sign)) return at(l, sign);
+    return at(0, 0) || { step: 28, sign: null };
+  }
+  const SIGN = {
+    1: 'M-2-6v13M2-7v13M-4-1.5l8-2M-4 3.500l8-2',
+    '-1': 'M-2.500-10v14c5-2 6-7 0-6',
+    0: 'M-2-8v11l5-1.500M3 8v-11l-5 1.500',
+  };
+  // the first line of the print with notes on it, as it was read (not moved by the octave). A line that sits low is
+  // written an octave up, with the small 8 under the clef, as a singer's or a guitarist's print has it
+  function firstLine(r) {
+    const bars = r.bars || [],
+      of = (b) => r.notes.filter((n) => n.tick >= b.tick && n.tick < b.tick + b.len),
+      first = bars.find((b) => of(b).length);
+    if (!first) return '';
+    const mine = bars.filter((b) => (first.ln == null ? b === first : b.ln === first.ln)),
+      all = mine.flatMap(of),
+      low = all.reduce((a, n) => a + n.midi, 0) / all.length < 62,
+      W = 340,
+      GAP = 9,
+      yOf = (step) => 36 - ((step - 30) * GAP) / 2,
+      key = Math.max(-7, Math.min(7, r.key || 0));
+    let x = 32,
+      out = '',
+      top = -14,
+      bot = 44;
+    // the key signature, where a treble staff has it
+    (key > 0 ? [38, 35, 39, 36, 33, 37, 34] : [34, 37, 33, 36, 32, 35, 31]).slice(0, Math.abs(key)).forEach((st) => {
+      out += '<path class="rlst" d="' + SIGN[Math.sign(key)] + '" transform="translate(' + x + ' ' + yOf(st) + ')"/>';
+      x += 8;
+    });
+    x += 6;
+    const rests = r.rests || [],
+      items = mine.map((b) =>
+        of(b)
+          .map((n) => ({ t: n.tick, len: n.len, n }))
+          .concat(rests.filter((q) => q.tick >= b.tick && q.tick < b.tick + b.len).map((q) => ({ t: q.tick, len: q.len, multi: b.bars > 1 && b.bars })))
+          .sort((p, q) => p.t - q.t)
+      ),
+      slots = items.reduce((a, l) => a + l.length + 0.6, 0),
+      dx = (W - 4 - x) / Math.max(1, slots),
+      k = Math.min(1, dx / 15); // a full line's notes are drawn smaller, so none touch
+    items.forEach((l) => {
+      l.forEach((it) => {
+        const cx = x + dx / 2,
+          beats = it.len / TPB;
+        x += dx;
+        if (!it.n) {
+          if (it.multi) out += '<path class="rlst" stroke-width="4" d="M' + (cx - 5) + ' 18h10"/><text class="rlt" x="' + cx + '" y="-5">' + it.multi + '</text>';
+          else if (beats >= 2) out += '<rect class="rlh" x="' + (cx - 4) + '" y="' + (beats >= 3 ? 9 : 13.5) + '" width="8" height="4.500"/>';
+          else out += '<path class="rlst" d="M' + (cx - 2) + ' ' + (beats >= 1 ? '8l4 6-4 5 4 6c-5-1-6 2-3 4' : '15c1 3 4 3 6 0l-4 12') + '"/>';
+          return;
+        }
+        const s = spell(it.n.midi + (low ? 12 : 0), key),
+          cy = yOf(s.step),
+          up = s.step < 34,
+          cls = MUTED.includes(it.n.flag) ? ' rlm' : '';
+        top = Math.min(top, cy - (up ? 32 : 8));
+        bot = Math.max(bot, cy + (up ? 8 : 32));
+        for (let q = 28; q >= s.step; q -= 2) out += '<path class="rll" d="M' + (cx - 8) + ' ' + yOf(q) + 'h16"/>';
+        for (let q = 40; q <= s.step; q += 2) out += '<path class="rll" d="M' + (cx - 8) + ' ' + yOf(q) + 'h16"/>';
+        if (s.sign != null) out += '<path class="rlst" d="' + SIGN[s.sign] + '" transform="translate(' + (cx - 9 * k - 3) + ' ' + cy + ') scale(' + Math.max(0.7, k) + ')"/>';
+        out +=
+          '<ellipse class="' + (beats >= 2 ? 'rlo' : 'rlh') + cls + '" cx="' + cx + '" cy="' + cy + '" rx="' + 5.4 * Math.max(0.72, k) + '" ry="' + 3.9 * Math.max(0.8, k) + '" transform="rotate(-18 ' + cx + ' ' + cy + ')"/>';
+        const sx = cx + (up ? 5 : -5) * Math.max(0.72, k);
+        if (beats < 4) out += '<path class="rlst' + cls + '" d="M' + sx + ' ' + cy + 'v' + (up ? -27 : 27) + '"/>';
+        const flags = beats < 0.3 ? 2 : beats < 0.9 ? 1 : 0;
+        for (let f = 0; f < flags; f++) out += '<path class="rlst' + cls + '" d="M' + sx + ' ' + (cy + (up ? -27 + 6 * f : 27 - 6 * f)) + (up ? 'c0 5 6 6 5 12' : 'c0-5 6-6 5-12') + '"/>';
+        if (Math.abs(beats / 1.5 - Math.pow(2, Math.round(Math.log2(beats / 1.5)))) < 0.01) out += '<circle class="rlh' + cls + '" cx="' + (cx + 9 * Math.max(0.8, k)) + '" cy="' + (cy - 2) + '" r="1.500"/>';
+      });
+      x += dx * 0.6;
+      out += '<path class="rll" d="M' + (x - dx * 0.3).toFixed(1) + ' 0V36"/>';
+    });
+    return (
+      '<svg class="rline" viewBox="0 ' + top + ' ' + W + ' ' + (bot - top) + '" role="img" aria-label="The first sung line, ' + all.length + ' notes">' +
+      [0, 1, 2, 3, 4].map((i) => '<path class="rll" d="M0 ' + i * GAP + 'H' + W + '"/>').join('') +
+      '<path class="rlst" d="M14 27c-5.500 0-5.500-9 1-9s9 7.500 5.500 12.600-18 5.400-18-6.300S19 3.500 16 -11c-1-5.500-6.500-2.700-5.500 4.500l5.500 45c1 8-8 8-8 2.700"/>' +
+      (low ? '<text class="rlt" x="12" y="53">8</text>' : '') + out + '</svg>'
+    );
+  }
+  // a keyboard: the song's notes in its colour, and your voice (its bridge marked) under them
+  function keyboard(rg, v) {
+    const white = (n) => ![1, 3, 6, 8, 10].includes(n % 12),
+      down = (n) => (white(n) ? n : n - 1);
+    const a = down(Math.min(40, rg.lo - 2, v ? v.lo - 2 : 40)),
+      b = Math.max(84, rg.hi + 2, v ? v.hi + 2 : 84),
+      W = [];
+    for (let n = a; n <= b; n++) if (white(n)) W.push(n);
+    const w = 340 / W.length,
+      x = (n) => (white(n) ? W.indexOf(n) * w : (W.indexOf(n - 1) + 0.7) * w),
+      end = (n) => x(n) + (white(n) ? w : w * 0.6),
+      on = (n) => (n >= rg.lo && n <= rg.hi ? ' on' : '');
+    let h = W.map((n) => '<rect class="kbw' + on(n) + '" x="' + (x(n) + 0.5).toFixed(1) + '" y="0" width="' + (w - 1).toFixed(1) + '" height="50" rx="2"/>').join('');
+    for (let n = a; n <= b; n++) if (!white(n) && x(n) + w * 0.6 <= 340) h += '<rect class="kbb' + on(n) + '" x="' + x(n).toFixed(1) + '" y="0" width="' + (w * 0.6).toFixed(1) + '" height="30" rx="2"/>';
+    const bar = (p, q, cls) => '<rect class="' + cls + '" x="' + x(p).toFixed(1) + '" y="58" width="' + Math.max(4, end(q) - x(p)).toFixed(1) + '" height="7" rx="3.500"/>',
+      br = v && v.bridge;
+    if (v) {
+      h += bar(v.lo, v.hi, 'kbv') + (br ? bar(br.lo, br.hi, 'kbr') : '');
+      h += '<text x="' + Math.min(200, x(v.lo)).toFixed(1) + '" y="78">Your voice, ' + nameOf(v.lo) + ' to ' + nameOf(v.hi) + (br ? ', and your bridge' : '') + '</text>';
+    }
+    return (
+      '<svg class="kboard" viewBox="0 0 340 ' + (v ? 82 : 50) + '" role="img" aria-label="The song goes from ' + nameOf(rg.lo) + ' to ' + nameOf(rg.hi) +
+      (v ? '. Your voice, ' + nameOf(v.lo) + ' to ' + nameOf(v.hi) : '') + '">' + h + '</svg>'
+    );
+  }
+  // in plain words: does it fit, and where most of it sits. fit: 0 inside your voice, 1 a little outside, 2 well outside
+  function against(s) {
+    const rg = range(s),
+      t = sits(s),
+      v = voiceSet() && D.prefs.pat.voice;
+    if (!rg || !t) return '';
+    const over = v ? Math.max(rg.hi - v.hi, 0) : 0,
+      under = v ? Math.max(v.lo - rg.lo, 0) : 0,
+      fit = !v || !(over + under) ? 0 : t.above + t.below < 0.15 ? 1 : 2,
+      br = share(t.bridge);
+    return (
+      keyboard(rg, v) +
+      '<p class="tknote ' + (v ? ['c-teal', 'c-marigold', 'c-pink'][fit] : 'c-sky') + '"><b>' + nameOf(rg.lo) + ' to ' + nameOf(rg.hi) + '.</b> ' +
+      (v
+        ? [over && nameOf(rg.hi) + ' is above your top', under && nameOf(rg.lo) + ' is below your voice'].filter(Boolean).join(', and ') || 'It sits inside your voice'
+        : '') +
+      (v ? '. Most' : 'Most') + ' of it sits ' + (t.lo === t.hi ? 'on ' + nameOf(t.lo) : 'from ' + nameOf(t.lo) + ' to ' + nameOf(t.hi)) +
+      (br ? ', ' + br + ' of it in your bridge' : '') + '.</p>'
+    );
+  }
   function sheet(s) {
     const sd = U.sd || {};
     if (s === 'melRead' && held) {
@@ -1191,13 +1333,18 @@ const MELODY = (() => {
         sg = songById(held.target.id);
       if (!sg) return '';
       const pv = { notes: r.notes, bars: r.bars, octave: held.octave || 0, shift: 0, key: r.key, time: r.time, repeats: r.repeats, parts: r.parts, tempos: r.tempos };
-      const sug = suggest(r);
+      const sug = suggest(r),
+        chk = checks(pv);
       return sheetWrap(
         'Sheet music read',
         '<p class="note">' + esc(r.ug && r.ug.title ? r.ug.title + (r.ug.artist ? ' by ' + r.ug.artist : '') : sg.name) + '</p>' +
-          summary(pv) +
-          controls(held.octave || 0, held.tempo || 100, octNote(sug, voiceSet()), r.tempo ? 'Read from the print: ♩ = ' + r.tempo + '. Change it if it’s wrong.' : '') +
-          '<div class="hdr">To check</div>' + checkList(checks(pv), sd.all) +
+          '<div class="hdr">First line, as it was read</div><div class="grp rlbox">' + firstLine(r) +
+          '<p>' + esc(cap1(sigText(r.key)) + ': ' + keyText(r.key)) + ' · ' + r.time[0] + '/' + r.time[1] + ' · ' + lastBar(pv) + ' bars' +
+          (chk.length ? '' : ', every bar adds up') + '</p></div>' +
+          '<div class="hdr">Against your voice</div>' + octSeg(held.octave || 0) + against(pv) +
+          '<p class="foot">' + octNote(sug, voiceSet()) + '</p>' +
+          '<div class="hdr">Tempo</div>' + tempoRow(held.tempo || 100, r.tempo ? 'Read from the print: ♩ = ' + r.tempo + '. Change it if it’s wrong.' : '') +
+          (chk.length ? '<div class="hdr">To check</div>' + checkList(chk, sd.all) : '') +
           '<div style="margin-top:14px"><button class="cta" data-a="melSave">Save sheet music</button></div><button class="ghost" data-a="melDrop">Cancel</button>',
         'Sheet music read'
       );

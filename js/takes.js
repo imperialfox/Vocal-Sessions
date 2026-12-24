@@ -1,7 +1,8 @@
 /* Vocal Sessions · takes.js
    3.20: a song's takes; Q70: on their own pushed page, Takes (VS-115, U.view 'sgtakes'), instead of the VS-054 sheet.
    From a section, a switch between its takes and All takes; All takes lists every section under its own header, in
-   song order. Each take expands to a waveform scrubber, ±5 s, its name (renamed in place) and timestamped comments that
+   song order. A row's round button plays it where it is; a tap on its words opens the take's own page (Q78, VS-117,
+   U.view 'sgtake', U.tkp.id): its sound wave to scrub, ±5 s, its name (renamed in place) and timestamped comments that
    pop up as the playhead passes. Swipe a row left for Star and Delete, or hold it for its menu (the parts kit's swipe
    actions and long-press). Every take is kept: nothing is removed automatically, and Settings › Storage › Review old
    takes lists the ones that are safe to clear.
@@ -53,7 +54,7 @@ const TAKE = (() => {
   const ext = new Map(); // take id → {p: Uint8Array, rate, dur, side: 0|1|null, bad}
   const mono = new Map(); // take id → a both-ears copy (Blob), for a take whose voice is on one side
   const reading = new Set();
-  let openId = null; // the expanded take
+  let openId = null; // the take whose page is open
   let tab = null; // the page's switch: 'sec' or 'all'
   const pos = {}; // where each take's playhead was left (not playing)
   let prevT = 0; // the last frame's time, so a comment pops up only when playback passes it
@@ -61,7 +62,6 @@ const TAKE = (() => {
   let draft = null; // the comment being typed: {id, text, t, edit: index|null, nudge}
   let renaming = null; // the take being renamed in place
   let scrub = null;
-  let C = null;
 
   /* ----- stored on the device: waveform peaks and both-ears copies (never in backups) ----- */
   // through the shared helper (Q11, storage.js): name, version and stores as before
@@ -199,7 +199,6 @@ const TAKE = (() => {
         if (m) b.put(m, id);
       });
     } catch (e) {}
-    if (openId === id) draw();
     RIBBONS.read(id);
     if (typeof APPL !== 'undefined') APPL.waved(id); // Q20: rows on the page show its waveform now
   }
@@ -291,7 +290,6 @@ const TAKE = (() => {
   /* ----- the sheet ----- */
   const STAR = ICON.star,
     CMT = '<svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10h-7l-4 4v-4H5z"/></svg>',
-    UP = '<svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
     BACK5 =
       '<svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">5</text></svg>',
     FWD5 =
@@ -319,69 +317,80 @@ const TAKE = (() => {
   }
   const nTk = (n) => n + (n === 1 ? ' take' : ' takes');
   // Q70 a row is the parts kit's swipe row (39): swipe the front left for Star (orange) and Delete (red), tap one to
-  // act; hold the front (46) for the take's menu (VS-055). An expanded take neither swipes nor holds
+  // act; hold the front (46) for the take's menu (VS-055). Q78 a round play button in the song's colour, the take's
+  // name, when and how long, its note, and its sound wave underneath, which fills as it plays
   function rowHTML(sg, t) {
-    const open = openId === t.id,
-      cm = comments(sg, t.id),
-      on = isOn(t.id),
+    const cm = comments(sg, t.id),
+      n = noteStr(t.note),
+      nm = nameOf(sg, t),
       sub = takeWhen(t.created) + ' · ' + mmss(Math.round(lenOf(t)));
-    let h =
-      '<div class="tkr pk-swipe' +
-      (open ? ' open' : '') +
-      '" data-tk="' +
+    return (
+      '<div class="tkr pk-swipe" data-tk="' +
       t.id +
       '" data-own-gesture>' + // a swipe back never starts on a take (MAINTAINING › Motion › Card zoom)
-      (open
-        ? ''
-        : '<div class="pk-swipe-actions"><button class="pk-orange tkas" tabindex="-1" data-a="tkStar" data-k="' +
-          t.id +
-          '">' +
-          STAR +
-          (t.star ? 'Unstar' : 'Star') +
-          '</button><button class="pk-red tkad" tabindex="-1" data-a="tkDel" data-k="' +
-          t.id +
-          '">' +
-          ICON.trash +
-          'Delete</button></div>') +
-      '<div class="tkfg' +
-      (open ? '' : ' pk-swipe-front pk-hold') +
-      '">';
-    if (!open)
-      h +=
-        '<div class="tkhead" data-a="tkTap" data-k="' +
-        t.id +
-        '" role="button" tabindex="0" aria-expanded="false" aria-label="' +
-        esc(nameOf(sg, t)) +
-        ', ' +
-        sub +
-        '. Tap to play"><span class="tktx"><b>' +
-        esc(nameOf(sg, t)) +
-        '</b><small>' +
-        sub +
-        '</small></span><span class="tkic">' +
-        (cm.length
-          ? '<span class="tkcmn" aria-label="' + cm.length + ' comments">' + CMT + cm.length + '</span>'
-          : '') +
-        (t.star ? '<span class="tkstar" aria-label="Starred">' + STAR + '</span>' : '') +
-        '</span><button class="tkpp" data-a="tkPlay" data-k="' +
-        t.id +
-        '" aria-label="' +
-        (on ? 'Pause' : 'Play') +
-        '">' +
-        (on ? ICON.pause : ICON.play) +
-        '</button></div>';
-    else h += openHTML(sg, t, sub);
-    return h + '</div></div>';
+      '<div class="pk-swipe-actions"><button class="pk-orange tkas" tabindex="-1" data-a="tkStar" data-k="' +
+      t.id +
+      '">' +
+      STAR +
+      (t.star ? 'Unstar' : 'Star') +
+      '</button><button class="pk-red tkad" tabindex="-1" data-a="tkDel" data-k="' +
+      t.id +
+      '">' +
+      ICON.trash +
+      'Delete</button></div><div class="tkfg pk-swipe-front pk-hold" data-zk="tk:' +
+      t.id +
+      '" data-push><div class="takehd">' +
+      bigPlay(t, 'tkplay', nm) +
+      '<button class="tkhead" data-a="tkTap" data-k="' +
+      t.id +
+      '" aria-label="' +
+      esc(nm) +
+      ', ' +
+      sub +
+      '"><span class="tktx"><b class="lbl">' +
+      esc(nm) +
+      '</b><small>' +
+      sub +
+      '</small>' +
+      (n ? '<small>' + esc(n) + '</small>' : '') +
+      '</span><span class="tkic">' +
+      (cm.length ? '<span class="tkcmn" aria-label="' + cm.length + ' comments">' + CMT + cm.length + '</span>' : '') +
+      (t.star ? '<span class="tkstar" aria-label="Starred">' + STAR + '</span>' : chev) +
+      '</span></button></div>' +
+      takeWave(t) +
+      '</div></div>'
+    );
   }
-  function openHTML(sg, t, sub) {
+  const bigPlay = (t, cls, nm, id) =>
+    '<button' +
+    (id ? ' id="' + id + '"' : '') +
+    ' class="' +
+    cls +
+    (isOn(t.id) ? ' on' : '') +
+    '" data-a="tkPlay" data-k="' +
+    t.id +
+    '" aria-label="' +
+    (isOn(t.id) ? 'Pause' : 'Play') +
+    (nm ? ' ' + esc(nm) : '') +
+    '">' +
+    (isOn(t.id) ? ICON.pause : ICON.play) +
+    '</button>';
+  // Q78 one take's own page (VS-117): the song's colour with its name, its sound wave (drag along it), its comments'
+  // dots, the time and the player; under it Star, How it went and Share, its note, its comments, and the take before it
+  function takePage() {
+    const t = TAKES.find((x) => x.id === openId),
+      sg = t && songById(t.songId);
+    if (!sg) return '<h1>Take</h1><div class="grp"><div class="empty">This take was deleted.</div></div>';
     const nm = noteOf(sg, t.id) || {},
       cm = comments(sg, t.id),
       L = lenOf(t),
-      cur = now(t.id),
-      on = isOn(t.id),
+      cur = Math.min(L, now(t.id)),
+      note = noteStr(t.note),
+      before = beforeIt(t),
+      fresh = P().fresh === t.id,
       dr = draft && draft.id === t.id ? draft : null;
     return (
-      '<div class="tkopen"><div class="tktop">' +
+      '<section class="flood tkpage">' +
       (renaming === t.id
         ? '<span class="tkrn"><input id="tkNameIn" class="tkni" maxlength="' +
           TK_NAME +
@@ -392,31 +401,16 @@ const TAKE = (() => {
           '" enterkeyhint="done" autocomplete="off" aria-label="Take name"><button class="tknx" data-a="tkNameClear" aria-label="Clear">' +
           SGI.xc +
           '</button><button class="lnkbtn tknd" data-a="tkNameDone">Done</button></span>'
-        : '<button class="tkname" data-a="tkRename" data-k="' +
+        : '<h1><button class="tkname" data-a="tkRename" data-k="' +
           t.id +
           '" aria-label="' +
           esc(nameOf(sg, t)) +
-          '. Tap to rename"><b>' +
+          '. Tap to rename">' +
           esc(nameOf(sg, t)) +
-          '</b><small>' +
-          (nm.name ? esc(defName(sg, t)) + ' · ' : '') +
-          sub +
-          '</small></button>') +
-      '<button class="tkbtn tkstb' +
-      (t.star ? ' on' : '') +
-      '" data-a="tkStar" data-k="' +
-      t.id +
-      '" aria-pressed="' +
-      !!t.star +
-      '" aria-label="' +
-      (t.star ? 'Unstar' : 'Star') +
-      ' take">' +
-      STAR +
-      '</button><button class="tkbtn" data-a="tkCollapse" aria-label="Collapse">' +
-      UP +
-      '</button></div>' +
-      '<div class="tkpop" id="tkPop" aria-live="polite"></div>' +
-      '<div class="tkwave" id="tkWave" data-own-gesture role="slider" tabindex="0" aria-label="Take position" aria-valuemin="0" aria-valuemax="' +
+          '</button></h1>') +
+      '<p class="tkabout">' +
+      [nm.name ? esc(defName(sg, t)) : '', esc(songTitle(sg)), takeWhen(t.created), mmss(Math.round(L))].filter(Boolean).join(' · ') +
+      '</p><div class="tkwave" id="tkWave" data-own-gesture role="slider" tabindex="0" aria-label="Take position" aria-valuemin="0" aria-valuemax="' +
       Math.round(L) +
       '" aria-valuenow="' +
       Math.round(cur) +
@@ -424,7 +418,11 @@ const TAKE = (() => {
       fmt(cur) +
       ' of ' +
       fmt(L) +
-      '"><canvas id="tkC" aria-hidden="true"></canvas></div><div class="tkdots">' +
+      '"><voice-ribbon id="pg-' +
+      t.id +
+      '" place="takePage" of="' +
+      t.id +
+      '"></voice-ribbon></div><div class="tkdots">' +
       cm
         .map(
           (c, i) =>
@@ -439,39 +437,38 @@ const TAKE = (() => {
         .join('') +
       '</div><div class="tktimes"><span id="tkEl">' +
       fmt(cur) +
-      '</span><span id="tkRm">−' +
+      '</span><span class="tkpop" id="tkPop" aria-live="polite"></span><span id="tkRm">−' +
       fmt(Math.max(0, L - cur)) +
       '</span></div><div class="tktr"><button class="tkb" data-a="tkSkip" data-v="-5" aria-label="Back 5 seconds">' +
       BACK5 +
-      '</button><button class="tkbig" id="tkPP" data-a="tkPlay" data-k="' +
-      t.id +
-      '" data-on="' +
-      on +
-      '" aria-label="' +
-      (on ? 'Pause' : 'Play') +
-      '">' +
-      (on ? ICON.pause : ICON.play) +
-      '</button><button class="tkb" data-a="tkSkip" data-v="5" aria-label="Forward 5 seconds">' +
+      '</button>' +
+      bigPlay(t, 'tkbig', '', 'tkPP') +
+      '<button class="tkb" data-a="tkSkip" data-v="5" aria-label="Forward 5 seconds">' +
       FWD5 +
       '</button></div>' +
-      // the comment field: the time is locked the moment typing starts
-      '<div class="tkcf"><span class="tkstamp" id="tkStamp" role="button" tabindex="0" data-a="tkStamp"' +
-      (dr && dr.t != null ? '' : ' hidden') +
-      '>at ' +
-      fmt(dr && dr.t != null ? dr.t : 0) +
-      '</span><input id="tkCIn" class="tkci" maxlength="' +
-      TK_TEXT +
-      '" placeholder="Add a comment" enterkeyhint="send" autocomplete="off" value="' +
-      esc(dr ? dr.text : '') +
-      '" aria-label="Add a comment at the playhead"><button class="lnkbtn tkpost" data-a="tkPost"' +
-      (dr && dr.text.trim() ? '' : ' disabled') +
-      '>' +
-      (dr && dr.edit != null ? 'Save' : 'Post') +
-      '</button></div><p class="tkhint" id="tkHint"' +
-      (dr && dr.t != null ? '' : ' hidden') +
-      '>Time locked when you started typing. Tap it to change.</p><div class="tknudge" id="tkNudge"' +
-      (dr && dr.nudge ? '' : ' hidden') +
-      '><button class="sgpill sm" data-a="tkNudge" data-v="-1">−1 s</button><button class="sgpill sm" data-a="tkNudge" data-v="1">+1 s</button><button class="sgpill sm" data-a="tkNudge" data-v="now">Use current time</button></div>' +
+      STAGE_EDGE +
+      '</section><div class="tkbtns"><button class="sgpill tkstb' +
+      (t.star ? ' on' : '') +
+      '" data-a="tkStar" data-k="' +
+      t.id +
+      '" aria-pressed="' +
+      !!t.star +
+      '" aria-label="' +
+      (t.star ? 'Unstar' : 'Star') +
+      ' take">' +
+      STAR +
+      (t.star ? 'Starred' : 'Star') +
+      '</button><button class="sgpill" data-a="takeNote" data-k="' +
+      t.id +
+      '">' +
+      ICON.pen +
+      'How it went</button><button class="sgpill" data-a="shareTake" data-k="' +
+      t.id +
+      '">' +
+      ICON.share +
+      'Share</button></div>' +
+      (note ? '<button class="tknote" data-a="takeNote" data-k="' + t.id + '">' + esc(note) + '</button>' : '') +
+      '<h2 class="sech">Comments</h2>' +
       (cm.length
         ? '<div class="tkcl">' +
           cm
@@ -490,8 +487,36 @@ const TAKE = (() => {
             .join('') +
           '</div>'
         : '') +
-      '</div>'
+      // the comment field: the time is locked the moment typing starts
+      '<div class="tkcf"><span class="tkstamp" id="tkStamp" role="button" tabindex="0" data-a="tkStamp"' +
+      (dr && dr.t != null ? '' : ' hidden') +
+      '>at ' +
+      fmt(dr && dr.t != null ? dr.t : 0) +
+      '</span><input id="tkCIn" class="tkci" maxlength="' +
+      TK_TEXT +
+      '" placeholder="Add a comment" enterkeyhint="send" autocomplete="off" value="' +
+      esc(dr ? dr.text : '') +
+      '" aria-label="Add a comment at the playhead"><button class="lnkbtn tkpost" data-a="tkPost"' +
+      (dr && dr.text.trim() ? '' : ' disabled') +
+      '>' +
+      (dr && dr.edit != null ? 'Save' : 'Post') +
+      '</button></div><p class="tkhint" id="tkHint"' +
+      (dr && dr.t != null ? '' : ' hidden') +
+      '>Time locked when you started typing. Tap it to change.</p><div class="tknudge" id="tkNudge"' +
+      (dr && dr.nudge ? '' : ' hidden') +
+      '><button class="sgpill sm" data-a="tkNudge" data-v="-1">−1 s</button><button class="sgpill sm" data-a="tkNudge" data-v="1">+1 s</button><button class="sgpill sm" data-a="tkNudge" data-v="now">Use current time</button></div>' +
+      (cm.length || (dr && dr.t != null)
+        ? ''
+        : '<p class="foot">Pin a note to a moment, such as “breathe before the high note”.</p>') +
+      (fresh ? '<p class="foot tkfresh">Fresh ears help. Try listening again tomorrow.</p>' : '') +
+      (before ? '<h2 class="sech">Compare with</h2><div class="tklist">' + rowHTML(sg, before) + '</div>' : '')
     );
+  }
+  // the take before it, from the same section if there is one
+  function beforeIt(t) {
+    const l = songTakes(t.songId),
+      old = l.slice(0, l.indexOf(t)).reverse();
+    return old.find((x) => (x.o || '') === (t.o || '')) || old[0] || null;
   }
   function sheet(sd, which) {
         if (which === 'sgReview') return reviewSheet();
@@ -509,7 +534,9 @@ const TAKE = (() => {
             (t.star ? 'Unstar' : 'Star') +
             '</span></button><button class="row" data-a="tkMenuRename" data-k="' +
             t.id +
-            '"><span class="lbl acc">Rename</span></button><button class="row" data-a="tkDel" data-k="' +
+            '"><span class="lbl acc">Rename</span></button><button class="row" data-a="tkMenuNote" data-k="' +
+            t.id +
+            '"><span class="lbl acc">How it went</span></button><button class="row" data-a="tkDel" data-k="' +
             t.id +
             '"><span class="lbl dng">Delete</span></button></div>',
           'Take options'
@@ -547,11 +574,11 @@ const TAKE = (() => {
   // (23), then the takes: a section's own list, or All takes under one header per section (kit 36 and 35)
   function page() {
     const sg = songById(U.songId);
+    if (onTake()) return takePage();
     if (!sg) return '<h1>Takes</h1><div class="grp"><div class="empty">This song was deleted.</div></div>';
     const o = P().o,
       L = listFor(sg.id, o),
-      secName = o && hasLyrics(sg) && occIdx(sg, o) >= 0 ? occLabel(sg, occIdx(sg, o)) : null,
-      fresh = P().fresh && L.all.find((t) => t.id === P().fresh);
+      secName = o && hasLyrics(sg) && occIdx(sg, o) >= 0 ? occLabel(sg, occIdx(sg, o)) : null;
     let h =
       '<h1 class="pk-large-title">Takes</h1><p class="tksub">' + esc(songTitle(sg)) + ' · ' + nTk(L.all.length) + '</p>';
     if (L.sec && secName)
@@ -578,12 +605,12 @@ const TAKE = (() => {
         (L.on === 'sec' ? 'No takes for this section yet.' : 'No takes yet. Tap a section of the lyrics to record it.') +
         '</p>'
       );
-    const list = (ts) => '<div class="pk-list tklist">' + ts.map((t) => rowHTML(sg, t)).join('') + '</div>';
-    if (L.on === 'sec') h += '<div class="pk-section-head tkgh">' + nTk(L.list.length) + '</div>' + list(L.list);
+    const list = (ts) => '<div class="tklist">' + ts.map((t) => rowHTML(sg, t)).join('') + '</div>';
+    if (L.on === 'sec') h += '<div class="tkgh">' + nTk(L.list.length) + '</div>' + list(L.list);
     else
       groupsFor(sg, L.list).forEach((g) => {
         h +=
-          '<div class="pk-section-head tkgh" data-o="' +
+          '<div class="tkgh" data-o="' +
           esc(g.o) +
           '">' +
           esc(g.label) +
@@ -594,16 +621,15 @@ const TAKE = (() => {
       });
     return (
       h +
-      '<p class="pk-section-foot tkfoot">' +
-      (fresh ? 'Fresh ears help. Try listening again tomorrow. ' : '') +
-      'Every take is kept. Swipe a take left to star or delete it, or hold it for more.</p>'
+      '<p class="pk-section-foot tkfoot">Every take is kept. Open one for its comments, swipe it left to star or delete it, or hold it for more.</p>'
     );
   }
-  // Q70 the page's dock: in a section's view, Record again (the app's tinted glass capsule, the kit's press: parts 12, 13)
+  // Q70 the page's dock: in a section's view, Record again (the app's tinted glass capsule, the kit's press: parts 12,
+  // 13), and on a take you've just recorded (Q78)
   function dock() {
     const sg = songById(U.songId),
       o = P().o;
-    if (!sg || !o || !hasLyrics(sg) || occIdx(sg, o) < 0 || listFor(sg.id, o).on !== 'sec') return '';
+    if (!sg || !o || !hasLyrics(sg) || occIdx(sg, o) < 0 || (onTake() ? P().fresh !== openId : listFor(sg.id, o).on !== 'sec')) return '';
     const n = songTakes(sg.id).filter((t) => t.o === o).length;
     return (
       '<button class="cta glass tinted tkagain" data-a="tkAgain" data-k="' +
@@ -691,96 +717,34 @@ const TAKE = (() => {
   }
 
   /* ----- drawing in place (nothing is redrawn while it plays) ----- */
-  const onPage = () => U.view === 'sgtakes';
-  const shown = () => onPage() && !!openId && !!$('tkC');
-  const inPlace = () => onPage() && !!document.querySelector('#app .tkr');
-  function colours() {
-    const cs = getComputedStyle(document.documentElement),
-      g = (k, d) => cs.getPropertyValue(k).trim() || d;
-    C = {
-      fg: g('--fg', '#000'),
-      dim: g('--trk-dim', '#bbb'),
-      head: g('--accent', '#007aff'),
-      dot: g('--star', '#ff9500'),
-    };
-  }
-  function draw() {
-    const c = $('tkC');
-    if (!c || !openId) return;
-    if (!C) colours();
-    const t = TAKES.find((x) => x.id === openId);
-    if (!t) return;
-    const r = c.getBoundingClientRect(),
-      dpr = window.devicePixelRatio || 1,
-      W = Math.max(1, Math.round(r.width * dpr)),
-      H = Math.max(1, Math.round(r.height * dpr));
-    if (c.width !== W || c.height !== H) {
-      c.width = W;
-      c.height = H;
-    }
-    const g = c.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, r.width, r.height);
-    const x = ext.get(t.id),
-      P = x && x.p,
-      L = lenOf(t),
-      cur = now(t.id),
-      w = r.width,
-      h = r.height,
-      mid = h / 2,
-      step = 3,
-      n = Math.floor(w / step);
-    if (!x && !reading.has(t.id)) analyse(t.id);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * L,
-        b = ((i + 1) / n) * L;
-      let v = 0;
-      if (P && P.length) {
-        const i0 = Math.floor(a * x.rate),
-          i1 = Math.min(P.length, Math.max(i0 + 1, Math.ceil(b * x.rate)));
-        for (let j = i0; j < i1; j++) if (P[j] > v) v = P[j];
-        v /= 255;
-      }
-      const bh = Math.max(2, v * (h - 6));
-      g.fillStyle = (a + b) / 2 <= cur ? C.head : C.dim;
-      g.fillRect(i * step, mid - bh / 2, 2, bh);
-    }
-    const hx = Math.min(w - 1, (cur / L) * w);
-    g.fillStyle = C.fg;
-    g.fillRect(hx - 1, 0, 2, h);
-  }
+  const onTake = () => U.view === 'sgtake',
+    onPage = () => U.view === 'sgtakes' || onTake();
+  const shown = () => onTake() && !!openId && !!$('tkWave');
+  const inPlace = () => onPage() && !!document.querySelector('#app :is(.tkr, .tkpage)');
   function paint() {
-    if (!openId) return;
-    const t = TAKES.find((x) => x.id === openId);
+    document.querySelectorAll('#app .tkr').forEach((r) => {
+      const id = r.dataset.tk,
+        b = r.querySelector('.tkplay'),
+        w = r.querySelector('voice-ribbon');
+      face(b, isOn(id));
+      if (w && !loaded(id)) w.style.removeProperty('--p');
+    });
+    const t = onTake() && TAKES.find((x) => x.id === openId);
     if (!t) return;
     const L = lenOf(t),
       cur = Math.min(L, now(t.id)),
       el = $('tkEl'),
       rm = $('tkRm'),
-      pp = $('tkPP'),
-      wv = $('tkWave');
+      wv = $('tkWave'),
+      pe = $('tkPop');
     if (el) el.textContent = fmt(cur);
     if (rm) rm.textContent = '−' + fmt(Math.max(0, L - cur));
     if (wv) {
       wv.setAttribute('aria-valuenow', Math.round(cur));
       wv.setAttribute('aria-valuetext', fmt(cur) + ' of ' + fmt(L));
+      wv.firstElementChild.style.setProperty('--p', ((cur / L) * 100).toFixed(2) + '%');
     }
-    if (pp) {
-      const on = isOn(t.id);
-      if (pp.dataset.on !== String(on)) {
-        pp.dataset.on = String(on);
-        pp.innerHTML = on ? ICON.pause : ICON.play;
-        pp.setAttribute('aria-label', on ? 'Pause' : 'Play');
-      }
-    }
-    document.querySelectorAll('#app .tkhead .tkpp').forEach((b) => {
-      const on = isOn(b.dataset.k);
-      if (b.classList.contains('on') === on) return;
-      b.classList.toggle('on', on);
-      b.innerHTML = on ? ICON.pause : ICON.play;
-      b.setAttribute('aria-label', on ? 'Pause' : 'Play');
-    });
-    const pe = $('tkPop');
+    face($('tkPP'), isOn(t.id));
     if (pe) {
       const v = pop && Date.now() < pop.until ? pop.text : '';
       if (pe.textContent !== v) {
@@ -788,13 +752,20 @@ const TAKE = (() => {
         pe.classList.toggle('on', !!v);
       }
     }
-    draw();
+  }
+  // a play button shows whether its take is playing
+  function face(b, on) {
+    if (!b || b.classList.contains('on') === on) return;
+    b.classList.toggle('on', on);
+    b.innerHTML = on ? ICON.pause : ICON.play;
+    b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^(Play|Pause)/, on ? 'Pause' : 'Play'));
   }
   // every frame while a take plays: comments pop up as the playhead passes them (not when it jumps past)
   function frame(p) {
+    const cur = p.currentTime || 0;
+    if (playingId != null) pos[playingId] = cur;
     if (!openId || !loaded(openId)) return;
-    const cur = p.currentTime || 0,
-      sg = songById((TAKES.find((x) => x.id === openId) || {}).songId);
+    const sg = songById((TAKES.find((x) => x.id === openId) || {}).songId);
     if (cur > prevT && cur - prevT < 0.6) {
       const hit = comments(sg, openId)
         .filter((c) => c.t > prevT && c.t <= cur)
@@ -802,7 +773,6 @@ const TAKE = (() => {
       if (hit) pop = { text: fmt(hit.t) + '  ' + hit.text, until: Date.now() + 2000 };
     }
     prevT = cur;
-    pos[openId] = cur;
     paint();
   }
   function show(text, ms) {
@@ -811,8 +781,8 @@ const TAKE = (() => {
     paint();
     setTimeout(paint, ms + 50);
   }
-  // Q70 open the Takes page (VS-115) on a song: from a section (o) on that section's view, else on All takes; with a
-  // take expanded (id), not playing. Doors with a card push (or zoom) from it; Search, Today's Latest take and the
+  // Q70 open the Takes page (VS-115) on a song: from a section (o) on that section's view, else on All takes; or on
+  // one take's own page (Q78, id), not playing. Doors with a card push (or zoom) from it; Search, Today's Latest take and the
   // floating window land on the page pushed over the song page, so Back goes to the song page
   function open(sid, o, id, more) {
     const sg = songById(sid);
@@ -822,7 +792,7 @@ const TAKE = (() => {
     openId = id || null;
     renaming = null;
     draft = null;
-    if (more.push && !MQ.reg.matches && U.view !== 'sgtakes') ZOOM.armPush('tk:' + sid);
+    if (more.push && !MQ.reg.matches && !onPage()) ZOOM.armPush('tk:' + (id || sid));
     if (U.sEdit) sgEndEdit(true);
     go(() => {
       if (more.sRet !== undefined) U.sRet = more.sRet;
@@ -832,19 +802,26 @@ const TAKE = (() => {
       }
       U.tab = 'songs';
       U.songId = sid;
-      U.view = 'sgtakes';
+      U.view = id ? 'sgtake' : 'sgtakes';
       U.sheet = null;
       U.sd = {};
-      U.tkp = { o: o || null, fresh: more.fresh || null };
+      U.tkp = { o: o || null, fresh: more.fresh || null, id: id || null };
     });
     if (more.y != null) window.scrollTo(0, more.y);
-    if (id)
-      requestAnimationFrame(() => {
-        const r = document.querySelector('#app .tkr.open');
-        if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
-      });
   }
-  // 3.22 Search (Q70: and Today's Latest take): the Takes page on All takes with this take expanded, not playing. For a
+  // Q78 one take's own page, from a row of the Takes page (its card pushes, or zooms on iPad and Mac)
+  function openTake(id) {
+    go(() => {
+      openId = id;
+      renaming = null;
+      if (draft && draft.id !== id) draft = null;
+      U.view = 'sgtake';
+      U.tkp = Object.assign({}, P(), { id });
+      U.sheet = null;
+      U.sd = {};
+    });
+  }
+  // 3.22 Search (Q70: and Today's Latest take): this take's own page (Q78), not playing, over All takes. For a
   // comment, the playhead goes to its time and the comment shows for a few seconds
   function openAt(id, at, from) {
     const t = TAKES.find((x) => x.id === id);
@@ -856,12 +833,23 @@ const TAKE = (() => {
       if (c) show(fmt(c.t) + '  ' + c.text, 3500);
     }
   }
-  // Q70 Back (and swipe back) from the page: the song page, where it was (the push's stack keeps its scroll)
+  // Q70 Back (and swipe back) from the page: the song page, where it was (the push's stack keeps its scroll). Q78 from
+  // one take's page: the Takes page
   function leave(then) {
     const sid = U.songId;
+    if (onTake() && !then)
+      return go(() => {
+        openId = null;
+        renaming = null;
+        draft = null;
+        U.view = 'sgtakes';
+        U.tkp = Object.assign({}, P(), { id: null });
+        U.sheet = null;
+        U.sd = {};
+      });
     go(() => {
       U.tab = 'songs';
-      U.view = split() ? null : 'lyr';
+      U.view = 'lyr';
       U.songId = sid;
       U.sheet = null;
       U.sd = {};
@@ -873,9 +861,10 @@ const TAKE = (() => {
   function back2(p) {
     if (!p) return;
     tab = p.tab || null;
-    openId = p.open || null;
+    openId = U.view === 'sgtake' ? p.open || null : null;
+    U.tkp = Object.assign({}, P(), { id: openId });
   }
-  // after every redraw: the expanded take's waveform, and the field being typed in. Q70: leaving the page lets go of
+  // after every redraw: the take's place, and the field being typed in. Q70: leaving the page lets go of
   // what it held, and a paused take stops (a playing one carries on, in the floating window)
   let was = false;
   function after() {
@@ -892,7 +881,8 @@ const TAKE = (() => {
     }
     was = true;
     if (U.sheet) return;
-    colours();
+    // the take was deleted: back to the list
+    if (onTake() && !TAKES.some((t) => t.id === openId)) return leave();
     paint();
     if (renaming) {
       const i = $('tkNameIn');
@@ -911,7 +901,7 @@ const TAKE = (() => {
     }
   }
   function stopped() {
-    if (openId && playingId == null) paint();
+    if (playingId == null && inPlace()) paint();
   }
 
   /* ----- comments: the time locks on the first character ----- */
@@ -1016,7 +1006,6 @@ const TAKE = (() => {
       save();
     }
     forgetExtras([id]);
-    if (openId === id) openId = null;
     await refreshTakes();
   }
   // a song's takes are going (the song was deleted)
@@ -1138,32 +1127,23 @@ const TAKE = (() => {
       rerender();
     },
     tkTap(el, v, k) {
-      // a row expands (one at a time) and plays
-      renaming = null;
-      if (draft && draft.id !== k) draft = null;
-      openId = k;
-      if (!isOn(k)) play(k);
-      rerender();
-      requestAnimationFrame(() => {
-        const r = document.querySelector('#app .tkr.open');
-        if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
-      });
+      openTake(k);
     },
     tkPlay(el, v, k) {
-      if (openId !== k) {
-        openId = k;
-        renaming = null;
-        if (!isOn(k)) play(k);
-        else player.pause();
-        return rerender();
-      }
       play(k);
     },
-    tkCollapse() {
-      // collapsing doesn't stop it; the window's rules apply once you leave the page
-      openId = null;
-      renaming = null;
-      draft = null;
+    // Q78 the ⋯ on a take's page: the menu a held row gives (VS-055)
+    tkMenu() {
+      const t = TAKES.find((x) => x.id === openId);
+      if (!t) return;
+      U.sheet = 'sgTakeMenu';
+      U.sd = { k: t.songId, t: t.id };
+      rerender();
+    },
+    tkMenuNote(el, v, k) {
+      U.noteOpen = null;
+      U.sheet = 'takeNote';
+      U.sd = { k };
       rerender();
     },
     tkSkip(el, v) {
@@ -1175,7 +1155,7 @@ const TAKE = (() => {
       star(k).then(() => {
         if (wasMenu) back();
         else rerender();
-        const b = document.querySelector('#app .tkr[data-tk="' + k + '"] .tkstb.on');
+        const b = document.querySelector('#app .tkstb.on');
         if (b) DET.starPop(b);
       });
     },
@@ -1192,9 +1172,13 @@ const TAKE = (() => {
       askDel(k);
     },
     tkMenuRename(el, v, k) {
-      openId = k;
+      U.sheet = null;
+      U.sd = {};
       renaming = k;
-      back();
+      if (openId === k) return rerender();
+      openTake(k);
+      renaming = k;
+      rerender();
     },
     tkRename(el, v, k) {
       renaming = k;
@@ -1299,7 +1283,6 @@ const TAKE = (() => {
       ch = null;
     })
   );
-  window.addEventListener('resize', () => draw());
 
   return {
     load,

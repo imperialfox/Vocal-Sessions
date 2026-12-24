@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 405 names by action, 251 parts named on their screens. 250 of 680 in use read from the app.**
+**35 shared parts, 408 names by action, 260 parts named on their screens. 251 of 691 in use read from the app.**
 
 ## Shared
 
@@ -46,7 +46,7 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 | `cue-field` | `#sgCueIn` |  | — | — | — |  | In use |
 | `mark-text-field` | `#mkIn` |  | — | — | — |  | In use |
 | `take-name-field` | `#tkNameIn` |  | — | — | — |  | In use |
-| `comment-field` | `#tkCIn` |  | — | — | — |  | In use |
+| `comment-field` | `#tkCIn` |  | none | none | none | One take's own page: its name, wave, note and comments, drawn with the page | In use |
 | `marker-name-field` | `#trkMkIn` |  | — | — | — |  | In use |
 | `tempo-field` | `#melTempoIn` |  | — | — | — |  | In use |
 | `coach-video-link` | `#coachVideoLink` | 12 Glass button | Glass, grows | circle | none |  | In use |
@@ -82,9 +82,9 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `done-button` | `[data-a="bfStop"]` |  | — | — | — |  | In use |
 | `use-button` | `[data-a="bfUse"]` |  | — | — | — |  | In use |
 | `check-row` | `[data-a="checkPick"]` |  | — | — | — |  | In use |
-| `controls-button` | `[data-a="ckGrid"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |
+| `controls-button` | `[data-a="ckGrid"]` |  | — | — | — |  | In use |
 | `edit-button` | `[data-a="ckGridEdit"]` |  | — | — | — |  | In use |
-| `control-tile` | `[data-a="ckTile"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |
+| `control-tile` | `[data-a="ckTile"]` |  | — | — | — |  | In use |
 | `clock-pill` | `[data-a="clock"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |
 | `add-video-row` | `[data-a="coachAdd"]` |  | — | — | — |  | In use |
 | `coach-video-row` | `[data-a="coachSettings"]` |  | — | — | — |  | In use |
@@ -170,7 +170,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `edit-button` | `[data-a="sgListEdit"]` |  | — | — | — |  | In use |
 | `new-song-button` | `[data-a="sgNew"]` |  | — | — | — |  | In use |
 | `song-row` | `[data-a="sgOpen"]` |  | — | — | — |  | In use |
-| `song-practice-row` | `[data-a="sgPractise"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `song-practice-row` | `[data-a="sgPractise"]` |  | — | — | — |  | In use |
 | `play-button` | `[data-a="sgRowPlay"]` |  | — | — | — |  | In use |
 | `save-button` | `[data-a="sgSave"]` |  | — | — | — |  | In use |
 | `sort-menu` | `[data-a="sgSortMenu"]` |  | — | — | — |  | In use |
@@ -188,7 +188,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `song-row` | `[data-a="song"]` |  | — | — | — |  | In use |
 | `song-practice-card` | `[data-a="songStart"]` |  | — | — | — |  | Retired · 3.73 |
 | `start-session-button` | `[data-a="start"]` |  | — | — | — |  | In use |
-| `takes-button` | `[data-a="tkOpenAll"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |
+| `takes-button` | `[data-a="tkOpenAll"]` |  | — | — | — |  | In use |
 | `review-takes-row` | `[data-a="tkReview"]` |  | — | — | — |  | In use |
 | `add-track-button` | `[data-a="trkAdd"]` |  | — | — | — |  | In use |
 | `level-picker` | `[data-a="trkLevel"]` |  | — | — | — |  | In use |
@@ -238,7 +238,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `change-section-button` | `[data-a="apSecs"]` |  | — | — | — |  | In use |
 | `play-take-button` | `[data-a="playTake"]` |  | none | capsule · circle | none | A take's own controls, drawn with its row in the takes list | In use |
 | `star-button` | `[data-a="star"]` |  | none | capsule | none | A take's own controls, drawn with its row in the takes list | In use |
-| `take-note-button` | `[data-a="takeNote"]` |  | none | none | none | A take's own controls, drawn with its row in the takes list | In use |
+| `take-note-button` | `[data-a="takeNote"]` |  | none | capsule · none | none | A take's own controls, drawn with its row in the takes list | In use |
 | `cue-chip` | `[data-a="rcue"]` |  | — | — | — |  | In use |
 | `own-cue-chip` | `[data-a="rown"]` |  | — | — | — |  | In use |
 | `add-song-button` | `[data-a="sheet"][data-v="addSong"]` | 35 List row | Row, highlights | none | none |  | In use |
@@ -325,12 +325,12 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `done-button` | `[data-a="sgDone"]` |  | — | — | — |  | In use |
 | `edit-mode-tab` | `[data-a="sgEditMode"]` |  | — | — | — |  | In use |
 | `undo-button` | `[data-a="sgUndo"]` |  | — | — | — |  | In use |
-| `mode-tab` | `[data-a="sgMode"]` | 23 Segmented control | none | capsule | `--ease-out` |  | In use |
+| `mode-tab` | `[data-a="sgMode"]` |  | — | — | — |  | In use |
 | `hint-level-button` | `[data-a="sgHMenu"]` |  | — | — | — |  | In use |
 | `hint-item` | `[data-a="sgSetHint"]` |  | — | — | — |  | In use |
 | `recall-options-button` | `[data-a="sgRMenu"]` |  | — | — | — |  | In use |
 | `start-anywhere-item` | `[data-a="sgAnywhere"]` |  | — | — | — |  | In use |
-| `section-row` | `[data-a="sgSec"]` |  | none | `--r-medium` | `gentle` | A lyric section: a tap focuses it on the song page, so it isn't a list row | In use |
+| `section-row` | `[data-a="sgSec"]` |  | — | — | — |  | In use |
 | `label-button` | `[data-a="sgLabel"]` |  | — | — | — |  | In use |
 | `cue-button` | `[data-a="sgCue"]` |  | — | — | — |  | In use |
 | `save-cue-button` | `[data-a="sgSaveCue"]` |  | — | — | — |  | In use |
@@ -346,11 +346,11 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `stop-recording-button` | `[data-a="sgStop"]` |  | — | — | — |  | In use |
 | `suggested-breath-button` | `[data-a="sgSugBr"]` |  | — | — | — |  | In use |
 | `lyric-word` | `[data-a="sgWord"]` |  | — | — | — |  | In use |
-| `edit-timing-button` | `[data-a="ckPencil"]` | 12 Glass button | Glass, grows | circle | none |  | In use |
+| `edit-timing-button` | `[data-a="ckPencil"]` |  | — | — | — |  | In use |
 | `key-help-button` | `[data-a="gdKey"]` |  | — | — | — |  | In use |
 | `clear-selection-button` | `[data-a="mkClear"]` |  | — | — | — |  | In use |
 | `keep-mark-button` | `[data-a="mkKeep"]` |  | — | — | — |  | In use |
-| `layer-chip` | `[data-a="mkLayer"]` |  | none | capsule | none | The Marks layer chips, the app's own, not kit part 18 | In use |
+| `layer-chip` | `[data-a="mkLayer"]` |  | — | — | — |  | In use |
 | `mark-option` | `[data-a="mkOpt"]` |  | — | — | — |  | In use |
 | `mark-type-option` | `[data-a="mkPick"]` |  | — | — | — |  | In use |
 | `remove-mark-button` | `[data-a="mkRm"]` |  | — | — | — |  | In use |
@@ -404,7 +404,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `section-start-row` | `[data-a="trkMkSec"]` |  | — | — | — |  | In use |
 | `section-option` | `[data-a="trkMkSecPick"]` |  | — | — | — |  | In use |
 | `next-marker-button` | `[data-a="trkNext"]` |  | — | — | — |  | In use |
-| `open-track-button` | `[data-a="trkOpen"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `open-track-button` | `[data-a="trkOpen"]` |  | — | — | — |  | In use |
 | `keep-markers-button` | `[data-a="trkPastKeep"]` |  | — | — | — |  | In use |
 | `trim-button` | `[data-a="trkPastTrim"]` |  | — | — | — |  | In use |
 | `replace-track-button` | `[data-a="trkReplace"]` | 35 List row | Row, highlights | none | none |  | In use |
@@ -441,7 +441,10 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `delete-comment-button` | `[data-a="tkCDel"]` |  | — | — | — |  | In use |
 | `edit-comment-button` | `[data-a="tkCEdit"]` |  | — | — | — |  | In use |
 | `comment-chip` | `[data-a="tkCJump"]` |  | — | — | — |  | In use |
-| `collapse-button` | `[data-a="tkCollapse"]` |  | — | — | — |  | In use |
+| `collapse-button` | `[data-a="tkCollapse"]` |  | — | — | — |  | Retired · 3.89 |
+| `take-menu-button` | `[data-a="tkMenu"]` |  | — | — | — |  | In use |
+| `pick-song-row` | `[data-a="sgToggle"]` |  | — | — | — |  | In use |
+| `how-it-went-item` | `[data-a="tkMenuNote"]` |  | — | — | — |  | In use |
 | `delete-take-button` | `[data-a="tkDel"]` | 39 Swipe actions | none | none | none |  | In use |
 | `fold-button` | `[data-a="tkFold"]` |  | — | — | — |  | Retired · 3.83 |
 | `rename-take-button` | `[data-a="tkMenuRename"]` |  | — | — | — |  | In use |
@@ -450,7 +453,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `nudge-button` | `[data-a="tkNudge"]` |  | — | — | — |  | In use |
 | `play-take-button` | `[data-a="tkPlay"]` |  | none | circle | none | A take's own controls, drawn with its row in the takes list | In use |
 | `post-comment-button` | `[data-a="tkPost"]` |  | — | — | — |  | In use |
-| `rename-take-button` | `[data-a="tkRename"]` |  | — | — | — |  | In use |
+| `rename-take-button` | `[data-a="tkRename"]` |  | none | none | none | One take's own page: its name, wave, note and comments, drawn with the page | In use |
 | `delete-old-take-button` | `[data-a="tkRvDel"]` |  | none | capsule | none | A take's own controls, drawn with its row in the takes list | In use |
 | `timestamp-chip` | `[data-a="tkStamp"]` |  | — | — | — |  | In use |
 | `star-button` | `[data-a="tkStar"]` | 39 Swipe actions | none | none | none |  | In use |
@@ -1227,11 +1230,25 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | `position-slider` | `#luStrip` |  | — | — | — |  | In use |  |
 | `done-button` | `[data-a="luDone"]` |  | — | — | — |  | In use |  |
 
+### VS-117 · Take
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
+|---|---|---|---|---|---|---|---|---|
+| `position-slider` | `#tkWave` |  | none | none | none | One take's own page: its name, wave, note and comments, drawn with the page | In use |  |
+| `take-menu-button` | `[data-a="tkMenu"]` | 12 Glass button | Glass, grows | circle | none |  | In use |  |
+| `play-take-button` | `[data-a="tkPlay"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |  |
+| `skip-back-button` | `[data-a="tkSkip"][data-v="-5"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |  |
+| `skip-forward-button` | `[data-a="tkSkip"][data-v="5"]` | 14 Solid press | Solid, shrinks | circle | none |  | In use |  |
+| `star-button` | `[data-a="tkStar"]` |  | none | capsule | none | One take's own page: its name, wave, note and comments, drawn with the page | In use |  |
+| `share-button` | `[data-a="shareTake"]` |  | none | capsule | none | One take's own page: its name, wave, note and comments, drawn with the page | In use |  |
+| `post-comment-button` | `[data-a="tkPost"]` |  | none | none | none | One take's own page: its name, wave, note and comments, drawn with the page | In use |  |
+| `take-row` | `[data-a="tkTap"]` |  | — | — | — |  | In use |  |
+
 ## Not reached
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (430)</summary>
+<details><summary>Not reached (440)</summary>
 
 - `undo-button`
 - `song-search-field`
@@ -1243,7 +1260,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `cue-field`
 - `mark-text-field`
 - `take-name-field`
-- `comment-field`
 - `marker-name-field`
 - `tempo-field`
 - `compare-button` (by action: `[data-a="apCmp"]`)
@@ -1262,7 +1278,9 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `done-button` (by action: `[data-a="bfStop"]`)
 - `use-button` (by action: `[data-a="bfUse"]`)
 - `check-row` (by action: `[data-a="checkPick"]`)
+- `controls-button` (by action: `[data-a="ckGrid"]`)
 - `edit-button` (by action: `[data-a="ckGridEdit"]`)
+- `control-tile` (by action: `[data-a="ckTile"]`)
 - `add-video-row` (by action: `[data-a="coachAdd"]`)
 - `coach-video-row` (by action: `[data-a="coachSettings"]`)
 - `cancel-button` (by action: `[data-a="findCancel"]`)
@@ -1339,6 +1357,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `edit-button` (by action: `[data-a="sgListEdit"]`)
 - `new-song-button` (by action: `[data-a="sgNew"]`)
 - `song-row` (by action: `[data-a="sgOpen"]`)
+- `song-practice-row` (by action: `[data-a="sgPractise"]`)
 - `play-button` (by action: `[data-a="sgRowPlay"]`)
 - `save-button` (by action: `[data-a="sgSave"]`)
 - `sort-menu` (by action: `[data-a="sgSortMenu"]`)
@@ -1352,6 +1371,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `skip-button` (by action: `[data-a="skipHow"]`)
 - `song-row` (by action: `[data-a="song"]`)
 - `start-session-button` (by action: `[data-a="start"]`)
+- `takes-button` (by action: `[data-a="tkOpenAll"]`)
 - `review-takes-row` (by action: `[data-a="tkReview"]`)
 - `add-track-button` (by action: `[data-a="trkAdd"]`)
 - `level-picker` (by action: `[data-a="trkLevel"]`)
@@ -1433,10 +1453,12 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `done-button` (by action: `[data-a="sgDone"]`)
 - `edit-mode-tab` (by action: `[data-a="sgEditMode"]`)
 - `undo-button` (by action: `[data-a="sgUndo"]`)
+- `mode-tab` (by action: `[data-a="sgMode"]`)
 - `hint-level-button` (by action: `[data-a="sgHMenu"]`)
 - `hint-item` (by action: `[data-a="sgSetHint"]`)
 - `recall-options-button` (by action: `[data-a="sgRMenu"]`)
 - `start-anywhere-item` (by action: `[data-a="sgAnywhere"]`)
+- `section-row` (by action: `[data-a="sgSec"]`)
 - `label-button` (by action: `[data-a="sgLabel"]`)
 - `cue-button` (by action: `[data-a="sgCue"]`)
 - `save-cue-button` (by action: `[data-a="sgSaveCue"]`)
@@ -1451,9 +1473,11 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `stop-recording-button` (by action: `[data-a="sgStop"]`)
 - `suggested-breath-button` (by action: `[data-a="sgSugBr"]`)
 - `lyric-word` (by action: `[data-a="sgWord"]`)
+- `edit-timing-button` (by action: `[data-a="ckPencil"]`)
 - `key-help-button` (by action: `[data-a="gdKey"]`)
 - `clear-selection-button` (by action: `[data-a="mkClear"]`)
 - `keep-mark-button` (by action: `[data-a="mkKeep"]`)
+- `layer-chip` (by action: `[data-a="mkLayer"]`)
 - `mark-option` (by action: `[data-a="mkOpt"]`)
 - `mark-type-option` (by action: `[data-a="mkPick"]`)
 - `remove-mark-button` (by action: `[data-a="mkRm"]`)
@@ -1492,6 +1516,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `section-start-row` (by action: `[data-a="trkMkSec"]`)
 - `section-option` (by action: `[data-a="trkMkSecPick"]`)
 - `next-marker-button` (by action: `[data-a="trkNext"]`)
+- `open-track-button` (by action: `[data-a="trkOpen"]`)
 - `keep-markers-button` (by action: `[data-a="trkPastKeep"]`)
 - `trim-button` (by action: `[data-a="trkPastTrim"]`)
 - `replay-marker-button` (by action: `[data-a="trkReplay"]`)
@@ -1509,13 +1534,14 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `delete-comment-button` (by action: `[data-a="tkCDel"]`)
 - `edit-comment-button` (by action: `[data-a="tkCEdit"]`)
 - `comment-chip` (by action: `[data-a="tkCJump"]`)
-- `collapse-button` (by action: `[data-a="tkCollapse"]`)
+- `take-menu-button` (by action: `[data-a="tkMenu"]`)
+- `pick-song-row` (by action: `[data-a="sgToggle"]`)
+- `how-it-went-item` (by action: `[data-a="tkMenuNote"]`)
 - `rename-take-button` (by action: `[data-a="tkMenuRename"]`)
 - `clear-name-button` (by action: `[data-a="tkNameClear"]`)
 - `done-button` (by action: `[data-a="tkNameDone"]`)
 - `nudge-button` (by action: `[data-a="tkNudge"]`)
 - `post-comment-button` (by action: `[data-a="tkPost"]`)
-- `rename-take-button` (by action: `[data-a="tkRename"]`)
 - `timestamp-chip` (by action: `[data-a="tkStamp"]`)
 - `takes-tab` (by action: `[data-a="tkTab"]`)
 - `take-row` (by action: `[data-a="tkTap"]`)
@@ -1663,5 +1689,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-115 › record-again-button`
 - `VS-116 › position-slider`
 - `VS-116 › done-button`
+- `VS-117 › take-row`
 
 </details>

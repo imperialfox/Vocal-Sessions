@@ -137,10 +137,6 @@ Object.values(MQ).forEach((m) => {
       U.tab = 'exercises';
       U.view = null;
     }
-    if (split() && U.view === 'lyr') {
-      U.tab = 'songs';
-      U.view = null;
-    }
     if (split()) U.sFocus = false;
     else if ((U.sq || '').trim()) U.sFocus = true;
     render(true);
@@ -247,14 +243,18 @@ window.addEventListener(
     document.body.classList.add('scrolling');
     clearTimeout(scrollRest);
     scrollRest = setTimeout(scrolled, SCROLL_REST);
-    if (U.tab === 'today') onStage();
+    onStage();
   },
   { passive: true }
 );
-// Q77 the top bar is over Today's red stage until the stage has scrolled up past it
+// Q77 the top bar is over Today's red stage until the stage has scrolled up past it, and (Q78) over a song's colour at the
+// top of its page or a take's
 function onStage() {
-  const st = document.querySelector('#app .stage');
-  document.body.classList.toggle('on-stage', !!st && st.getBoundingClientRect().bottom > $('bar').offsetHeight);
+  const at = document.querySelector('#app :is(.stage, .flood)'),
+    over = !!at && at.getBoundingClientRect().bottom > $('bar').offsetHeight,
+    red = over && at.classList.contains('stage');
+  document.body.classList.toggle('on-stage', red);
+  document.body.classList.toggle('on-field', over && !red);
 }
 window.addEventListener('scrollend', scrolled, { passive: true });
 // iOS pauses the mic when you leave the app, so stop and save the take, then say so on return

@@ -42,6 +42,7 @@ def state_js(key):
     if v in ('found', 'rot', 'app'): pre = "if(!X)newSession();"
     if v == 'song': pre = "if(!X)newSong();X.song='g_1';"
     if v == 'saved': pre = "U.saved={k:D.sessions[D.sessions.length-1].id};"
+    if v == 'sgtake': return "TAKE.openAt(TAKES[0].id)"
     return f"(()=>{{{pre}go(()=>{{U.tab='{tab}';U.view='{v}';{extra}U.sheet=null}})}})()"
 
 
@@ -114,6 +115,11 @@ def register(b, t):
     pg.context.close()
 
 
+# a take on a song, for its own page (VS-117)
+TAKE1 = """(async()=>{await putTake({id:'scr1',songId:'g_1',created:Date.now()-864e5,len:9,size:3000,type:'audio/mp4',
+  blob:new Blob([new Uint8Array(3000)],{type:'audio/mp4'})});await refreshTakes()})()"""
+
+
 def on_page(b, t):
     ok = t.ok
     for sc in ('light', 'dark'):
@@ -121,6 +127,7 @@ def on_page(b, t):
         S = pg.evaluate(REG)['screens']
         pg.evaluate("localStorage.setItem('vocalLook',JSON.stringify({ids:true}))")
         pg.reload(); harness.ready(pg)
+        pg.evaluate(TAKE1)
         wrong, unnamed, labels, seen = [], [], [], {}
         for s in S:
             if s['kind'] not in ('Tab', 'Screen', 'Sub-page') or s['status'].startswith('Merged'): continue  # Q64: a merged screen shows as the one it went into
@@ -369,6 +376,7 @@ def coverage(b, t):
     S = R['screens']
     unnamed, dups, quiet = [], [], set()
     opt = {'sel': INTERACTIVE, 'skip': list(NOT_BUTTONS), 'roles': sorted(ROLES)}
+    pg.evaluate(TAKE1)
     for s in S:
         if s['kind'] not in ('Tab', 'Screen', 'Sub-page') or s['status'] != 'Live': continue
         pg.evaluate(state_js(s['key'])); pg.wait_for_timeout(60)

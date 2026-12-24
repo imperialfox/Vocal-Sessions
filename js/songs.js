@@ -16,7 +16,8 @@ const SG_LABELS = [
   'Outro',
 ];
 const MAXPIN = 3;
-const SG_SORTS = { recent: 'Recently practised', added: 'Recently added', az: 'Title A–Z' };
+// Q78 az and artist group the list by letter, with the A to Z strip beside a long one
+const SG_SORTS = { recent: 'Recently practised', added: 'Recently added', az: 'By title', artist: 'By artist' };
 const SG_BR =
   '<svg viewBox="0 0 10 17" aria-hidden="true"><circle cx="5" cy="5" r="4.2"/><path d="M9 6C9 11 6.6 14.6 2.4 16.4" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
 const SGI = {
@@ -663,51 +664,44 @@ function addRecent(q) {
   p.recent = [q].concat(p.recent.filter((r) => r.toLowerCase() !== q.toLowerCase())).slice(0, 5);
   saveSGP();
 }
+// Q78 what a song is filed under when the list goes by title or artist: The, A and An don't count, and anything that
+// doesn't start with a letter (or a song with no artist) comes last, under #
+const azWord = (s, by) => (by === 'artist' ? s.artist || '' : songTitle(s)).replace(/^(the|an?) /i, '');
+function azLetter(s, by) {
+  const c = azWord(s, by).normalize('NFD').charAt(0).toUpperCase();
+  return c >= 'A' && c <= 'Z' ? c : '#';
+}
+const azOrder = (by) => (a, b) =>
+  (azLetter(a, by) === '#') - (azLetter(b, by) === '#') ||
+  azWord(a, by).localeCompare(azWord(b, by), 'en-GB', { sensitivity: 'base' }) ||
+  songTitle(a).localeCompare(songTitle(b), 'en-GB', { sensitivity: 'base' });
+const byLetter = () => sgp().sort === 'az' || sgp().sort === 'artist';
 function sortedSongs(list) {
   const k = sgp().sort,
     pm = practisedMap();
   return list
     .slice()
-    .sort((a, b) =>
-      k === 'az'
-        ? songTitle(a).localeCompare(songTitle(b), 'en-GB', { sensitivity: 'base' })
-        : k === 'added'
-          ? (b.added || 0) - (a.added || 0)
-          : (lastPractised(b, pm) || b.added || 0) - (lastPractised(a, pm) || a.added || 0)
+    .sort(
+      byLetter()
+        ? azOrder(k)
+        : (a, b) =>
+            k === 'added'
+              ? (b.added || 0) - (a.added || 0)
+              : (lastPractised(b, pm) || b.added || 0) - (lastPractised(a, pm) || a.added || 0)
     );
 }
 const pinnedSongs = () => sortedSongs(D.songs.filter((s) => s.pinned));
 
 /* ===== Songs: where things are on screen ===== */
-const songOpenInPane = () => U.tab === 'songs' && !U.view && split();
-const songShown = () => (U.view === 'lyr' || songOpenInPane()) && songById(U.songId);
+// Q78 (D27) a song opens on its own page on iPad and Mac too (3.x showed it beside the list there)
+const songShown = () => U.view === 'lyr' && songById(U.songId);
 const searching = () => (split() ? !!(U.sq || '').trim() : U.sFocus);
-function sgFixSel() {
-  if (songById(U.songId) || !D.songs.length) return;
-  const p = pinnedSongs(),
-    r = sortedSongs(D.songs.filter((s) => !s.pinned));
-  U.songId = (p[0] || r[0]).id;
-}
 function openSong(id, from) {
   if (!songById(id)) return;
   if (rec && rec.o && rec.songId !== id) return toast('Stop recording first');
   if (U.sEdit) sgEndEdit(true);
   if (U.songId !== id) U.sSec = null;
   U.sMode = 'practise';
-  if (split()) {
-    const was = U.tab === 'songs' && !U.view;
-    U.songId = id;
-    if (was) {
-      rerender();
-      const p = document.querySelector('.sgpane');
-      if (p && p.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
-    } else
-      go(() => {
-        U.tab = 'songs';
-        U.view = null;
-      });
-    return;
-  }
   go(() => {
     U.sRet = from || null;
     U.songId = id;
@@ -717,22 +711,6 @@ function openSong(id, from) {
 }
 
 /* ===== Songs: the list ===== */
-function scrSongs() {
-  if (split()) {
-    sgFixSel();
-    const sg = songById(U.songId);
-    return (
-      '<div class="split sgsplit"><div class="sl sgcol">' +
-      songListCol() +
-      '</div><div class="sgpane">' +
-      (sg
-        ? songBody(sg, true)
-        : '<div class="sgempty">' + SGI.wave + '<b>No song open</b>Add a song to see its lyrics here.</div>') +
-      '</div></div>'
-    );
-  }
-  return songListCol();
-}
 // 3.22 the Songs list's own filter, under the title. Q77 it's a real field on the iPhone too (it borrowed the tab bar's
 // place before), with Cancel beside it while you search (.on, U.sFocus)
 function songField() {
@@ -750,82 +728,127 @@ function songField() {
     '</button></label><button class="scancel" data-a="sgSearchEnd">Cancel</button></div>'
   );
 }
-function songListCol() {
-  const sp = split(),
-    n = U.sSel.length,
-    all = D.songs.length && n === D.songs.length;
-  let h = '';
-  if (sp) {
-    h += U.sList
-      ? '<div class="sgph"><button class="txtbtn glass" data-a="sgSelAll">' +
-        (all ? 'Deselect all' : 'Select all') +
-        '</button><b class="sgphc">' +
-        (n ? n + ' selected' : 'Select songs') +
-        '</b><button class="txtbtn glass tinted" data-a="sgListDone">Done</button></div>'
-      : '<div class="sgph"><h1>Songs</h1>' +
-        (D.songs.length ? '<button class="txtbtn glass" data-a="sgListEdit">Edit</button>' : '') +
-        '<button class="circ glass" data-a="sgNew" aria-label="New song">' +
-        ICON.plus +
-        '</button></div>';
-    if (D.songs.length && !U.sList) h += songField();
-  } else {
-    h += '<h1>' + (U.sList ? (n ? n + ' selected' : 'Select songs') : 'Songs') + '</h1>';
-    if (D.songs.length && !U.sList) h += songField();
-  }
-  if (!D.songs.length)
+function scrSongs() {
+  const n = U.sSel.length,
+    all = D.songs.length;
+  const top =
+    '<div class="sgtop"><h1>' +
+    (U.sList ? (n ? n + ' selected' : 'Select songs') : 'Songs') +
+    '</h1>' +
+    (all && !U.sList ? songField() : '') +
+    '</div>';
+  if (!all)
     return (
-      h +
+      top +
       '<div class="sgempty">' +
       SGI.wave +
       '<b>Add your first song</b>Add its audio from Files, or paste the lyrics and the sections are labelled for you.<div style="margin-top:18px"><button class="cta ink" data-a="sgNew" style="max-width:260px;margin:0 auto">New song</button></div></div>'
     );
-  return h + '<div id="slist">' + songListHTML() + '</div>';
+  return top + '<div id="slist">' + songListHTML() + '</div>';
 }
+/* Q78 the list: pinned songs as covers, then every other song: rows with a small cover on iPhone, a grid of covers on iPad
+   and Mac. By title or artist, it's grouped by letter (headings on iPhone) */
 function songListHTML() {
   if (searching()) return searchHTML();
   const pinned = pinnedSongs(),
     rest = sortedSongs(D.songs.filter((s) => !s.pinned)),
-    pm = practisedMap();
+    by = byLetter() && sgp().sort,
+    pm = practisedMap(),
+    rows = (l, gk) =>
+      '<div class="grp plain sgrp" data-gk="' + gk + '">' + l.map((s) => songRowHTML(s, null, null, pm)).join('') + '</div>';
   let h = '';
   if (pinned.length)
     h +=
-      '<div class="hdr">Pinned</div><div class="grp sgrp" data-gk="pinned">' +
-      pinned.map((s) => songRowHTML(s, null, null, pm)).join('') +
+      secHead('Pinned') +
+      '<div class="' +
+      (split() ? 'sgwide' : 'covgrid') +
+      '" data-gk="pinned">' +
+      pinned.map((s) => songTileHTML(s, pm)).join('') +
       '</div>';
-  if (rest.length)
+  if (rest.length) {
     h +=
-      '<div class="hdr"><button class="hdrsort" id="hdrsort" data-a="sgSortMenu" aria-haspopup="menu">' +
+      '<h2 class="sech"><button class="hdrsort" id="hdrsort" data-a="sgSortMenu" aria-haspopup="menu" aria-label="Sort: ' +
+      SG_SORTS[sgp().sort] +
+      '">' +
       SG_SORTS[sgp().sort] +
       SGI.down +
-      '</button></div><div class="grp sgrp" data-gk="songs">' +
-      rest.map((s) => songRowHTML(s, null, null, pm)).join('') +
-      '</div>';
+      '</button></h2>';
+    if (by && !split()) {
+      const groups = new Map();
+      rest.forEach((s) => {
+        const l = azLetter(s, by);
+        groups.set(l, (groups.get(l) || []).concat(s));
+      });
+      groups.forEach((l, k) => {
+        h +=
+          '<h3 class="azh" data-l="' + k + '">' + (k === '#' && by === 'artist' ? 'No artist' : k) + '</h3>' + rows(l, 'songs:' + k);
+      });
+    } else h += rows(rest, 'songs');
+  }
   if (!U.sList)
     h +=
       '<p class="foot">' +
       (split()
-        ? 'Swipe a song to pin or delete it, or right-click for more.'
+        ? 'Press and hold a song, or right-click it, to pin, rename or delete it.'
         : 'Swipe a song to pin or delete it, or press and hold for more.') +
       '</p>';
   return h;
 }
-function songRowHTML(s, hit, toks, pm) {
-  const n = takesOf(s.id),
+// a song's line under its name: practice shown automatically (3.20), never graded
+function songMeta(s, pm, toks) {
+  const lp = lastPractised(s, pm),
+    n = takesOf(s.id);
+  return [
+    !split() && s.artist && hlWords(s.artist, toks), // a cover's line is short: when it was practised and its takes
+    lp ? practisedText(lp) : 'Not practised yet',
+    n && nTakes(n),
+    !split() && !hasLyrics(s) && 'No lyrics',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+const songTick = (s) => {
+  const on = U.sSel.includes(s.id);
+  return '<span class="selc' + (on ? ' on' : '') + '">' + (on ? SGI.check : '') + '</span>';
+};
+// what a tap on a song in the list does: opens it, or picks it while you're choosing several
+const songTap = (s) =>
+  (U.sList ? ' data-a="sgToggle"' : ' data-zk="sg:' + s.id + '" data-push data-a="sgOpen"') +
+  ' data-k="' +
+  s.id +
+  '" role="button" tabindex="0" aria-label="' +
+  esc(songTitle(s)) +
+  (s.pinned ? ', pinned' : '') +
+  '"' +
+  (U.sList ? ' aria-pressed="' + U.sSel.includes(s.id) + '"' : '');
+// a pinned song: its cover on iPhone, a wide card on iPad and Mac
+function songTileHTML(s, pm) {
+  const wide = split(),
     ed = U.sList,
-    sel = ed && U.sSel.includes(s.id),
-    lp = lastPractised(s, pm || practisedMap()),
-    open = split() && !ed && U.songId === s.id;
+    lp = lastPractised(s, pm),
+    words =
+      '<b>' + esc(songTitle(s)) + '</b><small>' + (lp ? practisedText(lp) : 'Not practised yet') + '</small>';
+  return (
+    '<div class="sgtile ' +
+    (wide ? 'songcard ' + songCol(s.id) : 'covtile') +
+    (ed ? '' : ' pk-hold') +
+    '" data-fk="sg:' +
+    s.id +
+    '"' +
+    songTap(s) +
+    '>' +
+    (wide ? words + '<voice-ribbon place="songCard" of="' + esc(s.id) + '"></voice-ribbon>' : songCover(s.id) + words) +
+    (ed ? songTick(s) : TRACK.rowPlay(s)) +
+    '</div>'
+  );
+}
+function songRowHTML(s, hit, toks, pm) {
+  const ed = U.sList;
   const meta = hit
     ? '<span class="hitline"><i>' + esc(hit.label) + ' ·</i> ' + hlWords(hit.line, toks) + '</span>'
-    : '<span class="rmeta">' +
-      (s.artist ? '<span>' + hlWords(s.artist, toks) + '</span><span>·</span>' : '') +
-      // 3.20: practice shown automatically, never graded
-      (lp ? '<span>' + practisedText(lp) + '</span>' : '<span>Not practised yet</span>') +
-      (n ? '<span>·</span><span>' + nTakes(n) + '</span>' : '') +
-      (hasLyrics(s) ? '' : '<span>·</span><span>No lyrics</span>') +
-      '</span>';
+    : '<span class="rmeta">' + songMeta(s, pm || practisedMap(), toks) + '</span>';
   const acts =
-    ed || searching()
+    ed || searching() || split()
       ? ''
       : '<div class="acts" aria-hidden="true"><button class="act pin" tabindex="-1" data-a="sgPinRow" data-k="' +
         s.id +
@@ -840,22 +863,17 @@ function songRowHTML(s, hit, toks, pm) {
   return (
     '<div class="srow" data-fk="sg:' +
     s.id +
-    '">' +
+    '"' +
+    (byLetter() && !hit ? ' data-l="' + azLetter(s, sgp().sort) + '"' : '') +
+    '>' +
     acts +
     '<div class="rowc' +
-    (open ? ' sel' : '') +
     (ed ? '' : ' pk-hold') + // Q41 the parts kit's long-press: lifts from 200 ms, the menu at 700 ms (D16)
     '"' +
-    (ed ? '' : ' data-zk="sg:' + s.id + '" data-push') + // 3.23 (Q08): a song pushes in from the right
-    ' data-a="' +
-    (ed ? 'sgToggle' : 'sgOpen') +
-    '" data-k="' +
-    s.id +
-    '" role="button" tabindex="0" aria-label="' +
-    esc(songTitle(s)) +
-    (s.pinned ? ', pinned' : '') +
-    '">' +
-    (ed ? '<span class="selc' + (sel ? ' on' : '') + '">' + (sel ? SGI.check : '') + '</span>' : '') +
+    songTap(s) + // 3.23 (Q08): a song pushes in from the right on iPhone
+    '>' +
+    (ed ? songTick(s) : '') +
+    songCover(s.id, split() ? '' : 's') +
     '<span class="rtxt"><b>' +
     hlWords(songTitle(s), toks) +
     '</b>' +
@@ -871,7 +889,7 @@ function searchHTML() {
     const rc = sgp().recent;
     if (!rc.length) return '<p class="note" style="margin-top:8px">Search titles, artists and lyrics.</p>';
     return (
-      '<div class="hdr sghdr"><span>Recent</span><button data-a="sgClearRecent">Clear</button></div><div class="grp">' +
+      '<h2 class="sech"><span>Recent</span><button data-a="sgClearRecent">Clear</button></h2><div class="grp plain">' +
       rc
         .map(
           (r) =>
@@ -905,11 +923,8 @@ function searchHTML() {
     );
   const pm = practisedMap();
   return (
-    '<div class="hdr">' +
-    list.length +
-    ' song' +
-    (list.length > 1 ? 's' : '') +
-    '</div><div class="grp sgrp">' +
+    secHead(list.length + ' song' + (list.length > 1 ? 's' : '')) +
+    '<div class="grp plain sgrp">' +
     list.map((r) => songRowHTML(r.s, r.hit, res.toks, pm)).join('') +
     '</div>'
   );
@@ -922,7 +937,141 @@ function updateSongList() {
     const c = i.parentNode.querySelector('.sclear');
     if (c) c.hidden = !(U.sq || '').trim();
   });
+  AZ.sync();
 }
+
+/* ===== Songs: the A to Z strip (Q78) =====
+   Down the right edge of a long list that goes by title or artist. Slide along it to jump to a letter, with the letter
+   beside your finger; the letter you've scrolled to is the coloured one. It lives beside the page (#slayer), so the
+   page's own movement never carries it. */
+const AZ = (() => {
+  const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'],
+    ENOUGH = 12; // songs in the list before the strip is worth its room
+  let now = '',
+    held = false,
+    wait = 0,
+    tops = null; // where each letter starts on the page, measured once until the list is drawn again
+  const strip = () => document.querySelector('#slayer .az');
+  const shows = () =>
+    U.tab === 'songs' &&
+    !U.view &&
+    !U.sheet &&
+    !searching() &&
+    byLetter() &&
+    D.songs.filter((s) => !s.pinned).length >= ENOUGH;
+  function html() {
+    if (!shows()) return '';
+    const by = sgp().sort,
+      has = new Set(D.songs.filter((s) => !s.pinned).map((s) => azLetter(s, by)));
+    return (
+      '<div class="az" data-own-gesture role="slider" tabindex="0" aria-label="Jump to a letter" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" aria-valuetext="Top">' +
+      LETTERS.map((l) => '<i class="' + (has.has(l) ? '' : 'no') + '">' + l + '</i>').join('') +
+      '</div><div class="azb glass" aria-hidden="true"></div>'
+    );
+  }
+  function measure() {
+    if (tops) return tops;
+    const under = $('bar').getBoundingClientRect().bottom + 8;
+    tops = new Map();
+    document.querySelectorAll('#slist [data-l]').forEach((el) => {
+      if (!tops.has(el.dataset.l)) tops.set(el.dataset.l, el.getBoundingClientRect().top + window.scrollY - under);
+    });
+    return tops;
+  }
+  function mark(l) {
+    const az = strip();
+    if (!az || l === now) return;
+    now = l;
+    const i = LETTERS.indexOf(l);
+    [...az.children].forEach((x, k) => x.classList.toggle('on', k === i));
+    az.setAttribute('aria-valuenow', Math.max(0, i));
+    az.setAttribute('aria-valuetext', l || 'Top');
+  }
+  function goTo(l) {
+    const at = measure();
+    if (!at.has(l)) return;
+    window.scrollTo(0, Math.max(0, at.get(l)));
+    mark(l);
+    if (split()) document.querySelectorAll('#slist .srow').forEach((r) => r.classList.toggle('hit', r.dataset.l === l));
+  }
+  // the letter you've scrolled to
+  function follow() {
+    wait = 0;
+    if (held || !strip()) return;
+    let l = '';
+    for (const [k, y] of measure()) {
+      if (y > window.scrollY + 2) break;
+      l = k;
+    }
+    mark(l);
+  }
+  // under the finger: that letter, or the next one with a song
+  function at(e) {
+    const az = strip();
+    if (!az) return;
+    const on = [...az.children].filter((x) => x.offsetHeight),
+      a = on[0].getBoundingClientRect().top,
+      z = on[on.length - 1].getBoundingClientRect().bottom,
+      y = Math.max(a, Math.min(z - 0.1, e.clientY)),
+      has = measure(),
+      want = LETTERS.slice(Math.floor(((y - a) / (z - a)) * 27)).find((l) => has.has(l)) || [...has.keys()].pop(),
+      bub = az.nextElementSibling;
+    bub.textContent = want;
+    bub.style.top = y + 'px';
+    if (want !== now) goTo(want);
+  }
+  function release() {
+    if (!held) return;
+    held = false;
+    const az = strip();
+    if (az) az.classList.remove('drag');
+    document.querySelectorAll('#slist.scrub, #slist .hit').forEach((x) => x.classList.remove('scrub', 'hit'));
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const az = e.target.closest && e.target.closest('.az');
+    if (!az || e.button > 0) return;
+    e.preventDefault();
+    held = true;
+    now = '';
+    try {
+      az.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    az.classList.add('drag');
+    $('slist').classList.add('scrub');
+    at(e);
+  });
+  document.addEventListener('pointermove', (e) => held && at(e));
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, release));
+  document.addEventListener('keydown', (e) => {
+    if (!e.target.closest || !e.target.closest('.az')) return;
+    const has = [...measure().keys()],
+      i = has.indexOf(now),
+      n = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: has.length - 1 }[e.key];
+    if (n == null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    goTo(has[Math.max(0, Math.min(has.length - 1, n))]);
+  });
+  window.addEventListener('scroll', () => !held && strip() && (wait = wait || requestAnimationFrame(follow)), { passive: true });
+  window.addEventListener('resize', () => (tops = null));
+  // after the page or just its list is drawn
+  function sync() {
+    tops = null;
+    now = '';
+    const old = strip(),
+      h = html();
+    if (!old !== !h) {
+      if (old) {
+        old.nextElementSibling.remove();
+        old.remove();
+      } else $('slayer').insertAdjacentHTML('beforeend', h);
+    }
+    const l = $('slist');
+    if (l) l.classList.toggle('hasaz', !!h);
+    if (h) requestAnimationFrame(follow);
+  }
+  return { html, sync };
+})();
 
 /* ===== Songs: Today's pinned songs ===== */
 function pinnedCard() {
@@ -1076,7 +1225,16 @@ function sgSection(sg, idx) {
       '</button>' +
       (linked ? '<button class="sgpill sm" data-a="sgUnlink" data-k="' + o + '">Unlink</button>' : '') +
       '</span>';
-  else if (n && !sel) h += '<span class="shared">' + nTakes(n) + '</span>';
+  else if (n && !sel)
+    // Q78 a door to that section's takes
+    h +=
+      '<button class="sgdoor" data-zk="tk:' +
+      o +
+      '" data-push data-a="sgTakes" data-k="' +
+      o +
+      '">' +
+      nTakes(n) +
+      '</button>';
   h += '</div>';
   if (ed)
     MARKS.live(sec.held).forEach((op) => {
@@ -1156,7 +1314,7 @@ function sgSection(sg, idx) {
   // the focused section's controls sit on its soft patch (3.11): Record, its takes, and Marks
   if (sel && !rec)
     h +=
-      '<div class="sgrecp"><button class="sgpill blue" data-a="sgRec" data-k="' +
+      '<div class="sgrecp"><button class="sgpill main" data-a="sgRec" data-k="' +
       o +
       '">' +
       SGI.mic +
@@ -1207,7 +1365,7 @@ function lyricsEditHTML(sg) {
   });
   return h + '<p class="foot">Linked sections are written once and shown wherever they repeat.</p>';
 }
-// the controls for a song: in the top bar on iPhone, at the top of the song on iPad and Mac
+// the controls for a song, in the top bar
 function songControls(sg) {
   if (U.sEdit)
     return {
@@ -1218,26 +1376,7 @@ function songControls(sg) {
         SGI.undo +
         '</button>' +
         CLOCK.timerPill(), // Q03 marking while listening: the play-along clock carries on, as a pill
-      t:
-        '<div class="seg pk-seg sgseg" role="tablist"><span class="pk-seg-ind" aria-hidden="true"></span>' +
-        [
-          ['annotate', 'Marks'], // Q03: Marks · Lyrics (U.sEdit stays 'annotate' inside the code)
-          ['lyrics', 'Lyrics'],
-        ]
-          .map(
-            (x) =>
-              '<button role="tab" data-a="sgEditMode" data-v="' +
-              x[0] +
-              '" class="' +
-              (U.sEdit === x[0] ? 'on' : '') +
-              '" aria-selected="' +
-              (U.sEdit === x[0]) +
-              '">' +
-              x[1] +
-              '</button>'
-          )
-          .join('') +
-        '</div>',
+      t: esc(songTitle(songById(U.songId))),
       r: '<button class="circ glass tinted" data-a="sgDone" aria-label="Done">' + SGI.check + '</button>',
     };
   if (recHere(sg)) {
@@ -1259,11 +1398,32 @@ function songControls(sg) {
         : '',
   };
 }
+// Q78 Marks · Lyrics, under the title while you edit (it was in the top bar)
+const sgEditSwitch = () =>
+  '<div class="seg pk-seg wide sgseg sgedseg" role="tablist"><span class="pk-seg-ind" aria-hidden="true"></span>' +
+  [
+    ['annotate', 'Marks'], // Q03: Marks · Lyrics (U.sEdit stays 'annotate' inside the code)
+    ['lyrics', 'Lyrics'],
+  ]
+    .map(
+      (x) =>
+        '<button role="tab" data-a="sgEditMode" data-v="' +
+        x[0] +
+        '" class="' +
+        (U.sEdit === x[0] ? 'on' : '') +
+        '" aria-selected="' +
+        (U.sEdit === x[0]) +
+        '">' +
+        x[1] +
+        '</button>'
+    )
+    .join('') +
+  '</div>';
 function songViewBar() {
   const sg = songById(U.songId);
   if (!sg) return { l: '', t: '', r: '' };
   const c = songControls(sg);
-  if (U.sEdit) return { l: c.l, t: c.t, r: c.r, tabs: true, always: true };
+  if (U.sEdit) return { l: c.l, t: c.t, r: c.r };
   if (c.rec) return { l: '', t: '<span class="rechead">' + esc(c.rec) + '</span>', r: '', always: true };
   return {
     l: '<button class="circ glass" data-a="sgBack" aria-label="Back">' + ICON.back + '</button>',
@@ -1295,41 +1455,39 @@ function songListBar() {
 function scrSongView() {
   const sg = songById(U.songId);
   if (!sg) return '<div class="sgempty"><b>This song was deleted.</b></div>';
-  return songBody(sg, false);
+  return songBody(sg);
 }
-function songBody(sg, inPane) {
-  const ed = U.sEdit,
-    head = !ed && hasLyrics(sg) && CLOCK.editingHead();
-  let h = '';
-  if (inPane) {
-    const c = songControls(sg);
-    h += ed
-      ? '<div class="sgph sgedit">' + c.l + '<span class="sgphc">' + c.t + '</span>' + c.r + '</div>'
-      : '<div class="sgph">' +
-        (head ? CLOCK.titleInput(sg) : '<h1>' + esc(songTitle(sg)) + '</h1>') +
-        (c.rec ? '<span class="rechead">' + esc(c.rec) + '</span>' : (head || ed ? '' : TAKE.headBtn(sg)) + c.r) +
-        '</div>';
-  } else
-    h += head
-      ? CLOCK.titleInput(sg)
-      : // 3.20: the Takes button sits beside the title, so takes are one tap away without scrolling
-        '<div class="sgtrow"><h1>' +
-        esc(songTitle(sg)) +
-        '</h1>' +
-        (ed || recHere(sg) ? '' : TAKE.headBtn(sg)) +
-        '</div>';
-  // 3.18: "Artist · 3:58", the pinned icons and ⋯ (Song Clock, clock.js); songs without lyrics keep the plain line
-  if (!ed && hasLyrics(sg)) h += CLOCK.headHTML(sg);
-  else if (!ed && (sg.artist || (sg.timing && sg.timing.len))) {
-    const lb = CLOCK.lenHTML(sg);
-    h +=
-      '<p class="sgart">' +
-      esc(sg.artist || '') +
-      (sg.artist && lb ? '<span aria-hidden="true"> · </span>' : '') +
-      lb +
-      '</p>' +
-      CLOCK.lenFoot(sg);
-  }
+// Q78 the top of a song's page: its colour with its ribbon, its name, and its Takes button beside the pinned controls and ⋯.
+// Editing the lyrics or marks has a plain top, and play-along drops the ribbon, so the words keep the screen
+function songHead(sg) {
+  if (U.sEdit) return '<h1>' + esc(songTitle(sg)) + '</h1>' + sgEditSwitch();
+  const lyr = hasLyrics(sg),
+    editing = lyr && CLOCK.editingHead(),
+    recording = recHere(sg),
+    lb = lyr ? '' : CLOCK.lenHTML(sg);
+  return (
+    '<section class="flood sghead2' +
+    (ckHere() || editing || recording ? ' slim' : '') +
+    '">' +
+    (ckHere() || editing || recording ? '' : '<voice-ribbon place="songPage" of="' + esc(sg.id) + '"></voice-ribbon>') +
+    (editing ? CLOCK.titleInput(sg) : '<h1>' + esc(songTitle(sg)) + '</h1>') +
+    (lyr
+      ? CLOCK.headHTML(sg, recording ? '' : TAKE.headBtn(sg))
+      : (sg.artist || lb
+          ? '<p class="sgart">' +
+            esc(sg.artist || '') +
+            (sg.artist && lb ? '<span aria-hidden="true"> · </span>' : '') +
+            lb +
+            '</p>' +
+            CLOCK.lenFoot(sg)
+          : '') + (recording ? '' : '<div class="ckrow">' + TAKE.headBtn(sg) + '</div>')) +
+    STAGE_EDGE +
+    '</section>'
+  );
+}
+function songBody(sg) {
+  const ed = U.sEdit;
+  let h = songHead(sg);
   if (!hasLyrics(sg))
     return (
       h +
@@ -1344,7 +1502,7 @@ function songBody(sg, inPane) {
     h +=
       '<div class="sgmodes' +
       (recHere(sg) ? ' locked" aria-disabled="true' : '') +
-      '"><div class="seg pk-seg sgseg" role="tablist"><span class="pk-seg-ind" aria-hidden="true"></span>' +
+      '"><div class="seg pk-seg wide sgseg" role="tablist"><span class="pk-seg-ind" aria-hidden="true"></span>' +
       [
         ['practise', 'Practise'],
         ['recall', 'Recall'],
@@ -1384,7 +1542,7 @@ function songBody(sg, inPane) {
           : 'Tap words to mark them. Hold a section to move it.'
         : 'Marked words are highlighted. If you change one, its mark is flagged to check.') +
       '</p>';
-  if (ed === 'lyrics') return h + lyricsEditHTML(sg);
+  if (ed === 'lyrics') return h + '<div class="lyside">' + lyricsEditHTML(sg) + '</div>';
   if (SG.drag)
     return (
       h +
@@ -1434,7 +1592,8 @@ function songBody(sg, inPane) {
 function practiceRow(sg) {
   const n = takesOf(sg.id);
   return (
-    '<div class="hdr">Practice</div><div class="grp"><button class="row" data-zk="sgp:' +
+    secHead('Practise it') +
+    '<div class="grp"><button class="row" data-zk="sgp:' +
     sg.id +
     '" data-push data-a="sgPractise" data-k="' +
     sg.id +
@@ -1712,12 +1871,10 @@ function newSongSheet() {
       return sheetWrap(
         'New song',
         h +
-          '<button class="sgdrop" data-a="sgAddPick">' +
-          SGI.wave +
-          '<b>Choose audio file</b><span>MP3, M4A or WAV from Files</span></button>' +
-          '<button class="sgdrop sgdrop2" data-a="sgAddPdf">' +
+          '<div class="sgtiles"><button class="sgway c-sky" data-a="sgAddPick"><i><voice-ribbon place="takeIcon" of="new"></voice-ribbon></i><b>Choose audio</b><span>MP3, M4A or WAV from Files</span></button>' +
+          '<button class="sgway c-lilac" data-a="sgAddPdf"><i>' +
           SGI.sheet +
-          '<b>Choose sheet music</b><span>A UG print as PDF: title, artist, notes and key</span></button>' +
+          '</i><b>Choose sheet music</b><span>A UG print as PDF: title, artist, notes and key</span></button></div>' +
           '<p class="foot">The track and the print stay on this ' +
           deviceName() +
           ' and aren’t included in backups. You can paste the lyrics next, or later.</p>'
@@ -2000,7 +2157,7 @@ async function sgSaveDraft() {
   }
   save();
   // 3.15: a new song's sheet shrinks into its row in Songs, then the row opens the song (iPhone, motion on)
-  const sh = fresh && !split() ? ZOOM.sheetShot() : null;
+  const sh = fresh ? ZOOM.sheetShot() : null;
   if (sh) HOST.drop(); // Q41 the kit's sheet goes at once: its still copy shrinks into the row instead
   U.sDraft = null;
   U.sheet = null;
@@ -2835,7 +2992,8 @@ function mkSheetHTML(sg) {
     MK_BY[L].concat('note')
       .map(
         (t) =>
-          '<button class="mkb' +
+          '<button class="mkb ' +
+          mkCol(t) +
           (o && o.type === t ? ' open' : '') +
           '" data-a="mkPick" data-v="' +
           t +
@@ -2853,7 +3011,9 @@ function mkSheetHTML(sg) {
     const d = MK_DEF[o.type];
     if (d.opts.length)
       h +=
-        '<div class="mkopts" role="group" aria-label="' +
+        '<div class="mkopts ' +
+        mkCol(o.type) +
+        '" role="group" aria-label="' +
         d.n +
         '">' +
         d.opts
@@ -2990,7 +3150,7 @@ function slayerHTML() {
     const cs = songById(SG.ctx);
     M.push({
       id: 'ctxmenu',
-      anchor: document.querySelector('#app .rowc[data-k="' + SG.ctx + '"]'),
+      anchor: document.querySelector('#app :is(.rowc, .sgtile)[data-k="' + SG.ctx + '"]'),
       kind: 'row',
       close: 'sgCtxClose',
       name: 'Song',
@@ -3034,6 +3194,7 @@ function songsAfter() {
   if (SG.ctx && !(U.tab === 'songs' && !U.view)) SG.ctx = null;
   if ((SG.rMenu || SG.hMenu) && !recallOn()) SG.rMenu = SG.hMenu = false;
   $('slayer').innerHTML = slayerHTML();
+  AZ.sync();
   if (songShown()) {
     sgFit();
     sgPlaceMenu();
@@ -3139,7 +3300,7 @@ function sgFocusPaint(animate) {
     box.classList.remove('nofx');
   }
 }
-const SG_FS = 17;
+const SG_FS = 20; // Q78 (17 from 3.11)
 function sgFit() {
   document.querySelectorAll('.sglines').forEach((box) => {
     const ls = [...box.querySelectorAll('.sgl')];
@@ -3147,13 +3308,13 @@ function sgFit() {
       l.classList.remove('wrap');
       l.style.fontSize = '';
     });
-    // lyrics are body size (17px) since 3.11; long lines shrink a little, then wrap
+    // lyrics are Title 3 (20px) since Q78; long lines shrink a little, then wrap
     let size = SG_FS;
     ls.forEach((l) => {
       if (l.scrollWidth > l.clientWidth + 1)
         size = Math.min(size, Math.floor(((SG_FS * l.clientWidth) / l.scrollWidth) * 2) / 2 - 0.5);
     });
-    size = Math.max(14, size);
+    size = Math.max(17, size);
     if (size < SG_FS)
       ls.forEach((l) => {
         l.style.fontSize = size + 'px';
@@ -3239,7 +3400,7 @@ function sgOpenCtx(id) {
 }
 document.addEventListener('pointerdown', (e) => {
   const rc = e.target.closest && e.target.closest('.rowc');
-  if (!rc || U.sList || U.sheet || SG.ctx || searching() || e.button > 0) return;
+  if (!rc || U.sList || U.sheet || SG.ctx || searching() || split() || e.button > 0) return; // Q78 iPad and Mac have covers, with no swipe
   if (SG.swOpen && SG.swOpen !== rc) sgCloseSwipes();
   SG.sw = {
     el: rc,
@@ -3255,9 +3416,10 @@ document.addEventListener('pointerdown', (e) => {
 // Q41 hold a row: the parts kit lifts it from 200 ms and sends pk:hold at 700 ms (a right-click at once); its menu is
 // the kit's (SG.ctx, opened by sgMenus)
 document.addEventListener('pk:hold', (e) => {
-  const rc = e.target.closest && e.target.closest('.rowc');
+  const rc = e.target.closest && e.target.closest('.rowc, .sgtile');
   if (!rc || U.sList || U.sheet || SG.ctx || searching() || (SG.sw && SG.sw.mode)) return;
   if (SG.sw) SG.sw.mode = 'lp';
+  else sgSuppress = Date.now();
   sgOpenCtx(rc.dataset.k);
 });
 document.addEventListener('pointermove', (e) => {
@@ -3411,7 +3573,7 @@ document.addEventListener(
     if (
       Date.now() - sgSuppress < 400 &&
       e.target.closest &&
-      (e.target.closest('.rowc') || e.target.closest('.sgsong,.creo'))
+      (e.target.closest('.rowc, .sgtile') || e.target.closest('.sgsong,.creo'))
     ) {
       e.preventDefault();
       e.stopPropagation();
@@ -3589,7 +3751,7 @@ document.addEventListener('paste', (e) => {
 
 /* ===== Songs: keyboard =====
    Escape closes menus, the selected word and search. Cmd+F opens Search (3.22), Cmd+N adds a song, Cmd+E edits the
-   open song (and again for Done), Cmd+, opens Settings, and ↑ ↓ move between songs on iPad and Mac. Since Q13 the
+   open song (and again for Done), Cmd+, opens Settings, and ↑ ↓ on a song's page move between songs on iPad and Mac. Since Q13 the
    shortcuts go through KEYS (helpers.js): Cmd only on Apple devices (Ctrl elsewhere), once per press, never with a
    sheet, picker or recording open, and ↑ ↓ never while typing or after another control (the length picker's wheels)
    has used the key. */
@@ -3657,22 +3819,26 @@ KEYS.add({
     });
   },
 });
-// ↑ ↓ through the list beside the open song (a held key keeps going)
+// ↑ ↓ on a song's page open the one before or after it, in the list's order (a held key keeps going)
 KEYS.add({
   repeat: true,
   when: (e) =>
     (e.key === 'ArrowDown' || e.key === 'ArrowUp') &&
-    songOpenInPane() &&
+    split() &&
+    !!songShown() &&
     !U.sEdit &&
-    !U.sList &&
-    !!document.querySelector('#slist .rowc'),
+    !(rec && rec.o),
   run(e) {
-    const ids = [...document.querySelectorAll('#slist .rowc')].map((r) => r.dataset.k);
-    const i = ids.indexOf(U.songId),
+    const ids = pinnedSongs()
+        .concat(sortedSongs(D.songs.filter((s) => !s.pinned)))
+        .map((s) => s.id),
+      i = ids.indexOf(U.songId),
       n = Math.max(0, Math.min(ids.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
-    if (ids[n] !== U.songId) openSong(ids[n]);
-    const r = document.querySelector('#slist .rowc.sel');
-    if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
+    if (ids[n] === U.songId) return;
+    U.songId = ids[n];
+    U.sSec = null;
+    rerender();
+    window.scrollTo(0, 0);
   },
 });
 window.addEventListener('resize', () => {

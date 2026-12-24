@@ -56,6 +56,8 @@ const ZOOM = (() => {
   const pid = () =>
     (U.view === 'ex'
       ? U.exId
+      : U.view === 'sgtake' // Q78 each take's page is its own place
+        ? (U.tkp || {}).id
       : U.view === 'lyr'
         ? U.songId
         : U.view === 'set'

@@ -102,7 +102,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q75 | Songs: Song Hub Phase 2b | Shipped 3.86 | Medium | Sheet as a timing input; song hub phase 2 Recon (11 Dec 2026), Gemini's phase 2 research and its vetting, and the Song hub phase 2b Blueprint draft 1, 21 Dec 2026 (M5 of the Sheet Music Reader Blueprint, second half) |
 | Q76 | Interface: Theme Switch | Shipped 3.87 | Medium | The Opus 5.6 redesign (21 Dec 2026), item 1 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q77 | Interface: New Look Core | Shipped 3.88 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 2 of 5 of its version 4.0 Blueprint; replaces Q74 |
-| Q78 | Songs: New Look | Approved — awaiting Build | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 3 of 5 of its version 4.0 Blueprint; replaces Q74 |
+| Q78 | Songs: New Look | Shipped 3.89 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 3 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q79 | Session: New Look | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q80 | Interface: Version 4.0 | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q81 | Search: Field and Keyboard | Approved — awaiting Build | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
@@ -124,10 +124,9 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q78 — needs Q77 (shipped in 3.88); Songs, the song page, takes and the song player in the new look (Ivan, 22 Dec 2026)
-2. Q81 — needs Q78; the search field sits just above the iPhone keyboard, new look only (Ivan, 24 Dec 2026)
-3. Q79 — needs Q78; sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
-4. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
+1. Q81 — needs Q78 (shipped in 3.89); the search field sits just above the iPhone keyboard, new look only (Ivan, 24 Dec 2026)
+2. Q79 — needs Q78 (shipped in 3.89); sessions, Song practice and Exercises in the new look (Ivan, 22 Dec 2026)
+3. Q80 — needs Q79; Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
 
 ### Any time
 
@@ -138,6 +137,8 @@ Nothing is waiting here right now.
 **Q81** (Render 24 Dec 2026, 17:02, "Do what you think is best for it", answering the offer to go with the app's lift): goes straight after Q78, because both change `js/search.js` and `css/app.css`. It needs nothing from Q79, and Q79 doesn't need it.
 
 **Q73** joined to Q80 (23 Dec 2026, 15:03, "Wait for version 4.0" on the decision card): Build was given again at 13:34; while Classic is the default it sends the page to `classic/` before the icon links load, so shipping now would give the new icon only to the New look and Classic would flash the ribbon launch picture before its old bars. It ships in 4.0 with Q80 from the branch `q73-new-app-icon`; its own number stays for the record. **Q76 to Q80** (Render 22 Dec 2026, 21:34, "Render"): the Opus 5.6 redesign as version 4.0, in five builds, every *Default if unanswered* taken; Classic is the 3.x app kept whole (Ivan, 22 Dec 2026, 00:31). Each needs the one before it. Classic stays the default until Q80, which is 4.0. Q75 goes first, so Classic keeps song hub phase 2b. Q76 doesn't wait for Q73, which is on hold.
+
+**Q78** shipped in 3.89 (Build 24 Dec 2026, 16:21, "Build it"): songs, the song page, takes, the song player and the sheet music read in the new look. One take got its own page (VS-117), and on iPad and Mac a song opens on its own page instead of beside the list (D27). With it, the put-away search field in the nav bar stopped blurring what's behind it (accepted with the Build). The player's Notes keep Dots, restyled: the prototype's Phrases view isn't in the app and would be a new feature.
 
 **Q77** shipped in 3.88 (Build 24 Dec 2026, 01:25, "build"): the new look's colours, Search as the tab bar's fifth tab (D24, replacing D02), the solid coral pill (D25) and darker bar glass in dark mode only (D26, Ivan's pick on 24 Dec, 00:57), the ribbon as a pinned copy of the reference 1.0 (`js/ribbon.js`, data in `js/ribbon.data.js`), and Today, Progress, Search, All sessions, All takes, the calendar, Day and the session sheets redrawn (MAINTAINING › Search, Native bars, Today, The ribbon). Classic is untouched. 3.88.1, the same night, fixed backups failing while older takes were still being read.
 
@@ -378,25 +379,6 @@ Nothing is waiting here right now.
 
 ---
 
-## Q78 · Songs: New Look
-
-**Status:** Approved — awaiting Build. **Render:** 22 Dec 2026, 21:34 ("Render"), for item 3 of the redesign's Blueprint (`opus_56_redesign_blueprint.md` in Ivan's project notes), every *Default if unanswered* taken. **Build:** awaiting. The build handoff is in the same notes as `q78_songs_new_look_handoff.md`.
-
-- **Goal:** Everything about a song wears the new look, with every control it has today.
-- **Scope:**
-  1. **Songs:** VS-008 (A to Z strip, iPad and Mac grids), VS-045, VS-046, VS-051, VS-064, VS-100 · Sheet music read (first line, and its range against your voice).
-  2. **Song page:** VS-009 (numbered layers, section cues, takes per section, linked sections with Unlink, cues on Marks), VS-095 · Peek card, VS-050 · Song controls, VS-097 and VS-098 (key).
-  3. **Takes:** VS-115, one take's own page (a new screen ID), VS-048 and VS-055.
-  4. **Song player:** VS-010 with VS-066, VS-068, VS-112 and VS-116, VS-011 · Check timing, and the song's part of VS-093 · Floating window. The jog wheel, red playhead, Start here, End here and the Phrases view of Notes all stay.
-  5. **Saved data added:** a song's ribbon shape (`song.ext`) and a take's true loudest level beside its peaks. Both can be worked out again.
-  6. One app version (the next 3.x), changelog headline ending "(Q78)".
-- **Out of scope:** Song hub phase 2b (Q75, shipped before the redesign starts), beyond restyling it. New timing, reader or recording features.
-- **Needs:** Q77.
-- **Done when:** A song's ribbon and a take's wave come from saved shapes, not worked out on every draw. Every changed page matches the prototype at iPhone, iPad and Mac sizes, light and dark, and keeps every button the 3.x page had (checked by part name in `js/register.js`). Classic's checksum is unchanged; what's made in one look opens in the other with nothing lost. Text reaches 4.5:1 in light and dark (`test_hig`). Finally, the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: a long song list and the A to Z strip; a song page with linked sections; record and play a take; the player's jog wheel and Notes; the floating window. One receipt.
-
----
-
 ## Q81 · Search: Field and Keyboard
 
 **Status:** Approved — awaiting Build. **Render:** 24 Dec 2026, 17:02 ("Do what you think is best for it", answering "Shall I go with the app's lift? If so, say "Render""), for the scope below. **Build:** awaiting. The build handoff is in Ivan's project notes as `q81_search_field_and_keyboard_handoff.md`, with the Recon, `search_bar_keyboard_recon_2026-12-24.md`.
@@ -408,7 +390,7 @@ Nothing is waiting here right now.
   3. A test with the page shifted under the keyboard; today's only covers no shift.
   4. One app version (the next 3.x), changelog headline ending "(Q81)".
 - **Out of scope:** Classic, the parts kit, every other text box (they keep Safari's default), and Search's look and results.
-- **Needs:** Q78 (both change the search field's files).
+- **Needs:** Q78 (shipped in 3.89; both change the search field's files).
 - **Done when:** With a simulated 336 pt keyboard at 390 × 844, the field sits 8 pt above it with no page shift and at most 21 pt above it with the page fully shifted, and the tab bar doesn't show between them. Tapping the field, clearing it, leaving Search and coming back all still work. Classic's checksum is unchanged. The full suite passes once before the push, and GitHub's run passes.
 - **Checks:** on Ivan's iPhone, because the cause is worked out from a simulated keyboard and WebKit's source, not seen on a phone: tap the search bar itself, then the Search tab, and scroll the results with the keyboard open; the bar stays just above the keyboard each time. Close the keyboard and the tabs come back. One receipt.
 
@@ -426,7 +408,7 @@ Nothing is waiting here right now.
   4. **Exercises:** VS-013, VS-014 (History as bars and sessions), VS-016 · Patterns, VS-096 · Find your bridge, VS-015 · Coach video, VS-074 to VS-076.
   5. One app version (the next 3.x), changelog headline ending "(Q79)".
 - **Out of scope:** The song practice merge, exercise takes and the breathing exercise (separate ideas).
-- **Needs:** Q78.
+- **Needs:** Q78 (shipped in 3.89).
 - **Done when:** The F-01 session journey takes no more taps than in 3.85. Every changed page matches the prototype at iPhone, iPad and Mac sizes, light and dark, and keeps every button the 3.x page had (checked by part name in `js/register.js`). Classic's checksum is unchanged; what's made in one look opens in the other with nothing lost. Text reaches 4.5:1 in light and dark (`test_hig`). Finally, the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** on Ivan's iPhone: a full session from Today to Done; the clock and its small window; Song practice in Straight and Ladder; an exercise with the pattern player. One receipt.
 

@@ -846,9 +846,7 @@ function ckHere() {
 }
 // the big lyric view shows while play-along runs (and before its first line, to tap it)
 const ckBig = () => ckHere() && (CK.pc.run || !CK.ever) && !U.sEdit && !CK.head && !rec && !U.sheet;
-function ckReturnPlace() {
-  return split() ? { tab: 'songs', view: null } : { tab: 'songs', view: 'lyr' };
-}
+const ckReturnPlace = () => ({ tab: 'songs', view: 'lyr' });
 
 /* ===== Song Clock: play-along =====
    Q05: play-along always plays the song's track on this device. Without one, Timing asks for it (the track picker);
@@ -1537,7 +1535,9 @@ function ckCheckPage() {
           (M.est[i] ? ' est' : '') +
           '" style="width:' +
           Math.max(8, Math.round(Math.min(dur / 8, 1) * 80)) +
-          'px"></i>') +
+          'px"></i><span class="cksec">' +
+          dur.toFixed(1) +
+          ' s</span>') +
       '</span></button>';
   });
   if (lastK >= 0) h += '</div>';
@@ -1547,7 +1547,7 @@ function ckCheckPage() {
 
 /* ===== Song Clock: the song header ===== */
 // "Artist · 3:58", up to three pinned icons, then ⋯
-function ckHeadHTML(sg) {
+function ckHeadHTML(sg, takes) {
   const len = sg.timing && sg.timing.len,
     p = ckPrefs();
   if (CK.head)
@@ -1581,17 +1581,20 @@ function ckHeadHTML(sg) {
       );
     })
     .join('');
+  // Q78 the artist and length on their own line, then the Takes button with the pinned controls and ⋯
   return (
-    '<div class="ckrow"><p class="sgart ckart">' +
+    '<p class="sgart ckart">' +
     art +
     (art && lenB ? '<span aria-hidden="true"> · </span>' : '') +
     lenB +
     '</p>' +
+    ckLenFoot(sg) +
+    '<div class="ckrow">' +
+    (takes || '') +
     pins +
     '<button class="ckpi" data-a="ckGrid" aria-label="Song controls">' +
     SGI.more +
-    '</button></div>' +
-    ckLenFoot(sg)
+    '</button></div>'
   );
 }
 // 3.20 the length and its link to the song's track: 'on' follows the track, 'off' is a custom length beside one
@@ -1745,7 +1748,7 @@ function ckGridSheet() {
       '</div><p class="foot ckgnote">' +
       (ed
         ? 'Choose up to 3 to pin beside the artist. ' + p.pins.length + ' of 3 pinned.'
-        : 'Blue is on. A means it adjusts by itself.') +
+        : 'Coloured is on. A means it adjusts by itself.') +
       '</p>' +
       // Q04 the Marks guide: a row under the tiles (not pinnable, so it stays as it is in Edit)
       '<div class="grp tiled ckgguide"><button class="row gdrow" data-a="gdOpen" data-v="home"><span class="gdg gdbook" aria-hidden="true">' +
@@ -1984,6 +1987,7 @@ const CK_FW = {
       sg = ckSong();
     return {
       k: p.k,
+      song: sg ? sg.id : '',
       t: p.t,
       p: null,
       on: CK.pc.run,
@@ -2032,11 +2036,10 @@ FW_KINDS.splice(
 
 // the big view's place: the song's column, from just below its header row to the bottom of the screen
 function ckPlace(el) {
-  const box = document.querySelector('.sgpane') || $('app'),
-    r = box.getBoundingClientRect(),
-    head = document.querySelector('.ckrow'),
+  const r = $('app').getBoundingClientRect(),
+    head = document.querySelector('#app .flood'),
     bar = Math.max(0, $('bar').getBoundingClientRect().bottom),
-    top = Math.max(bar, head ? head.getBoundingClientRect().bottom + 4 : bar);
+    top = Math.max(bar, head ? head.getBoundingClientRect().bottom : bar);
   el.style.left = r.left + 'px';
   el.style.width = r.width + 'px';
   el.style.top = Math.round(top) + 'px';
@@ -2453,7 +2456,7 @@ const ckLmOk = () => {
     !CK.head &&
     !SG.drag &&
     !ckBig() &&
-    (U.view === 'lyr' || (split() && U.tab === 'songs' && !U.view))
+    U.view === 'lyr'
   );
 };
 function ckLmLine() {

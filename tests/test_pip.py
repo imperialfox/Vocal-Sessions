@@ -101,6 +101,7 @@ SHAPE = """(()=>{const f=document.getElementById('fw'),r=f.getBoundingClientRect
 REC = """i=>{const el=fwEl();fwClean(el,'rectrack');FW_REC.draw(el,i);el.setAttribute('aria-label',i.label);FW.shown='rectrack';el.hidden=false;fwPlace(true)}"""
 REC_INFO = {'k': 'Track under your take', 't': '1:42', 'p': 0.4, 'on': True, 'label': 'Track under your take, Harbour · Chorus',
             'sub': 'A much longer song name than fits · Chorus 2'}
+INK = 'rgb(13, 26, 51)'  # Q78 a song's window: dark words and line on its colour
 BLUE = {'light': 'rgb(11, 99, 165)', 'dark': 'rgb(143, 208, 255)'}  # Q77 the new look's blue
 
 
@@ -126,8 +127,8 @@ def look(b, t):
                 ok(re.search(r'\| \d+:\d\d$', s['text']), f'{st}: the name first, the time below ({s["text"]})')
                 if k != 'clock':
                     ln = s['line']
-                    ok(ln and ln['l'] == 0 and ln['r'] == 0 and ln['b'] == 0 and 2 <= ln['h'] <= 3 and ln['col'] == BLUE[sc],
-                       f'{st}: a thin full-width progress line along the bottom edge, in the accent colour ({ln})')
+                    ok(ln and ln['l'] == 0 and ln['r'] == 0 and ln['b'] == 0 and 2 <= ln['h'] <= 3 and ln['col'] == (INK if k in ('take', 'track') else BLUE[sc]),
+                       f'{st}: a thin full-width progress line along the bottom edge, in the accent colour, or dark on a song’s colour (Q78) ({ln})')
             if k in ('take', 'track'):
                 long = pg.evaluate("(()=>{const e=document.querySelector('#fw .fwk'),cs=getComputedStyle(e);return {t:e.textContent,o:cs.textOverflow,w:e.scrollWidth>e.clientWidth}})()")
                 ok(long['t'].startswith('A song with a name') and long['o'] == 'ellipsis' and long['w'],
@@ -136,7 +137,7 @@ def look(b, t):
         # the video's progress line is the same line
         ok(show(pg, 'video', S['video']), f'{sc} video: its window shows')
         ln = pg.evaluate(SHAPE)['line']
-        ok(ln and ln['l'] == 0 and ln['r'] == 0 and ln['b'] == 0 and ln['col'] == BLUE[sc], f'{sc} video: the same progress line ({ln})')
+        ok(ln and ln['l'] == 0 and ln['r'] == 0 and ln['b'] == 0 and ln['col'] == (INK if k in ('take', 'track') else BLUE[sc]), f'{sc} video: the same progress line ({ln})')
         pg.evaluate("NOW.stop();COACH.dismiss();FW.dis={take:1,track:1,clock:1,video:1}")
         # the session: the step's name in the text colour after a dot in its colour, the time below
         pg.evaluate("newSession();X.start=Date.now()-200000;X.fEnd=Date.now()-60000;saveDraft()"); pg.evaluate(AWAY)

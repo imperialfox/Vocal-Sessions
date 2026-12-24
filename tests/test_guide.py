@@ -20,7 +20,7 @@ OPEN_WORD = """(()=>{const w=[...document.querySelectorAll('#app .sgl .w')].find
 def song(pg, marks=True):
     """The river song on its Marks side, with a few marks (the chorus is linked, so its marks are shared)."""
     S = pg.evaluate(ADD, LYR)
-    pg.evaluate("id=>go(()=>{U.tab='songs';U.view=split()?null:'lyr';U.songId=id})", pg.evaluate(f"{SONG}.id")); pg.wait_for_timeout(250)
+    pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", pg.evaluate(f"{SONG}.id")); pg.wait_for_timeout(250)
     if marks:
         pg.evaluate("""S=>{const s=songById(U.songId),v=s.sections[S[0].sid],c=s.sections[S[1].sid];
           MARKS.add(v,{li:0,w0:0,w1:3},'phrase','','');MARKS.add(v,{li:0,w0:3,w1:3},'breath','Quick','');MARKS.add(v,{li:1,w0:4,w1:4},'breath','Full','');

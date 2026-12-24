@@ -51,7 +51,7 @@ This device, not backed up; read by `sgp()` in songs.js, which keeps each field 
 
 | Field | Holds | Since | Status |
 |---|---|---|---|
-| `sort` | The Songs list's sort order | 3.8 | In use |
+| `sort` | The Songs list's sort order: `recent`, `added`, `az` or (3.89, Q78, the new look only) `artist`. Classic shows a value it doesn't know as Recently practised | 3.8 | In use |
 | `recent` | The Songs list's recent searches (up to 5) | 3.8 | In use |
 | `marksPlaying`, `blurAhead`, `snapping`, `stayAwake`, `pins` | Song Clock: Marks while playing, Blur ahead, Snapping, Stay awake and the pinned icons (clock.js) | 3.18 | In use |
 | `trkLevel` | The song player's Waveform zoom level (0–3) | 3.19 | In use |

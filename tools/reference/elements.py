@@ -72,6 +72,7 @@ REASONS = [
     ('.apsing, [data-a="apNoRec"]', 'Application card\'s own buttons, drawn with the card'),
     ('.cklen', 'Song Clock\'s song length line, drawn with its header'),
     ('.tkplay, .tkpp, .tkhead, .tkas, .tkad, .lbl.tk, .ibtn', 'A take\'s own controls, drawn with its row in the takes list'),
+    ('.tkname, .tknote, .tkwave, .tkci, .tkpost, .tkbtns .sgpill', 'One take\'s own page: its name, wave, note and comments, drawn with the page'),
     ('.mkchip', 'The Marks layer chips, the app\'s own, not kit part 18'),
     ('.sgsec', 'A lyric section: a tap focuses it on the song page, so it isn\'t a list row'),
     ('.tdwk, .tdsong', 'Today\'s own text on the week line and the Latest take card (Q62); the kit has no text link'),
@@ -229,7 +230,7 @@ def collect(b):
     the iPhone; the iPhone with a session running; the iPhone with a track and two takes on the sample song; the iPad.
     The later passes only add parts the first didn't show, so the values are the plain iPhone's wherever it has the part."""
     sys.path.insert(0, os.path.join(ROOT, 'tests'))
-    from test_screens import state_js, REG
+    from test_screens import state_js, TAKE1, REG
     arg = {'inside': INSIDE, 'controls': CONTROLS, 'reasons': [s for s, _ in REASONS]}
     seen = {}
     for w, h, state in ((390, 844, ''), (390, 844, 'session'), (390, 844, 'track'), (820, 1180, '')):
@@ -242,6 +243,7 @@ def collect(b):
                 got.setdefault(tuple(r['key']), []).append(r)
         if state == 'session': pg.evaluate("newSession()")
         if state == 'track': with_track(pg)
+        pg.evaluate(TAKE1)
         for s in R['screens']:
             if s['kind'] not in ('Tab', 'Screen', 'Sub-page') or s['status'] != 'Live': continue
             pg.evaluate(state_js(s['key'])); pg.wait_for_timeout(60)

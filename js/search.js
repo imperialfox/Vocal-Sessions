@@ -464,13 +464,6 @@ const FIND = (() => {
     const sg = songById(id);
     if (!sg) return;
     if (rec) return toast('Stop recording first');
-    if (split()) {
-      openSong(id);
-      U.sSec = o;
-      rerender();
-      toSec(o);
-      return;
-    }
     const z = ZOOM.before();
     U.sRet = 'find';
     U.songId = id;

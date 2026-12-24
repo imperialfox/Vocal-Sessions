@@ -23,7 +23,7 @@ def songs_split(b, t, ua=UA_IPHONE):
     pg = t.page(b, 820, 1180, data=with_song_practice(), ua=ua, ctx_args={'permissions': ['microphone']})
     a = pg.evaluate(ADD, ['River song', 'Example band', LYR_A]); bb = pg.evaluate(ADD, ['Kitchen radio', '', LYR_B])
     pg.evaluate("U.tab='songs';U.view=null;render()"); pg.wait_for_timeout(250)
-    pg.click(f'.sgcol .rowc[data-k="{a}"]'); pg.wait_for_timeout(250)
+    pg.click(f'#app .rowc[data-k="{a}"]'); pg.wait_for_timeout(250)
     return pg, a, bb
 
 
@@ -45,11 +45,12 @@ def run(b, t):
     ok(pg.evaluate("U.tab") == 'songs', 'Ctrl+F doesn’t open Search on an iPad')
     pg.keyboard.press('Control+2'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.tab") == 'songs', 'Ctrl+2 doesn’t switch tabs on an iPad')
+    pg.evaluate("go(()=>{U.view=null})"); pg.wait_for_timeout(200)  # (Q78: a song opens on its own page)
     pg.click('#sgqi'); pg.keyboard.type('riv')
     ok(not pg.evaluate(KEY, [None, {'key': 'e', 'ctrlKey': True}]) and not pg.evaluate(KEY, [None, {'key': 'n', 'ctrlKey': True}])
        and not pg.evaluate(KEY, [None, {'key': 'f', 'ctrlKey': True}]), 'Ctrl+E, N and F are left to the text field while typing')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
-    pg.evaluate("document.activeElement&&document.activeElement.blur()")
+    pg.evaluate("id=>{document.activeElement&&document.activeElement.blur();openSong(id)}", A); pg.wait_for_timeout(200)
     pg.keyboard.press('Meta+e'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.sEdit") == 'annotate', 'Cmd+E edits the song')
     # holding a key never repeats a toggle
@@ -72,7 +73,7 @@ def run(b, t):
     ok(pg.evaluate("U.tab") == 'songs' and pg.evaluate("document.activeElement.id") == 'sgqi', 'no tab switch while typing')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
     pg.evaluate("document.activeElement&&document.activeElement.blur()")
-    pg.click(f'.sgcol .rowc[data-k="{A}"]'); pg.wait_for_timeout(250)
+    pg.click(f'#app .rowc[data-k="{A}"]'); pg.wait_for_timeout(250)
 
     # ----- 2. the Song length picker's arrows stay in the picker; Set is for the song it was opened for -----
     pg.evaluate("id=>{const s=songById(id);s.timing={len:200,real:false,est:false,slots:{}};save();rerender()}", A)
@@ -93,7 +94,7 @@ def run(b, t):
        'Set gives the length to the song the picker was opened for, and only that one')
     ok(pg.evaluate("U.songId") == A, 'the same song is still open')
     pg.evaluate("document.activeElement&&document.activeElement.blur()")
-    nxt = pg.evaluate("id=>{const k=[...document.querySelectorAll('#slist .rowc')].map(r=>r.dataset.k);return k[Math.min(k.length-1,k.indexOf(id)+1)]}", A)
+    nxt = pg.evaluate("id=>{const k=pinnedSongs().concat(sortedSongs(D.songs.filter(s=>!s.pinned))).map(s=>s.id);return k[Math.min(k.length-1,k.indexOf(id)+1)]}", A)
     pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(250)
     ok(nxt != A and pg.evaluate("U.songId") == nxt, '↓ still moves to the next song once the picker is gone')
     pg.keyboard.press('ArrowUp'); pg.wait_for_timeout(250)
@@ -127,8 +128,8 @@ def run(b, t):
     pg.evaluate("document.getElementById('kxh').remove()")
 
     # ----- 3. Cmd+1–4 during a recording: no switch, the take keeps recording -----
-    pg.click('.sgpane .sgsec >> nth=0 >> .sglab'); pg.wait_for_timeout(150)
-    pg.click('.sgpane [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(600)
+    pg.click('#app .sgsec >> nth=0 >> .sglab'); pg.wait_for_timeout(150)
+    pg.click('#app [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(600)
     pg.keyboard.press('Meta+2'); pg.keyboard.press('Meta+4'); pg.wait_for_timeout(250)
     ok(pg.evaluate("U.tab") == 'songs' and pg.evaluate("!!rec"), 'Cmd+2 and Cmd+4 don’t switch tabs or stop a recording')
     pg.keyboard.press('Meta+e'); pg.keyboard.press('Meta+n'); pg.wait_for_timeout(200)
@@ -177,9 +178,9 @@ def run(b, t):
     pg.evaluate(KEY, [None, {'key': 'Enter'}]); pg.wait_for_timeout(100)
     ok(pg.evaluate("document.activeElement.id") != 'sgqi', 'Songs filter: Enter after composing puts it away')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
-    pg.click(f'.sgcol .rowc[data-k="{A}"]'); pg.wait_for_timeout(250)
+    pg.click(f'#app .rowc[data-k="{A}"]'); pg.wait_for_timeout(250)
     # the song's title in place (the pencil)
-    pg.click('.sgpane [data-a=ckPencil], #barR [data-a=ckPencil]'); pg.wait_for_timeout(250)
+    pg.click('#barR [data-a=ckPencil]'); pg.wait_for_timeout(250)
     ok(pg.evaluate("CK.head") and pg.locator('#ckTitle').count() == 1, 'the pencil edits the title in place')
     pg.focus('#ckTitle')
     pg.evaluate(KEY, ['#ckTitle', {'key': 'Enter', 'isComposing': True}]); pg.wait_for_timeout(150)

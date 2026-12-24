@@ -278,7 +278,7 @@ CAPTIONS = {
     'VS-101': 'This print is on another song: open it, or add it here', 'VS-102': 'A print with another title: this song, a new one, or cancel',
     'VS-103': 'Replace the sheet music? The old score is kept 30 days', 'VS-104': 'A big or long PDF: read it anyway?',
     'VS-108': 'Merged into the song player’s Notes (3.77)', 'VS-109': 'Every take, newest first, by its song',
-    'VS-110': 'Today’s ••• beside Resume: Discard session', 'VS-111': 'A day from Today’s week line: its sessions', 'VS-112': 'The song player’s keys: J, K, L as in Resolve', 'VS-113': 'Allow the track faster than 1.2×?', 'VS-114': 'Timing preview: N lines get times, yours stay', 'VS-115': 'A song’s takes on their own page, by section', 'VS-116': 'Line the sheet music up with the track', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
+    'VS-110': 'Today’s ••• beside Resume: Discard session', 'VS-111': 'A day from Today’s week line: its sessions', 'VS-112': 'The song player’s keys: J, K, L as in Resolve', 'VS-113': 'Allow the track faster than 1.2×?', 'VS-114': 'Timing preview: N lines get times, yours stay', 'VS-115': 'A song’s takes on their own page, by section', 'VS-116': 'Line the sheet music up with the track', 'VS-117': 'One take on its own page: wave, comments, compare', 'VS-105': 'Remove the prints and keep every score?', 'VS-106': 'Reading a print, line by line, with Cancel',
     'VS-107': 'Delete sheet music whose song has gone?',
 }
 
@@ -293,7 +293,7 @@ DOORS = [
     {'from': 'VS-008', 'to': 'VS-064', 'how': 'Hold a song, then Rename', 'kind': 'Hold'},
     {'from': 'VS-008', 'to': 'VS-063', 'how': 'Hold a song, then Pin, with Pinned already full', 'kind': 'Hold'},
     {'from': 'VS-115', 'to': 'VS-055', 'how': 'Hold a take', 'kind': 'Hold'},
-    {'from': 'VS-115', 'to': 'VS-058', 'how': 'Hold a comment on a take', 'kind': 'Hold'},
+    {'from': 'VS-117', 'to': 'VS-058', 'how': 'Hold a comment on a take', 'kind': 'Hold'},
     {'from': 'VS-010', 'to': 'VS-068', 'how': 'Hold a marker', 'kind': 'Hold'},
     {'from': 'VS-009', 'to': 'VS-095', 'how': 'On the Marks side, tap a word, then hold a mark button (a starting state opens it)', 'kind': 'Hold'},
     # timed
@@ -366,7 +366,7 @@ VIEW_AREA = {'lyr': 'Songs', 'trk': 'Songs', 'ckCheck': 'Songs', 'song': 'Songs'
 TITLES = {'Screen:lyr': 'Song page', 'Screen:trk': 'Track player', 'Screen:found': 'Session', 'Screen:all': 'All sessions',
           'Screen:log': 'Changelog', 'Screen:coach': 'Coach video', 'Screen:ckCheck': 'Check timing', 'Screen:saved': 'Session saved',
           'Screen:song': 'Song practice', 'Screen:rot': 'Session · Rotation', 'Screen:app': 'Session · Application',
-          'Sheet:sgKey': 'Key for this song', 'Screen:sgtakes': 'Takes', 'Sheet:calendar': 'Calendar', 'Sheet:session': 'Session details',
+          'Sheet:sgKey': 'Key for this song', 'Screen:sgtakes': 'Takes', 'Screen:sgtake': 'Take', 'Sheet:calendar': 'Calendar', 'Sheet:session': 'Session details',
           'Sheet:edit': 'Edit session', 'Screen:guide:home': 'Marks guide'}
 # One page standing for others with the same layout: "Exercise page · Humming"
 TITLE_PREFIX = {'Screen:ex': 'Exercise page', 'Screen:guide:mark': 'Marks guide · a mark', 'Sheet:exNote': 'Exercise notes'}
@@ -382,7 +382,7 @@ KEY_DOCS = {
     'Screen:log': [(M, 'The Changelog page')], 'Screen:saved': [(M, 'Session saved (3.41, Q21)')],
     'Screen:found': [(M, 'The one-page session (3.39, Q19)'), (M, 'Application (3.40, Q20)')], 'Screen:song': [(M, 'Recordings')],
     'Screen:ex': [(R, 'Tabs › Exercises')], 'Screen:all': [(R, 'Tabs › Progress')],
-    'Sheet:sgKey': [(M, 'Marks'), (M, 'Marks guide')], 'Screen:sgtakes': [(M, 'Recordings')], 'Sheet:sgTakeMenu': [(M, 'Recordings')],
+    'Sheet:sgKey': [(M, 'Marks'), (M, 'Marks guide')], 'Screen:sgtakes': [(M, 'Recordings')], 'Screen:sgtake': [(M, 'Recordings')], 'Sheet:sgTakeMenu': [(M, 'Recordings')],
     'Sheet:ckGrid': [(M, 'Song Clock')], 'Sheet:away': [(M, 'The session clock (3.42, Q22)')], 'Sheet:recOver': [(M, 'Recordings')],
     'Sheet:storage': [(M, 'Where data lives')], 'Sheet:persist': [(M, 'Where data lives')],
     'Sheet:bkGuide': [(R, 'Backups'), (M, 'Backups')], 'Sheet:bkReport': [(M, 'Backups')], 'Sheet:bkLog': [(M, 'Backups')],
@@ -411,7 +411,7 @@ def docs(fam, area):
 WORDS = {'Screen:lyr': ['lyrics page', 'song page'], 'Screen:trk': ['track player'], 'Screen:found': ['one-page session', 'session'],
          'Screen:saved': ['session saved', 'saved screen'], 'Screen:coach': ['coach video', 'coach'], 'Screen:guide': ['marks guide', 'practice guide'],
          'Screen:ckCheck': ['song clock', 'timing'], 'Screen:log': ['changelog'], 'Tab:find': ['search'], 'Tab:history': ['progress'],
-         'Sheet:sgKey': ['marks', 'key'], 'Screen:sgtakes': ['takes'], 'Sheet:away': ['clock'], 'Sub-page:appear': ['status bar', 'appearance', 'gradient']}
+         'Sheet:sgKey': ['marks', 'key'], 'Screen:sgtakes': ['takes'], 'Screen:sgtake': ['takes'], 'Sheet:away': ['clock'], 'Sub-page:appear': ['status bar', 'appearance', 'gradient']}
 for _p in ('home', 'how', 'mark'): WORDS['Screen:guide:' + _p] = WORDS['Screen:guide']
 
 

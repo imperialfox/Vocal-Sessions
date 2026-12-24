@@ -39,6 +39,8 @@ function fwSaveCorner() {
   } catch (e) {}
 }
 
+// a song's Takes page, or one take's own page (Q78)
+const takesView = (v) => v === 'sgtakes' || v === 'sgtake';
 // where you are now, to come back to later
 function fwHere() {
   let sd = {};
@@ -53,7 +55,7 @@ function fwHere() {
     sd,
     sMode: U.sMode,
     sSec: U.sSec,
-    tk: U.view === 'sgtakes' && typeof TAKE !== 'undefined' ? TAKE.place() : null, // Q70 the Takes page, its open take
+    tk: takesView(U.view) && typeof TAKE !== 'undefined' ? TAKE.place() : null, // Q70 the Takes page, Q78 or one take's
     y: window.scrollY,
   };
 }
@@ -72,6 +74,7 @@ function fwTakeInfo() {
   // Q26: the name first (the section, or the song), the time below; the play/pause button shows the state
   return {
     k: where,
+    song: sg ? sg.id : '',
     t: clk(player.currentTime || 0),
     p: Math.min(1, (player.currentTime || 0) / d),
     on: !player.paused,
@@ -92,6 +95,9 @@ const FW_KINDS = [
       const p = FW.take && FW.take.id === playingId ? FW.take.place : null;
       if (!p || p.sheet) return false; // a take started in a sheet: the sheet is its screen, and sheets hide the window
       if (isFlow(p.view)) return U.view === p.view;
+      // Q78 its own page, or the list it's in
+      if (U.view === 'sgtake') return (U.tkp || {}).id === playingId;
+      if (U.view === 'sgtakes' && p.view === 'sgtake') return U.songId === p.songId;
       return U.view === p.view && U.tab === p.tab && U.songId === p.songId;
     },
     info: fwTakeInfo,
@@ -118,7 +124,7 @@ const FW_KINDS = [
       let p = FW.take && FW.take.id === playingId ? FW.take.place : null;
       // Q70 with no place to go back to: the take's song, its Takes page with the take open
       if (t && (!p || (isFlow(p.view) && !X)))
-        p = { tab: 'songs', view: 'sgtakes', songId: t.songId, tk: { tkp: { o: null }, tab: 'all' }, y: 0 };
+        p = { tab: 'songs', view: 'sgtake', songId: t.songId, tk: { tkp: { o: null }, tab: 'all' }, y: 0 };
       if (!p) return;
       fwGo(() => {
         U.tab = p.tab;
@@ -128,7 +134,7 @@ const FW_KINDS = [
         if (p.sSec !== undefined) U.sSec = p.sSec;
         U.sheet = p.sheet || null;
         U.sd = p.sd || {};
-        if (p.view === 'sgtakes') {
+        if (takesView(p.view)) {
           U.tkp = Object.assign({}, (p.tk && p.tk.tkp) || {});
           TAKE.back2(Object.assign({}, p.tk || {}, { open: playingId })); // the take open, as you left it
         }
@@ -144,7 +150,7 @@ const FW_KINDS = [
       isFlow(U.view) ||
       (!U.view && U.tab === 'today' && !isSong()) ||
       !!(isSong() && songShown() && songShown().id === X.song) ||
-      !!(isSong() && U.view === 'sgtakes' && U.songId === X.song),
+      !!(isSong() && takesView(U.view) && U.songId === X.song),
     // Q22: the session clock's ring, small, beside the step and its time. Q26: the step's name first, in the text
     // colour after a dot in the step's colour (the ring keeps its colours), and its time below; no "Paused ·"
     info() {
@@ -456,13 +462,18 @@ function fwOpenLabel(el, i) {
 }
 function fwDraw(k, i) {
   const el = fwEl(),
-    b = k.id + '|' + i.on + '|' + (i.p != null) + '|' + !!k.close;
+    b = k.id + '|' + i.on + '|' + (i.p != null) + '|' + !!k.close + '|' + (i.song || '');
   if (el.dataset.kind !== k.id) fwClean(el, k.id);
   fwAttr(el, 'aria-label', i.label);
   if (k.draw) return k.draw(el, i); // a kind with its own look (3.16: the coach video holds the real video)
   if (FW.build !== b) {
     FW.build = b;
+    // Q78 a song's window (a take, its track, playing along, the guide) is the song's colour, with its ribbon
+    el.classList.remove(...SONG_COLS.map((c) => 'c-' + c));
+    el.classList.toggle('fwsong', !!i.song);
+    if (i.song) el.classList.add(songCol(i.song));
     el.innerHTML =
+      (i.song ? '<span class="fwrb"><voice-ribbon place="songMini" of="' + esc(i.song) + '"></voice-ribbon></span>' : '') +
       '<button class="fwopen" data-a="fwOpen"><span class="fwk"></span><span class="fwt"></span></button>' +
       '<button class="fwbtn" data-a="fwToggle" aria-label="' +
       (i.on ? 'Pause' : 'Play') +

@@ -1167,6 +1167,7 @@ const MELPLAY = (() => {
         bi = s ? barAt(s, t) : 0;
       return {
         k: sg ? songTitle(sg) : 'Sheet music',
+        song: sg ? sg.id : '',
         t: s && s.bars[bi] ? 'Bar ' + barNum(s.bars[bi], bi) : '',
         p: s ? Math.min(1, t / Math.max(1, lastTick(s))) : 0,
         on: P.on,

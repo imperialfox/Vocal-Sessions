@@ -161,13 +161,14 @@ def player(b, t):
     ok(px[3] > 200 and px[2] > 120 and px[1] < 120, f'a new marker\'s tab is drawn on the strip at once ({px})')
     pg.evaluate("TRACK.pause()"); pg.wait_for_timeout(150)
     # the colours follow the theme: dark bars are light
-    BAR = """(()=>{const c=document.getElementById('trkC'),d=c.getContext('2d').getImageData(0,Math.round(c.height*0.58),c.width,1).data;let lo=0,hi=0;
-      for(let i=0;i<d.length;i+=4){if(d[i+3]<250)continue;if(d[i]>200&&d[i+1]>200&&d[i+2]>200)hi++;if(d[i]<60&&d[i+1]<60&&d[i+2]<60)lo++}return [lo,hi]})()"""
-    lo, hi = pg.evaluate(BAR)
-    ok(lo > 20 and hi == 0, f'light: the bars are dark ({lo}, {hi})')
+    # (Q78: the bars are the song's own colour, a deep one in light and a bright one in dark: their mean brightness)
+    BAR = """(()=>{const c=document.getElementById('trkC'),d=c.getContext('2d').getImageData(0,Math.round(c.height*0.58),c.width,1).data;let s=0,n=0;
+      for(let i=0;i<d.length;i+=4){if(d[i+3]<250)continue;n++;s+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]}return [n,n?s/n:0]})()"""
+    n1, light = pg.evaluate(BAR)
+    ok(n1 > 20 and light < 110, f'light: the bars are dark ({n1}, {light:.0f})')
     pg.emulate_media(color_scheme='dark'); pg.evaluate("rerender()"); pg.wait_for_timeout(200)
-    lo, hi = pg.evaluate(BAR)
-    ok(hi > 20 and lo == 0, f'dark: the bars are drawn again light ({lo}, {hi})')
+    n2, dark = pg.evaluate(BAR)
+    ok(n2 > 20 and dark > 140, f'dark: the bars are drawn again light ({n2}, {dark:.0f})')
     pg.emulate_media(color_scheme='light'); pg.evaluate("rerender()"); pg.wait_for_timeout(150)
     # Song card: only the playhead's row is drawn while playing
     pg.evaluate("TRACK.setLevel(2,false)"); pg.wait_for_timeout(200)

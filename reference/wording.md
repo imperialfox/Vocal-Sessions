@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**843 rows: 196 toasts, 87 alerts and action sheets, 9 empty states, 278 button labels, 244 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
+**853 rows: 196 toasts, 88 alerts and action sheets, 10 empty states, 282 button labels, 248 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
 
 ## Toasts
 
@@ -241,6 +241,7 @@ confirmSheet() (the kit's alert) and choiceSheet() (the kit's action sheet): the
 | The length will stop matching the uploaded audio. You can relink it later. | Message | `songs.js` | VS-059 | In use |
 | Unlink | Button | `songs.js` | VS-059 | In use |
 | Delete | Option | `takes.js` | VS-055 | In use |
+| How it went | Option | `takes.js` | VS-055 | In use |
 | Rename | Option | `takes.js` | VS-055 | In use |
 | Star | Option | `takes.js` | VS-055 | In use |
 | Unstar | Option | `takes.js` | VS-055 | In use |
@@ -313,6 +314,7 @@ What a list says when it has nothing in it (class="empty").
 | This exercise was removed. | Empty | `screens.js` | VS-014 | In use |
 | No sessions with this exercise yet. | Empty | `screens.js` | VS-014 | In use |
 | No sessions with this exercise yet. Practice from before {UPDATE_DAY} wasn’t saved session by session, so it can’t be shown here. | Empty | `screens.js` | VS-014 | In use |
+| This take was deleted. | Empty | `takes.js` |  | In use |
 | This song was deleted. | Empty | `takes.js` |  | In use |
 | No practice this day. | Empty | `ui.js` | VS-111 | In use |
 | Nothing yet today. | Empty | `ui.js` | VS-111 | In use |
@@ -368,6 +370,7 @@ The words on a button (<button>…</button>), icons left out.
 | Time it on the track | Button | `clock.js` | VS-011 | In use |
 | Add track | Button | `clock.js`, `track.js` | VS-011 | In use |
 | Time each line | Button | `clock.js` | VS-011 | In use |
+| {words} · {dur} s | Button | `clock.js` | VS-011 | In use |
 | Add length | Button | `clock.js` |  | In use |
 | Lyrics | Button | `clock.js`, `track.js` |  | In use |
 | Marks | Button | `clock.js` |  | In use |
@@ -502,9 +505,7 @@ The words on a button (<button>…</button>), icons left out.
 | Show screen IDs | Button | `settings.js` |  | In use |
 | Reduce transparency | Button | `settings.js` |  | In use |
 | Slow motion | Button | `settings.js` |  | In use |
-| Deselect all | Button | `songs.js` |  | In use |
-| Select all | Button | `songs.js` |  | In use |
-| New song | Button | `songs.js` |  | In use |
+| New song | Button | `songs.js` | VS-008 | In use |
 | {pin}Pin | Button | `songs.js` |  | In use |
 | {pin}Unpin | Button | `songs.js` |  | In use |
 | {trash}Delete | Button | `songs.js` |  | In use |
@@ -516,6 +517,8 @@ The words on a button (<button>…</button>), icons left out.
 | Remove | Button | `songs.js` |  | In use |
 | {mic}Record | Button | `songs.js`, `takes.js` |  | In use |
 | {pen}Marks | Button | `songs.js` |  | In use |
+| Deselect all | Button | `songs.js` |  | In use |
+| Select all | Button | `songs.js` |  | In use |
 | Add lyrics | Button | `songs.js` |  | In use |
 | {songTile} · Song practice · {chev} | Button | `songs.js` |  | In use |
 | Relink | Button | `songs.js` | VS-060 | In use |
@@ -524,8 +527,8 @@ The words on a button (<button>…</button>), icons left out.
 | Save | Button | `songs.js`, `takes.js`, `track.js`, `ui.js` | VS-064, VS-070, VS-075 | In use |
 | Delete {list} songs | Button | `songs.js` | VS-065 | In use |
 | Next | Button | `songs.js` |  | In use |
+| Choose audio · MP3, M4A or WAV from Files | Button | `songs.js` |  | In use |
 | {sheet}Choose sheet music · A UG print as PDF: title, artist, notes and key | Button | `songs.js` |  | In use |
-| {wave}Choose audio file · MP3, M4A or WAV from Files | Button | `songs.js` |  | In use |
 | Choose a different file | Button | `songs.js` |  | In use |
 | Choose a different print | Button | `songs.js` |  | In use |
 | Add the track too | Button | `songs.js` |  | In use |
@@ -547,8 +550,11 @@ The words on a button (<button>…</button>), icons left out.
 | {STAR}Star | Button | `takes.js` |  | In use |
 | {STAR}Unstar | Button | `takes.js` |  | In use |
 | +1 s | Button | `takes.js` |  | In use |
+| How it went | Button | `takes.js` | VS-055 | In use |
 | Post | Button | `takes.js` |  | In use |
+| Share | Button | `takes.js` |  | In use |
 | Use current time | Button | `takes.js` |  | In use |
+| {STAR}Starred | Button | `takes.js` |  | In use |
 | −1 s | Button | `takes.js` |  | In use |
 | Rename | Button | `takes.js` | VS-055 | In use |
 | Star | Button | `takes.js` | VS-055 | In use |
@@ -613,8 +619,8 @@ What VoiceOver reads for a part (aria-label).
 | Recording | Label | `application.js`, `ui.js` |  | In use |
 | Compare | Label | `application.js` |  | In use |
 | How to sing it | Label | `application.js` |  | In use |
-| Pause {nm} | Label | `application.js`, `screens.js` |  | In use |
-| Play {nm} | Label | `application.js`, `key.js`, `screens.js` |  | In use |
+| Pause {nm} | Label | `application.js`, `screens.js`, `takes.js` |  | In use |
+| Play {nm} | Label | `application.js`, `key.js`, `screens.js`, `takes.js` |  | In use |
 | Lines shown | Label | `application.js` |  | In use |
 | Improvements added over time, by area | Label | `changelog.js` |  | In use |
 | breathe | Label | `clock.js` |  | In use |
@@ -642,7 +648,7 @@ What VoiceOver reads for a part (aria-label).
 | Move all lyrics 0.2 seconds later | Label | `clock.js` |  | In use |
 | Mute the track | Label | `clock.js` |  | In use |
 | Pause | Label | `clock.js`, `coach.js`, `melodyplay.js`, `sclock.js`, `takes.js`, `track.js`, `window.js` |  | In use |
-| Play | Label | `clock.js`, `coach.js`, `key.js`, `melodyplay.js`, `patterns.js`, `takes.js`, `track.js`, `window.js` |  | In use |
+| Play | Label | `clock.js`, `coach.js`, `key.js`, `melodyplay.js`, `patterns.js`, `track.js`, `window.js` |  | In use |
 | Play along | Label | `clock.js` |  | In use |
 | Retime this line | Label | `clock.js` |  | In use |
 | Unmute the track | Label | `clock.js` |  | In use |
@@ -687,10 +693,13 @@ What VoiceOver reads for a part (aria-label).
 | carry | Label | `marks.js` |  | In use |
 | note | Label | `marks.js` |  | In use |
 | peak | Label | `marks.js` |  | In use |
-| Faster | Label | `melody.js`, `patterns.js` |  | In use |
 | Octave | Label | `melody.js` |  | In use |
+| Faster | Label | `melody.js`, `patterns.js` |  | In use |
 | Slower | Label | `melody.js`, `patterns.js` |  | In use |
 | Tempo | Label | `melody.js` |  | In use |
+| The first sung line, {all} notes | Label | `melody.js` |  | In use |
+| The song goes from {nameOf} to {nameOf} | Label | `melody.js` |  | In use |
+| The song goes from {nameOf} to {nameOf}. Your voice, {nameOf} to {nameOf} | Label | `melody.js` |  | In use |
 | Bar {barNum} | Label | `melodyplay.js` |  | In use |
 | Bar {barNum}, to check | Label | `melodyplay.js` |  | In use |
 | Bars a line | Label | `melodyplay.js` |  | In use |
@@ -763,8 +772,9 @@ What VoiceOver reads for a part (aria-label).
 | {n} seconds | Label | `settings.js` |  | In use |
 | Reduce motion | Label | `settings.js` |  | In use |
 | Search songs | Label | `songs.js` |  | In use |
-| New song | Label | `songs.js` |  | In use |
+| Sort: {SG_SORTS} | Label | `songs.js` |  | In use |
 | {songTitle}, pinned | Label | `songs.js` |  | In use |
+| Jump to a letter | Label | `songs.js` |  | In use |
 | Show all songs | Label | `songs.js` |  | In use |
 | Marks layer | Label | `songs.js` |  | In use |
 | Peek at this line | Label | `songs.js` |  | In use |
@@ -774,6 +784,7 @@ What VoiceOver reads for a part (aria-label).
 | Done | Label | `songs.js` |  | In use |
 | Edit, {cc} mark to check | Label | `songs.js` |  | In use |
 | Edit, {cc} marks to check | Label | `songs.js` |  | In use |
+| New song | Label | `songs.js` |  | In use |
 | Recall options | Label | `songs.js` |  | In use |
 | Length {t}, linked to the track. Tap to unlink | Label | `songs.js` |  | In use |
 | Length {t} | Label | `songs.js` |  | In use |
@@ -790,11 +801,9 @@ What VoiceOver reads for a part (aria-label).
 | Show more | Label | `songs.js` |  | In use |
 | Starred | Label | `takes.js` |  | In use |
 | {cm} comments | Label | `takes.js` |  | In use |
-| {nameOf}, {sub}. Tap to play | Label | `takes.js` |  | In use |
 | Add a comment at the playhead | Label | `takes.js` |  | In use |
 | Back 5 seconds | Label | `takes.js` |  | In use |
 | Clear | Label | `takes.js` |  | In use |
-| Collapse | Label | `takes.js` |  | In use |
 | Forward 5 seconds | Label | `takes.js` |  | In use |
 | Star take | Label | `takes.js` |  | In use |
 | Take name | Label | `takes.js` |  | In use |
@@ -833,6 +842,7 @@ What VoiceOver reads for a part (aria-label).
 | Back to the loop start | Label | `track.js` |  | In use |
 | Track player | Label | `track.js` |  | In use |
 | Jog wheel | Label | `track.js` |  | In use |
+| Take options | Label | `ui.js` |  | In use |
 | Back to Settings | Label | `ui.js` |  | In use |
 | Open coach video | Label | `ui.js` |  | In use |
 | Not started. The clock starts with your first take | Label | `ui.js` |  | In use |
@@ -908,4 +918,4 @@ Text the code builds entirely from a value, so the scan can't say what it is. Ea
 | `toast` | `TRK_BAD` | `track.js` |  |
 | `toast` | `msg` | `track.js` |  |
 
-Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Pinned is full, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · Past the new end, VS-073 · A large file, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-110 · Session options, VS-111 · Day, VS-113 · Allow faster than 1.2×?
+Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-008 · Songs, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Pinned is full, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · Past the new end, VS-073 · A large file, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-110 · Session options, VS-111 · Day, VS-113 · Allow faster than 1.2×?
