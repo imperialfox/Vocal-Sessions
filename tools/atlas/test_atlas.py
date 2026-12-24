@@ -266,7 +266,7 @@ def t_scan():
 
     # the app changes: Today looks different, the dummy screen is gone, and a version is released in between
     shutil.rmtree(os.path.join(app, 'js')); shutil.copytree(os.path.join(REPO, 'js'), os.path.join(app, 'js'))
-    with open(os.path.join(app, 'css', 'app.css'), 'a') as f: f.write('\n#app[data-screen="VS-001"] h1{background:#e33!important;color:#fff!important}\n')
+    with open(os.path.join(app, 'css', 'app.css'), 'a') as f: f.write('\n#app[data-screen="VS-001"] h1{background:#111!important;color:#fff!important}\n')
     lp = os.path.join(app, 'CHANGELOG.md'); log = open(lp, encoding='utf-8').read()
     v = S.version(app); nv = v.split('.')[0] + '.' + str(int(v.split('.')[1]) + 1)
     open(lp, 'w', encoding='utf-8').write(log.replace('\n## ' + v + ' ', f'\n## {nv} · 4 Nov 2026\n\n*A test release (Q99)*\n\nScreens: VS-001\n\n## {v} ', 1))

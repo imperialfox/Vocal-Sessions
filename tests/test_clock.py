@@ -533,6 +533,8 @@ def run(b, t):
     # a short press is still a tap (section focus), and a moving finger (a scroll) never opens it. Q72: once the app's
     # 400 ms guard after the hold has passed (a tap just after a hold isn't a tap)
     until(pg, "Date.now()-sgSuppress>=400", 2000)
+    # Q78: the taller top pushes this line down to the nav bar, behind it with wider letters (GitHub's), so bring it up first
+    pg.locator(line).evaluate("e=>e.scrollIntoView({block:'center'})"); settle(pg)
     pg.mouse.move(*[pg.locator(line).bounding_box()[k] + 20 for k in ('x', 'y')]); pg.mouse.down(); pg.wait_for_timeout(100); pg.mouse.up(); settle(pg)
     ok(pg.evaluate("CLOCK.lineMenu()") is None and pg.evaluate("U.sSec") is not None, 'a quick tap focuses the section as before')
     pg.click('.sgsec.sel'); settle(pg)
