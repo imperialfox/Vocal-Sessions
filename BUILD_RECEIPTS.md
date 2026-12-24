@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 24 Dec 2026 | Q79 | 3.91 | Medium to heavy | Heavy (judged) | not readable here | not readable here | not readable here | 2 (plus GitHub's 2) | Matching the session, Song practice and exercise pages to the prototype, then moving the old checks to the new pages |
 | 24 Dec 2026 | Q81 | 3.90 | Light | Light to medium (judged) | about 35 | not readable here | not readable here | 1 (plus GitHub's 3) | Waiting for GitHub's runs and finding why an old song player test failed there; the fix itself was small |
 | 24 Dec 2026 | Q78 | 3.89 | Heavy | Heavy | not readable here | not readable here | not readable here | 1 (plus GitHub's 3) | Matching each song page to the prototype, then moving the old checks to the new pages |
 | 24 Dec 2026 | Q77 | 3.88, 3.88.1 | Heavy | Heavy | not readable here | not readable here | not readable here | 3 (plus GitHub's 5) | Moving the old checks to the new pages, then the five-tab bar, Today and Search themselves |
