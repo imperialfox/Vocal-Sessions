@@ -141,7 +141,7 @@ def speed(b, t):
     pg.evaluate("window.__toasts=[]"); pg.click('#trkPP'); until(pg, "TRACK.state().playing")
     ok(pg.evaluate("TRACK.el().playbackRate") == 1.2 and pg.evaluate("TRACK.el().preservesPitch") is not False, 'the track plays at 1.2×, pitch kept')
     ok(until(pg, "document.querySelector('.pk-toast')&&document.querySelector('.pk-toast').textContent.includes('1.2× at most')"), 'a toast: Track plays at 1.2× at most')
-    ok('Allow faster' in pg.inner_text('.pk-toast'), 'with Allow faster')
+    ok(until(pg, "[...document.querySelectorAll('.pk-toast:not(.pk-leaving)')].some(t=>t.textContent.includes('Allow faster'))"), 'with Allow faster')
     pg.click('#trkPP'); until(pg, "!TRACK.state().playing")
     pg.evaluate("TRACK.askFast(1.5)"); until(pg, "U.sheet==='trkFast'")
     pg.click('.pk-alert-btn[data-a="yes"]'); until(pg, "!U.sheet")
