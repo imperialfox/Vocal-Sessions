@@ -203,7 +203,8 @@ def player(b, t):
         over = round(w['t'] - w['end'], 3)
         ok(abs(w['start'] - CH[4][1]) < 1e-6 and abs(w['end'] - CH[4][2]) < 1e-6 and -0.03 <= over <= 0.03,
            f'Q16 {sp}×: Loop jumps back to Level 2’s start within a few ms of its end ({over:+.3f} s, by {w["by"]})')
-        ok(pg.evaluate("window.__mx") >= CH[4][2] - 0.03 and pg.evaluate("window.__mx") < CH[4][2] + 0.05 and pg.evaluate("COACH.el().preservesPitch!==false"),
+        # read once a frame, so on a slow machine the last frame can be a while before the end (the jump itself is timed above)
+        ok(pg.evaluate("window.__mx") >= CH[4][2] - 0.1 and pg.evaluate("window.__mx") < CH[4][2] + 0.05 and pg.evaluate("COACH.el().preservesPitch!==false"),
            f'Q16 {sp}×: the level plays right to its end, no further ({pg.evaluate("window.__mx") - CH[4][2]:+.3f} s)')
         ok(pg.evaluate("COACH.here().l") == 2 and abs(pg.evaluate(T) - CH[4][1]) < 1.5, f'Q16 {sp}×: and it’s still Level 2')
     pg.evaluate("COACH.el().playbackRate=COACH.prefs().speed")

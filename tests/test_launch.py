@@ -134,7 +134,8 @@ def motion_off(b, t):
       new MutationObserver(()=>{if(s.classList.contains('out')&&!window.__out)window.__out=s.getAnimations().some(a=>!(a instanceof CSSTransition))?'animated':'out'})
       .observe(s,{attributes:true})})"""
     pg = cold(b, init=watch); errors(t, pg, 'off')
-    ok(not pg.evaluate("document.getAnimations().length") and not pg.evaluate("LAUNCH.busy()"), 'motion off: no ripple, as before 3.13')
+    # the launch screen's own quick fade may still be going as the page loads; that isn't the ripple
+    ok(not pg.evaluate("document.getAnimations().filter(a=>!a.effect.target.closest('#splash')).length") and not pg.evaluate("LAUNCH.busy()"), 'motion off: no ripple, as before 3.13')
     pg.wait_for_function("!!window.__out", timeout=15000)
     ok(pg.evaluate("window.__out") == 'out', 'the launch screen goes the way it always has')
     pg.wait_for_function(GONE, timeout=3000)

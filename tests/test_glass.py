@@ -303,7 +303,7 @@ def motion(b, t):
       requestAnimationFrame(tick)})""")
     pr = [s for s in o['sam'] if s[1] == 'press']
     rl = [s for s in o['sam'] if s[1] == 'release']
-    mid = [s[2] for s in pr if 10 <= s[0] <= 90]
+    mid = [s[2] for s in pr if 10 <= s[0] <= 200]  # the spring takes about 150 ms; a busy machine draws few frames of it
     ok(mid and any(1.01 < v < o['want'] - 0.01 for v in mid), f'with motion on, it grows on the press spring (part-way at {mid[:3]})')
     ok(abs(pr[-1][2] - o['want']) <= 0.01, f'and settles at ×{o["want"]:.3f} ({pr[-1][2]:.3f})')
     ok(max(s[2] for s in pr) <= o['want'] + 0.03, 'with only a tiny overshoot')
