@@ -9,6 +9,40 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.0 · 24 Dec 2026
+*The new look (Q80)*
+<!-- area: look -->
+<!-- era: The new look · Every song in its own colour, and a ribbon that follows your voice -->
+
+The last of five steps. Every page is redrawn, the new look is what opens now, and nothing the pages do has changed. If you've picked Classic in Settings › Appearance › Theme, it stays picked, and you can switch either way whenever you like.
+
+**The icon and opening the app**
+- A new app icon: a white ribbon on red. To see it, export a backup, remove the app from your Home Screen, add it again from Safari, then import the backup. iOS keeps the old icon until you do.
+- The app opens on Today's red. The icon's ribbon grows across the screen, then Today rises in.
+- The launch pictures for every iPhone and iPad are redrawn to match, in light and dark.
+
+**Settings**
+- Backup and Storage lead with what they're for. Storage has one big number, with a bar in the song colours.
+- Your voice shows every voice type, so you pick with one tap.
+- Recall has a hidden line to try, so you can feel the length you've picked.
+
+**Marks guide**
+- Each mark is in its layer's colour, the same as on your lyrics. Its page starts with what it does in one line.
+- How to mark a song is four numbered steps, straight on the page.
+
+**Changelog**
+- The chart and the timeline are kept, in the new colours.
+
+**Menus and alerts**
+- Every small menu and alert is in the new look, with the same words and buttons.
+- Red now always means something is deleted, replaced or reset. Buttons that lose nothing, such as Unlink or Read it anyway, are navy.
+- The longer buttons, such as Delete all recordings, fit on one line.
+
+**Behind the scenes**
+- One tool makes the icon and every launch picture. <!-- area: fixes -->
+
+Screens: VS-018, VS-019, VS-020, VS-021, VS-022, VS-023, VS-024, VS-025, VS-026, VS-027, VS-028, VS-029, VS-030, VS-041, VS-043, VS-046, VS-049, VS-053, VS-056, VS-057, VS-059, VS-067, VS-071, VS-076, VS-077, VS-078, VS-079, VS-080, VS-081, VS-082, VS-084, VS-085, VS-086, VS-087, VS-088, VS-094, VS-103, VS-104, VS-105, VS-107, VS-113
+
 ## 3.91 · 24 Dec 2026
 *The session and the exercises in the new look (Q79)*
 <!-- area: look -->

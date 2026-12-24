@@ -1662,7 +1662,9 @@ function songSheet(s) {
       'The length will stop matching the uploaded audio. You can relink it later.',
       'Unlink',
       'sgLenUnlinkYes',
-      sd.k || ''
+      sd.k || '',
+      '',
+      true
     );
   if (s === 'sgLenRelink') {
     const d = U.sDraft,

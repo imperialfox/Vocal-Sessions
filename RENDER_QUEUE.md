@@ -97,14 +97,14 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q70 | Songs: Takes Page | Shipped 3.83 | Medium | Song Takes page Recon (11 Dec 2026, proposed there as Q65), "Takes page" prototype v1 and the Takes page Blueprint draft 1, 18 Dec 2026 |
 | Q71 | Songs: Song Hub Phase 2a | Shipped 3.84 | Medium to heavy | Play together; song hub phase 2 Recon (11 Dec 2026), Gemini's phase 2 research and its vetting, and the Song hub phase 2a Blueprint draft 1, 18 Dec 2026 (M5 of the Sheet Music Reader Blueprint, first half) |
 | Q72 | Tests: Faster Runs | Shipped 3.85 | Light to medium | The same audit and Vetted fixes Blueprint, item 5 |
-| Q73 | Interface: New App Icon | Approved — awaiting Build | Light | The coral icon options and two Gemini-made icons (19 Dec 2026); Ivan picked the ribbon wave, made iOS-ready, and the New App Icon Blueprint, 19 Dec 2026 |
+| Q73 | Interface: New App Icon | Shipped 4.0 | Light | The coral icon options and two Gemini-made icons (19 Dec 2026); Ivan picked the ribbon wave, made iOS-ready, and the New App Icon Blueprint, 19 Dec 2026 |
 | Q74 | Interface: Friendly Look | Retired | Medium | Gemini's warm "Unedo-inspired" redesign Blueprint and its vetting, the friendly look Recon and the three-then-four-look look-book (21 Dec 2026), and the Friendly Look Blueprint, 21 Dec 2026 |
 | Q75 | Songs: Song Hub Phase 2b | Shipped 3.86 | Medium | Sheet as a timing input; song hub phase 2 Recon (11 Dec 2026), Gemini's phase 2 research and its vetting, and the Song hub phase 2b Blueprint draft 1, 21 Dec 2026 (M5 of the Sheet Music Reader Blueprint, second half) |
 | Q76 | Interface: Theme Switch | Shipped 3.87 | Medium | The Opus 5.6 redesign (21 Dec 2026), item 1 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q77 | Interface: New Look Core | Shipped 3.88 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 2 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q78 | Songs: New Look | Shipped 3.89 | Heavy | The Opus 5.6 redesign (21 Dec 2026), item 3 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q79 | Session: New Look | Shipped 3.91 | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
-| Q80 | Interface: Version 4.0 | Approved — awaiting Build | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
+| Q80 | Interface: Version 4.0 | Shipped 4.0 | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
@@ -124,7 +124,7 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q80 — needs Q79 (shipped in 3.91); Settings, the guide, the small menus and launch, then the new look becomes the default as 4.0 (Ivan, 22 Dec 2026); Q73's icon ships in the same release, from the branch `q73-new-app-icon` (Ivan, 23 Dec 2026, 15:03)
+Nothing is waiting here right now.
 
 ### Any time
 
@@ -133,6 +133,8 @@ Nothing is waiting here right now.
 ## Order (3 Nov 2026)
 
 **Q81** shipped in 3.90 (Render 24 Dec 2026, 17:02, "Do what you think is best for it"; Build 24 Dec 2026, 18:40, "build q81"): while Search's field is typed in with the keyboard up, the tab bar goes and the field takes its place, and a tap on the field no longer lets Safari shift the page. New look only.
+
+**Q80** shipped in 4.0 (Build 24 Dec 2026, 21:55, "build all, but in order and 1 at a time", with Q78, Q79 and Q81), with **Q73**'s icon: Settings, the Marks guide, the Changelog, the small menus and alerts and the launch screen in the new look, which is now what opens until Theme is picked by hand. The redesign (Q76 to Q80) is complete.
 
 **Q73** joined to Q80 (23 Dec 2026, 15:03, "Wait for version 4.0" on the decision card): Build was given again at 13:34; while Classic is the default it sends the page to `classic/` before the icon links load, so shipping now would give the new icon only to the New look and Classic would flash the ribbon launch picture before its old bars. It ships in 4.0 with Q80 from the branch `q73-new-app-icon`; its own number stays for the record. **Q76 to Q80** (Render 22 Dec 2026, 21:34, "Render"): the Opus 5.6 redesign as version 4.0, in five builds, every *Default if unanswered* taken; Classic is the 3.x app kept whole (Ivan, 22 Dec 2026, 00:31). Each needs the one before it. Classic stays the default until Q80, which is 4.0. Q75 goes first, so Classic keeps song hub phase 2b. Q76 doesn't wait for Q73, which is on hold.
 
@@ -316,24 +318,6 @@ Nothing is waiting here right now.
 
 ---
 
-## Q73 · Interface: New App Icon
-
-**Status:** Approved — ships with Q80. **Render:** 19 Dec 2026, 19:22 ("Render"), for the New App Icon Blueprint, every *Default if unanswered* taken. **Build:** given 21 Dec 2026, 16:51, then held (17:00) until its launch ripple has a design; given again 23 Dec 2026, 13:34, and Ivan chose (15:03, "Wait for version 4.0") that it ships with Q80, not before, since Classic is the default until then and keeps the old icon. The work is on the branch `q73-new-app-icon` (3.88 on top of 3.87; `tools/make_icon.py` makes the icon, the logo, the launch screen's WebP and the 50 launch pictures; `classic/` untouched). The ribbon launch ripple: the redesign prototype's Launch screen (VS-094) already has one, the icon's turns growing from flat one after another, then fading with a slight zoom; Ivan agreed it is Q73's ripple in 4.0 (23 Dec 2026, 16:26, "Sure I'm happy with that"). The build handoff is in Ivan's project notes as `q73_interface_new_app_icon_handoff.md`.
-
-- **Goal:** the Home Screen icon and the launch screen show the new ribbon-wave icon Ivan picked on 19 Dec 2026.
-- **Scope:**
-  1. **`icon.png`** (180 × 180) replaced with the new art (`app-icon/gemini-ribbon/icon-180.png` in Ivan's project files; iOS-ready, a full square with no see-through corners).
-  2. **`splash/logo.png`** (336 × 336, the rounded icon on the launch screen) redrawn from the new art, same rounded shape and size.
-  3. **All 50 launch screens** in `splash/` (light and dark) redrawn so their logo matches; backgrounds unchanged (#F2F2F7, #000).
-  4. **`icon.png?v=3` becomes `?v=4`** in `index.html` and in `sw.js`'s `EXTRA` list, so phones fetch the new icon.
-  5. One app version, changelog headline ending "(Q73)".
-- **Out of scope:** any other colour change (the icon's red as the app's main colour was turned down on 19 Dec 2026), the 1024 px master in the repo (kept in project files).
-- **Needs:** nothing unshipped.
-- **Done when:** the new icon shows in Settings' footer and on the launch screen; `test_data`, `test_settings` and the Atlas still pass; the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone, remove and re-add the app to the Home Screen, then check the icon, the launch screen in light and dark, and that the app opens normally. One receipt.
-
----
-
 ## Q74 · Interface: Friendly Look
 
 **Status:** Retired (21 Dec 2026, 23:38: Ivan chose to replace it with the Opus 5.6 redesign, which gets its own Blueprint; nothing was built). **Render:** 21 Dec 2026, 16:36 ("okay im happy with that, render"), for the Friendly Look Blueprint, every *Default if unanswered* taken; fonts stay the system font (Ivan, 16:33). **Build:** awaiting. The build handoff is in Ivan's project notes as `q74_interface_friendly_look_handoff.md`.
@@ -374,26 +358,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q80 · Interface: Version 4.0
-
-**Status:** Approved — awaiting Build. **Render:** 22 Dec 2026, 21:34 ("Render"), for item 5 of the redesign's Blueprint (`opus_56_redesign_blueprint.md` in Ivan's project notes), every *Default if unanswered* taken. **Build:** awaiting. The build handoff is in the same notes as `q80_interface_version_4_0_handoff.md`.
-
-- **Goal:** The redesign is finished and becomes the app everyone opens, with Classic one tap away in Settings.
-- **Scope:**
-  1. **Settings and guide:** VS-018 to VS-026, VS-027 · Changelog (its chart and timeline kept), VS-028 to VS-030, and the storage, backup and reset pages (VS-057, VS-077 to VS-091).
-  2. **The menus and alerts the prototype doesn't draw** (about 30): same words and buttons, in the new glass and colours. Ivan sees pictures of them all before this goes live.
-  3. **Launch:** VS-094 · Launch screen with the ribbon, the first-frame colour, `theme-color`, and the launch pictures' backgrounds in `splash/`. Classic shows the new launch picture for a moment, as iOS draws it before any setting is read.
-  4. **The new look becomes the default** and "(in progress)" goes. A look picked by hand is kept.
-  5. **README, reference sheets and the Atlas** brought up to date for 4.0.
-  6. One app version (4.0, as a redesign is a major version), changelog headline ending "(Q80)".
-- **Q73 joins this release** (Ivan, 23 Dec 2026, 15:03, "Wait for version 4.0"): bring in the branch `q73-new-app-icon` (rebase it, drop its own 3.88 version and fold its changelog notes into 4.0's), run `tools/make_icon.py` first and repaint the launch pictures' backgrounds after it, so they're drawn once. Its launch ripple (Q73 was held for one on 21 Dec 2026): the redesign prototype's Launch screen (VS-094), its ribbon turns growing from flat one after another, then fading with a slight zoom (Ivan, 23 Dec 2026, 16:26, "Sure I'm happy with that"); it replaces the branch's still placeholder.
-- **Out of scope:** Classic's icon and launch screen (`classic/` stays as it is).
-- **Needs:** Q79 (shipped in 3.91).
-- **Done when:** Every live screen in the register is in the new look. Turning the default back to Classic is a one-line change, written down in MAINTAINING. Every changed page matches the prototype at iPhone, iPad and Mac sizes, light and dark, and keeps every button the 3.x page had (checked by part name in `js/register.js`). Classic's checksum is unchanged; what's made in one look opens in the other with nothing lost. Text reaches 4.5:1 in light and dark (`test_hig`). Finally, the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: open from the Home Screen in light and dark; Theme both ways; Settings and a backup; the Changelog chart; a delete alert. One receipt.
 
 ---
 

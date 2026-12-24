@@ -700,7 +700,7 @@ function bkGuideHTML() {
   return sheetWrap(
     'Where backups go',
     '<p class="note">Keep every backup in one folder in iCloud Drive, so it’s safe if you lose your phone or remove the app.</p>' +
-      '<div class="grp"><ol class="steps"><li>Tap <b>Export backup</b>, then <b>Save backup</b>.</li><li>In the share sheet, choose <b>Save to Files</b>.</li>' +
+      '<ol class="steps"><li>Tap <b>Export backup</b>, then <b>Save backup</b>.</li><li>In the share sheet, choose <b>Save to Files</b>.</li>' +
       '<li>Go to <b>iCloud Drive</b>. The first time, tap the new-folder button to make a folder called <b>Vocal Sessions</b>, and inside it one called <b>Backups</b>.</li>' +
       '<li>Open Backups and tap <b>Save</b>. Files remembers this folder for next time.</li></ol></div>' +
       '<div class="hdr">File names</div><div class="grp"><div class="row"><span class="lbl fname" style="color:var(--fg)">Vocal Sessions backup · ' +

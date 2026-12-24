@@ -153,7 +153,7 @@ const SET = (() => {
      script. Each look is its own page on the same saved data, so switching saves the choice and opens the other page ----- */
   const THEME = 'new'; // the look this copy of the app is
   const THEMES = [
-    ['new', 'New look (in progress)', THEME === 'new' ? './' : '../'],
+    ['new', 'New look', THEME === 'new' ? './' : '../'],
     ['classic', 'Classic', THEME === 'new' ? 'classic/' : './'],
   ];
   // not while recording, nor while a take that couldn't be saved is waiting in memory: opening the other page would lose it
@@ -243,11 +243,11 @@ const SET = (() => {
     app += SAFE.bytes(); // Q11: the safety copies (before an upgrade, and any rescued data) are your data too
     const cm = COACH.meta();
     return [
-      { k: 'rec', l: 'Recordings', b: TAKES.reduce((a, t) => a + (+t.size || 0), 0), c: 'var(--cF)' },
-      { k: 'trk', l: 'Song tracks', b: TRACK.bytes(), c: 'var(--cR)' },
-      { k: 'cv', l: 'Coach video', b: cm ? +cm.size || 0 : 0, c: 'var(--cA)' },
-      { k: 'app', l: 'Sessions and songs', b: app, c: 'var(--done)' },
-      { k: 'mel', l: 'Sheet music', b: MELODY.bytes(), c: 'var(--sys-pink)' }, // Q42; read by k, not by position (H45)
+      { k: 'rec', l: 'Recordings', b: TAKES.reduce((a, t) => a + (+t.size || 0), 0), c: 'var(--marigold)' },
+      { k: 'trk', l: 'Song tracks', b: TRACK.bytes(), c: 'var(--sky)' },
+      { k: 'cv', l: 'Coach video', b: cm ? +cm.size || 0 : 0, c: 'var(--teal)' },
+      { k: 'app', l: 'Sessions and songs', b: app, c: 'var(--lilac)' },
+      { k: 'mel', l: 'Sheet music', b: MELODY.bytes(), c: 'var(--pink)' }, // Q42; read by k, not by position (H45)
     ];
   }
   const total = () => sizes().reduce((a, s) => a + s.b, 0);
@@ -333,7 +333,7 @@ const SET = (() => {
       APP_VERSION +
       ', ' +
       RELEASE_DATE +
-      '. Open the changelog"><img src="icon.png?v=3" alt="" width="60" height="60"><b>Vocal Sessions</b><span>' +
+      '. Open the changelog"><img src="icon.png?v=4" alt="" width="60" height="60"><b>Vocal Sessions</b><span>' +
       APP_VERSION +
       ' · ' +
       RELEASE_DATE +
@@ -344,6 +344,9 @@ const SET = (() => {
   /* ----- the pages ----- */
   const hero = (k, text) =>
     '<div class="sethero">' + ico(k, true) + '<h1>' + TITLE[k] + '</h1><p>' + text + '</p></div>';
+
+  // Q80 a page's first line, under its title
+  const lead = (t) => '<p class="gdlead">' + t + '</p>';
 
   function backup() {
     const b = backupVal(),
@@ -437,13 +440,13 @@ const SET = (() => {
       shown = s.filter((x) => x.b > 0);
     return (
       hero('storage', 'What’s using space on this ' + deviceName() + '. Everything stays on your device.') +
-      '<div class="grp setgap setuse" role="img" aria-label="' +
+      '<div class="setuse" role="img" aria-label="' +
       mb(all) +
       ' used: ' +
       shown.map((x) => x.l + ' ' + mb(x.b)).join(', ') +
       '"><div class="setuse-t">' +
-      mb(all) +
-      ' used</div><div class="setbar" aria-hidden="true">' +
+      mb(all).replace(' ', '<small>') +
+      '</small></div><div class="setbar" aria-hidden="true">' +
       (all
         ? shown
             .map((x) => '<i style="flex:' + Math.max(x.b / all, 0.012).toFixed(4) + ';background:' + x.c + '"></i>')
@@ -481,8 +484,9 @@ const SET = (() => {
   function recall() {
     return (
       '<h1>Recall</h1>' +
-      '<div class="grp setgap"><div class="row"><span class="lbl">Peek length</span>' +
-      '<div class="seg pk-seg pkseg" role="group" aria-label="Peek length"><span class="pk-seg-ind" aria-hidden="true"></span>' +
+      lead('How long a hidden line shows when you tap it in Recall. Hold a line to keep it showing until you let go.') +
+      '<div class="hdr">Peek length</div>' +
+      '<div class="seg pk-seg wide" role="group" aria-label="Peek length"><span class="pk-seg-ind" aria-hidden="true"></span>' +
       PEEKS.map(
         (n) =>
           '<button data-a="peekLen" data-v="' +
@@ -498,8 +502,9 @@ const SET = (() => {
           n +
           ' s</button>'
       ).join('') +
-      '</div></div></div>' +
-      '<p class="foot">How long a hidden line shows when you tap it in Recall. Hold a line to keep it showing until you let go.</p>'
+      '</div>' +
+      // Q80 a hidden line to try it on (from the redesign's page review): it shows for the length picked
+      '<div class="hdr">Try it: tap the line</div><button class="trypeek c-lilac" data-a="peekTry"><span>Let the river know my name</span></button>'
     );
   }
 
@@ -511,6 +516,7 @@ const SET = (() => {
     const g = gradOn();
     return (
       '<h1>Appearance</h1>' +
+      lead('Light and dark follow your ' + deviceName() + '.') +
       themeRows() +
       '<div class="grp setgap">' +
       '<button class="row" data-a="setGrad" role="switch" aria-checked="' +
@@ -535,6 +541,7 @@ const SET = (() => {
     const m = reduceMode();
     return (
       '<h1>Accessibility</h1>' +
+      lead('Calmer movement and more solid glass.') +
       '<div class="hdr">Reduce motion</div><div class="grp" role="radiogroup" aria-label="Reduce motion">' +
       REDUCE.map(
         (r) =>
@@ -585,6 +592,8 @@ const SET = (() => {
   }
   const title = () => TITLE[U.setPg] || 'Settings';
 
+  let tryT; // Recall's Try it: hides the line again
+
   /* ----- getting around ----- */
   function open(k) {
     if (!PAGES.includes(k)) return;
@@ -616,6 +625,11 @@ const SET = (() => {
   Object.assign(SG_ACT, {
     setPg: (el, v) => open(v),
     setPgBack: () => back(),
+    peekTry: (el) => {
+      clearTimeout(tryT);
+      el.classList.add('show');
+      tryT = setTimeout(() => el.classList.remove('show'), peekSecs() * 1000);
+    },
     setReduce: (el, v) => {
       setReduce(v);
       rerender();

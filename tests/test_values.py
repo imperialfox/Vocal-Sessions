@@ -363,8 +363,6 @@ KNOWN_JS_EASE = [
 KNOWN_SHADOW = [
     ('.fw.dragging', 'the floating window lifted by a finger: its glass layers (Q26)'),
     ('.sckknob', 'the session clock’s knob, as an iOS slider knob'),
-    ('#splash .sp-icon', 'the app icon’s red glow on the launch screen (the app’s signature)'),
-    ('#splash i', 'the icon’s sound-wave bars, drawn as on the icon'),
     ('.zm-shade', 'the card zoom’s lifted page (the app’s own zoom)'),
     ('.zm-page', 'the card zoom’s page while it moves'),
     ('.cvthumb2', 'the coach video scrubber’s frame preview, over video'),

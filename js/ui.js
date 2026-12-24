@@ -465,12 +465,15 @@ function exportSizes(P) {
     tx = (b) => (b < 1048576 ? 'under 1 MB' : 'about ' + Math.round(b / 1048576) + ' MB');
   return 'Without recordings: ' + tx(base) + '. With them: ' + tx(base + rec) + '.';
 }
-const confirmSheet = (title, text, btn, action, k, cancel) =>
+// plain (Q80): the action loses nothing, so its button isn't red (red is for deleting)
+const confirmSheet = (title, text, btn, action, k, cancel, plain) =>
   sheetWrap(
     title,
     '<p class="note">' +
       text +
-      '</p><button class="cta red" data-a="' +
+      '</p><button class="cta' +
+      (plain ? '' : ' red') +
+      '" data-a="' +
       action +
       '" data-k="' +
       esc(k || '') +
@@ -1427,6 +1430,7 @@ const SCR = (() => {
     const key = viewKey(),
       s = entry(key);
     $('app').dataset.screen = s ? s.id : 'VS-???';
+    $('app').classList.toggle('setpg', !!s && s.area === 'Settings'); // Q80 Settings, its pages, the guide and the changelog
     name(s, [$('app'), $('bar'), $('dock'), $('side')]);
     label();
   }

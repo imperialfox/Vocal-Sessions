@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**859 rows: 196 toasts, 88 alerts and action sheets, 10 empty states, 287 button labels, 249 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
+**860 rows: 196 toasts, 88 alerts and action sheets, 10 empty states, 287 button labels, 250 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
 
 ## Toasts
 
@@ -443,7 +443,6 @@ The words on a button (<button>…</button>), icons left out.
 | {n} · {tiny} · {name} · {steps} · {line} · Default | Button | `patterns.js` |  | In use |
 | Back to default | Button | `patterns.js` |  | In use |
 | Riffs | Button | `patterns.js` |  | In use |
-| Voice type · {type} ▾ | Button | `patterns.js` |  | In use |
 | Your bridge · Not set · {chev} | Button | `patterns.js` |  | In use |
 | Your bridge · {zoneName} · {chev} | Button | `patterns.js` |  | In use |
 | Save time | Button | `sclock.js` |  | In use |
@@ -505,6 +504,7 @@ The words on a button (<button>…</button>), icons left out.
 | Delete the rescued copy | Button | `settings.js` |  | In use |
 | Save the rescued copy | Button | `settings.js` |  | In use |
 | Storage protection · {persistVal} · {chev} | Button | `settings.js` |  | In use |
+| Let the river know my name | Button | `settings.js` |  | In use |
 | {n} s | Button | `settings.js` |  | In use |
 | Moving wave | Button | `settings.js` |  | In use |
 | Show screen IDs | Button | `settings.js` |  | In use |
@@ -737,6 +737,7 @@ What VoiceOver reads for a part (aria-label).
 | Riffs and runs | Label | `patterns.js` |  | In use |
 | Speed | Label | `patterns.js`, `track.js` |  | In use |
 | Speed up each round | Label | `patterns.js` |  | In use |
+| Voice type | Label | `patterns.js` |  | In use |
 | Sound | Label | `patterns.js` |  | In use |
 | This week, {mins} of your {WEEK_TARGET}-minute goal | Label | `saved.js` |  | In use |
 | This week | Label | `saved.js`, `screens.js` | VS-001 | In use |

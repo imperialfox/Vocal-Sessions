@@ -62,7 +62,7 @@ def data(b, t):
     pg.evaluate("PAT.setBridge(66,63)")
     ok(pg.evaluate("D.prefs.pat.voice.bridge") == {'lo': 63, 'hi': 66}, 'setting the bridge saves it lowest first, with Your voice')
     pg.evaluate("go(()=>{U.tab='settings';U.view='set';U.setPg='voice'})"); pg.wait_for_timeout(100)
-    pg.click('[data-a=patVoiceType]'); pg.click('[data-a=patMenuPick][data-v=Alto]'); pg.wait_for_timeout(100)
+    pg.click('[data-a=patVoiceType][data-v=Alto]'); pg.wait_for_timeout(100)
     v = pg.evaluate("D.prefs.pat.voice")
     ok(v['type'] == 'Alto' and v['bridge'] == {'lo': 63, 'hi': 66}, f'changing the voice type keeps the bridge ({v})')
     pg.click('[data-a=patNudge][data-v=hi][data-k="1"]'); pg.wait_for_timeout(100)

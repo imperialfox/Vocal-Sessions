@@ -2457,10 +2457,33 @@ const PAT = (() => {
     const v = voice();
     return (
       '<h1>Your voice</h1>' +
-      '<div class="grp setgap"><button class="row" data-a="patVoiceType" aria-haspopup="menu"><span class="lbl">Voice type</span><span class="mut">' +
+      '<p class="gdlead">' +
       esc(v.type) +
-      ' ▾</span></button></div>' +
-      '<div class="grp setgap">' +
+      ' · ' +
+      nameOf(v.lo) +
+      ' to ' +
+      nameOf(v.hi) +
+      ', and up to ' +
+      nameOf(v.fal) +
+      ' in falsetto</p>' +
+      '<div class="hdr">Voice type</div><div class="pvtypes c-teal" role="radiogroup" aria-label="Voice type">' +
+      Object.keys(VOICES)
+        .concat('Custom')
+        .map(
+          (t) =>
+            '<button class="' +
+            (t === v.type ? 'on' : '') +
+            '" data-a="patVoiceType" data-v="' +
+            t +
+            '" role="radio" aria-checked="' +
+            (t === v.type) +
+            '">' +
+            t +
+            '</button>'
+        )
+        .join('') +
+      '</div>' +
+      '<div class="hdr">Your notes</div><div class="grp">' +
       [
         ['lo', 'Lowest comfortable note'],
         ['hi', 'Highest comfortable note'],
@@ -2476,7 +2499,7 @@ const PAT = (() => {
         )
         .join('') +
       '</div><p class="foot">Changing a note makes your voice type Custom. Falsetto voice, Squeaky hinge, Upper to lower voice and the Flips patterns are checked against your falsetto top; everything else against your highest comfortable note.</p>' +
-      '<div class="grp setgap">' +
+      '<div class="hdr">While you practise</div><div class="grp">' +
       sw('patStopTop', !!opt('stopTop'), 'Stop at my top note') +
       sw('patStopLast', !!opt('stopLast'), 'Stop one past last time') +
       '</div>' +
@@ -2491,7 +2514,7 @@ const PAT = (() => {
   }
   function playerPage() {
     return (
-      '<h1>Pattern player</h1>' +
+      '<h1>Pattern player</h1><p class="gdlead">How exercises sound when the app plays them for you.</p>' +
       '<div class="hdr">Sound</div><div class="grp" role="radiogroup" aria-label="Sound">' +
       SOUNDS.map(
         (s) =>
@@ -2750,21 +2773,12 @@ const PAT = (() => {
         U.setPg = 'voice';
       });
     },
-    patVoiceType: (el) =>
-      menu(
-        el,
-        'Voice type',
-        Object.keys(VOICES)
-          .map((t) => [t, t])
-          .concat(voice().type === 'Custom' ? [['Custom', 'Custom']] : []),
-        voice().type,
-        (k) => {
-          const v = VOICES[k];
-          if (!v) return;
-          put('voice', Object.assign({}, voice(), { type: k, lo: v[0], hi: v[1], fal: v[2] })); // the bridge stays
-          rerender();
-        }
-      ),
+    // Q80 every type is on the page. Custom keeps the notes as they are; the bridge always stays
+    patVoiceType: (el, k) => {
+      const v = VOICES[k];
+      put('voice', Object.assign({}, voice(), { type: k }, v && { lo: v[0], hi: v[1], fal: v[2] }));
+      rerender();
+    },
     patNudge: (el, v, k) => {
       const o = Object.assign({}, voice());
       o[v] = Math.max(24, Math.min(108, o[v] + +k));

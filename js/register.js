@@ -851,7 +851,10 @@ const SCREENS = {
       aliases: ['Sub-page:recall'],
       docs: 'MAINTAINING.md#recall',
       status: 'Live',
-      parts: [{ name: 'peek-length-picker', sel: '[data-a="peekLen"]' }],
+      parts: [
+        { name: 'peek-length-picker', sel: '[data-a="peekLen"]' },
+        { name: 'try-peek-line', sel: '[data-a="peekTry"]' },
+      ],
     },
     {
       id: 'VS-022',

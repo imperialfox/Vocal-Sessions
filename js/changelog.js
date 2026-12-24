@@ -9,13 +9,13 @@
    at the end of a bullet it sets that bullet's area. Areas: practice, songs, progress, recordings, backup, look, fixes.
    "Screens: VS-009, VS-050" (Q36) lists the screens the version changed; shown only with Show screen IDs on. */
 const LOG_AREAS = {
-  p: ['Practice', 'var(--accent)'],
-  s: ['Songs', 'var(--good)'],
-  g: ['Progress', 'var(--cF)'],
-  r: ['Recordings', 'var(--coral)'],
-  d: ['Backup & data', 'var(--cR)'],
-  l: ['Look & feel', 'var(--cA)'],
-  f: ['Fixes', 'var(--done)'],
+  p: ['Practice', 'var(--marigold)'],
+  s: ['Songs', 'var(--pink)'],
+  g: ['Progress', 'var(--lilac)'],
+  r: ['Recordings', 'var(--log-rec)'],
+  d: ['Backup & data', 'var(--teal)'],
+  l: ['Look & feel', 'var(--sky)'],
+  f: ['Fixes', 'var(--log-fix)'],
 };
 const AREA_CODE = { practice: 'p', songs: 's', progress: 'g', recordings: 'r', backup: 'd', look: 'l', fixes: 'f' };
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };

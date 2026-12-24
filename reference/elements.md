@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 408 names by action, 261 parts named on their screens. 250 of 691 in use read from the app.**
+**35 shared parts, 408 names by action, 262 parts named on their screens. 248 of 692 in use read from the app.**
 
 ## Shared
 
@@ -152,7 +152,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `save-button` | `[data-a="saveEdit"]` |  | — | — | — |  | In use |
 | `add-button` | `[data-a="saveEx"]` |  | — | — | — |  | In use |
 | `save-button` | `[data-a="saveHow"]` |  | — | — | — |  | In use |
-| `read-me-row` | `[data-a="saveReadme"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |
+| `read-me-row` | `[data-a="saveReadme"]` |  | — | — | — |  | In use |
 | `add-button` | `[data-a="saveSong"]` |  | — | — | — |  | In use |
 | `save-button` | `[data-a="saveWhat"]` |  | — | — | — |  | In use |
 | `add-button` | `[data-a="saveWord"]` |  | — | — | — |  | In use |
@@ -580,7 +580,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | Pattern player bubble and dim | `.phbub`, `#pHud .phscrim`, `.pt .pst > span` | 0.25 to 0.45 s | `gentle`, `--dur-fade` | Reused | In use |
 | Pull to refresh | `#ptr.go .spin`, `main.ptr-snap` | 0.8 s spin, 0.42 s snap | kit spinner (`--dur-spin`, `--ease-steps`), `gentle` | Reused | In use |
 | Launch screen (motion off) | `#splash`, `#splash .sp-icon` | 0.35 s, 0.45 s | `--dur-leave`, `--ease-accel` | Reused | In use |
-| Launch ripple | `MOTION.LAUNCH` (js/launch.js) | numbers in launch.js | its own timings, named once in `MOTION.LAUNCH` | Reused | In use |
+| Launch ripple | `MOTION.LAUNCH` (js/launch.js) | numbers in launch.js | its own timings, named once in `MOTION.LAUNCH`; the ribbon grows on the ribbon reference’s own spring | Reused | In use |
 | Card zoom fades | `MOTION.ZOOM` (js/zoom.js) | 24 numbers in zoom.js | `MOTION.ms('quick')`, `('fade')` and its own, named in `MOTION.ZOOM` | Reused | In use |
 | Session clock | `#layer .sck`, `.clockscrim` | 140 to 300 ms | kit part 50: `appear` 250, `leave` 350; Reduce Motion `--dur-reduced` | Reused | In use |
 | Recall's hidden words | `.hx`, `.hxin .hx`, `.rl.peeking .hx` | 0.22 to 0.35 s | `--dur-fade`, `--ease-out` | Reused | In use |
@@ -817,6 +817,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
 | `peek-length-picker` | `[data-a="peekLen"]` | 23 Segmented control | none | capsule | `--ease-out` |  | In use |  |
+| `try-peek-line` | `[data-a="peekTry"]` |  | none | none | none | Recall's own hidden line, to try the peek length on | In use |  |
 
 ### VS-022 · Settings › Coach video
 
@@ -828,7 +829,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
-| `voice-type-row` | `[data-a="patVoiceType"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `voice-type-row` | `[data-a="patVoiceType"]` |  | none | capsule | none | Every voice type on the page as a pill; the kit has no group of pills that wraps | In use |  |
 | `stop-at-top-switch` | `[data-a="patStopTop"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |  |
 | `stop-past-last-switch` | `[data-a="patStopLast"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |  |
 | `bridge-row` | `[data-a="patBridge"]` | 35 List row | Row, highlights | none | none |  | In use |  |
@@ -971,7 +972,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
-| `confirm-button` | `.pk-alert-btn.pk-red` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
+| `confirm-button` | `.pk-alert-btn.pk-red` | 48 Alert | — | — | — |  | In use |  |
 | `cancel-button` | `.pk-alert-btn[data-a="no"]` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
 
 ### VS-066 · Song player menu
@@ -1146,7 +1147,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
-| `confirm-button` | `.pk-alert-btn.pk-red` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
+| `confirm-button` | `.pk-alert-btn.pk-red` | 48 Alert | — | — | — |  | In use |  |
 | `cancel-button` | `.pk-alert-btn[data-a="no"]` | 1 Glass, 48 Alert | none | capsule | none |  | In use |  |
 
 ### VS-105 · Remove the prints?
@@ -1249,7 +1250,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (441)</summary>
+<details><summary>Not reached (444)</summary>
 
 - `undo-button`
 - `song-search-field`
@@ -1340,6 +1341,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `save-button` (by action: `[data-a="saveEdit"]`)
 - `add-button` (by action: `[data-a="saveEx"]`)
 - `save-button` (by action: `[data-a="saveHow"]`)
+- `read-me-row` (by action: `[data-a="saveReadme"]`)
 - `add-button` (by action: `[data-a="saveSong"]`)
 - `save-button` (by action: `[data-a="saveWhat"]`)
 - `add-button` (by action: `[data-a="saveWord"]`)
@@ -1645,6 +1647,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-051 › sheet-music-door`
 - `VS-056 › confirm-button`
 - `VS-056 › cancel-button`
+- `VS-059 › confirm-button`
 - `VS-066 › octave-picker`
 - `VS-066 › tempo-field`
 - `VS-066 › key-row`
@@ -1674,6 +1677,7 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-100 › cancel-button`
 - `VS-102 › this-song-button`
 - `VS-102 › new-song-button`
+- `VS-104 › confirm-button`
 - `VS-106 › cancel-button`
 - `VS-108 › view-picker`
 - `VS-108 › speed-stepper`

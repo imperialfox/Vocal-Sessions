@@ -20,7 +20,7 @@
   --bg3: #e1e9f5; /* tertiary grouped background (a box inside a card) */
   --fg4: rgba(15, 40, 90, 0.18); /* quaternary label (an empty value's dash) */
   --bg: #ffffff;
-  --launch: #f2f2f7; /* the launch screen, as its pictures and index.html's first frame have it (they change with Q80) */
+  --launch: #dc3620; /* the launch screen: Today's red, the same as its pictures (splash/) and index.html's first frame */
   --surface: var(--bg2);
   --fg: #0d1a33;
   --fg2: #56627c;
@@ -60,6 +60,8 @@
   --star: var(--sys-orange); /* Q10: Apple's light orange (was the dark-mode #ff9f0a) */
   --rec: var(--sys-red);
   --good: #12a594;
+  --log-rec: #ff7a5c; /* the Changelog's Recordings and Fixes; the rest are the song colours (Q80) */
+  --log-fix: #a9b6ce;
   --done: #7584a3;
   --on-done: #ffffff;
   /* Q33 the glass material, from numbers measured against iOS 27 (light): a lighter blur with no brightness boost, a
@@ -194,7 +196,7 @@ body.phone {
     --bg3: #22376a;
     --fg4: rgba(205, 222, 255, 0.18);
     --bg: #0c1938;
-    --launch: #000000;
+    --launch: #b32813;
     --surface: var(--bg2);
     --fg: #f3f6ff;
     --fg2: #a9b7d2;
@@ -221,6 +223,7 @@ body.phone {
     --star: var(--sys-orange);
     --rec: var(--sys-red);
     --good: #2fc4b0;
+    --log-fix: #6b7da3;
     --done: #7584a3;
     --on-done: #ffffff;
     /* Q33 dark glass (iOS 27): a thin white layer with gentler colour, lit from the bottom edge, and no shadow */
@@ -2933,8 +2936,10 @@ body.wide .side-nav {
 body.reg .shead {
   border-radius: var(--r-large) var(--r-large) 0 0;
 }
-/* 3.4 launch screen: app icon on the normal background, fades with a slight zoom once ready */
+/* the launch screen: the app icon on Today's red, where iOS's own launch picture has it, then (Q80) the icon's ribbon
+   grows across the screen in its place; fades with a slight zoom once ready (js/launch.js) */
 #splash {
+  --c: var(--launch);
   position: fixed;
   left: 0;
   right: 0;
@@ -2946,8 +2951,6 @@ body.reg .shead {
   transition: opacity var(--dur-leave) var(--ease-accel);
   contain: strict;
 }
-/* 3.13: the icon is its plain background (img) with the six sound-wave bars on top as their own elements, placed to
-   match the real icon exactly, so the launch ripple (js/launch.js) can pulse them */
 #splash .sp-icon {
   position: absolute;
   left: 50%;
@@ -2957,26 +2960,22 @@ body.reg .shead {
   height: 112px;
   border-radius: var(--r-large);
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(226, 36, 64, 0.28);
-  transition: transform var(--dur-leave) var(--ease-accel);
 }
 #splash img {
   display: block;
   width: 112px;
   height: 112px;
 }
-#splash i {
+#splash voice-ribbon {
   position: absolute;
-  width: 9.32px;
-  border-radius: 4.66px;
-  box-shadow: 0 3.6px 7px rgba(116, 0, 11, 0.36);
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0;
 }
 #splash.out {
   opacity: 0;
   pointer-events: none;
-}
-#splash.out .sp-icon {
-  transform: scale(1.18);
 }
 /* 3.5 Progress */
 .mini {
@@ -7515,13 +7514,6 @@ button.ckr {
 .gdex .sgnote {
   margin: 6px 0 0;
 }
-.gdpass {
-  margin: 0;
-  padding-left: 20px;
-}
-.gdpass li + li {
-  margin-top: 10px;
-}
 .gdhabits p {
   margin: 0;
 }
@@ -11954,4 +11946,296 @@ body:not(.scrolled) .pfix::before {
     max-width: 300px; /* a phone on its side */
     margin-top: 10px;
   }
+}
+
+/* ===== Q80 Settings, the guide, the changelog and the small sheets in the new look =====
+   The parts keep their names and their moves; this is only how they look. Red is for deleting; a main button is navy */
+.hdr {
+  margin: 26px 2px 8px;
+  font-size: var(--t-subhead);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.gdlead {
+  margin: 0 0 18px;
+  font-size: var(--t-callout);
+}
+.setpg h1 {
+  margin-left: 0;
+}
+.setpg .row {
+  min-height: 54px;
+}
+.setpg .row .lbl {
+  font-weight: 600;
+}
+.setpg .row .lbl small {
+  font-weight: 400;
+}
+.setpg .row .lbl.acc {
+  color: var(--fg);
+}
+.setpg .grp > * + *::before {
+  right: 16px;
+}
+/* Backup and Storage: the icon, the title and the words straight on the page */
+.sethero {
+  margin: 0 0 18px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.sethero h1 {
+  font-size: var(--t-large);
+  letter-spacing: 0.01em;
+}
+.sethero p {
+  font-size: var(--t-callout);
+}
+.setuse {
+  padding: 0;
+}
+.setuse-t {
+  font-size: var(--t-num-m);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.setuse-t small {
+  margin-left: 4px;
+  font-size: var(--t-title2);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.setbar {
+  height: 22px;
+  margin: 12px 0;
+  border-radius: var(--r-small);
+}
+.setkey {
+  gap: 6px 14px;
+  font-size: var(--t-subhead);
+}
+.setkey i {
+  width: 10px;
+  height: 10px;
+}
+/* Recall's Try it: a hidden line, as Recall hides it */
+.trypeek {
+  font-size: var(--t-title3);
+  font-weight: 600;
+  text-align: left;
+  min-height: 44px;
+}
+.trypeek span {
+  padding: 2px 6px;
+  border-radius: var(--r-small);
+  background: color-mix(in srgb, var(--c) 45%, var(--bg));
+  color: transparent;
+  transition:
+    color var(--dur-fade),
+    background var(--dur-fade);
+}
+.trypeek.show span {
+  background: transparent;
+  color: var(--fg);
+}
+/* Your voice: every voice type on the page */
+.pvtypes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pvtypes button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: var(--t-callout);
+  font-weight: 600;
+}
+.pvtypes button.on {
+  background: var(--c);
+  color: var(--ink);
+}
+/* numbered steps: a marigold number, the words on the page */
+.steps:not(.exsteps) {
+  margin: 0 0 18px;
+}
+.steps:not(.exsteps) li {
+  padding: 0 0 0 44px;
+  background: none;
+  font-size: var(--t-body);
+  line-height: 1.42;
+}
+.steps:not(.exsteps) li + li {
+  margin-top: 16px;
+  border-top: 0;
+}
+.steps:not(.exsteps) li::before {
+  left: 0;
+  top: -2px;
+  width: 30px;
+  height: 30px;
+  background: var(--marigold);
+  color: var(--ink);
+  font-size: var(--t-callout);
+  font-weight: 700;
+}
+/* the Marks guide: a mark's tile in its layer's colour, as on the marks palette and the lyrics */
+.gdg[class*='c-'] {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-medium);
+  background: var(--c);
+  color: var(--ink);
+  font-size: var(--t-title2);
+}
+.gdg[class*='c-'] svg.i {
+  width: 24px;
+  height: 24px;
+}
+.gdg .m,
+.tile.big.gdbig .m.br {
+  color: inherit;
+}
+.gdg.gdhow,
+.gdg.gdbook {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-medium);
+  background: var(--marigold);
+  color: var(--ink);
+}
+.gdg.gdmut {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-medium);
+}
+.grp.tiled > .gdrow + .gdrow::before {
+  left: 74px;
+}
+.gdrow {
+  gap: 14px;
+  min-height: 66px;
+}
+.tile.big.gdbig {
+  margin: 0 0 12px;
+  background: var(--c);
+  color: var(--ink);
+}
+[data-screen='VS-030'] .ex-h {
+  gap: 0;
+  margin: 0 0 10px;
+}
+[data-screen='VS-030'] .ex-h .badge {
+  padding: 0;
+  background: none;
+  font-size: var(--t-callout);
+  font-weight: 400;
+}
+[data-screen='VS-030'] .ex-h .badge + .badge::before {
+  content: '·' / '';
+  margin: 0 6px;
+}
+.gdline {
+  margin: 0 0 16px;
+  font-size: var(--t-title3);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.gdopts {
+  gap: 8px;
+  margin: 0;
+}
+.gdchip {
+  height: 40px;
+  padding: 0 16px;
+  background: var(--fill);
+  color: var(--fg);
+  font-size: var(--t-callout);
+  font-weight: 600;
+}
+.hdr.exh {
+  margin: 28px 0 8px;
+  font-size: var(--t-title3);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.gdp,
+.gdhabits p {
+  margin: 0;
+  font-size: var(--t-body);
+  line-height: 1.45;
+}
+.gdhabits p + p {
+  margin-top: 14px;
+}
+/* the changelog: its line, dots and kinds in Today's red. The links stay blue */
+body {
+  --log-link: var(--accent);
+}
+[data-screen='VS-027'] {
+  --accent: var(--today);
+  --hl: color-mix(in srgb, var(--today) 13%, transparent);
+}
+[data-screen='VS-027'] :is(.lgjump, .tl-more) {
+  color: var(--log-link);
+}
+.tl-item.minor .tl-kind {
+  color: color-mix(in srgb, var(--today) 75%, var(--fg));
+}
+.tl-nowc {
+  color: var(--teal-v);
+}
+.tl-era b {
+  font-weight: 800;
+}
+.lgcard .kick {
+  font-size: var(--t-footnote);
+  font-weight: 600;
+  color: var(--fg2);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+/* sheets and alerts */
+.bkstat {
+  border-radius: var(--r-card);
+  padding: 14px 16px;
+}
+.bkstat.ok {
+  background: color-mix(in srgb, var(--teal) 26%, var(--bg));
+}
+.bkstat.ok svg.i {
+  color: var(--teal-v);
+}
+.bkstat.warn {
+  background: color-mix(in srgb, var(--marigold) 28%, var(--bg));
+  color: var(--fg);
+}
+.pk-alert-title {
+  font-size: var(--t-title3);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.sheet .row .lbl {
+  font-weight: 600;
+}
+.sheet .row .lbl small {
+  font-weight: 400;
+}
+/* the two buttons share the width by their words, so a longer one stays on one line */
+.pk-alert-btns:not(.pk-stack) > .pk-alert-btn {
+  flex: 1 1 auto;
+}
+.pk-alert-btn {
+  padding: 0 14px;
+  white-space: nowrap;
+  font-size: var(--t-callout);
+  letter-spacing: -0.01em;
+}
+.pk-alert-btn.pk-blue {
+  background: var(--pri);
+  color: var(--on-pri);
 }

@@ -1,16 +1,17 @@
 /* Vocal Sessions · launch.js
    The launch ripple (3.13), the app's signature moment.
-   On a cold launch (opening the app fresh, or the reload after an update) the icon's six sound-wave bars pulse in
-   turn, the launch screen fades with a slight zoom, then Today's blocks rise in, top to bottom. Switching tabs and
-   coming back to the app don't replay it; importing a backup does, on Today.
-   - The bars are the <i> elements in #splash (index.html), drawn over the icon's plain background so they can move.
+   On a cold launch (opening the app fresh, or the reload after an update) the icon's ribbon grows from flat across the
+   screen, one turn after another (Q80; before that the old icon's bars pulsed), the launch screen fades with a slight
+   zoom, then Today's blocks rise in, top to bottom. Switching tabs and coming back to the app don't replay it;
+   importing a backup does, on Today.
+   - The ribbon is the <voice-ribbon place="launch"> in #splash (index.html), drawn by js/ribbon.js from the icon's turns.
    - Today's blocks are the elements marked data-rise in scrToday() (screens.js), risen in the order they sit on screen.
-   - Reduce Motion: no pulses or rises, the launch screen just fades. Motion off (the tests): as before 3.13, but
+   - Reduce Motion: the icon stays, nothing grows or rises, and the launch screen just fades. Motion off (the tests): as before 3.13, but
      with no minimum wait and no wait for its fade (Q72).
    - While it runs, LAUNCH.busy() is true and the floating window waits, so it appears after Today's rise. */
 const LAUNCH = (() => {
-  // Q54 its timings are named once in MOTION.LAUNCH (js/motion.js): the bars, the fade, Today's rise, the replay
-  const { bar: BAR, fade: FADE, rise: RISE } = MOTION.LAUNCH;
+  // Q54 its timings are named once in MOTION.LAUNCH (js/motion.js): the icon's fade, the fade, Today's rise, the replay
+  const { icon: ICON, fade: FADE, rise: RISE } = MOTION.LAUNCH;
   const softFade = () => MOTION.reducedMs(); // Reduce Motion: just a fade, the kit's 100 ms (D20, Q54)
   const MIN = 600; // the launch screen stays up at least this long (from the page opening), as before 3.13
   const CAP = 2500; // and at most about this long while recordings load
@@ -26,18 +27,13 @@ const LAUNCH = (() => {
   const splash = () => document.getElementById('splash');
   const busy = () => state !== 'idle';
 
-  function pulse(sp) {
-    sp.querySelectorAll('i').forEach((b, k) =>
-      MOTION.animate(
-        b,
-        [
-          { transform: 'scaleY(1)' },
-          { transform: 'scaleY(' + BAR.peak + ')', offset: 0.35 },
-          { transform: 'scaleY(1)' },
-        ],
-        { ms: BAR.length, delay: BAR.start + k * BAR.gap, easing: BAR.ease }
-      )
-    );
+  // the icon's own ribbon grows from flat, one turn after another, across the whole screen as the icon fades
+  function ribbon(sp) {
+    const r = sp.querySelector('voice-ribbon');
+    if (!r || !r.grow) return;
+    MOTION.animate(r, [{ opacity: 0 }, { opacity: 1 }], { ms: ICON.length, fill: 'forwards' });
+    MOTION.animate(sp.querySelector('.sp-icon'), [{ opacity: 1 }, { opacity: 0 }], { ms: ICON.length, fill: 'forwards' });
+    r.grow();
   }
 
   // the cold launch: called from boot.js once the first screen is drawn
@@ -48,7 +44,7 @@ const LAUNCH = (() => {
     t0 = performance.now();
     if (!moving() && !soft()) return; // motion off: the launch screen behaves as it always has
     state = 'showing';
-    if (moving()) pulse(sp);
+    if (moving()) ribbon(sp);
   }
 
   // how long to wait before hiding (never shorter than before 3.13), and the most to wait for recordings
@@ -108,14 +104,12 @@ const LAUNCH = (() => {
       return;
     }
     state = 'rising';
-    const fade = MOTION.animate(sp, [{ opacity: 1 }, { opacity: 0 }], {
-      ms: FADE.length,
-      easing: FADE.ease,
-      fill: 'forwards',
-    });
-    MOTION.animate(
-      sp.querySelector('.sp-icon'),
-      [{ transform: 'scale(1)' }, { transform: 'scale(' + FADE.zoom + ')' }],
+    const fade = MOTION.animate(
+      sp,
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'scale(' + FADE.zoom + ')' },
+      ],
       { ms: FADE.length, easing: FADE.ease, fill: 'forwards' }
     );
     if (fade) fade.onfinish = () => sp.remove();
@@ -158,9 +152,9 @@ const LAUNCH = (() => {
     const back = MOTION.LAUNCH.back;
     MOTION.animate(sp, [{ opacity: 0 }, { opacity: 1 }], { ms: back });
     t0 = performance.now() + back * MOTION.speed();
-    setTimeout(() => pulse(sp), back * MOTION.speed());
+    setTimeout(() => ribbon(sp), back * MOTION.speed());
     setTimeout(finish, back * MOTION.speed() + FADE.at * MOTION.speed());
   }
 
-  return { start, finish, replay, minWait, capWait, busy, BAR, FADE, RISE };
+  return { start, finish, replay, minWait, capWait, busy, ICON, FADE, RISE };
 })();

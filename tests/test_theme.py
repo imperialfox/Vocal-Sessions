@@ -39,7 +39,7 @@ def databases(folder):
 
 
 def the_site(name):
-    """A copy of the whole app, served as GitHub Pages serves it (Classic still the default)."""
+    """A copy of the whole app, served as GitHub Pages serves it (the new look is the default since 4.0)."""
     site = os.path.join(OUT, name); shutil.rmtree(site, ignore_errors=True); os.makedirs(site)
     for f in ('index.html', 'sw.js', 'CHANGELOG.md', 'icon.png'): shutil.copy(os.path.join(ROOT, f), site)
     for d in ('js', 'css', 'splash', 'audio', 'classic'): shutil.copytree(os.path.join(ROOT, d), os.path.join(site, d))
@@ -88,7 +88,7 @@ def run(b, t):
     schema = lambda d: re.search(r'\bSCHEMA = (\d+)', ''.join(open(p, encoding='utf-8').read() for p in glob.glob(os.path.join(d, 'js', '*.js')))).group(1)
     ok(schema(ROOT) == schema(CLASSIC), 'and saved data keeps its meaning (SCHEMA)')
 
-    page = the_site('theme-site'); home = url(page, real=True).replace('index.html', '')
+    page = the_site('theme-site'); home = url(page).replace('index.html', '')
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, user_agent=UA_IPHONE, timezone_id='Europe/London', locale='en-GB')
     ctx.add_init_script("try{localStorage.setItem('vocalMotion','0')}catch(e){}")
     pg = ctx.new_page(); seen = []; pg.set_default_timeout(15000)
@@ -100,9 +100,14 @@ def run(b, t):
       addEventListener('DOMContentLoaded',()=>{put(typeof APP_VERSION==='undefined'?'no app':'app');put(document.getElementById('splash')?'launch screen':'nothing drawn')})})()""")
 
     # ----- opening
+    pg.goto(home); ready(pg)
+    ok(seen == ['/'] and pg.evaluate(NEW_LOOK) and pg.evaluate(THEME) is None, f'with nothing picked, the new look opens ({seen})')
+    pg.evaluate(APPEAR); pg.wait_for_selector(ROW.format('new'))
+    ok(pg.locator('#app [data-a=setTheme]').all_inner_texts() == ['New look', 'Classic'], 'its Theme rows are New look and Classic')
+    switch(pg, 'classic'); seen.clear(); pg.evaluate("sessionStorage.removeItem('__ran')")
     pg.goto(home); pg.wait_for_url('**/classic/'); ready(pg)
     ran = pg.evaluate("JSON.parse(sessionStorage.getItem('__ran'))")
-    ok(seen == ['/', '/classic/'] and pg.evaluate('APP_VERSION') == '3.86' and pg.evaluate(THEME) is None, f'with nothing picked, Classic opens ({seen})')
+    ok(seen == ['/', '/classic/'] and pg.evaluate('APP_VERSION') == '3.86' and pg.evaluate(THEME) == 'classic', f'with Classic picked, Classic opens ({seen})')
     ok('/ app' not in ran and '/ launch screen' not in ran and ran[-2:] == ['/classic/ app', '/classic/ launch screen'], f'and nothing of the new look runs or is drawn first ({ran})')
     pg.evaluate("navigator.serviceWorker.ready")
     ok(soon(pg, SAVED.format(OLD, '/classic/')) and soon(pg, SAVED.format(MAIN, '/')), 'from Classic, both looks are saved for offline')
@@ -208,8 +213,16 @@ def run(b, t):
     ok('needs a connection' in pg.inner_text('body') and pg.evaluate(NEW_LOOK) and pg.evaluate(THEME) == 'new', 'with no signal and Classic never saved here, it stays put and says so')
     online(page)
     for bad in ('{"theme":"purple"}', '[]', 'not json', 'null'):
-        pg.evaluate("v=>localStorage.setItem('vocalLook',v)", bad); pg.goto('about:blank'); pg.goto(home + '?a=1#b'); pg.wait_for_url('**/classic/?a=1#b'); ready(pg)
-    ok(True, 'a damaged choice opens the default, with the address’s ? and # carried over')
+        pg.evaluate("v=>localStorage.setItem('vocalLook',v)", bad); pg.goto('about:blank'); pg.goto(home + '?a=1#b'); ready(pg)
+        ok(pg.evaluate(NEW_LOOK) and pg.url.endswith('/?a=1#b'), f'a damaged choice opens the new look ({bad})')
+    pg.evaluate("localStorage.setItem('vocalLook','{\"theme\":\"classic\"}')"); pg.goto('about:blank'); pg.goto(home + '?a=1#b'); pg.wait_for_url('**/classic/?a=1#b'); ready(pg)
+    ok(True, 'and Classic opens with the address’s ? and # carried over')
+
+    # ----- the way back: DEFAULT in index.html, one line (MAINTAINING › Theme and Classic)
+    s = open(page, encoding='utf-8').read(); ok(s.count("DEFAULT = 'new'") == 1, 'the default look is one line in index.html')
+    open(page, 'w', encoding='utf-8').write(s.replace("DEFAULT = 'new'", "DEFAULT = 'classic'"))
+    pg.evaluate("localStorage.removeItem('vocalLook')"); pg.goto(home); pg.wait_for_url('**/classic/'); ready(pg)
+    ok(pg.evaluate(THEME) is None, 'changing it opens Classic for anyone who hasn’t picked')
     ctx.close()
 
 

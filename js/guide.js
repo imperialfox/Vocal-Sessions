@@ -378,7 +378,7 @@ const MKG = (() => {
   }
 
   /* ----- the pages ----- */
-  const glyph = (t) => '<span class="gdg" aria-hidden="true">' + mkGlyph(t) + '</span>';
+  const glyph = (t) => '<span class="gdg ' + mkCol(t) + '" aria-hidden="true">' + mkGlyph(t) + '</span>';
   const layerOf = (t) => (MK_DEF[t].L === 'note' ? 'Every layer' : mkLayerNum(MK_DEF[t].L) + ' · ' + mkLayerName(MK_DEF[t].L));
   // a row that opens a guide page; from the app's own pages it's a card (push on iPhone, zoom on iPad and Mac)
   function pageRow(pg, ic, name, sub, card) {
@@ -436,10 +436,13 @@ const MKG = (() => {
     const d = MK_DEF[t],
       g = GUIDE.marks[t],
       vs = g.vs,
-      sec = (h, body) => '<div class="hdr exh">' + h + '</div><div class="grp">' + body + '</div>',
-      prose = (s) => '<div class="prose">' + esc(s) + '</div>';
+      head = (h) => '<div class="hdr exh">' + h + '</div>',
+      sec = (h, body) => head(h) + '<div class="grp">' + body + '</div>',
+      say = (h, s) => head(h) + '<p class="gdp">' + esc(s) + '</p>'; // Q80 words sit on the page, not in a box
     return (
-      '<span class="tile big gdbig" aria-hidden="true">' +
+      '<span class="tile big gdbig ' +
+      mkCol(t) +
+      '" aria-hidden="true">' +
       mkGlyph(t) +
       '</span><h1>' +
       esc(d.n) +
@@ -447,18 +450,17 @@ const MKG = (() => {
       layerOf(t) +
       '</span>' +
       (g.tech ? '<span class="badge">' + esc(g.tech) + '</span>' : '') +
-      '</div>' +
+      '</div><p class="gdline">' +
+      esc(g.peek) +
+      '</p>' +
       chips(t) +
-      sec('What it is', prose(g.what)) +
-      sec('How to sing it', prose(g.how)) +
-      sec('When to mark it', prose(g.when)) +
+      say('What it is', g.what) +
+      say('How to sing it', g.how) +
+      say('When to mark it', g.when) +
       sec('Example', example(t)) +
-      sec(
-        'Don’t confuse with',
-        vs.to && MK_DEF[vs.to]
-          ? pageRow(vs.to, glyph(vs.to), MK_DEF[vs.to].n, vs.t, true)
-          : prose(vs.t)
-      )
+      (vs.to && MK_DEF[vs.to]
+        ? sec('Don’t confuse with', pageRow(vs.to, glyph(vs.to), MK_DEF[vs.to].n, vs.t, true))
+        : say('Don’t confuse with', vs.t))
     );
   }
   function how() {
@@ -469,14 +471,14 @@ const MKG = (() => {
       '</h1><p class="gdlead">' +
       esc(H.lead) +
       '</p>' +
-      '<div class="grp"><div class="prose"><ol class="gdpass">' +
+      '<ol class="gdpass steps">' +
       H.passes.map((p) => '<li><b>' + esc(p[0]) + '.</b> ' + esc(p[1]) + '</li>').join('') +
-      '</ol></div></div>' +
+      '</ol>' +
       '<div class="hdr exh">' +
       esc(H.habitsTitle) +
-      '</div><div class="grp"><div class="prose gdhabits">' +
+      '</div><div class="gdhabits">' +
       H.habits.map((p) => '<p><b>' + esc(p[0]) + '</b> ' + esc(p[1]) + '</p>').join('') +
-      '</div></div>'
+      '</div>'
     );
   }
   function page() {

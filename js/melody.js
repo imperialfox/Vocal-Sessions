@@ -1392,7 +1392,8 @@ const MELODY = (() => {
         'Read it anyway',
         'melBigYes',
         '',
-        'Cancel'
+        'Cancel',
+        true
       );
     if (s === 'melPrintsDel')
       // VS-105 Settings › Storage › Remove prints, keep scores

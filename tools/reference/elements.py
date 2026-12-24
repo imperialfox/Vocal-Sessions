@@ -62,6 +62,8 @@ PRESSES = {'pk-press': (12, 'Glass, grows'), 'pk-press-solid': (14, 'Solid, shri
 # ---------------------------------------------------------------- an app's own part: why it isn't a kit part
 # The first selector the part matches gives its reason. Kept short; a part with a kit part needs none.
 REASONS = [
+    ('.pvtypes button', 'Every voice type on the page as a pill; the kit has no group of pills that wraps'),
+    ('.trypeek', 'Recall\'s own hidden line, to try the peek length on'),
     ('.field', 'The app\'s own text field, not kit part 27'),
     ('.ghost, .swdel', 'A plain text button; the kit has no plain text button'),
     ('.sorthdr, .hdrsort', 'A list heading that opens the sort menu; the kit has no heading button'),
@@ -343,7 +345,7 @@ def motion():
         ('Pattern player bubble and dim', '`.phbub`, `#pHud .phscrim`, `.pt .pst > span`', '0.25 to 0.45 s', '`gentle`, `--dur-fade`'),
         ('Pull to refresh', '`#ptr.go .spin`, `main.ptr-snap`', '0.8 s spin, 0.42 s snap', 'kit spinner (`--dur-spin`, `--ease-steps`), `gentle`'),
         ('Launch screen (motion off)', '`#splash`, `#splash .sp-icon`', '0.35 s, 0.45 s', '`--dur-leave`, `--ease-accel`'),
-        ('Launch ripple', '`MOTION.LAUNCH` (js/launch.js)', 'numbers in launch.js', 'its own timings, named once in `MOTION.LAUNCH`'),
+        ('Launch ripple', '`MOTION.LAUNCH` (js/launch.js)', 'numbers in launch.js', 'its own timings, named once in `MOTION.LAUNCH`; the ribbon grows on the ribbon reference’s own spring'),
         ('Card zoom fades', '`MOTION.ZOOM` (js/zoom.js)', '24 numbers in zoom.js', '`MOTION.ms(\'quick\')`, `(\'fade\')` and its own, named in `MOTION.ZOOM`'),
         ('Session clock', '`#layer .sck`, `.clockscrim`', '140 to 300 ms', 'kit part 50: `appear` 250, `leave` 350; Reduce Motion `--dur-reduced`'),
         ('Recall\'s hidden words', '`.hx`, `.hxin .hx`, `.rl.peeking .hx`', '0.22 to 0.35 s', '`--dur-fade`, `--ease-out`'),

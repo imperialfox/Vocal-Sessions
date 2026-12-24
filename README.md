@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 3.91](https://img.shields.io/badge/version-3.91-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 4.0](https://img.shields.io/badge/version-4.0-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 3.91 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 4.0 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -51,18 +51,16 @@ And **Songs**, for learning a song: paste the lyrics, and they're split into lab
 **Today**
 
 Today is a practice room: what to sing next, and how your last take sounded.
-- Today's date, tucked just above the title, and a calendar button beside it. Tap the date, the title or the button to open a practice calendar:
+- Today's date under the title, and a calendar button beside it. Tap the date, the title or the button to open a practice calendar:
   - Focused sessions are highlighted, and song practice shows as a coral dot.
   - Tap a day to see and open what you did.
-- **This week:** a Monday-to-Sunday line of dots, filled blue on each day you practised, with today outlined. Tap a day so far to see that day's sessions. Beside it, this week's minutes against the 70-minute goal ("30 of 70 min", or "goal met") and your weekly streak: weeks in a row where you hit 70 minutes (the current week never breaks it while it's still going). Tap them to open Progress on this week's sessions.
-- **Session** (indigo): the three steps, the suggested rotation exercise (the one that's gone longest since you last did it; tap it to open it) and how long your last session was. While a session is going, it shows the step you're on and its time.
-- **Songs** (red): the song to carry on with, the one you last practised, and its minutes this week. Tap it to go straight into song practice on that song. With no songs yet, it adds one.
-- **Start session** under the cards. A session you've left shows **Resume session** and a ••• button, where you can discard it.
-- **Latest take** (blue): your newest recording, its song, when, how long, and your words about it. Play it right there. **All takes** under it lists every take, newest first.
+- **This week:** a ribbon on the red at the top, taller on the days you sang longer (this week's rises as Today opens; Settings › Appearance can switch that off), with Monday to Sunday under it and today outlined. Tap a day so far to see that day's sessions. Under it, this week's minutes against the 70-minute goal ("30 of 70 min", or "goal met") and your weekly streak: weeks in a row where you hit 70 minutes (the current week never breaks it while it's still going). Tap them to open Progress on this week's sessions.
+- **Start with:** the song to carry on with, the one you last practised, in its own colour with its ribbon. Tap it to go straight into song practice on that song. With no songs yet, it adds one.
+- **Start session**, with the suggested rotation exercise under it (the one that's gone longest since you last did it; tap it to open it). A session you've left shows **Resume session**, with the step you're on and its time, and a ••• button, where you can discard it.
+- **Latest take**: your newest recording, its song, when, how long, and your words about it. Play it right there. **All takes** under it lists every take, newest first.
 - **Pinned songs:** up to 3 songs you're working on, each with a play button for its track, and **Show all songs**
 - A quiet reminder near the bottom to back up, if you never have or it's been more than two weeks, with a **Back up** button
 - **Settings** is the gear at the top right
-- A soft moving wash of colour behind the date and title (Settings › Appearance can switch it off)
 - Pull down to refresh. This also checks for a newer version of the app and loads it.
 
 **Progress**
@@ -80,11 +78,10 @@ Today is a practice room: what to sing next, and how your last take sounded.
 - Every summary leads to the same lists and details, from wherever it appears: Progress, the calendar, Today and Exercises.
 - Pull down to refresh
 
-**Search** (the circle beside the tab bar)
-- A search circle sits beside the tab bar on every tab (iPad: at the end of the tabs at the top; a wide window: a Search row at the top of the sidebar; Cmd + F from a keyboard).
-- On iPhone the circle opens the search field at the bottom, in the tab bar's place, riding just above the keyboard; ✕ closes it and takes you back to the tab you were on. iPad and Mac have the field at the top of Search.
-  - **In the new look:** Search is the last tab, and its field sits just above the tab bar. While you type, the field takes the tab bar's place just above the keyboard; both come back when the keyboard closes.
-- **In the new look (3.88):** Search is the fifth tab instead of a circle, and its field sits just above the tab bar. The best match comes first, and you can look at one kind of result at a time.
+**Search** (the fifth tab)
+- It's the last tab on iPhone and iPad, and a Search row at the top of the sidebar in a wide window (Cmd + F from a keyboard).
+- On iPhone its field sits just above the tab bar. While you type, the field takes the tab bar's place just above the keyboard; both come back when the keyboard closes. iPad and Mac have the field at the top of Search.
+- The best match comes first, with buttons to open it, play its latest take or go to its player, and you can look at one kind of result at a time.
 - Before you type: your recent searches (kept on this device only) and your pinned songs.
 - As you type, results appear grouped: **Songs**, **Lyrics** (the line, highlighted, with its song and section), **Exercises** (their names and write-ups), **Sessions** (their notes and feedback words) and **Takes** (names you've given them and your comments). Each group shows its top three, with **Show all**.
 - A song or exercise zooms open from its result, and Back returns to the same results. A lyric opens its song scrolled to that section, focused. A session opens its details. A take opens its song's Takes page with that take expanded; a comment also moves to its time and shows it.
@@ -94,8 +91,8 @@ Today is a practice room: what to sing next, and how your last take sounded.
 - **Lyrics:** paste lyrics from anywhere. Labels like `[Chorus]`, `Verse 2:` or `PRECHORUS` start sections, and blank lines split them too. Website clutter (links, "You might also like", "Embed") is removed, a chorus that repeats itself is split in two, and exact repeats are linked. Check the labels, change any marked **Guessed**, and save. The original paste is kept untouched.
 - **The list:** up to 3 pinned songs at the top, then the rest sorted by Recently practised, Recently added or Title A–Z (tap the heading). Each row says when you last practised it and how many takes it has ("Practised today · 2 takes", or "Not practised yet"), never graded, and has a **play button** for the song's track (greyed, with "Upload a track to play", when there's no track on this device).
   - Swipe right to pin, left to delete. Press and hold (or right-click) for Pin, Rename and Delete. **Edit** selects several songs to pin or delete.
-  - **Search songs** (the field under the title) filters the list by titles, artists and lyrics. On iPhone it opens the same search bar as Search, at the bottom in the tab bar's place; ✕ closes it. It ignores case, punctuation and accents, finds words in any order, even across lines, and forgives a slipped letter in longer words. Lyric matches show the line with the words highlighted. In the new look (3.88) you type in that field itself, with Cancel beside it.
-  - **In the new look (3.89):** every song shows its cover, its own colour with its ribbon. The list can also go By artist, and a long list by title or artist has an **A to Z strip** down its right edge to slide along. On iPad and Mac the songs are covers across the page, and a song opens on its own page instead of beside the list.
+  - **Search songs** (the field under the title) filters the list by titles, artists and lyrics. You type in the field itself, with Cancel beside it. It ignores case, punctuation and accents, finds words in any order, even across lines, and forgives a slipped letter in longer words. Lyric matches show the line with the words highlighted.
+  - **Covers:** every song shows its cover, its own colour with its ribbon. The list can also go By artist, and a long list by title or artist has an **A to Z strip** down its right edge to slide along. On iPad and Mac the songs are covers across the page, and a song opens on its own page instead of beside the list.
 - **A song:** one continuous page, one phrase per line, with a small label above each section, repeats numbered (Chorus 1, Chorus 2) and linked sections marked with a chain.
   - **Tap a section to focus it:** a soft patch appears behind it with **Record**, its takes and **Marks** (which opens the Marks side there). The rest of the song dims and softly blurs with distance, while labels stay sharp. Tap it again, or away from the lyrics, to clear it. With Reduce Motion on, the rest only dims.
   - **Takes** beside the title opens every take of the song (see Takes below).
@@ -119,7 +116,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
   - **Lyrics** edits the words. Marked words are highlighted, marks follow their words (on every layer), and a mark whose word changed is flagged to check, with **Keep** in the sheet. One whose word was removed waits at the top of its section to be moved or removed. Marks from before 3.27 moved into their layers: breaths into Phrasing, runs and higher/lower into Notes, sing-as into Words, and notes into Notes.
   - **Record a section:** in Practise or Perform, focus a section, then **Record**. The screen stays on that section while it records, with a recording bar at the bottom (time, level meter, Stop). Stopping keeps you on the lyrics, with a note saying the take was saved and **Listen**, which opens that section's takes with the new take ready to play. Each repeat keeps its own takes, even when linked. A take on any song page starts (or carries on) song practice for that song, timed from that first take.
   - **Takes** (its own page, sliding in from the right on iPhone; Back or a swipe from the left returns to the song): "River Song · 6 takes" under the title. From a section, a switch between this section's takes and **All takes**, newest first, with **Record again** at the bottom. All takes is grouped under a heading for each section, in song order, with takes from no section last. Tap a take to expand and play it: a waveform you drag to scrub, −5 s and +5 s, and its name (tap to rename; the original details stay underneath). **Comments** are stamped with the time: the moment you start typing, the playhead's time is locked (tap it for −1 s, +1 s or Use current time). While it plays, each comment pops up as the playhead passes it; dots under the waveform jump to them. Swipe a take left for Star and Delete (Delete asks first), or hold it for Star, Rename and Delete. If a take is playing when you leave the page, it carries on in the floating window. Names and comments are in every backup.
-  - **One take's own page (the new look, 3.89):** tapping a take opens it instead of expanding it: its sound wave to drag along, the same buttons and comments, how it went, Share, and the take before it to compare with. The round button on its row plays it from the list.
+  - **One take's own page:** its sound wave to drag along, the same buttons and comments, how it went, Share, and the take before it to compare with. The round button on its row plays it from the list.
   - **Song practice** at the bottom starts song practice with that song picked.
   - **Sheet music (3.56):** add your own Ultimate Guitar print of the song (in UG, the Vocals part, notation plus tab view, printed from Safari as a PDF). It's read on your phone, line by line, with Cancel, into the song's notes, bars, rests and key. Check what was read, set the octave (Lower, As written or Higher, suggested from Your voice) and the tempo, and save; the key sheet then offers the print's key. The row shows the key, bars, range and where the song sits against your voice; tap it for what to check (bars that don't add up, repeats, notes it muted). A print that isn't right says what to do. The score is in your backups; the PDF stays on this device. New song's **Add media** takes a print too.
   - **The song player (3.77):** one **Track** row on the song's page opens it, and its sub-line says what the song has: the track's length and loop, the sheet music's key, bars and range, or what adding them gives. At the top, **Waveform · Notes** switches between the track and the sheet music; each song remembers its view, and switching pauses what's playing.
@@ -142,7 +139,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 
 **Exercises**
 - **Coach video** at the top: the coach video you've added to this iPhone, or **Add coach video** before you have (see [Coach video](#coach-video))
-- Every exercise with its own glyph (coloured by focus area; in the new look, a tile in that colour) and when you last did it
+- Every exercise as a tile in the colour of what it works on, with its own picture and when you last did it
 - Tap an exercise for its own page:
   - **Summary:** the exercise explained and ready to sing. A drawing of the pattern with a red playhead, three facts for the level, a fix tip, **How to do it**, **Where you feel it**, the level dots (on the level you last logged), why it helps and where it shows up in songs.
   - **Hear it:** the app plays the pattern itself, with a recorded piano (or notes it makes itself), starting on the coach's notes for the level and moving up a key each round. A chord sets up each key, a low note holds underneath, and it ends back on the starting key. The dock has the pattern, its speed (a slider from 0.5× to 2×, or speeding up each round), the sound (Piano, the default, Soft tone or Electric piano), the starting note, Stay on this key and Play. It plays with the silent switch on and keeps the screen awake. Vocal slides has a picture instead.
@@ -150,7 +147,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
   - **Your voice:** the card warns when a pattern goes above or below your range (set in **Settings › Your voice**), and can stop at your top note.
   - **Your bridge** (3.53), where your voice flips: **Find your bridge** listens to one slow slide on "ee", draws it as you go and marks where your voice jumps, then suggests a zone around it (two notes below to one above) that you can change before **Use this bridge**. No jump? Set it by feel. Once it's set, the drawing shades the bridge and rings its notes, the line under it says which rounds cross it, those reference notes play softer, and while one plays a cue says **Thinner · quieter** (on a hum) or the narrower vowel (ah → uh, ee → ih) and quieter. The cue can be switched off in Settings › Pattern player.
   - **Listen while I sing** (off to start): while the pattern plays, the microphone shows your voice as a dot with a short trail on the drawing. Headphones in, so it only hears you. Nothing is recorded. When you hold a round's top note cleanly, **Last time** moves up quietly ("Last time: F4 · today"), and **Stop one past last time** (Settings › Your voice) ends the exercise one round past it. No scores, no right or wrong.
-  - **History:** a chart of your level over time (in the new look, a bar for each of the last eight sessions), plus every session it was in, with your notes
+  - **History:** a bar for each of the last eight sessions, as tall as its level, plus every session it was in, with your notes
 - Add your own exercises (with an optional description). Swipe left to delete them.
 
 
@@ -162,12 +159,12 @@ Today is a practice room: what to sing next, and how your last take sounded.
   - **Undo last restore:** for 30 days after a restore.
   - When you last backed up, which turns red after two weeks (on the Settings list too)
   - **Backup history**, **Where backups go** (a set-up guide) and **Save a read-me file**
-- **Storage** (a page with a short explanation at the top): one bar showing what's using space (recordings, song tracks, the coach video, and sessions and songs), then recordings (how many takes and how much space), **Review old takes** (unstarred takes with no comments, oldest first, to clear by hand: nothing is ever removed for you), and **Storage protection**, which shows whether iOS has agreed not to clear the app's data when space runs low
-- **Recall › Peek length:** how long a tapped line shows in Recall (1, 2, 3 or 5 seconds)
+- **Storage** (a page with a short explanation at the top): one bar showing what's using space (recordings, song tracks, the coach video, sessions and songs, and sheet music), then recordings (how many takes and how much space), **Review old takes** (unstarred takes with no comments, oldest first, to clear by hand: nothing is ever removed for you), and **Storage protection**, which shows whether iOS has agreed not to clear the app's data when space runs low
+- **Recall › Peek length:** how long a tapped line shows in Recall (1, 2, 3 or 5 seconds), with a line to try it on
 - **Coach video:** add, replace or remove it (see Coach video below)
 - **Your voice:** your voice type (Bass to Soprano, tenor to start) and its lowest and highest comfortable notes and falsetto top, which the exercise pages check patterns against, **Stop at my top note** and **Stop one past last time** (when both are on, the earlier stop wins), and **Your bridge**, which opens Find your bridge. In backups.
 - **Pattern player:** the sound, the held note underneath, the chord before each round, the ending (home chord, home note or off), the vowel cue, dots or music notes on the drawing, the **Bridge cue** and **Listen while I sing**. In backups.
-- **Appearance:** **Theme** (3.87) picks between **Classic**, the app as it was before the redesign, and **New look (in progress)**; both use the same songs, takes and sessions, and switching reopens the app. **Gradient background**, the soft moving wash behind Today's header, on unless you switch it off (in the new look it's **Moving wave**, this week's ribbon growing in as Today opens), and (3.50) **Show screen IDs**, a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. All three are for this device only, not in backups.
+- **Appearance:** **Theme** picks between the **New look** (4.0, what opens until you choose) and **Classic**, the app as it was before the redesign; both use the same songs, takes and sessions, and switching reopens the app. **Moving wave** is this week's ribbon growing in as Today opens, on unless you switch it off, and **Show screen IDs** is a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. All three are for this device only, not in backups.
 - **Accessibility:** **Reduce motion** (Match iPhone, On or Off) swaps zooms and slides for short fades; **Reduce transparency** makes the glass more solid, so what's on it is easier to read; **Slow motion** plays every animation four times slower, for checking how it feels. All are for this device only and aren't in backups.
 - **Changelog:** every version on a timeline, with a growth chart of improvements by area. It's built from [CHANGELOG.md](CHANGELOG.md).
 - **View on GitHub:** this repo
@@ -228,12 +225,12 @@ The layout follows the device, like a native Apple app:
 
 | Screen | Layout |
 |---|---|
-| iPhone | A floating tab bar at the bottom, placed as in Apple's own apps, with the search circle beside it (in the new look, Search is its fifth tab). Scrolling down a long page shrinks it to a small pill at the left; scrolling up, or tapping the pill, brings it back |
+| iPhone | A floating tab bar at the bottom, placed as in Apple's own apps, with Search as its fifth tab |
 | iPhone on its side | A compact tab bar, with Today in two columns |
-| iPad, or a narrower Mac window | Tabs at the top, Today in two columns, and split views for History and Exercises (and Songs, in Classic) |
+| iPad, or a narrower Mac window | Tabs at the top, Today in two columns, and split views for Progress and Exercises, and Songs as covers across the page |
 | Mac, or iPad in landscape | A sidebar |
 
-Opening the app shows a short launch screen with the app icon, in light or dark to match your phone. On a fresh open, the icon's sound-wave bars pulse one after another (the launch ripple), then the screen fades with a slight zoom and Today's blocks rise in from top to bottom. It plays again after an update loads or a backup is imported, but not when switching tabs or coming back to the app. With Reduce Motion on, the launch screen just fades. The launch images iOS shows before the app starts are in the `splash` folder.
+Opening the app shows a short launch screen: the app icon on Today's red, in light or dark to match your phone. On a fresh open, the icon's ribbon grows across the screen, one turn after another (the launch ripple), then the screen fades with a slight zoom and Today's blocks rise in from top to bottom. It plays again after an update loads or a backup is imported, but not when switching tabs or coming back to the app. With Reduce Motion on, the icon stays still and the screen just fades. The launch images iOS shows before the app starts are in the `splash` folder.
 
 Lists push their pages in from the right, as on iPhone: Today's suggested rotation and All takes, a song from Songs, Today's pinned songs, Show all songs, Search's songs, lyrics and exercises, the Exercises list, Check timing and the track player's Retime from a song, and Settings' rows and Changelog. The page underneath slides a little to the left and dims. Other cards that open a page zoom into it: Today's Songs card, Song practice and the track on a song's page, the coach video, Show all sessions, Today's week minutes, and the Start session button, which expands into the session. Back reverses either, with the list where you left it, and finishing song practice shrinks it back into its card (a focused session lands on Session saved instead). You can swipe back from anywhere on a page with a Back button, not just the edge: the page follows your finger and goes back past about a fifth of the screen or with a quick flick, otherwise it settles back. Scrolled down, a soft fade of the page colour comes in behind the top bar's buttons, from under the status bar. A row's own swipe (pin or delete), sliders and charts you slide across always come first. Tapping a day in the practice calendar grows its sessions out of the day, and a new song's paste sheet shrinks into its row before the song opens.
 
