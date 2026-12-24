@@ -225,7 +225,7 @@ ROOTS = [
     dict(id='progress', screen='VS-006', title='Progress', area='Progress', kind='Tab', key='Tab:history', steps=[TAB('progress')], setup=[]),
     dict(id='songs', screen='VS-008', title='Songs', area='Songs', kind='Tab', key='Tab:songs', steps=[TAB('songs')], setup=[]),
     dict(id='exercises', screen='VS-013', title='Exercises', area='Exercises', kind='Tab', key='Tab:exercises', steps=[TAB('exercises')], setup=[]),
-    dict(id='search', screen='VS-017', title='Search', area='Search', kind='Tab', key='Tab:find', steps=[T('› search-button')], setup=[]),
+    dict(id='search', screen='VS-017', title='Search', area='Search', kind='Tab', key='Tab:find', steps=[T('› search-tab')], setup=[]),
     dict(id='settings', screen='VS-018', title='Settings', area='Settings', kind='Tab', key='Tab:settings', steps=[T('› settings-button')], setup=[]),
 ] + STATES.ROOTS
 NO_STATE = STATES.NO_STATE
