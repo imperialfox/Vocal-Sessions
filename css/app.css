@@ -223,6 +223,7 @@ body.phone {
     --on-done: #ffffff;
     /* Q33 dark glass (iOS 27): a thin white layer with gentler colour, lit from the bottom edge, and no shadow */
     --glass: rgba(255, 255, 255, 0.12);
+    --bar-glass: rgba(12, 25, 56, 0.6); /* Q77 (D26) the nav bar's own tint in dark mode, so its white words read over bright covers */
     --glass-sat: 140%;
     --glass-float: 0 0 0 transparent;
     --glass-line-end: transparent;
@@ -368,6 +369,7 @@ html.glass-solid {
 @media (prefers-color-scheme: dark) {
   html.glass-solid {
     --glass: rgba(255, 255, 255, 0.46);
+    --bar-glass: rgba(12, 25, 56, 0.7); /* .6 → .7, the same sum */
   }
 }
 /* Q33 the hairline: 0.5 pt, darkest across the light's direction and fading where the light hits it (top and bottom) */
@@ -3344,6 +3346,10 @@ html.motion-reduced *::after {
 /* Q77 (D25) in dark mode the picked tab is a solid coral pill with dark words (6.5:1): the coral word on glass fell under
    4.5:1 over nearly every page. The kit's bubble is untouched; the pill eases in as the bubble lands */
 @media (prefers-color-scheme: dark) {
+  .dockrow > .pk-tabbar,
+  .glass-solid .dockrow > .pk-tabbar.pk-glass {
+    background-color: var(--bar-glass); /* D26: only the tint is its own; the blur, colour and rim are the glass's */
+  }
   .dockrow > .pk-tabbar > .pk-tab-ind:not(.pk-live) {
     background: var(--accent);
     animation: pillfill calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);

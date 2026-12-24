@@ -126,7 +126,14 @@ def material(b, t):
         # Q53: its only ::after is the kit's light-up layer, which shows only while pressed
         ok(g['pad'] == '0.5px' and (g['after'] in ('none', 'normal') or (g['after'] == '""' and g['op'] == '0')),
            f'{sc}: a 0.5 pt hairline, and no shine layer ({g["after"]}, {g["op"]})')
-        ok(bar and bar['bg'] == g['bg'], f'{sc}: the tab bar (the parts kit\'s, Q41) takes the same glass tint ({bar and bar["bf"]})')
+        want = g['bg'] if sc == 'light' else 'rgba(12, 25, 56, 0.6)'  # Q77 (D26): dark mode's bar has a darker tint of its own
+        ok(bar and bar['bg'] == want and bar['bf'] == g['bf'], f'{sc}: the tab bar (the parts kit\'s, Q41) has the glass\'s blur and {"the same" if sc == "light" else "its own darker"} tint ({bar and bar["bg"]}, {bar and bar["bf"]})')
+        if sc == 'dark':
+            # its white words over the palest thing a page has behind them, a cover's white ribbon and each cover colour, unhelped by the blur
+            low = pg.evaluate("""()=>{const v=n=>{const d=document.createElement('i');d.style.color='var('+n+')';document.body.append(d);const c=getComputedStyle(d).color.match(/[\\d.]+/g).map(Number);d.remove();return c},
+              L=c=>c.slice(0,3).map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0),t=v('--bar-glass'),w=L(getComputedStyle(document.querySelector('.dockrow .pk-tab:not(.on)')).color.match(/[\\d.]+/g).map(Number));
+              return Math.min(...['--sky','--marigold','--pink','--lilac','--teal'].map(n=>(w+.05)/(L(v(n).slice(0,3).map((x,i)=>t[i]*t[3]+x*(1-t[3])))+.05)))}""")
+            ok(low >= 4.5, f'dark: the bar\'s words read over every cover colour ({low:.1f}:1)')
         # sheets keep their strength and blur; they take the rim, the shadow and dark mode's saturation
         pg.evaluate(GO, "U.tab='today'"); pg.locator('#app [data-a="openCal"]').first.click(); pg.wait_for_timeout(250)
         s = pg.evaluate(G, '.sheet')
@@ -363,7 +370,8 @@ def transp(b, t):
     ok('vocalTransp' not in txt and 'glass-solid' not in txt, 'so it’s never in a backup')
     pg.evaluate("U.sheet=null;rerender()")
     pg.emulate_media(color_scheme='dark'); pg.wait_for_timeout(100)
-    ok(abs(alpha(pg.evaluate(bg)) - 0.46) < 0.004, f'dark: 0.12 becomes 0.46 ({pg.evaluate(bg)})')
+    ok(abs(alpha(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--glass')")) - 0.46) < 0.004, 'dark: 0.12 becomes 0.46')
+    ok(abs(alpha(pg.evaluate(bg)) - 0.7) < 0.004, f'dark: the tab bar\'s 0.6 becomes 0.7 ({pg.evaluate(bg)})')
     pg.emulate_media(color_scheme='light')
     pg.evaluate("go(()=>{U.tab='settings';U.view='set';U.setPg='access'})"); pg.wait_for_timeout(150)
     pg.click(sw); pg.wait_for_timeout(150)
