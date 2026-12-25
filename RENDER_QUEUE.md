@@ -413,6 +413,10 @@ Each idea has its priority, the date it was added and a *Why* line. New ideas go
   *Why:* a guide that sounds like you is easier to match than any instrument, so finding notes gets easier; practice works without it, since Recorded piano and Soft tone already do the job.
 - **Bug: marks sheet left open after switching to Lyrics edit (12 Nov 2026).** Seen in the random taps, seed 11, on 3.72, once in four runs, during the floating window missing Recon (`fw_missing_recon_2026-11-12.md` in Ivan's project notes). Logged by Q63's Render; not planned.
   *Why:* a sheet left open over the editor gets in the way of editing words, but it's rare and practice works around it.
+- **Colour Sources (25 Dec 2026; planned, ready for Render).** Each base colour typed once for light and once for dark in `css/app.css`, with its highlights and see-through versions worked out from it, so changing the link blue is a two-number edit (it's typed eight times today, the navy nine). Nothing looks different when it ships. With it, two checks: one fails when a base colour is typed twice, the other when words get too hard to read on highlights and inner boxes. *Default if unanswered:* the Sky song colour's words stay separate from the link blue. Classic and the parts kit are untouched. Effort: light to medium. Plan: `claude/colour_sources_blueprint.md` in Ivan's project notes.
+  *Why:* behind the scenes; look changes get quicker and safer, but practice works without it.
+- **Colour page (25 Dec 2026).** A slider for each base colour, with real screens in light and dark that change as you drag, the readability numbers, and Copy values. Needs Colour Sources first, then a prototype.
+  *Why:* behind the scenes; colours can be picked by eye instead of described, but practice works without it.
 
 ### Priority 3 · Polish
 
