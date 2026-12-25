@@ -24,6 +24,7 @@ def to_app(pg):
     pg.evaluate("FOUND.forEach(e=>X.f[e.id]=2);X.fEnd=Date.now();X.fE=elapsedSec();saveDraft();OP.advance()")
     pg.wait_for_timeout(150)
     pg.evaluate("OP.advance()"); pg.wait_for_timeout(200)
+    until(pg, "!OP.settling()")  # Q85: the pinned button rests a moment after a step changes
 
 
 def lyric_song(pg, timed=True):

@@ -2,7 +2,7 @@
 swipe back (below and past the threshold) return to the song page, a take row's own swipe isn't a swipe back and shows
 Star and Delete, hold opens the take menu, a section take ends on the lyrics with a Listen toast that pushes the page
 with that take open, Record again in a section's dock, and the Search door. Every fixture is a tone written by the test."""
-from harness import with_song_practice
+from harness import with_song_practice, ready, until, HIDE
 from test_batch12 import wav_take, lyric_song, held, let_go
 from test_sclock import drag
 
@@ -163,7 +163,68 @@ def ipad(b, t):
     pg.context.close()
 
 
+def typing(b, t):
+    """Q85: what's typed about a take is kept when it ends, when the app is hidden, and when Delete take is cancelled."""
+    ok = t.ok
+    pg = t.page(b, touch=True, data=with_song_practice())
+    sid, o = setup(pg)
+    note = "id=>allTakes().then(a=>{const n=(a.find(x=>x.id===id)||{}).note;return n?[n.w,n.t]:null})"
+    saved = "(([id,w,x])=>allTakes().then(a=>{const n=(a.find(t=>t.id===id)||{}).note;return !!n&&n.t===x&&n.w.join()===w}))"
+
+    def one(k):
+        pg.evaluate("([s,k])=>TAKE.open(s,null,k)", [sid, k]); until(pg, "!!document.getElementById('tkPP')")
+
+    def end_it():
+        pg.evaluate("player.onended()")
+        return pg.evaluate("[player===null,document.activeElement.id]")
+
+    # a comment, then a name, with the take ending in the middle of a word
+    one('k3'); pg.click('#tkPP'); until(pg, "takePlaying('k3')")
+    pg.click('#tkCIn'); pg.keyboard.type('breathe be')
+    ok(end_it() == [True, 'tkCIn'], 'the take ending leaves the comment’s field alone')
+    pg.keyboard.type('fore')
+    ok(pg.input_value('#tkCIn') == 'breathe before' and pg.get_attribute('#tkPP', 'aria-label').startswith('Play'),
+       'typing carries on, and the play button is back to Play')
+    pg.click('#tkPP'); until(pg, "takePlaying('k3')")
+    pg.click('#app [data-a=tkRename]'); pg.keyboard.type('Best one ye')
+    ok(end_it() == [True, 'tkNameIn'], 'nor the name’s')
+    pg.keyboard.type('t'); pg.evaluate("rerender()")
+    ok(pg.input_value('#tkNameIn') == 'Best one yet', 'and a redraw keeps the name typed so far')
+    pg.evaluate(HIDE, True)
+    ok(pg.evaluate("TAKE.state().renaming") == 'k3' and pg.locator('#tkNameIn').count() == 1, 'leaving the app doesn’t close the field')
+    pg.reload(); ready(pg)
+    ok(pg.evaluate("TAKE.nameOf('k3')") == 'Best one yet', 'a name typed just before leaving is there after a reload')
+
+    # its note: a word chip and words, saved while typing, when hidden, and over Delete take
+    def sheet(k):
+        pg.evaluate("k=>{U.sheet='takeNote';U.sd={k};U.noteOpen='tnText';rerender()}", k)
+        until(pg, "!!document.querySelector('#layer [data-a=wTog]')")
+        if not pg.locator('#tnText').count(): pg.click('#layer [data-a=noteOpen]')
+        until(pg, "!!document.getElementById('tnText')")
+
+    one('k2'); sheet('k2')
+    w = pg.get_attribute('#layer [data-a=wTog] >> nth=0', 'data-v'); pg.click('#layer [data-a=wTog] >> nth=0')
+    pg.fill('#tnText', 'Kept the jaw loose ')
+    ok(until(pg, saved + f"(['k2',{w!r},'Kept the jaw loose'])"), 'a note is saved a moment after typing, with its words')
+    ok(pg.input_value('#tnText') == 'Kept the jaw loose ', 'and the field keeps the space just typed')
+    pg.evaluate("v=>{const e=document.getElementById('tnText');e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));(%s)(true)}" % HIDE, 'Best yet')
+    pg.wait_for_timeout(100); pg.reload(); ready(pg)
+    ok(pg.evaluate("TAKES.find(x=>x.id==='k2').note.t") == 'Best yet', 'typed just before leaving, it’s there after a reload')
+    one('k2'); sheet('k2'); pg.fill('#tnText', 'Second thoughts')
+    pg.click('#layer [data-a=sheet][data-v=delTake]')
+    until(pg, "[...document.querySelectorAll('#layer .pk-alert button')].some(b=>/Cancel/.test(b.textContent))")
+    pg.evaluate("[...document.querySelectorAll('#layer .pk-alert button')].find(b=>/Cancel/.test(b.textContent)).click()")
+    pg.wait_for_timeout(100); pg.reload(); ready(pg)
+    ok(pg.evaluate("TAKES.find(x=>x.id==='k2').note.t") == 'Second thoughts', 'and Delete take, then Cancel, keeps it')
+    # a deleted take stays deleted
+    one('k1'); sheet('k1'); pg.fill('#tnText', 'Not this one')
+    pg.evaluate("TAKE.del('k1')"); pg.wait_for_timeout(900)
+    ok(pg.evaluate(note, 'k1') is None and pg.evaluate("allTakes().then(a=>a.some(x=>x.id==='k1'))") is False, 'a note still to be saved never brings a deleted take back')
+    pg.context.close()
+
+
 def run(b, t):
+    typing(b, t)
     doors(b, t)
     listen(b, t)
     ipad(b, t)

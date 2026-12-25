@@ -149,4 +149,6 @@ def settle(pg):
 
 SETTLED = "!document.querySelector('.pk-leaving')&&!(typeof FW!=='undefined'&&FW.swap)"
 
+HIDE = """v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});document.dispatchEvent(new Event('visibilitychange'))}"""  # Q85: leave the app (True), come back (False)
+
 def fix(name): return os.path.join(FIX, name)

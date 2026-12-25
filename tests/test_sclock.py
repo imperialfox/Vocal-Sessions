@@ -321,7 +321,7 @@ def undo(b, t):
     ok(until(pg, "U.view==='rot'") and pg.evaluate("X.rEnd===null&&X.rE===null&&X.fE") == fE and pg.evaluate(OPEN),
        'Undo: back on Rotation, Foundation’s end untouched, the clock still open')
     # an Undo that's out of date does nothing
-    pg.evaluate("X.rot={rung:2};OP.dockUpd()")
+    pg.evaluate("X.rot={rung:2};OP.dockUpd()"); until(pg, "!OP.settling()")  # Q85: a moment after the step changed
     pg.click('.sck .sckmain'); until(pg, "U.view==='app'")
     pg.evaluate("X.rE=X.rE-1;saveDraft()")
     pg.click('.pk-toast .pk-toast-undo')
@@ -367,7 +367,7 @@ def fix(b, t):
     ok(pg.inner_text('.sckrow .sckt') == '14:00' and not pg.evaluate("SCLOCK.state().fix"), 'the clock shows it')
     ok(pg.evaluate("JSON.parse(localStorage.getItem('vocalDraft')).fE") == 14 * 60, 'and it’s saved in the draft')
     # Rotation fixed after it's logged; the split follows exactly
-    pg.evaluate("X.rot={rung:2};OP.dockUpd()")
+    pg.evaluate("X.rot={rung:2};OP.dockUpd()"); until(pg, "!OP.settling()")  # Q85: a moment after the step changed
     pg.click('.sck .sckmain'); until(pg, "U.view==='app'")
     pg.click('.sck [data-a=sckFix][data-k="1"]'); until(pg, "!!document.getElementById('sckSlider')")
     pg.evaluate("(()=>{const s=document.getElementById('sckSlider');s.focus()})()")

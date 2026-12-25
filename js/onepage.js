@@ -408,6 +408,11 @@ const OP = (() => {
     stopPlayback();
     startFinish();
   }
+  // Q85 a second tap that lands just after a step changed was meant for the step before (Finish here comes up where Log
+  // foundation was), so the pinned button and Finish here do nothing for this long (events.js asks settling())
+  const STEP_REST = 700;
+  let stepped = -STEP_REST;
+  const settling = () => performance.now() - stepped < STEP_REST;
   function step(to) {
     const was = U.view;
     U.fEdit = null;
@@ -417,6 +422,7 @@ const OP = (() => {
     closeMenu();
     flip(() => (U.view = to), true);
     COACH.stepped(was); // the coach video cued to the new step's exercise, paused (Application pauses it)
+    stepped = performance.now(); // last, so a slow redraw doesn't use the time up
   }
 
   /* ----- folding and reopening steps ----- */
@@ -685,6 +691,7 @@ const OP = (() => {
     dockUpd,
     advance,
     finishHere,
+    settling,
     reopen,
     reclose,
     sortMenu,

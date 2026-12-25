@@ -61,6 +61,7 @@ const TAKE = (() => {
   let pop = null; // {text, until}
   let draft = null; // the comment being typed: {id, text, t, edit: index|null, nudge}
   let renaming = null; // the take being renamed in place
+  let typed = null; // the name typed so far, so a redraw or leaving the app keeps it (Q85); null: nothing typed yet
   let scrub = null;
 
   /* ----- stored on the device: waveform peaks and both-ears copies (never in backups) ----- */
@@ -394,7 +395,7 @@ const TAKE = (() => {
         ? '<span class="tkrn"><input id="tkNameIn" class="tkni" maxlength="' +
           TK_NAME +
           '" value="' +
-          esc(nm.name || '') +
+          esc(typed != null ? typed : nm.name || '') +
           '" placeholder="' +
           esc(defName(sg, t)) +
           '" enterkeyhint="done" autocomplete="off" aria-label="Take name"><button class="tknx" data-a="tkNameClear" aria-label="Clear">' +
@@ -789,7 +790,7 @@ const TAKE = (() => {
     more = more || {};
     tab = o && !more.all ? 'sec' : 'all';
     openId = id || null;
-    renaming = null;
+    dropName();
     draft = null;
     if (more.push && !MQ.reg.matches && !onPage()) ZOOM.armPush('tk:' + (id || sid));
     if (U.sEdit) sgEndEdit(true);
@@ -812,7 +813,7 @@ const TAKE = (() => {
   function openTake(id) {
     go(() => {
       openId = id;
-      renaming = null;
+      dropName();
       if (draft && draft.id !== id) draft = null;
       U.view = 'sgtake';
       U.tkp = Object.assign({}, P(), { id });
@@ -839,7 +840,7 @@ const TAKE = (() => {
     if (onTake() && !then)
       return go(() => {
         openId = null;
-        renaming = null;
+        dropName();
         draft = null;
         U.view = 'sgtakes';
         U.tkp = Object.assign({}, P(), { id: null });
@@ -872,7 +873,7 @@ const TAKE = (() => {
         was = false;
         openId = null;
         tab = null;
-        renaming = null;
+        dropName();
         draft = null;
         if (playingId != null && !takePlaying(playingId)) stopPlayback();
       }
@@ -913,6 +914,7 @@ const TAKE = (() => {
       if (b && d && !d.forId && d.mode !== 'manual' && d.media) b.textContent = i.value.trim() ? 'Next' : 'Save song';
       return;
     }
+    if (i.id === 'tkNameIn') return void (typed = i.value);
     if (i.id !== 'tkCIn' || !openId) return;
     const v = i.value;
     if (!draft || draft.id !== openId) draft = { id: openId, text: '', t: null, edit: null, nudge: false };
@@ -975,21 +977,27 @@ const TAKE = (() => {
     draft = null;
     rerender();
   }
+  // the typed name saved, with the field left open (Q85: when the app is hidden)
+  function keepName() {
+    const id = renaming,
+      t = id && typed != null && TAKES.find((x) => x.id === id),
+      sg = t && songById(t.songId);
+    if (!sg) return;
+    const v = typed.trim().slice(0, TK_NAME),
+      n = noteFor(sg, id);
+    if (v && v !== defName(sg, t)) n.name = v;
+    else delete n.name; // empty: back to "Take 3 · Chorus"
+    tidyNote(sg, id);
+    save();
+  }
+  // renaming ends, keeping what was typed
+  function dropName() {
+    keepName();
+    renaming = typed = null;
+  }
   function nameDone() {
     if (!renaming) return;
-    const id = renaming,
-      i = $('tkNameIn'),
-      t = TAKES.find((x) => x.id === id),
-      sg = t && songById(t.songId);
-    renaming = null;
-    if (sg && i) {
-      const v = i.value.trim().slice(0, TK_NAME),
-        n = noteFor(sg, id);
-      if (v && v !== defName(sg, t)) n.name = v;
-      else delete n.name; // empty: back to "Take 3 · Chorus"
-      tidyNote(sg, id);
-      save();
-    }
+    dropName();
     rerender();
   }
 
@@ -1173,6 +1181,7 @@ const TAKE = (() => {
     tkMenuRename(el, v, k) {
       U.sheet = null;
       U.sd = {};
+      dropName();
       renaming = k;
       if (openId === k) return rerender();
       openTake(k);
@@ -1180,13 +1189,14 @@ const TAKE = (() => {
       rerender();
     },
     tkRename(el, v, k) {
+      dropName();
       renaming = k;
       rerender();
     },
     tkNameClear() {
       const i = $('tkNameIn');
       if (i) {
-        i.value = '';
+        i.value = typed = '';
         i.focus();
       }
     },
@@ -1303,6 +1313,7 @@ const TAKE = (() => {
     forgetExtras,
     forgetSong,
     del,
+    keepName,
     // tests
     state: () => ({
       open: openId,

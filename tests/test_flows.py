@@ -58,10 +58,12 @@ def run(b, t):
     ok(until(pg, f"!!document.querySelector('{nb} .unfold.open')"), 'level 3 opens “How did it feel?”')
     pg.click(f'{nb} [data-a=rcue][data-v="Low notes clear"]')
     t.shot(pg, 'rotation')
+    until(pg, "!OP.settling()")  # Q85: the pinned button rests a moment after a step changes
     pg.click('[data-a=cta]'); pg.wait_for_timeout(200)
     pg.click('[data-a=apSong][data-k=g_1]'); pg.click('[data-a=apNoRec]'); pg.wait_for_timeout(100)
     ok(pg.locator('[data-a=rate]').count() == 0 and 'Rate the song' not in pg.inner_text('#app'), 'Application asks for no rating (Q29)')
     t.shot(pg, 'application', full_page=True)
+    until(pg, "!OP.settling()")
     pg.click('[data-a=cta]'); pg.wait_for_timeout(700)
     # Q20: finishing goes straight on, with no How did it go?
     ok(pg.evaluate("X") is None and pg.evaluate("U.sheet") is None and pg.evaluate("U.view") == 'saved', 'finishing saves straight away, with no How did it go?, onto Session saved (Q21)')

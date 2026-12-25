@@ -2,7 +2,7 @@
 section gives it a soft patch with Record, Takes and Marks while everything else dims and blurs with distance (at most
 1.5 px, labels never blurred); tapping away or the same section again clears it; Reduce Motion means dim only; Recall
 focuses from the label; the focus fades ease because the page is updated in place, not redrawn."""
-from harness import with_song_practice
+from harness import with_song_practice, ready, HIDE
 from test_sections import LYR, ADD
 
 # every lyric row's place, focus state and look, in reading order
@@ -150,6 +150,7 @@ def run(b, t):
             pg.context.close()
 
     singas(b, t)
+    hidden(b, t)
 
 
 # 3.17 sing-as labels: a labelled word is a little column, the label above it, so labels never overlap the lyrics,
@@ -174,6 +175,36 @@ CLASH = """()=>{const R=e=>{const r=e.getBoundingClientRect();return {l:r.left,r
   return {n:labs.length,out}}"""
 LINES = """()=>[...document.querySelectorAll('#app .sgl')].map(l=>({v:l.classList.contains('hasv'),h:l.getBoundingClientRect().height,
   fs:getComputedStyle(l).fontSize,wrap:l.classList.contains('wrap')}))"""
+
+
+def hidden(b, t):
+    """Q85: open lyrics edits are saved when the app is hidden, as one Undo step, with the timing moved once."""
+    ok = t.ok
+    pg, S = open_song(t, b)
+    pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id;U.sEdit='lyrics'})", S['id'])
+    pg.wait_for_selector('.lyred')
+    # every line timed, so a second move would show
+    pg.evaluate("(()=>{const s=songShown();s.timing=s.timing||{};s.timing.slots={};let n=0;s.order.forEach(x=>s.timing.slots[x.o]={anch:true,marks:[],lines:s.sections[x.sid].lines.map(()=>[++n*3,n*3+2])});SG.undo=[]})()")
+    times = "JSON.stringify(Object.values(songShown().timing.slots).map(s=>s.lines))"
+    t0 = pg.evaluate(times)
+    typed = "document.querySelector('.lyred').lastElementChild.append(' zzkept')"
+    kept = "localStorage.getItem('vocalTracker').includes('zzkept')"
+    pg.evaluate(typed)
+    ok(not pg.evaluate(kept), 'typed, and not saved yet')
+    pg.evaluate(HIDE, True)
+    ok(pg.evaluate(kept) and pg.evaluate("U.sEdit") == 'lyrics', 'hiding the app saves the lyrics being typed, with the editor still open')
+    t1 = pg.evaluate(times)
+    pg.evaluate("window.dispatchEvent(new Event('pagehide'))"); pg.evaluate(HIDE, False)
+    ok(pg.evaluate("SG.undo.length") == 1 and t1 != t0 and pg.evaluate(times) == t1, 'coming back adds no second Undo step and moves no timing again')
+    ok('zzkept' in pg.inner_text('.lyred >> nth=0'), 'and the words are still in the editor')
+    # a section emptied and left
+    pg.evaluate("document.querySelector('.lyred').textContent=''"); pg.evaluate(HIDE, True); pg.evaluate(HIDE, False)
+    ok(pg.evaluate("SG.undo.length") == 2, 'an emptied section is one Undo step too')
+    pg.evaluate("SG_ACT.sgUndo();rerender()")
+    ok('zzkept' in pg.inner_text('.lyred >> nth=0'), 'and Undo brings its words back')
+    pg.reload(); ready(pg)
+    ok(pg.evaluate(kept), 'after a reload the typed words are there')
+    pg.context.close()
 
 
 def singas(b, t):

@@ -608,11 +608,13 @@ const allTakes = () =>
     .then((r) => r || [])
     .catch(() => null);
 const putTake = (t) => tx('readwrite', (s) => s.put(t));
-const delTake = (id) =>
-  tx('readwrite', (s) => s.delete(id)).then((r) => {
+const delTake = (id) => {
+  noteDrop(id); // Q85: its note, still to be saved, would bring it back
+  return tx('readwrite', (s) => s.delete(id)).then((r) => {
     if (UNSAVED.length) retrySoon(); // Q84: there may be room now for a take still waiting
     return r;
   });
+};
 const clearTakes = () => tx('readwrite', (s) => s.clear()).catch(() => {});
 // Q67 every recording swapped in one transaction (restore and its Undo): if the phone is full, it aborts and the
 // old recordings stay as they were, rather than some cleared and only part of the new ones written

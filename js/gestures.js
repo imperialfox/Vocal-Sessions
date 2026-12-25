@@ -265,6 +265,14 @@ function onStage() {
   document.body.classList.toggle('on-field', over && !red);
 }
 window.addEventListener('scrollend', scrolled, { passive: true });
+// Q85 iOS can close a hidden app without another word, so what's being typed is saved as it's left: open lyrics edits, a
+// take's name and its note. Coming back redraws the page and finds nothing changed, so it's one Undo step, not two
+function keepTyped() {
+  if (U.sEdit === 'lyrics' && U.view === 'lyr' && !SG.noSync) applyLyrics();
+  TAKE.keepName();
+  noteKeep();
+}
+window.addEventListener('pagehide', keepTyped);
 // iOS pauses the mic when you leave the app, so stop and save the take, then say so on return
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -272,6 +280,7 @@ document.addEventListener('visibilitychange', () => {
       bgRec = rec;
       stopRec();
     }
+    keepTyped();
   } else {
     if (!U.sheet && !rec) render(true);
     bgSay();

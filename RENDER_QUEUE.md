@@ -109,7 +109,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q82 | Interface: Colour Sources | Shipped 4.1 | Light to medium | The Colour Sources Blueprint (Recon on 4.0), 25 Dec 2026 |
 | Q83 | Interface: Exercise Icons | Approved — awaiting Build | Light | The refined exercise icons prototype, 25 Dec 2026 |
 | Q84 | Data: Recording and Save Safety | Shipped 4.2 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 1, 2, 8 and 12 |
-| Q85 | Session: Double Taps, Typing and Step Times | Approved — awaiting Build | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
+| Q85 | Session: Double Taps, Typing and Step Times | Shipped 4.3 | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
 | Q86 | Songs: Sheet Music Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
 | Q87 | Songs: Lyrics, Marks and Timing Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
 
@@ -131,15 +131,16 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
 1. Q83 — the 13 exercise icons redrawn, so each one shows its exercise; needs nothing unshipped (Ivan, 25 Dec 2026)
-2. Q85 — a double tap can’t end a session, typed words are kept, and step times are right; needs nothing unshipped (Q84 shipped in 4.2) (Ivan, 25 Dec 2026)
-3. Q86 — Download PDFs line up with the track and play at their printed tempo; needs nothing unshipped (Ivan, 25 Dec 2026)
-4. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs Q85 (same code) (Ivan, 25 Dec 2026)
+2. Q86 — Download PDFs line up with the track and play at their printed tempo; needs nothing unshipped (Ivan, 25 Dec 2026)
+3. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs nothing unshipped (Q85 shipped in 4.3) (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q85** shipped in 4.3 (Build 25 Dec 2026, 17:27, "Then do the rest one at a time"): the pinned button and Finish here rest 0.7 s after a step changes (`OP.settling()`), lyrics being edited, a take's name and its note are saved when the app is hidden (`keepTyped()`), a note also a moment after typing and before Delete take opens, a take ending never redraws the page under typing, a skipped Rotation keeps the real times, and minutes typed after forgetting to finish come off the last step. Both *Default if unanswered* were taken (MAINTAINING › The one-page session, Application, Save safety, The Song Clock's Lyric edits).
 
 **Q84** shipped in 4.2 (Build 25 Dec 2026, 17:26, "Build q84 then", ahead of Q83): the microphone opens after any sound (`PAT.micHold()`), a launch with a file of the app missing touches nothing and offers Try again (`LOST`, `appLost()`), a new version opens only once all of it is here (`sw.js`), the restore and Undo warnings count songs, your own exercises and recordings, an unsaved take is never called saved or lost to an update, and Finish with storage full keeps the session. Both *Default if unanswered* were taken; pull to refresh waits for the download, then reloads (MAINTAINING › Save safety, Backups, Bridge-aware patterns).
 
@@ -394,26 +395,6 @@ Nothing is waiting here right now.
 
 ---
 
-## Q85 · Session: Double Taps, Typing and Step Times
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for findings 3, 5 and 7 of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q85_session_double_taps_typing_and_step_times_handoff.md`.
-
-- **Goal:** a second tap can’t end a session, typed words survive the app closing, and each step’s time is what was really practised.
-- **Scope:**
-  1. **Double tap:** Finish here and the pinned button do nothing for about 0.7 s after a step changes (`js/onepage.js:310`, `:368-420`).
-  2. **Lyrics:** open edits are kept when the app is hidden (`applyLyrics()`, `js/songs.js`, from the handler in `js/gestures.js`).
-  3. **A take’s note:** saved shortly after typing or a word chip, when the app is hidden, and before Delete take opens (`tnText` and `wTog` in `js/events.js`, `closeSheet()` in `js/session.js`).
-  4. **A take’s name or comment while it plays:** the take ending no longer redraws the page under what’s being typed (`player.onended`, `js/session.js`), and the typed name is kept.
-  5. **Skipped Rotation:** with nothing picked in Rotation, the 2-minute rule looks at Foundation only, so the real times are kept.
-  6. **Forgot to finish:** typed minutes take the extra time off the last step; Foundation and Rotation keep their logged times, and all steps shrink only when the typed total is less than those two.
-- **Default if unanswered:** A New song or Add lyrics sheet left half filled isn’t kept (not in the approved list). Past sessions keep their saved times.
-- **Out of scope:** sessions carried past midnight, Change song in Song practice, take numbers (all three still Ivan’s to decide), “You were away”, Classic.
-- **Needs:** Q84 (both edit `js/session.js` and `js/gestures.js`): shipped, 4.2 is on `main`.
-- **Done when:** a double tap at 0.1 to 0.6 s on both buttons only moves one step; lyrics, notes and names typed just before the app is hidden are there after a reload; 25 min of Foundation with Rotation skipped saves 25, 0, 0; 15, 15, 10 and three idle hours with 40 typed saves 15, 15, 10. The full suite passes once before the push, and GitHub's run passes.
-- **Checks:** `onepage`, `application`, `clock`, `lyrics`, `takes_page`, `recording` while building; the full suite once before pushing. One receipt.
-
----
-
 ## Q86 · Songs: Sheet Music Fixes
 
 **Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for finding 4 and the three smaller sheet music ones of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q86_songs_sheet_music_fixes_handoff.md`.
@@ -448,7 +429,7 @@ Nothing is waiting here right now.
   6. **Pinching the waveform:** a second finger never leaves timing locked (`js/track.js:3221`).
 - **Default if unanswered:** “Chorus: Sam” and “Verse 2:” still count as headings. A bare label with no earlier match is still left out.
 - **Out of scope:** adding a section to a song that already has words, Undo timing change after a lyric edit, a typed song length shorter than the track, Set end and Loop, dragging sections by touch, Classic.
-- **Needs:** Q85 (both edit how lyric edits are saved in `js/songs.js`).
+- **Needs:** Q85 (both edit how lyric edits are saved in `js/songs.js`): shipped, 4.3 is on `main`.
 - **Done when:** Play works after the end three times running; the pasted examples in the bug hunt come in whole; “I want you to stay” keeps its mark when “I know you hear me” goes in above; the first section start works on a dense song; timing still works after a pinch from a line’s edge. The full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `songs`, `lyrics`, `marks`, `sclock`, `track`, `waveform` while building; the full suite once before pushing. One receipt.
 

@@ -421,7 +421,7 @@ document.addEventListener('click', (e) => {
         if (rec) return toast('Stop recording first');
         stopPlayback();
         startFinish();
-      } else OP.advance(); // Q19: Foundation, Rotation and Application on one page (onepage.js)
+      } else if (!OP.settling()) OP.advance(); // Q19: Foundation, Rotation and Application on one page (onepage.js)
       break;
     // Q19 the one-page session
     case 'ring':
@@ -446,7 +446,7 @@ document.addEventListener('click', (e) => {
       OP.sortPick(v);
       break;
     case 'finHere':
-      OP.finishHere();
+      if (!OP.settling()) OP.finishHere(); // Q85: not the second half of a double tap
       break;
     case 'longOk': {
       const m = Math.round(+($('longMins') || {}).value || 0);
@@ -589,6 +589,7 @@ document.addEventListener('click', (e) => {
       el.classList.toggle('on', i < 0);
       el.setAttribute('aria-pressed', i < 0);
       if (U.sheet === 'how' || (U.sheet === 'exNote' && noteTarget() === X)) saveDraft();
+      if (U.sheet === 'takeNote') noteSoon(U.sd.k); // Q85
       break;
     }
     case 'addWord': {
@@ -619,6 +620,7 @@ document.addEventListener('click', (e) => {
         const arr = selArr();
         if (arr && !arr.includes(w)) arr.push(w);
         if (U.sheet === 'how' || (U.sheet === 'exNote' && noteTarget() === X)) saveDraft();
+        if (U.sheet === 'takeNote') noteSoon(U.sd.k); // Q85
         toast('Saved for next time');
       }
       rerender();
@@ -669,6 +671,7 @@ document.addEventListener('click', (e) => {
         rerender();
         break;
       }
+      if (U.sheet === 'takeNote') noteKeep(true); // Q85: Delete take opens over the note, and Cancel keeps it
       U.sheet = v;
       U.sd = { k };
       rerender();
@@ -1029,7 +1032,10 @@ document.addEventListener('input', (e) => {
     }
   } else if (id === 'tnText') {
     const tk = TAKES.find((x) => x.id === U.sd.k);
-    if (tk && tk.note) tk.note.t = v;
+    if (tk && tk.note) {
+      tk.note.t = v;
+      noteSoon(tk.id); // Q85
+    }
   } else if (id === 'edHowNote' && E) E.howNote = v;
   else if (id === 'edDate' && E) E.dateStr = v;
   else if (id === 'edMins' && E) E.mins = v;

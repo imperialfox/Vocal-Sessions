@@ -488,8 +488,10 @@ function applyLyrics() {
   document.querySelectorAll('.lyred[data-k]').forEach((ed) => {
     const sec = sg.sections[ed.dataset.k];
     if (!sec) return;
-    const nl = toLines(ed.innerText);
-    if (sec.lines.map((l) => l.join(' ')).join('\n') === nl.map((l) => l.join(' ')).join('\n')) return;
+    const nl = toLines(ed.innerText),
+      text = (ls) => ls.map((l) => l.join(' ')).join('\n');
+    // an emptied section is kept as … (relink), so read again it hasn't changed (Q85)
+    if (text(sec.lines) === text(nl.length ? nl : [['…']])) return;
     if (!changed) {
       sgSnap();
       changed = true;

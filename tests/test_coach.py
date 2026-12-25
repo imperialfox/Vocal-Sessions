@@ -316,7 +316,7 @@ def doors(b, t):
     ok(pg.evaluate("U.view") == 'rot' and pg.evaluate("FW.shown") == 'video', 'and its Back returns to the session')
     ok(abs(pg.evaluate(T) - left) < 0.05 and pg.evaluate("COACH.here().l") == 3, 'Q25: paused at Level 3, it’s still there back in the session')
     pg.evaluate("X.rot={falsetto:2};saveDraft();rerender()")
-    pg.evaluate("COACH.play()"); settle(pg)
+    pg.evaluate("COACH.play()"); settle(pg); pg.wait_for_function("!OP.settling()")  # Q85
     pg.click('#dock [data-a=cta]'); pg.wait_for_timeout(400)
     ok(pg.evaluate("U.view") == 'app' and pg.evaluate(PAUSED) and pg.evaluate("FW.shown") == 'coachpill',
        'Application has no chapter: the video pauses and a Coach pill shows instead')

@@ -144,9 +144,25 @@ function finishSession() {
   U.finHere = false;
   const e = Math.max(1, elapsedSec()),
     fE = Math.min(e, X.fE || 0),
-    rE = Math.min(e, Math.max(fE, X.rE || fE)),
-    sc = (mins * 60) / e;
-  const mixed = fE < QUICK_STEP || rE - fE < QUICK_STEP; // a step under 2 minutes means the levels were filled in afterwards
+    rE = Math.min(e, Math.max(fE, X.rE || fE));
+  // a step under 2 minutes means the levels were filled in afterwards. Q85: a skipped Rotation has none to fill in, so
+  // then only Foundation counts
+  const mixed = fE < QUICK_STEP || (Object.keys(X.rot).length > 0 && rE - fE < QUICK_STEP);
+  // each step's seconds. Q85: minutes typed after forgetting to finish take the extra off the last step (Rotation after
+  // Finish here); only when they're less than the steps before it do those shrink too
+  const last = wasHere ? 'r' : 'a',
+    sp = { f: fE, r: rE - fE, a: e - rE };
+  if (X.minsOverride) {
+    const kept = last === 'r' ? fE : rE,
+      left = mins * 60 - kept;
+    if (last === 'r') sp.a = 0;
+    sp[last] = Math.max(0, left);
+    if (left < 0) {
+      sp.f *= (mins * 60) / kept;
+      if (last === 'a') sp.r *= (mins * 60) / kept;
+    }
+  } else for (const k in sp) sp[k] *= (mins * 60) / e; // to the whole minutes shown
+  const tenths = (s) => Math.round(s / 6) / 10;
   // Q20: the song Application practised, its section, and whether it was practised without a take (Carry on reads it)
   if (song) {
     const sp = X.sing && X.sing.id === song.id ? X.sing : null,
@@ -161,11 +177,7 @@ function finishSession() {
     mixed
       ? {}
       : {
-          split: {
-            f: Math.round((fE * sc) / 6) / 10,
-            r: Math.round(((rE - fE) * sc) / 6) / 10,
-            a: Math.round(((e - rE) * sc) / 6) / 10,
-          },
+          split: { f: tenths(sp.f), r: tenths(sp.r), a: tenths(sp.a) },
         }
   );
   const was = { months: Object.assign({}, D.months), ex: JSON.parse(JSON.stringify(D.ex)) };
@@ -268,6 +280,31 @@ function applyEdit() {
   }
   save();
 }
+/* Q85 a take's note is saved a moment after typing or tapping a word (noteSoon), when the app is hidden (gestures.js),
+   before Delete take opens over it (noteKeep) and when its sheet closes (closeSheet) */
+const NOTE_REST = 600;
+let noteDue = null, // the take whose note is still to be saved
+  noteT = 0;
+function noteSoon(id) {
+  clearTimeout(noteT);
+  noteDue = id;
+  noteT = setTimeout(noteKeep, NOTE_REST);
+}
+// say: a message if it couldn't be saved. While you're still typing there's none: closing the sheet tries again
+function noteKeep(say) {
+  const t = noteDue && TAKES.find((x) => x.id === noteDue);
+  noteDrop(noteDue);
+  // a copy, trimmed: the field on screen keeps the space you've just typed
+  if (t && t.note)
+    putTake(Object.assign({}, t, { note: Object.assign({}, t.note, { t: (t.note.t || '').trim() }) })).catch(
+      () => say === true && toast('Couldn’t save the note')
+    );
+}
+function noteDrop(id) {
+  if (noteDue !== id) return;
+  clearTimeout(noteT);
+  noteDue = null;
+}
 function closeSheet() {
   const s = U.sheet;
   if (s === 'exNote') {
@@ -280,6 +317,7 @@ function closeSheet() {
     if (T && T === X) saveDraft();
   }
   if (s === 'takeNote') {
+    noteDrop(U.sd.k); // saved here instead
     const t = TAKES.find((x) => x.id === U.sd.k);
     if (t && t.note) {
       t.note.t = (t.note.t || '').trim();
@@ -799,15 +837,19 @@ function playTake(id, at) {
     if (typeof TAKE !== 'undefined') TAKE.paint();
     // its own play button shows the change; elsewhere only the floating window does
     if (APPL.inPlace()) APPL.paint(); // Q20: the take rows change in place, so Compare's knob can slide
+    else if (KEYS.typing()) takeFaces(id); // Q85
     else if (document.querySelector('[data-a=playTake][data-k="' + id + '"]') && !(typeof TAKE !== 'undefined' && TAKE.inPlace()))
       rerender();
     else fwUpdate();
   };
-  player.onended = () => {
-    if (player !== p) return;
-    stopPlayback();
-    rerender();
+  // Q85: the end changes the play button and the window only, never the page under a name, comment or note being typed
+  const ended = () => {
+    stopPlayback(); // paints the Takes page and a take's page
+    if (typeof TAKE !== 'undefined' && TAKE.inPlace()) fwUpdate();
+    else if (KEYS.typing()) takeFaces(id);
+    else rerender();
   };
+  player.onended = () => player === p && ended();
   player.play().catch(() => {
     if (player !== p) return;
     stopPlayback();
@@ -829,8 +871,7 @@ function playTake(id, at) {
     if (el) el.style.setProperty(el.localName === 'voice-ribbon' ? '--p' : 'width', Math.min(100, (p.currentTime / d) * 100) + '%');
     // some recordings never say they've ended (iOS can report no length): past the take's length, it has
     if (!p.paused && !isFinite(p.duration) && t.len && p.currentTime > t.len + 0.5) {
-      stopPlayback();
-      rerender();
+      ended();
       return false;
     }
     if (typeof TAKE !== 'undefined') TAKE.frame(p);
@@ -852,6 +893,15 @@ function playTake(id, at) {
   p.addEventListener('play', run);
   p.addEventListener('seeked', () => p.paused && draw1());
   run();
+}
+// Q85 a take's play buttons and the window, in place, while a field is being typed in; the next redraw does the rest
+function takeFaces(id) {
+  const on = takePlaying(id);
+  document.querySelectorAll('[data-a=playTake][data-k="' + id + '"]').forEach((b) => {
+    b.innerHTML = on ? ICON.pause : ICON.play;
+    b.setAttribute('aria-label', (b.getAttribute('aria-label') || '').replace(/^(Play|Pause)/, on ? 'Pause' : 'Play'));
+  });
+  fwUpdate();
 }
 function downloadFile(file) {
   const a = document.createElement('a');

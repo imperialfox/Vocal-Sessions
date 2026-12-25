@@ -9,6 +9,25 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.3 · 25 Dec 2026
+*Double taps, typing and step times (Q85)*
+<!-- area: fixes -->
+
+Fixes for a tap too many, words that vanished and minutes that landed on the wrong step, found in the bug hunt of 4.0.
+
+**Your session**
+- A double tap on Log foundation no longer finishes your session. The button at the bottom and Finish here wait a moment after each step changes.
+- Skip Rotation, or finish after Foundation, and your real times are kept. They used to be swapped for the coach video’s.
+- Forget to finish and type the minutes you practised, and the extra comes off the last step. Foundation and Rotation keep their own times. Sessions you’ve already saved stay as they are.
+
+**Typing**
+- Lyrics you’re editing are saved when you leave the app, even if you haven’t tapped Done.
+- A take’s note is saved as you go, not only when you close it. Opening Delete take and cancelling keeps it too.
+- When a take plays to its end, the name or comment you’re typing carries on. It used to be cut off, and the name was lost.
+- A take’s name you’re still typing is saved when you leave the app.
+
+Screens: VS-002, VS-003, VS-004, VS-009, VS-032, VS-048, VS-117
+
 ## 4.2 · 25 Dec 2026
 *Recordings and songs that can’t be lost (Q84)*
 <!-- area: fixes -->

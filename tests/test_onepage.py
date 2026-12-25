@@ -96,7 +96,7 @@ def levels(b, t):
     pg.evaluate("OP.reopen(1);OP.reopen(2)"); pg.wait_for_timeout(100)
     ok(pg.evaluate("U.view") == 'found' and pg.evaluate("U.fEdit") is None, 'and nothing opens a later step')
     # Log foundation: stamped as before, Foundation folds, Rotation comes up
-    e0 = pg.evaluate("elapsedSec()")
+    until(pg, "!OP.settling()"); e0 = pg.evaluate("elapsedSec()")
     pg.click('#dock [data-a=cta]'); pg.wait_for_timeout(250)
     ok(pg.evaluate("U.view") == 'rot' and abs(pg.evaluate("X.fE") - e0) < 1.5 and pg.evaluate("X.fEnd>0"),
        'Log foundation records Foundation’s end at the tap (fEnd and fE), as before')
@@ -147,7 +147,7 @@ def rotation(b, t):
     ok(pg.evaluate("X.f.lip") == 3 and pg.evaluate("U.fEdit") is None and pg.evaluate("[X.fEnd,X.fE]") == fe and pg.evaluate("U.view") == 'rot',
        'a change is kept, Done folds it again, and Foundation’s end isn’t touched')
     pg.evaluate("X.rot={};saveDraft();render()")
-    e0 = pg.evaluate("elapsedSec()")
+    until(pg, "!OP.settling()"); e0 = pg.evaluate("elapsedSec()")
     pg.click('#dock [data-a=cta]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.view") == 'app' and pg.evaluate("X.rot") == {} and abs(pg.evaluate("X.rE") - e0) < 1.5,
        'Skip rotation goes on to Application, recording Rotation’s end as before')
@@ -178,6 +178,66 @@ def finishing(b, t):
     ok(ss['rot'] == {} and ss['split']['a'] == 0 and abs(ss['split']['f'] - 20) < 0.5 and ss['split']['r'] > 0 and pg.evaluate("X") is None,
        'saved with no Rotation and no Application time: ' + json.dumps(ss['split']))
     ok(ss['xn']['humming'] == {'w': ['Buzz in the mask'], 't': 'Better after straw'} and ss['xn']['slides'] == 'old string note', 'its notes from 3.31 are kept as they were')
+    pg.context.close()
+
+
+def double_tap(b, t):
+    """Q85: the second half of a double tap, 0.1 to 0.6 s after a step changed, does nothing. The page's own clock is held
+    still and moved by hand, so a busy machine can't stretch the gap."""
+    ok = t.ok
+    pg = t.page(b, touch=True)
+    pg.evaluate("window.__off=0;(n=>{const at=n();performance.now=()=>at+window.__off})(performance.now.bind(performance))")
+    # both taps land on the same spot of the screen, on whatever button is there by then (or on the pinned button, if none is)
+    two = """([gap,set])=>{newSession();X.start=Date.now()-20*6e4;U.finHere=false;eval(set);saveDraft();render();window.__off+=5000;
+      const n=D.sessions.length,r=document.querySelector('#dock [data-a=cta]').getBoundingClientRect(),
+        at=()=>document.elementFromPoint(r.left+r.width/2,r.top+r.height/2).closest('button')||document.querySelector('#dock [data-a=cta]');
+      at().click();const v=U.view;window.__off+=gap;const b=at();b.click();return [v,b.dataset.a,U.view,!!X,D.sessions.length-n]}"""
+    found = "FOUND.forEach(e=>X.f[e.id]=2);U.view='found'"
+    rot = "FOUND.forEach(e=>X.f[e.id]=2);X.fEnd=Date.now()-5*6e4;X.fE=900;U.view='rot'"
+    for gap in (100, 300, 600):
+        r = pg.evaluate(two, [gap, found])
+        ok(r == ['rot', 'finHere', 'rot', True, 0], f'a second tap on Log foundation after {gap} ms, now on Finish here, does nothing ({r})')
+        r = pg.evaluate(two, [gap, rot])
+        ok(r == ['app', 'cta', 'app', True, 0], f'nor two on Skip rotation, which is Skip and finish by then ({r})')
+        r = pg.evaluate(two, [gap, rot + ';X.rot={rung:2}'])
+        ok(r == ['app', 'cta', 'app', True, 0], f'nor two on Log 1 exercise ({r})')
+    r = pg.evaluate(two, [100, found])
+    pg.evaluate("window.__off+=650;document.querySelector('#dock [data-a=finHere]').click()")
+    ok(until(pg, "X===null&&U.view==='saved'"), 'a moment later Finish here works as always')
+    pg.context.close()
+
+
+def step_times(b, t):
+    """Q85: a skipped Rotation keeps the real times, and minutes typed after forgetting to finish come off the last step."""
+    ok = t.ok
+    pg = t.page(b, touch=True)
+    fin = """([f,r,total,rot,here])=>{const m=6e4,n=Date.now();newSession();FOUND.forEach(e=>X.f[e.id]=2);X.rot=rot;X.start=n-total*m;
+      X.fEnd=X.start+f*m;X.fE=f*60;if(!here){X.rEnd=X.start+(f+r)*m;X.rE=(f+r)*60}U.view=here?'rot':'app';saveDraft();render();
+      if(here)OP.finishHere();else OP.advance()}"""
+    last = "(()=>{const s=D.sessions[D.sessions.length-1];return [s.mins,s.mixed,s.split||null]})()"
+    def go(*a, typed=None):
+        pg.evaluate(fin, list(a))
+        if typed:
+            until(pg, "U.sheet==='long'"); pg.fill('#longMins', str(typed)); pg.click('[data-a=longOk]')
+        until(pg, "X===null")
+        return pg.evaluate(last)
+    sp = lambda f, r, a: {'f': f, 'r': r, 'a': a}
+    r = go(25, 0, 25, {}, True)
+    ok(r == [25, False, sp(25, 0, 0)], f'25 minutes of Foundation, then Finish here, saves 25, 0, 0 ({r})')
+    r = go(20, 0, 40, {}, False)
+    ok(r == [40, False, sp(20, 0, 20)], f'Rotation skipped before 20 minutes of singing saves 20, 0, 20 ({r})')
+    r = go(25, 1, 40, {'rung': 2}, False)
+    ok(r[1] is True and r[2] is None, f'a Rotation under 2 minutes with an exercise picked was still filled in afterwards ({r})')
+    r = go(1, 0, 40, {}, False)
+    ok(r[1] is True and r[2] is None, f'and so was a Foundation under 2 minutes ({r})')
+    r = go(15, 15, 220, {'rung': 2}, False, typed=40)
+    ok(r == [40, False, sp(15, 15, 10)], f'15, 15 and 10, then three idle hours, with 40 typed, saves 15, 15, 10 ({r})')
+    r = go(15, 15, 220, {'rung': 2}, False, typed=20)
+    ok(r == [20, False, sp(10, 10, 0)], f'typed minutes under the first two steps shrink those ({r})')
+    r = go(25, 0, 220, {}, True, typed=25)
+    ok(r == [25, False, sp(25, 0, 0)], f'Finish here after idle hours takes them off Rotation, its last step ({r})')
+    r = go(25, 0, 220, {}, True, typed=10)
+    ok(r == [10, False, sp(10, 0, 0)], f'and never leaves more than was typed ({r})')
     pg.context.close()
 
 
@@ -307,6 +367,8 @@ def run(b, t):
     print('-- levels'); levels(b, t)
     print('-- rotation'); rotation(b, t)
     print('-- finishing'); finishing(b, t)
+    print('-- double tap'); double_tap(b, t)
+    print('-- step times'); step_times(b, t)
     print('-- resume'); resume(b, t)
     print('-- pull'); pull(b, t)
     print('-- motion'); motion(b, t)
