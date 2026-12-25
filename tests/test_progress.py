@@ -1,6 +1,67 @@
 """Progress tab: the chart ranges, picking a bar, the doors to All sessions, and time per step."""
 import json
-from harness import with_song_practice
+from harness import with_song_practice, settle, ready
+
+KNOB = """async () => {
+  // the range pill's knob on each frame, from the tap on: as a slot number
+  const o = [];
+  document.querySelector('[data-a=tab][data-v=history]').click();
+  for (let i = 0; i < 30; i++) {
+    await new Promise(requestAnimationFrame);
+    const k = document.querySelector('#app .r6 .pk-seg-ind');
+    if (k && !k.closest('.zm')) o.push(Math.round((parseFloat(getComputedStyle(k).translate) || 0)) / 100);
+  }
+  return o;
+}"""
+
+
+def in_place(b, t, data):
+    """Q90: the range pill opens on the picked range, still from its first frame, and the range is remembered on this device."""
+    ok = t.ok
+    pg = t.page(b, data=data, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
+    range_ = "document.querySelector('#app .r6 > .on').dataset.v"
+    for r, slot in (('W', 1), ('Y', 4)):
+        if r != 'W':
+            pg.click(f'[data-a=prange][data-v={r}]')
+        pg.click('[data-a=tab][data-v=songs]'); pg.wait_for_function("U.tab==='songs'"); settle(pg)
+        at = pg.evaluate(KNOB)
+        ok(at and set(at) == {slot}, f'Progress opens with the pill still on {r}, from its first frame ({at[:5]})')
+    mid = pg.evaluate("""async () => {
+      const o = [], k = document.querySelector('#app .r6 .pk-seg-ind');
+      document.querySelector('[data-a=prange][data-v=M]').click();
+      for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame); o.push((parseFloat(getComputedStyle(k).translate) || 0) / 100); }
+      return o;
+    }""")
+    ok(any(2.1 < v < 3.9 for v in mid) and abs(mid[-1] - 2) < 0.02, f'tapping another range still slides ({[round(v, 2) for v in mid[:5]]})')
+    # a pill whose page is drawn again part way through a tap's slide (All sessions, 180 ms) carries on, both ways
+    pg.click('[data-a=openAll][data-v=sessions]'); pg.wait_for_function("U.view==='all'"); pg.wait_for_timeout(600)
+    for v, end in (('songs', 1), ('sessions', 0)):
+        got = pg.evaluate("""async (v) => {
+          const o = []; document.querySelector('#app [data-a=histTab][data-v=' + v + ']').click();
+          for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame);
+            const k = document.querySelector('#app .pk-seg-ind'); if (k) o.push((parseFloat(getComputedStyle(k).translate) || 0) / 100); }
+          return o;
+        }""", v)
+        back = [abs(y - end) - abs(x - end) for x, y in zip(got, got[1:])]
+        ok(abs(got[-1] - end) < 0.02 and max(back) < 0.1, f'All sessions: the pill slides to {v} without starting over ({max(back):.2f})')
+    pg.click('[data-a=allBack]'); pg.wait_for_function("U.view===null"); settle(pg)
+
+    def relaunch():
+        pg.reload(); ready(pg)
+        pg.click('[data-a=tab][data-v=history]'); settle(pg)
+        return pg.evaluate("U.range"), pg.evaluate(range_)
+    ok(relaunch() == ('M', 'M'), 'the range is still there after the app has closed')
+    ok(pg.evaluate("U.roff") == 0, 'on the current month')
+    ok(pg.evaluate("JSON.parse(localStorage.vocalLook).range") == 'M' and not pg.evaluate("'range' in D || 'range' in (D.prefs || {})"),
+       "it's saved on this device, not in the backup")
+    pg.click('[data-a=tab][data-v=today]'); settle(pg); pg.click('[data-a=goalOpen]'); pg.wait_for_function("U.tab==='history'"); settle(pg)
+    ok(pg.evaluate(range_) == 'W', "Today's week card opens this week")
+    ok(relaunch() == ('M', 'M'), 'and leaves the remembered range as it was')
+    for bad in ('{"range":"constructor"}', '{"range":7}', 'nonsense', '[]'):
+        pg.evaluate("v=>localStorage.setItem('vocalLook',v)", bad)
+        ok(relaunch() == ('W', 'W'), f'a saved view that can\'t be read opens on W ({bad})')
+    pg.context.close()
+
 
 def run(b, t):
     ok = t.ok
@@ -64,6 +125,8 @@ def run(b, t):
     pg.click('[data-a=tab][data-v=history]'); pg.click('[data-a=prange][data-v=D]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("period().sess.length") == 2, 'Day view shows both new sessions')
     ok(not pg.evaluate("document.documentElement.scrollWidth>innerWidth"), 'no sideways scroll')
+
+    in_place(b, t, data)
 
     ip = t.page(b, 1180, 820, data=data); ip.click('[data-a=tab][data-v=history]'); ip.wait_for_timeout(300)
     ip.click('[data-a=openAll][data-v=sessions]'); ip.wait_for_timeout(300)

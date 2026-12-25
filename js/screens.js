@@ -295,7 +295,6 @@ const BLK = [
   ['r', 'Rotation', '--cR'],
   ['a', 'Application', '--cA'],
 ];
-const RANGES = ['D', 'W', 'M', '6M', 'Y', 'All'];
 const pday = (d) => {
   const x = new Date(d);
   x.setHours(0, 0, 0, 0);

@@ -9,6 +9,17 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.7 · 25 Dec 2026
+*Progress opens on the view you chose (Q90)*
+<!-- area: progress -->
+
+- The pill at the top of Progress opens on your view straight away. Its highlight used to start on D and slide across W each time.
+- Progress remembers your view, such as M or Y, after the app has fully closed. It’s saved on this device only.
+- Tapping the week card on Today still opens this week.
+- Other pills like it also open in place, and slide smoothly when you tap them.
+
+Screens: VS-006
+
 ## 4.6 · 25 Dec 2026
 *Exercise icons that show the exercise (Q83)*
 <!-- area: look -->

@@ -683,7 +683,8 @@ document.addEventListener('click', (e) => {
       save();
       break;
     case 'goalOpen':
-      // the weekly goal opens Progress on this week's focused sessions (song practice never counts towards it)
+      // the weekly goal opens Progress on this week's focused sessions (song practice never counts towards it); the
+      // remembered range (Q90) stays as it was picked
       U.histTab = 'sessions';
       U.range = 'W';
       U.roff = 0;
@@ -714,6 +715,7 @@ document.addEventListener('click', (e) => {
     case 'prange':
       segPick(el);
       U.range = v;
+      saveRange(v);
       U.roff = 0;
       U.pick = null;
       setTimeout(() => updatePcard({ dir: 0 }), 150);

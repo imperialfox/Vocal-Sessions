@@ -2,7 +2,7 @@
 
 Every key, store and setting the app saves, in one list: what it holds in plain words, the version it arrived in, whether a backup carries it, and its status. Everything stays on the device; there is no server. **Hand-kept:** update it in the same push as any change to a key, a store or a setting (MAINTAINING › [Rules that keep old data working](../MAINTAINING.md#rules-that-keep-old-data-working)). A renamed or retired key keeps its row, folded under Retired, pointing to what replaced it. The tests check every storage key in the code is here (`tests/test_screens.py` › `saved_data`). How the app checks and keeps this data: [MAINTAINING › Where data lives](../MAINTAINING.md#where-data-lives).
 
-**Last checked:** 25 Dec 2026, against Q84.
+**Last checked:** 25 Dec 2026, against Q90.
 
 ## Storage
 
@@ -16,7 +16,7 @@ Every key, store and setting the app saves, in one list: what it holds in plain 
 | localStorage | `vocalBackupLog` | Backup history for this device (the last 24) | 3.6 | No | In use |
 | localStorage | `vocalSongPrefs` | This device's song and Song Clock choices (fields below) | 3.8 | No | In use |
 | localStorage | `vocalWindow` | The floating window on this device: `{corner: 'br', size: 's'}` (its corner, and since Q26 the coach video's size, `s`, `m` or `l`) | 3.12 | No | In use |
-| localStorage | `vocalLook` | This device's look (Settings › Appearance): `{grad: false}` when Moving wave (Classic: Today's gradient) is switched off (3.23), `{ids: true}` when Show screen IDs is on (3.50, Q36), `{lanes: false}` when Scale lanes is switched off on Lines (3.54, Q39), `{theme: 'new'}` or `{theme: 'classic'}` once a look is picked in Theme (3.87, Q76; nothing saved opens the default, Classic until 4.0); absent means everything is on its default | 3.23 | No | In use |
+| localStorage | `vocalLook` | This device's look (Settings › Appearance): `{grad: false}` when Moving wave (Classic: Today's gradient) is switched off (3.23), `{ids: true}` when Show screen IDs is on (3.50, Q36), `{lanes: false}` when Scale lanes is switched off on Lines (3.54, Q39), `{theme: 'new'}` or `{theme: 'classic'}` once a look is picked in Theme (3.87, Q76; nothing saved opens the default, Classic until 4.0); absent means everything is on its default, `{range: 'M'}` for the view last picked on Progress (4.7, Q90; `D`, `W`, `M`, `6M`, `Y` or `All`, anything else opens W) | 3.23 | No | In use |
 | localStorage | `vocalMotion` | Motion speed on this device (`MOTION.setSpeed`): `'4'` with Slow motion on, `'0'` for motion off (the tests); absent is normal speed (see Motion) | 3.11 | No | In use |
 | localStorage | `vocalReduce` | Settings › Accessibility › Reduce motion: `'on'` or `'off'`; absent follows the device | 3.21 | No | In use |
 | localStorage | `vocalTransp` | Settings › Accessibility › Reduce transparency: `'on'`; absent follows the browser (Q33) | 3.49 | No | In use |

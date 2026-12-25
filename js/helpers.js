@@ -506,12 +506,34 @@ const AWAKE = (() => {
 })();
 
 /* ===== UI state ===== */
+// Q90 Progress's range, as last picked on its pill: {range} in vocalLook (settings.js), this device only. W, or anything
+// that isn't a range, is the default
+const RANGES = ['D', 'W', 'M', '6M', 'Y', 'All'];
+function lookObj() {
+  try {
+    const o = JSON.parse(localStorage.getItem('vocalLook') || '{}');
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+  } catch (e) {
+    return {};
+  }
+}
+const savedRange = () => {
+  const r = lookObj().range;
+  return RANGES.includes(r) ? r : 'W';
+};
+function saveRange(r) {
+  const o = lookObj();
+  o.range = r;
+  try {
+    localStorage.setItem('vocalLook', JSON.stringify(o));
+  } catch (e) {}
+}
 const freshU = () => ({
   logOpen: [],
   logAll: false,
   logPick: null,
   logDrawn: false,
-  range: 'W',
+  range: savedRange(),
   roff: 0,
   pick: null,
   tab: 'today',
