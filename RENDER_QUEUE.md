@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q90**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q91**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -114,6 +114,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q87 | Songs: Lyrics, Marks and Timing Fixes | Shipped 4.5 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
 | Q88 | Tests: Reader Answer Keys | Approved — awaiting Build | Light to medium | Piece 1 of the Universal sheet music reading Recon and part A of its stage 1 Blueprint, 25 Dec 2026 |
 | Q89 | Songs: Notation-First Reading | Approved — awaiting Build | Medium | Piece 2 of the Universal sheet music reading Recon and part B of its stage 1 Blueprint, 25 Dec 2026; the reader accuracy Recon, 21 Dec 2026 |
+| Q90 | Interface: Pill Opens in Place | Approved — awaiting Build | Light | The Progress range pill Recon (“Investigate Progress jumping to week view”), 25 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -134,12 +135,15 @@ Build top to bottom; each still needs its own **Build**. One line per item: `N. 
 
 1. Q88 — the reader's answer keys come first, so the next item is measured against known right notes; needs nothing unshipped (Ivan, 25 Dec 2026)
 2. Q89 — notation-first reading for Download PDFs; needs Q88 (Ivan, 25 Dec 2026)
+3. Q90 — the Progress pill opens on your view and remembers it; needs nothing unshipped, and Parts kit 1.5.1 is part of it (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q90** (Render 25 Dec 2026, 21:37): the Progress pill opens on your view and the view is remembered. Parts kit 1.5.1 is part of it. It overlaps with nothing in Q88 or Q89, so it can be built before them (Ivan gave Build in the same message, if nothing conflicts).
 
 **Q88 and Q89** (Render 25 Dec 2026, 21:33, “render the blueprint”): stage 1 of the Universal sheet music reading Recon as two builds, every *Default if unanswered* taken. Q88 adds made-up tunes with answer keys and a check that the reader never gets worse, with no change to how anything reads. Q89 then makes Download PDFs take the pitch from the written note and fixes the timing cases the Recon measured; it needs Q88, because Q88's answer keys are how it's proven. Other fonts, scores with several staves, LilyPond and MusicXML import are later stages with their own Blueprints.
 
@@ -429,6 +433,23 @@ Nothing is waiting here right now.
 - **Needs:** Q88.
 - **Done when:** on Q88's answer keys the full test tune reaches at least 95% on all three numbers and no other file drops; on Ivan's real files, checked locally and never committed, All Of Me and Talking To The Moon agree with their prints at least as well as the Recon's trial (87.4% and 64.0%), the other three don't drop and note counts stay within 1%; Safari prints read exactly as before.
 - **Checks:** `melody`, `melpage`, `hub` while building; the full suite once before pushing. Screens: none new. One receipt.
+
+---
+
+## Q90 · Interface: Pill Opens in Place
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 21:37 (“okay lets render it and build if no conflicts with other threads or others in the queue”), for both fixes as one item, including the small parts kit update. The build handoff is in Ivan's project notes as `q90_interface_pill_opens_in_place_handoff.md`.
+
+- **Goal:** Progress (VS-006) opens on the view you chose, without the pill sliding across Week, and still has it after the app has fully closed.
+- **Scope:**
+  1. **Parts kit 1.5.1:** a segmented control or tab bar that has just been drawn starts with its highlight on the picked segment, instead of drawing it on the first and sliding over. Tapping and dragging move it as before.
+  2. The app pins 1.5.1, and the other pills like it are checked.
+  3. Progress's range (D, W, M, 6M, Y, All) is remembered on this device, not in backups. It always opens on the current day, week, month or year.
+  - *Default taken:* tapping the week card on Today still opens this week, and doesn't replace the remembered view.
+- **Out of scope:** Classic; how the pills look; the tab bar's bubble.
+- **Needs:** nothing unshipped. No overlap with Q88 or Q89 (the sheet music reader).
+- **Done when:** opening Progress on any range shows the pill still from its first frame; taps and drags still slide; the range is there after a relaunch; a damaged saved value opens on W; the kit's and the app's tests pass.
+- **Checks:** the kit's `tools/check.py`; `progress`, `parts`, `details` while building; the full suite once before pushing. Screens: VS-006. One receipt.
 
 ---
 
