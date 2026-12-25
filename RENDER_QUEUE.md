@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q92**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q93**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -116,6 +116,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q89 | Songs: Notation-First Reading | Approved — awaiting Build | Medium | Piece 2 of the Universal sheet music reading Recon and part B of its stage 1 Blueprint, 25 Dec 2026; the reader accuracy Recon, 21 Dec 2026 |
 | Q90 | Interface: Pill Opens in Place | Shipped 4.7 | Light | The Progress range pill Recon (“Investigate Progress jumping to week view”), 25 Dec 2026 |
 | Q91 | Interface: Titles on the Bar's Line | Approved — awaiting Build | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
+| Q92 | Interface: Nav Bar Icons | Approved — awaiting Build | Light | “Redraw the nav bar icons”, 25 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -137,12 +138,15 @@ Build top to bottom; each still needs its own **Build**. One line per item: `N. 
 1. Q88 — the reader's answer keys come first, so the next item is measured against known right notes; needs nothing unshipped (Ivan, 25 Dec 2026)
 2. Q89 — notation-first reading for Download PDFs; needs Q88 (Ivan, 25 Dec 2026)
 3. Q91 — the tabs' titles use the top bar's line on iPhone, as Today's does; needs nothing unshipped (Ivan, 25 Dec 2026)
+4. Q92 — the nav bar's icons match the exercise icons (Q83); needs nothing unshipped (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q92** (Render 25 Dec 2026, 23:26, chosen on a card): the nav bar's five icons are redrawn in the exercise icons' two-tone style. It changes no layout, so it can be built before Q88, Q89 or Q91.
 
 **Q91** (Render 25 Dec 2026, 22:58, “render”): on iPhone the titles of Progress, Songs, Exercises and Search move up onto the top bar's line, level with Today's. It overlaps with nothing in Q88 or Q89, so it can be built before them.
 
@@ -453,6 +457,22 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped. No overlap with Q88 or Q89 (the sheet music reader).
 - **Done when:** the four titles are level with Today's and clear of the bar's buttons at every iPhone size, iPad and Mac are unchanged, and Ivan confirms it on their iPhone.
 - **Checks:** `layout`, `native`, `songs`, `zoom` while building; the full suite once before pushing. Screens: VS-006, VS-008, VS-013, VS-017. One receipt.
+
+---
+
+## Q92 · Interface: Nav Bar Icons
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 23:26 (Ivan chose “Render” on the card “Render these five nav bar icons for the app?”). The build handoff is in Ivan's project notes as `q92_interface_nav_bar_icons_handoff.md`, with the drawings in `chosen.json` beside the [prototype](https://claude.ai/artifact/58MQPvCcVBuE7vNBBwypXj).
+
+- **Goal:** the five nav bar icons match the exercise icons (Q83).
+- **Scope:**
+  1. Ivan's choices: Today is a sunrise over a voice line, Progress rising bars, Songs a song sheet, Exercises the page's tiles, Search a magnifier with a soft lens.
+  2. `TABS()` gets its own icons, so the iPhone bar, iPad's top capsule and the Mac sidebar all change.
+  3. The solid parts and the soft tone are in the tab's own colour (the soft tone at 26%), with a 1.9 line.
+- **Out of scope:** the bar's glass, bubble, pill, sizes and labels; the same old icons used elsewhere; Classic.
+- **Needs:** nothing unshipped.
+- **Done when:** the new icons show in all three places, in light and dark, at rest, picked and while dragging along the bar.
+- **Checks:** the bar's tests while building; the full suite once before pushing. One receipt.
 
 ---
 
