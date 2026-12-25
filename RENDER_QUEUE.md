@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q84**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q88**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -108,6 +108,10 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
 | Q82 | Interface: Colour Sources | Shipped 4.1 | Light to medium | The Colour Sources Blueprint (Recon on 4.0), 25 Dec 2026 |
 | Q83 | Interface: Exercise Icons | Approved — awaiting Build | Light | The refined exercise icons prototype, 25 Dec 2026 |
+| Q84 | Data: Recording and Save Safety | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 1, 2, 8 and 12 |
+| Q85 | Session: Double Taps, Typing and Step Times | Approved — awaiting Build | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
+| Q86 | Songs: Sheet Music Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
+| Q87 | Songs: Lyrics, Marks and Timing Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -127,6 +131,10 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
 1. Q83 — the 13 exercise icons redrawn, so each one shows its exercise; needs nothing unshipped (Ivan, 25 Dec 2026)
+2. Q84 — recordings and songs can’t be lost, and Record works after a pattern; needs nothing unshipped (Ivan, 25 Dec 2026)
+3. Q85 — a double tap can’t end a session, typed words are kept, and step times are right; needs Q84 (same files) (Ivan, 25 Dec 2026)
+4. Q86 — Download PDFs line up with the track and play at their printed tempo; needs nothing unshipped (Ivan, 25 Dec 2026)
+5. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs Q85 (same code) (Ivan, 25 Dec 2026)
 
 ### Any time
 
@@ -134,7 +142,9 @@ Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
 
-**Q83** joined on 25 Dec 2026 (Render, 15:14, "I’m happy with the exercises icons, render"). It's the only item waiting and needs nothing unshipped (4.1 is on `main`).
+**Q84 to Q87** (Render 25 Dec 2026, 17:22, “Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”): the 12 main findings of the bug hunt of 4.0 as four builds, in the order suggested there, after Q83. Q85 needs Q84 and Q87 needs Q85, because they edit the same code; Q86 needs nothing. The files they touch are the same in 4.1 as in 4.0, so the findings still hold. The rest of the hunt’s findings are under Not scheduled.
+
+**Q83** joined on 25 Dec 2026 (Render, 15:14, "I’m happy with the exercises icons, render"). It needs nothing unshipped (4.1 is on `main`).
 
 **Q82** shipped in 4.1 (Render and Build 25 Dec 2026, 12:43, "render the colour plan and build"): each base colour is typed once for light and once for dark in `css/app.css` and the rest point at it, with a check for colours typed twice and one for words on highlights, washes and inner boxes. Its *Default if unanswered* was taken (Sky's words stay separate from the link blue). Nothing looks different (MAINTAINING › Design foundations › Changing a colour). The Colour page stays under Not scheduled.
 
@@ -383,6 +393,86 @@ Nothing is waiting here right now.
 
 ---
 
+## Q84 · Data: Recording and Save Safety
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for findings 1, 2, 8 and 12 of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q84_data_recording_and_save_safety_handoff.md`.
+
+- **Goal:** recording works after any sound the app makes, and an update, a restore or full storage can’t lose songs, takes or a session without saying so.
+- **Scope:**
+  1. **Record after a pattern:** `startRec()` (`js/session.js`) sets `navigator.audioSession.type` to `play-and-record` before asking for the microphone and puts it back when the take ends or fails; `js/patterns.js:460` sets `playback` and nothing undoes it. The “Microphone access was blocked” message shows only when permission was refused; any other failure says the microphone couldn’t start.
+  2. **An update that loses a file:** before `load()`, `js/boot.js` checks that every script ran; if one didn’t, saving is locked (`lockSaves`) and the app offers Try again, so good songs are never dropped as damaged.
+  3. **No half-arrived version:** `page()` in `sw.js` keeps showing the saved version until every file of the new one is downloaded.
+  4. **Restore warnings that count everything:** the restore screen’s “Everything on this iPhone is also in this backup” counts songs too (`js/backup.js:642`); Undo last restore counts songs and recordings made since, and warns before removing them (`sinceRestore()`, `:486`).
+  5. **A take that couldn’t be saved:** “Your take was saved when you left the app” shows only when it was (`js/gestures.js:264`); an update never reloads the page while a take is unsaved (`:126`); deleting a take tries the unsaved one again.
+  6. **A session with storage full:** `save()` reports whether it worked, and `finishSession()` and the song practice finish keep the draft and stay on the page if it didn’t.
+- **Default if unanswered:** No new screen or row for an unsaved take: the existing Retry message is what shows. If keeping the saved version (3) breaks pull to refresh’s “Updating to”, pull to refresh waits for the download, then reloads.
+- **Out of scope:** importing a rescued copy, merging backups, two open tabs, saving a take in pieces while it records, a take when the screen locks (Q66 decision A), the 2:00 limit, Classic.
+- **Needs:** nothing unshipped.
+- **Done when:** a take records after a pattern, a guide note and Find your bridge, with the audio session checked at each step; cutting off any one script during an update loses nothing on the next launch; a restore of an older backup names the missing songs; Undo last restore names newer takes; a forced storage failure never says “saved”. The full suite passes once before the push, and GitHub's run passes.
+- **Checks:** `recording`, `patterns`, `backup`, `safety`, `extras` and the update checks while building; the full suite once before pushing. One receipt.
+
+---
+
+## Q85 · Session: Double Taps, Typing and Step Times
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for findings 3, 5 and 7 of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q85_session_double_taps_typing_and_step_times_handoff.md`.
+
+- **Goal:** a second tap can’t end a session, typed words survive the app closing, and each step’s time is what was really practised.
+- **Scope:**
+  1. **Double tap:** Finish here and the pinned button do nothing for about 0.7 s after a step changes (`js/onepage.js:310`, `:368-420`).
+  2. **Lyrics:** open edits are kept when the app is hidden (`applyLyrics()`, `js/songs.js`, from the handler in `js/gestures.js`).
+  3. **A take’s note:** saved shortly after typing or a word chip, when the app is hidden, and before Delete take opens (`tnText` and `wTog` in `js/events.js`, `closeSheet()` in `js/session.js`).
+  4. **A take’s name or comment while it plays:** the take ending no longer redraws the page under what’s being typed (`player.onended`, `js/session.js`), and the typed name is kept.
+  5. **Skipped Rotation:** with nothing picked in Rotation, the 2-minute rule looks at Foundation only, so the real times are kept.
+  6. **Forgot to finish:** typed minutes take the extra time off the last step; Foundation and Rotation keep their logged times, and all steps shrink only when the typed total is less than those two.
+- **Default if unanswered:** A New song or Add lyrics sheet left half filled isn’t kept (not in the approved list). Past sessions keep their saved times.
+- **Out of scope:** sessions carried past midnight, Change song in Song practice, take numbers (all three still Ivan’s to decide), “You were away”, Classic.
+- **Needs:** Q84 (both edit `js/session.js` and `js/gestures.js`).
+- **Done when:** a double tap at 0.1 to 0.6 s on both buttons only moves one step; lyrics, notes and names typed just before the app is hidden are there after a reload; 25 min of Foundation with Rotation skipped saves 25, 0, 0; 15, 15, 10 and three idle hours with 40 typed saves 15, 15, 10. The full suite passes once before the push, and GitHub's run passes.
+- **Checks:** `onepage`, `application`, `clock`, `lyrics`, `takes_page`, `recording` while building; the full suite once before pushing. One receipt.
+
+---
+
+## Q86 · Songs: Sheet Music Fixes
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for finding 4 and the three smaller sheet music ones of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q86_songs_sheet_music_fixes_handoff.md`.
+
+- **Goal:** sheet music from Ultimate Guitar’s Download PDF can be lined up with the track, plays at its printed tempo, and the guide follows changes straight away.
+- **Scope:**
+  1. **False repeats:** bar and page numbers no longer count as first and second endings (`js/melodyread.js:1319`); only a number with a full stop does.
+  2. **Printed tempo:** the reader knows the tempo note these PDFs use (U+ECA3 to U+ECA8 added to `S_METNOTE`, `:937`), and a made-up test print uses U+ECA5.
+  3. **Read again** is offered on saved songs (`READER` and `SCORE_READER` raised) and brings the printed tempo.
+  4. **Old pictures:** Sheet’s pictures follow the print, so replacing or reading again never shows the old one (`sheetView()` and `cutFor()`, `js/melodyplay.js`).
+  5. **A playing guide follows changes:** octave and tempo edits apply at once, and replacing the sheet stops the guide.
+  6. **Starting on a held note** sounds the rest of that note, from a start, a seek or a loop.
+- **Default if unanswered:** Read again changes the tempo only when the saved one is 100, the reader’s old fallback; any other number was typed and stays. An ending printed without a full stop isn’t noticed.
+- **Out of scope:** the reader’s wrong notes (chords, ties over a line break, bracketed harmony; the 21 Dec reader accuracy Recon), old line-up points after a replace, two quick tempo changes, removing a sheet, Classic.
+- **Needs:** nothing unshipped.
+- **Done when:** all five real Download PDFs read with no repeats and their printed tempo (183, 73, 73, 126, 115), and Line up opens on them; the made-up print with real endings still says it repeats; a replaced sheet shows its own pictures; the guide’s speed and octave change while it plays. The full suite passes once before the push, and GitHub's run passes.
+- **Checks:** `melody`, `melpage`, `fromsheet`, `hub` while building; the full suite once before pushing. One receipt.
+
+---
+
+## Q87 · Songs: Lyrics, Marks and Timing Fixes
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for findings 6, 9, 10 and 11 of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q87_songs_lyrics_marks_and_timing_fixes_handoff.md`.
+
+- **Goal:** pasted songs come in whole, marks stay on their words, and timing a song doesn’t get refused or stuck.
+- **Scope:**
+  1. **Play after the end:** with Timing on and the track finished, Play starts from the first line (`ckPlay()`, `js/clock.js`).
+  2. **Pasting lyrics:** a bare [Chorus] that matches an earlier section becomes a linked repeat (`splitBlocks()`, `js/songs.js:374`); outside square brackets a line is a heading only when the whole line is one (`findLabel()`, `:317`), so “(Hook me up)” stays.
+  3. **Marks:** when lines are added, identical whole lines are matched first and words only between them (`align()`, `js/songs.js:452`).
+  4. **The first section start on a wordy song:** guessed lines fit inside the song’s length (`ckSpread()`, `js/clock.js:719`).
+  5. **Start here:** the app’s own guesses never refuse a line you place; they move out of its way (`ckOrder()` and `ckCheck()`).
+  6. **Pinching the waveform:** a second finger never leaves timing locked (`js/track.js:3221`).
+- **Default if unanswered:** “Chorus: Sam” and “Verse 2:” still count as headings. A bare label with no earlier match is still left out.
+- **Out of scope:** adding a section to a song that already has words, Undo timing change after a lyric edit, a typed song length shorter than the track, Set end and Loop, dragging sections by touch, Classic.
+- **Needs:** Q85 (both edit how lyric edits are saved in `js/songs.js`).
+- **Done when:** Play works after the end three times running; the pasted examples in the bug hunt come in whole; “I want you to stay” keeps its mark when “I know you hear me” goes in above; the first section start works on a dense song; timing still works after a pinch from a line’s edge. The full suite passes once before the push, and GitHub's run passes.
+- **Checks:** `songs`, `lyrics`, `marks`, `sclock`, `track`, `waveform` while building; the full suite once before pushing. One receipt.
+
+---
+
 ## Not scheduled
 
 Ideas kept so they aren't lost. None are queued; ask Ivan before planning any of them.
@@ -437,6 +527,13 @@ Each idea has its priority, the date it was added and a *Why* line. New ideas go
   *Why:* a sheet left open over the editor gets in the way of editing words, but it's rare and practice works around it.
 - **Colour page (25 Dec 2026).** A slider for each base colour, with real screens in light and dark that change as you drag, the readability numbers, and Copy values. Its base colours are ready (Q82, 4.1), so a prototype is next.
   *Why:* behind the scenes; colours can be picked by eye instead of described, but practice works without it.
+- **Smaller bugs from the bug hunt of 4.0 (25 Dec 2026).** Not in Q84 to Q87. Each was made to happen in Chrome:
+  - Songs: the piano guide's level goes back to Full at every launch; Undo timing change after a lyric edit puts times on the wrong lines; dragging a section by touch does nothing (needs an iPhone check).
+  - Player: Set end while playing doesn't start the loop (may be deliberate); a typed song length shorter than the track blocks timing after it; Line up can't reach the late bar while a loop is on.
+  - Recording: leaving just after tapping Record starts a recording you can't see; recording while practice is paused isn't counted.
+  - Exercises: after Stop, Play starts mid-route; a croaky start makes the live pitch line read an octave low; a short freeze while finding a song's key.
+  - Sessions and the whole app: "You were away" can take out the wrong amount; the Patterns page can't be used with the iPhone on its side; an older open tab can overwrite a newer one (Mac and iPad); a session's small title is cut to scraps.
+  *Why:* each gets in the way a little; practice works around them.
 
 ### Priority 3 · Polish
 
