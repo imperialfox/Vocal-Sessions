@@ -306,39 +306,51 @@ const LABEL_KEYS = {
   guitarsolo: 'Interlude',
   fadeout: 'Outro',
 };
-// Q75: words that also start lyric lines ("BREAK IT DOWN", "(Solo tonight)"): outside [ ] they must be the whole label
-const LABEL_WHOLE = ['break', 'solo'];
+// Q87: what may follow a label word outside [ ] and still be a heading: "CHORUS (X2)", "VERSE ONE", "INSTRUMENTAL BREAK"
+const LABEL_REST = /^[(]?([x×]\d+|\d+[a-d]?|one|two|three|four|five|six|again|repeat(ed)?)[)]?$/;
+// the sections that come back with the same words: a bare [Chorus] is the last one, whatever its number (Q87)
+const LABEL_BACK = ['Chorus', 'Pre-chorus', 'Post-chorus', 'Hook'];
 function labelKey(t) {
   t = t.split(/:|\s[-–—]\s/)[0];
   // the number goes, UG's "Verse 1-1" too (Q75)
   t = t.replace(/\s*[x×]\s*\d+\s*$/i, '').replace(/\s*\d+(\s*[-–—]\s*\d+)?\s*$/, '');
   return t.toLowerCase().replace(/[\s\-–—_.]/g, '');
 }
+// inside [ ] a label word at the start is enough. Outside, the whole line must be the label (Q87), so lines that only
+// start with one ("(Hook me up)", "TAG ALONG NOW") stay lyrics
 function findLabel(key, inSquare) {
   if (LABEL_KEYS[key]) return LABEL_KEYS[key];
   const k = Object.keys(LABEL_KEYS)
     .sort((a, b) => b.length - a.length)
-    .find((k) => key.startsWith(k) && (inSquare || !LABEL_WHOLE.includes(k)));
+    .find((k) => key.startsWith(k) && (inSquare || LABEL_KEYS[key.slice(k.length)] || LABEL_REST.test(key.slice(k.length))));
   return k ? LABEL_KEYS[k] : null;
 }
+// a heading as written, to tell [Verse 2] from [Verse 1] (Q87): its number stays; a singer's name and ×2 go
+const labelName = (t) =>
+  t
+    .split(/:|\s[-–—]\s/)[0]
+    .replace(/\s*[(]?[x×]\s*\d+[)]?\s*$/i, '')
+    .toLowerCase()
+    .replace(/[\s\-–—_.]/g, '');
 function readLabel(line) {
   if (/^[[(]?\s*capo\b/i.test(line)) return null; // Q75: never a label
   const br = line.match(/^\[(.+?)\]$|^\((.+?)\)$/);
   if (br) {
     const inner = br[1] || br[2];
     const l = findLabel(labelKey(inner), !!br[1]);
-    if (l) return { label: l, guessed: false };
+    if (l) return { label: l, guessed: false, name: labelName(inner), square: !!br[1] };
     if (/^\s*[x×]\s*\d+\s*$/i.test(inner) || /^\s*repeat/i.test(inner)) return null;
     return br[1] ? { label: 'Verse', guessed: true } : null;
   }
   const words = line.replace(/:$/, '').trim().split(/\s+/);
   if (words.length <= 4 && (line.endsWith(':') || (line === line.toUpperCase() && /\p{L}/u.test(line)))) {
-    const l = findLabel(labelKey(line.replace(/:$/, '')));
-    if (l) return { label: l, guessed: false };
+    // "Chorus (Sam):" names who sings it (Q87)
+    const l = findLabel(labelKey(line.replace(/\s*\([^)]*\):$|:$/, '')));
+    if (l) return { label: l, guessed: false, name: labelName(line) };
   }
   if (words.length <= 3) {
     const k = labelKey(line.replace(/:$/, ''));
-    if (LABEL_KEYS[k]) return { label: LABEL_KEYS[k], guessed: false };
+    if (LABEL_KEYS[k]) return { label: LABEL_KEYS[k], guessed: false, name: labelName(line) };
   }
   return null;
 }
@@ -375,19 +387,30 @@ function splitBlocks(text) {
   const lines = cleanPaste(text),
     raw = [];
   let cur = null;
-  const close = () => {
+  // Q87: a bare [Chorus] (nothing under it) sings the last chorus again: the same words, so it's linked below. The same
+  // heading as written wins; else the last of its kind, for the sections that come back. With no match it's left out
+  const again = (c) => {
+    const back = raw.slice().reverse(),
+      b = back.find((x) => x.name === c.name) || (LABEL_BACK.includes(c.label) && back.find((x) => x.name && x.label === c.label));
+    if (b) raw.push({ lines: b.lines.slice(), label: c.label, guessed: false, name: c.name });
+  };
+  // next: the heading that closes it, straight under it (two headings for one section, as in [Chorus] then [Sam], aren't
+  // a repeat)
+  const close = (next) => {
     if (cur && cur.lines.length) raw.push(cur);
+    else if (cur && cur.square && !(next && !cur.gap && (next.guessed || next.label === cur.label))) again(cur);
     cur = null;
   };
   lines.forEach((l) => {
     if (!l) {
       if (cur && cur.lines.length) close();
+      else if (cur) cur.gap = true;
       return;
     }
     const lab = readLabel(l);
     if (lab) {
-      close();
-      cur = { lines: [], label: lab.label, guessed: lab.guessed };
+      close(lab);
+      cur = { lines: [], label: lab.label, guessed: lab.guessed, name: lab.name, square: lab.square };
       return;
     }
     if (!cur) cur = { lines: [], label: null, guessed: true };
@@ -471,10 +494,41 @@ function align(a, b) {
   while (j < m) ops.push(['+', j++]);
   return ops;
 }
+// Q87: whole lines that are the same are matched first, and words only between them, so a new line above that shares
+// words ("I", "you") can't take the marks of a line that's still there. The same ops as align(), over the flat words
+function alignLines(a, b) {
+  const rows = (t) => {
+    const r = [];
+    t.forEach((x, i) => (r.length && t[i - 1].li === x.li ? r[r.length - 1].ix.push(i) : r.push({ ix: [i] })));
+    r.forEach((x) => (x.n = x.ix.map((i) => t[i].n).join(' ')));
+    return r;
+  };
+  const A = rows(a),
+    B = rows(b),
+    ops = [];
+  let da = [],
+    db = [];
+  const between = () => {
+    align(da.map((i) => a[i]), db.map((j) => b[j])).forEach((op) =>
+      ops.push(op[0] === '=' ? ['=', da[op[1]], db[op[2]]] : [op[0], (op[0] === '-' ? da : db)[op[1]]])
+    );
+    da = [];
+    db = [];
+  };
+  align(A, B).forEach((op) => {
+    if (op[0] === '=') {
+      between();
+      A[op[1]].ix.forEach((i, k) => ops.push(['=', i, B[op[2]].ix[k]]));
+    } else if (op[0] === '-') da.push(...A[op[1]].ix);
+    else db.push(...B[op[1]].ix);
+  });
+  between();
+  return ops;
+}
 function relink(sec, nl) {
   const A = flat(sec.lines),
     B = flat(nl);
-  const flagged = MARKS.relink(sec, A, B, align(A, B)); // Q03: every layer's marks follow their words (marks.js)
+  const flagged = MARKS.relink(sec, A, B, alignLines(A, B)); // Q03: every layer's marks follow their words (marks.js)
   sec.lines = nl.length ? nl : [['…']];
   MARKS.mirror(sec);
   return flagged;

@@ -36,7 +36,31 @@ def tracked(pg):
     pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", sid); pg.wait_for_timeout(300)
 
 
+def lines_first(b, t):
+    """Q87: whole lines that are the same keep their marks, whatever is added around them."""
+    ok = t.ok
+    pg = t.page(b, touch=True)
+    old = 'Walking down the road\nI want you to stay\nAnd I will wait'
+    GO = """([old,marks,nw])=>{const sec={label:'Verse',cue:'',lines:toLines(old),marks:[],held:[],ann:{},orphans:[]};
+      marks.forEach(m=>MARKS.add(sec,{li:m[0],w0:m[1],w1:m[2]},m[3],m[4],''));const n=relink(sec,toLines(nw));
+      return {n,m:sec.marks.map(m=>[m.type,sec.lines[m.line].slice(m.w0,m.w1+1).join(' '),m.line,m.check||0]),held:sec.held.length}}"""
+    r = pg.evaluate(GO, [old, [[1, 0, 0, 'onset', 'Soft'], [1, 0, 2, 'phrase', '']], 'Walking down the road\nI know you hear me\nI want you to stay\nAnd I will wait'])
+    ok(r == {'n': 0, 'm': [['onset', 'I', 2, 0], ['phrase', 'I want you', 2, 0]], 'held': 0}, f'Q87 “I want you to stay” keeps its marks when “I know you hear me” goes in above ({r})')
+    r = pg.evaluate(GO, [old, [[2, 0, 0, 'register', 'Head'], [2, 1, 1, 'breath', 'Quick']], 'Walking down the road\nI want you to stay\nAnd I am sorry\nAnd I will wait'])
+    ok(r == {'n': 0, 'm': [['register', 'And', 3, 0], ['breath', 'I', 3, 0]], 'held': 0}, f'Q87 …and “And I will wait” when “And I am sorry” does ({r})')
+    r = pg.evaluate(GO, [old, [[1, 4, 4, 'breath', 'Quick'], [2, 3, 3, 'pitch', 'Up']], 'Walking down the road\nI want you to go\nAnd I will wait'])
+    ok(r == {'n': 1, 'm': [['breath', 'go', 1, 1], ['pitch', 'wait', 2, 0]], 'held': 0}, f'Q87 a changed word’s mark is still flagged to check ({r})')
+    # the ops cover every word once, in order, for any edit
+    bad = pg.evaluate("""()=>{let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,W=['I','you','oh','stay','la','go'],bad=[];
+      const mk=()=>Array.from({length:Math.floor(R()*7)},()=>Array.from({length:1+Math.floor(R()*4)},()=>W[Math.floor(R()*W.length)]));
+      for(let k=0;k<400;k++){const a=flat(mk()),b=flat(mk()),o=alignLines(a,b),A=o.filter(x=>x[0]!=='+').map(x=>x[1]),B=o.filter(x=>x[0]!=='-').map(x=>x[0]==='='?x[2]:x[1]);
+        if(A.join()!==a.map((x,i)=>i).join()||B.join()!==b.map((x,i)=>i).join()||o.some(x=>x[0]==='='&&a[x[1]].n!==b[x[2]].n))bad.push(k)}return bad}""")
+    ok(not bad, f'Q87 400 random edits: every word is matched, removed or added exactly once, in order ({bad[:3]})')
+    pg.context.close()
+
+
 def run(b, t):
+    lines_first(b, t)
     ok = t.ok
 
     # ===== the older marks move across, and saved marks are checked =====

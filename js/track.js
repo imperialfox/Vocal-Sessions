@@ -3113,6 +3113,7 @@ const TRACK = (() => {
     if (cur && !songById(cur.id)) unload();
     mdl = null; // Q02: the song's timing is read again after any change
     ctxAt = null;
+    if (!here() && drag && drag.kind === 'edge') dropDrag(); // Q87: left with an edge held
     if (!here()) mute = false; // Q09: Backing Sound is on again whenever you come back
     if (U.view !== 'trk') ret = null;
     if (lane && (U.view !== 'trk' || lane.id !== U.songId)) lane = null;
@@ -3202,8 +3203,25 @@ const TRACK = (() => {
     return { x: e.clientX - r.left, w: r.width };
   };
   const pps = (w) => w / (TRK_LEVELS[lv()].win || 16);
+  // Q87: let go of a finger's drag without saving it. A lane edge gives back the timing guard's one input, so nothing
+  // stays locked on "Finish tapping first"
+  function dropDrag() {
+    if (!drag) return;
+    const edge = drag.kind === 'edge';
+    drag = null;
+    document.querySelectorAll('#trkStrip.drag, #trkJog.drag, #trkLane.drag').forEach((x) => x.classList.remove('drag'));
+    if (!edge) return;
+    if (CK.input === 'lane') ckInput(null);
+    draw(); // the lane from the saved timing, not the working copy
+  }
   document.addEventListener('pointerdown', (e) => {
     if (!here() || e.button > 0 || pinch) return;
+    if (drag && drag.kind === 'edge') {
+      // Q87: another finger while an edge is held doesn't take over the drag. A first finger means the one that held it
+      // has gone without saying so
+      if (!e.isPrimary && e.pointerId !== drag.id) return;
+      dropDrag();
+    }
     // Q05 the line lane: an edge drags (and moves its neighbour's matching edge); anywhere else scrubs, or a tap selects
     const ln = e.target.closest && e.target.closest('#trkLane');
     if (ln) {
@@ -3382,7 +3400,7 @@ const TRACK = (() => {
     (e) => {
       if (!here() || e.touches.length !== 2 || !$('trkWave')) return;
       if (![...e.touches].every((t) => t.target.closest && t.target.closest('#trkWave'))) return;
-      drag = null;
+      dropDrag();
       const nodes = [...new Set([...e.touches].map((t) => t.target))];
       nodes.forEach((n) => {
         n.addEventListener('touchmove', pinchMove, { passive: false });

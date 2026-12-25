@@ -434,6 +434,113 @@ def along(b, t):
     pg.context.close()
 
 
+def again(b, t):
+    """Q87: with the track finished, Play starts from the first line."""
+    ok = t.ok
+    pg = t.page(b)
+    sid = lyric_song(pg)
+    with_track(pg, sid, 60)
+    pg.evaluate(SPREAD, sid)
+    pg.evaluate(OPEN, sid); pg.wait_for_timeout(300)
+    pg.evaluate("id=>ckOn(songById(id))", sid); pg.wait_for_timeout(300)
+    first = pg.evaluate("id=>ckModel(songById(id)).T[0][0]", sid)
+    pg.click('#dock .cktr [data-a=ckPP]'); pg.wait_for_function("TRACK.state().playing&&TRACK.state().along", timeout=8000)
+    for k in range(3):
+        pg.evaluate("TRACK.el().currentTime=59.4"); pg.wait_for_function("!CLOCK.state().run", timeout=8000)
+        pg.wait_for_function("!TRACK.state().along&&TRACK.el().ended", timeout=5000)
+        pg.click('#dock .cktr [data-a=ckPP]')
+        up = until(pg, f"CLOCK.state().run&&TRACK.state().playing&&CLOCK.now()>{first}+0.2&&CLOCK.now()<{first}+6")
+        ok(up, f'Q87 after the end, Play starts from the first line (time {k + 1})')
+    # paused anywhere else, it still carries on from there
+    pg.evaluate("TRACK.el().currentTime=30"); pg.wait_for_function("Math.abs(CLOCK.now()-30)<1"); pg.click('#dock .cktr [data-a=ckPP]')
+    pg.wait_for_function("!CLOCK.state().run"); pg.click('#dock .cktr [data-a=ckPP]')
+    ok(until(pg, "CLOCK.state().run&&TRACK.state().playing&&CLOCK.now()>30"), 'Q87 paused mid-song, Play carries on from there')
+    pg.context.close()
+
+
+DENSE = '[Verse]\n' + '\n'.join(['Tell me what you want to do about it baby'] * 10)
+RAW = "id=>ckModel(songById(id)).raw.map(r=>r.slice(0,2))"
+IN_ORDER = "([id,len])=>{const R=ckModel(songById(id)).raw.filter(r=>r[0]!=null);return R.every((r,i)=>r[0]>=0&&(r[1]||r[0])<=len+0.05&&(!i||r[0]>=R[i-1][0]+0.099))}"
+
+
+def give_way(b, t):
+    """Q87: the app's guesses fit in the song and never refuse a line you place."""
+    ok = t.ok
+    pg = t.page(b, touch=False)
+    pg.evaluate("window.__t=[];const o=window.toast;window.toast=function(m){__t.push(String(m));return o.apply(this,arguments)}")
+    # the first section start on a wordy song
+    sid = pg.evaluate(ADD, ['Dense', 'Harbour Lights', DENSE]); pg.wait_for_timeout(300)
+    with_track(pg, sid, 30, 'Dense 30.wav')
+    pg.evaluate(SETMK, [sid, [1]]); pg.evaluate("TRACK.promote('m0',0)")
+    ok(until(pg, "U.sheet==='ckPrev'"), 'Q87 the first section start on a wordy song is offered, not refused')
+    prev_apply(pg)
+    R = pg.evaluate(RAW, sid)
+    ok(R[0][0] == 1 and all(r[0] is not None for r in R) and pg.evaluate(IN_ORDER, [sid, 30]), f'Q87 …its lines fit in the 30 s track ({R[-1]})')
+    # so little room that the lines can't be timed: only the start is set
+    pg.evaluate("id=>{const sg=songById(id);delete sg.timing;save()}", sid)
+    pg.evaluate(SETMK, [sid, [29.5]]); pg.evaluate("TRACK.promote('m0',0)"); prev_apply(pg)
+    R = pg.evaluate(RAW, sid)
+    ok(R[0][0] == 29.5 and all(r[0] is None for r in R[1:]), f'Q87 a start with no room after it is set on its own ({R[:2]})')
+    # Start here, earlier than a guess before it
+    sid = lyric_song(pg)
+    with_track(pg, sid, 60)
+    pg.evaluate(SETMK, [sid, [2]]); pg.evaluate("TRACK.promote('m0',0)"); until(pg, "U.sheet==='ckPrev'"); prev_apply(pg)
+    level(pg, 1)
+    t3 = pg.evaluate("id=>ckModel(songById(id)).raw[3][0]", sid) - 0.5
+    after = pg.evaluate(RAW, sid)[5:]
+    pg.evaluate("x=>{__t.length=0;TRACK.laneSelect(4);TRACK.seek(x);TRACK.laneAt('start')}", t3)
+    R = pg.evaluate(RAW, sid)
+    ok(abs(R[4][0] - t3) < 0.02 and pg.evaluate(IN_ORDER, [sid, 60]) and not any('didn’t fit' in x for x in pg.evaluate('__t')), f'Q87 Start here before a guessed line works, and the guess moves out of its way ({R[:5]})')
+    ok(R[0][0] == 2 and R[5:] == after, 'Q87 the start you set and the lines after it stay')
+    # later than every guess after it, right by the end
+    pg.evaluate("()=>{TRACK.laneSelect(5);TRACK.seek(59);TRACK.laneAt('start')}")
+    R2 = pg.evaluate(RAW, sid)
+    ok(R2[5][0] == 59 and R2[4] == R[4] and pg.evaluate(IN_ORDER, [sid, 60]), f'Q87 a line placed near the end leaves the guesses after it inside the song ({R2[4:]})')
+    # random placing: never refused inside your own lines, and yours never move
+    o = pg.evaluate("""id=>{const sg=songById(id);let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647,out={bad:[],n:0};
+      for(let g=0;g<25;g++){delete sg.timing;const M0=ckModel(sg),S=M0.L.map(()=>null);const st=sg.order.map(()=>null);st[0]=+(R()*20).toFixed(1);
+        ckWrite(sg,{T:ckSpread(sg,M0.L,st),anch:st.map(x=>x!=null),marks:M0.marks,flags:{est:true}},{source:'est',quiet:true});
+        for(let k=0;k<8;k++){const M=ckModel(sg),i=Math.floor(R()*M.L.length),B=ckBounds(M,i),lo=(B[0]==null?0:B[0]+.1),hi=(B[1]==null?59.8:B[1]-.1);if(hi<=lo)continue;
+          const x=+(lo+(hi-lo)*R()).toFixed(3),was=JSON.stringify(M.placed.map((p,j)=>p&&j!==i?M.raw[j][0]:0)),pl=M.placed;
+          const r=ckSetLines(sg,{[i]:[x,null]},true),N=ckModel(sg);out.n++;
+          if(r!==true)out.bad.push(['refused',g,k,CK.lastRefused]);
+          else if(JSON.stringify(N.raw.map((v,j)=>pl[j]&&j!==i?v[0]:0))!==was)out.bad.push(['moved yours',g,k]);
+          const T=N.raw.filter(v=>v[0]!=null);if(T.some((v,j)=>j&&v[0]<T[j-1][0]+.099))out.bad.push(['order',g,k])}}return out}""", sid)
+    ok(o['n'] > 150 and not o['bad'], f'Q87 {o["n"]} random lines placed among guesses: none refused, none of yours moved ({o["bad"][:3]})')
+    pg.context.close()
+
+
+def two_fingers(b, t):
+    """Q87: a second finger while a line's edge is held never leaves timing locked."""
+    ok = t.ok
+    pg = t.page(b, touch=True)
+    sid = lyric_song(pg)
+    with_track(pg, sid, 60)
+    pg.evaluate(SETMK, [sid, [2]]); pg.evaluate("TRACK.promote('m0',0)"); until(pg, "U.sheet==='ckPrev'"); prev_apply(pg)
+    cdp = pg.context.new_cdp_session(pg)
+    pts = lambda *a: [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(a)]
+    touch = lambda kind, *a: (cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': pts(*a)}), pg.wait_for_timeout(30))
+    where = """sel=>{const a=document.getElementById('trkLC').getBoundingClientRect(),s=document.querySelector(sel).getBoundingClientRect();
+      return [[a.left+a.width*0.4,a.top+a.height/2],[s.left+s.width*0.7,s.top+s.height/2]]}"""
+    for sel, what in (('#trkC', 'the waveform'), ('#trkJog', 'the jog wheel')):
+        level(pg, 1); pg.evaluate("TRACK.seek(CLOCK.model().T[2][0])"); pg.wait_for_timeout(150)
+        before = pg.evaluate(RAW, sid)
+        a, q = pg.evaluate(where, sel)
+        touch('touchStart', a)
+        held = pg.evaluate("CLOCK.guard().input")
+        touch('touchStart', a, q)
+        for k in range(1, 6): touch('touchMove', (a[0] - k * 6, a[1]), (q[0], q[1] - k * 6))
+        touch('touchEnd')
+        ok(held == 'lane' and until(pg, "!CLOCK.guard().input&&!document.body.classList.contains('ckbusy')"), f'Q87 a finger on a line’s edge and one on {what}: timing isn’t locked afterwards ({held})')
+        # the jog wheel isn't part of the pinch: there, the first finger's drag just carries on and is saved
+        if sel == '#trkC': ok(pg.evaluate(RAW, sid) == before, f'Q87 …and nothing moved ({what})')
+    level(pg, 1); pg.evaluate("()=>{TRACK.laneSelect(1);TRACK.seek(CLOCK.model().T[1][0]+.2)}"); pg.wait_for_timeout(100)
+    was = pg.evaluate(RAW, sid)[1][0]
+    pg.tap('[data-a=trkLnStart]')
+    ok(until(pg, f"CLOCK.model().raw[1][0]>{was}+0.1"), 'Q87 Start here works after a pinch')
+    pg.context.close()
+
+
 def sleep(b, t):
     ok = t.ok
     pg = t.page(b)
@@ -722,5 +829,8 @@ def run(b, t):
     grid(b, t)
     jog(b, t)
     along(b, t)
+    again(b, t)
+    give_way(b, t)
+    two_fingers(b, t)
     sleep(b, t)
     sizes(b, t)

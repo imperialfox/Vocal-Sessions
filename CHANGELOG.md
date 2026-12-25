@@ -9,6 +9,27 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.5 · 25 Dec 2026
+*Lyrics, marks and timing that hold (Q87)*
+<!-- area: fixes -->
+
+Fixes for pasting, marking and timing a song, found in the bug hunt of 4.0.
+
+**Pasting lyrics**
+- A [Chorus] with nothing under it repeats the chorus from earlier in the song, linked to it. It used to be left out.
+- Lines like “(Hook me up)” or “TAG ALONG NOW” stay in the song. They were taken for section names and lost.
+
+**Marks**
+- Add a line to a song and the marks below it stay on their words, even if the new line shares some of them.
+
+**Timing**
+- When a song has played to its end with Timing on, Play starts it again from the first line. It used to do nothing.
+- Setting the first section’s start works on a song with a lot of words. It used to say the timing didn’t fit.
+- Start here is no longer refused because of a line the app only guessed. The guess moves out of the way, and lines you’ve set stay where they are.
+- Pinching the waveform with a finger on a line’s edge no longer leaves timing stuck on “Finish tapping first”.
+
+Screens: VS-009, VS-010, VS-051
+
 ## 4.4 · 25 Dec 2026
 *Sheet music that lines up with the track (Q86)*
 <!-- area: fixes -->

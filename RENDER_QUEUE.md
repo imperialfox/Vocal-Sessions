@@ -111,7 +111,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q84 | Data: Recording and Save Safety | Shipped 4.2 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 1, 2, 8 and 12 |
 | Q85 | Session: Double Taps, Typing and Step Times | Shipped 4.3 | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
 | Q86 | Songs: Sheet Music Fixes | Shipped 4.4 | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
-| Q87 | Songs: Lyrics, Marks and Timing Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
+| Q87 | Songs: Lyrics, Marks and Timing Fixes | Shipped 4.5 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -131,13 +131,14 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
 1. Q83 — the 13 exercise icons redrawn, so each one shows its exercise; needs nothing unshipped (Ivan, 25 Dec 2026)
-2. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs nothing unshipped (Q85 shipped in 4.3) (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q87** shipped in 4.5 (Build 25 Dec 2026, 17:27, "Then do the rest one at a time"): Play after the end starts from the first line, a bare [Chorus] is a linked repeat and lines that only start with a label word stay lyrics, marks match whole lines first (`alignLines()`), the app's own guesses fit inside the song and give way to a line you place (`ckGiveWay()`), and a pinch never leaves timing locked (`dropDrag()`). Both *Default if unanswered* were taken (MAINTAINING › Songs, Marks, The timing guard, Song Clock).
 
 **Q86** shipped in 4.4 (Build 25 Dec 2026, 17:27, "Then do the rest one at a time"): Download PDFs read with no false repeats and with their printed tempo (`READER` 5, U+ECA3 to U+ECA8 and their dot U+ECB7), Read again brings both, Sheet's pictures follow the print (`MELODY.printAt()`), a playing guide takes a new octave or tempo at once and stops when its sheet is replaced (`MELPLAY.settingsChanged()`, `replaced()`), and a start, jump or loop inside a held note sounds its rest. Both *Default if unanswered* were taken. Ivan's five real Download PDFs read at 183, 73, 73, 126 and 115 with no repeats (MAINTAINING › Sheet music, The Sheet music page, Playing together).
 
@@ -393,26 +394,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (4.1 is on `main`).
 - **Done when:** the Exercises page, an exercise's page, Today's suggestion, the session's rows, Search and the coach video page show the new icons in light and dark, on iPhone and iPad; no old drawing is left outside `classic/`; the tests pass once before the push.
 - **Checks:** on Ivan's iPhone: the small icons in Foundation and Rotation, and the Exercises page in light and dark.
-
----
-
-## Q87 · Songs: Lyrics, Marks and Timing Fixes
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for findings 6, 9, 10 and 11 of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q87_songs_lyrics_marks_and_timing_fixes_handoff.md`.
-
-- **Goal:** pasted songs come in whole, marks stay on their words, and timing a song doesn’t get refused or stuck.
-- **Scope:**
-  1. **Play after the end:** with Timing on and the track finished, Play starts from the first line (`ckPlay()`, `js/clock.js`).
-  2. **Pasting lyrics:** a bare [Chorus] that matches an earlier section becomes a linked repeat (`splitBlocks()`, `js/songs.js:374`); outside square brackets a line is a heading only when the whole line is one (`findLabel()`, `:317`), so “(Hook me up)” stays.
-  3. **Marks:** when lines are added, identical whole lines are matched first and words only between them (`align()`, `js/songs.js:452`).
-  4. **The first section start on a wordy song:** guessed lines fit inside the song’s length (`ckSpread()`, `js/clock.js:719`).
-  5. **Start here:** the app’s own guesses never refuse a line you place; they move out of its way (`ckOrder()` and `ckCheck()`).
-  6. **Pinching the waveform:** a second finger never leaves timing locked (`js/track.js:3221`).
-- **Default if unanswered:** “Chorus: Sam” and “Verse 2:” still count as headings. A bare label with no earlier match is still left out.
-- **Out of scope:** adding a section to a song that already has words, Undo timing change after a lyric edit, a typed song length shorter than the track, Set end and Loop, dragging sections by touch, Classic.
-- **Needs:** Q85 (both edit how lyric edits are saved in `js/songs.js`): shipped, 4.3 is on `main`.
-- **Done when:** Play works after the end three times running; the pasted examples in the bug hunt come in whole; “I want you to stay” keeps its mark when “I know you hear me” goes in above; the first section start works on a dense song; timing still works after a pinch from a line’s edge. The full suite passes once before the push, and GitHub's run passes.
-- **Checks:** `songs`, `lyrics`, `marks`, `sclock`, `track`, `waveform` while building; the full suite once before pushing. One receipt.
 
 ---
 

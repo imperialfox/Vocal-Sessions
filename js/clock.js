@@ -506,6 +506,53 @@ function ckCheck(sg, L, B, T, o) {
   }
   return '';
 }
+// Q87: the app's own guesses (free) make room for the lines either side, and for the end of the song. Each run of
+// guesses that's in the way is moved and squeezed into the space left, its shape kept; with no room at all its lines
+// lose their times (clears) and are filled in again (ckFill). Runs that fit, and every other line, stay as they are
+function ckGiveWay(L, B, T, free, len) {
+  const out = T.map((r) => r.slice()),
+    clears = {},
+    ix = T.map((r, i) => i).filter((i) => T[i][0] != null),
+    was = (x, y) => B[x][0] != null && B[y][0] != null && B[y][0] < B[x][0] + CK_MIN - 1e-6,
+    hit = (x, y) => T[y][0] < T[x][0] + CK_MIN - 1e-6 && !was(x, y),
+    past = (i) => len != null && Math.max(T[i][0], T[i][1] || 0) > len && !(ckSame(B[i][0], T[i][0]) && ckSame(B[i][1], T[i][1])),
+    r3 = (x) => +x.toFixed(3);
+  for (let a = 0, b; a < ix.length; a = b + 1) {
+    b = a;
+    if (!free[ix[a]]) continue;
+    while (b + 1 < ix.length && free[ix[b + 1]]) b++;
+    const run = ix.slice(a, b + 1),
+      n = run.length,
+      z = run[n - 1],
+      p = a ? ix[a - 1] : -1,
+      q = b + 1 < ix.length ? ix[b + 1] : -1;
+    if (!((p >= 0 && hit(p, run[0])) || (q >= 0 && hit(z, q)) || run.some((i, m) => past(i) || (m && hit(run[m - 1], i))))) continue;
+    const S = T[run[0]][0],
+      E = Math.max(S + n * CK_MIN, T[z][1] != null ? T[z][1] : T[z][0] + ckEstDur(L[z])),
+      floor = p >= 0 ? T[p][0] + CK_MIN : 0,
+      top = q >= 0 ? T[q][0] : len != null ? len : Infinity,
+      need = n * 2 * CK_MIN;
+    // after the line before has ended, if there's room; else from just after its start
+    let lo = Math.max(S, p >= 0 && T[p][1] != null ? Math.max(floor, T[p][1]) : floor);
+    if (top - lo < need) lo = Math.max(floor, top - need);
+    const hi = Math.min(top, lo + (E - S)),
+      st = (hi - lo) / n;
+    if (st < CK_MIN + 0.002) {
+      run.forEach((i) => {
+        out[i] = [null, null];
+        clears[i] = true;
+      });
+      continue;
+    }
+    const f = (x) => (x == null ? null : r3(lo + ((x - S) * (hi - lo)) / (E - S))),
+      W = run.map((i) => [f(T[i][0]), f(T[i][1])]),
+      fits = W.every(
+        (r, m) => (r[1] == null || (r[1] >= r[0] + CK_MIN && r[1] <= hi + 1e-3)) && r[0] >= lo - 1e-3 && (m + 1 < n ? W[m + 1][0] : hi) >= r[0] + CK_MIN
+      );
+    run.forEach((i, m) => (out[i] = fits ? W[m] : [r3(lo + st * m), r3(lo + st * (m + 1))]));
+  }
+  return { T: out, clears };
+}
 // one input at a time: punch-in or a lane drag running
 function ckInput(kind) {
   CK.input = kind || null;
@@ -550,8 +597,21 @@ function ckWrite(sg, ch, o) {
   // after keeping your lines, estimates fall back in order around them (never a placed line, Q12)
   // (Q75: nor the sheet's own lines, when it's the sheet that writes: they already sit between yours)
   const placed = L.map((l, i) => srcA[i] === 'hand' || srcA[i] === 'marker' || (o.source === 'sheet' && srcA[i] === 'sheet') || (!srcA[i] && M.placed[i]));
-  const TT = kept ? ckOrder(T, placed) : T;
-  const why = ckCheck(sg, L, B, TT, { placed, clears: o.clears });
+  let TT = kept ? ckOrder(T, placed) : T;
+  let why = ckCheck(sg, L, B, TT, { placed, clears: o.clears });
+  // Q87: a line you place is never refused because of the app's own guesses: they move out of its way
+  if (why && o.source !== 'est') {
+    const G = ckGiveWay(L, B, TT, L.map((l, i) => srcA[i] === 'est' && !M.placed[i]), ckLenOf(sg));
+    if (!ckCheck(sg, L, B, G.T, { placed, clears: Object.assign({}, o.clears, G.clears) })) {
+      why = '';
+      G.T.forEach((r, i) => {
+        if (r[0] == null) srcA[i] = null;
+        const was = ckSame(B[i][0], TT[i][0]) && ckSame(B[i][1], TT[i][1]);
+        if (was && !(ckSame(B[i][0], r[0]) && ckSame(B[i][1], r[1]))) changed++;
+      });
+      TT = G.T;
+    }
+  }
   if (why) {
     console.warn('[timing guard] ' + why);
     CK.lastRefused = why;
@@ -714,12 +774,14 @@ function ckToast(text, undo) {
 /* ===== Song Clock: spreading lines evenly between section starts =====
    starts[k] is when place k in the running order starts (null if it isn't set). Each section's lines are spread by
    syllables. Q12: every section before a set start fits in before it (ending a second early), so the start lands
-   where it was set; at their natural pace if they fit (the last one stretched to fill), else squeezed. With no room
+   where it was set; at their natural pace if they fit (the last one stretched to fill), else squeezed. Q87: the
+   sections after the last set start keep their natural pace, squeezed only to end by the song's end. With no room
    at all they're left without times: estimates, filled in by play-along. */
 function ckSpread(sg, L, starts) {
   const T = L.map(() => [null, null]),
     K = sg.order.length,
     idx = sg.order.map(() => []),
+    songLen = ckLenOf(sg),
     set = (k) => starts[k] != null;
   L.forEach((l, i) => idx[l.k] && idx[l.k].push(i));
   const durs = idx.map((ix) => ix.map((i) => ckEstDur(L[i]))),
@@ -733,20 +795,25 @@ function ckSpread(sg, L, starts) {
     const run = [];
     for (let k = a; k < b; k++) if (idx[k].length) run.push(k);
     const s0 = set(a) ? starts[a] : a ? cursor + 1.5 : 0,
-      lim = b < K ? starts[b] - 1 : null,
       nat = run.reduce((t, k) => t + len(k), 0) + 1.5 * Math.max(0, run.length - 1),
-      nLines = run.reduce((t, k) => t + idx[k].length, 0);
+      nLines = run.reduce((t, k) => t + idx[k].length, 0),
+      // Q87: after the last set start, lines that would run past the end of the song are squeezed in before it
+      over = b === K && songLen != null && s0 + nat > songLen,
+      next = b < K ? starts[b] : songLen,
+      lim = b < K ? next - 1 : over ? next : null,
+      least = over ? Math.min(...run.map((k) => Math.min(...durs[k]))) : Infinity;
     let sc = 1,
       last = 1;
     if (lim != null && run.length) {
       const room = lim - s0;
-      if (room < Math.max(0.5, nLines * 2 * CK_MIN)) {
+      if (room < Math.max(0.5, nLines * 2 * CK_MIN) || (over && (least * room) / nat < CK_MIN)) {
         // no room: only a set start keeps its time; the rest are estimates
         if (set(a) && idx[a].length) {
           const i = idx[a][0];
-          T[i] = [+starts[a].toFixed(3), +Math.min(starts[a] + durs[a][0], Math.max(starts[a] + CK_MIN, starts[b] - CK_MIN)).toFixed(3)];
+          const e = Math.min(starts[a] + durs[a][0], Math.max(starts[a] + CK_MIN, next - CK_MIN));
+          T[i] = [+starts[a].toFixed(3), over && e > next ? null : +e.toFixed(3)];
         }
-        cursor = starts[b];
+        cursor = next;
         a = b;
         continue;
       }
@@ -891,11 +958,19 @@ function ckOff() {
   ckWake();
   rerender();
 }
+// the track has played to its end. CK_END: the clock stops a moment before or after the length worked out on import
+const CK_END = 0.3;
+function ckAtEnd(sg) {
+  const m = TRACK.meta(sg.id);
+  return !!(m && m.dur > CK_END && !CK.pc.run && ckNow(CK.pc) >= m.dur - CK_END);
+}
 // play from a line (or carry on from where the clock is)
 function ckPlay(i) {
   const sg = ckSong();
   if (!sg || !CK.on) return;
   if (!ckCan(sg)) return ckOff(); // Q05: no play-along without the song's track on this device
+  // Q87: the track has finished, so Play starts from the first line again
+  if (i == null && ckAtEnd(sg)) i = 0;
   if (i != null) {
     const M = ckModel(sg);
     if (M.T[i]) ckSet(CK.pc, M.T[i][0]);

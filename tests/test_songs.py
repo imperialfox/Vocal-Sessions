@@ -56,6 +56,22 @@ def run(b, t):
     ok(bl[6]['g'] and bl[6]['l'] == 'Verse' and bl[6]['m'] is None and bl[7]['m'] == 2, 'an unlabelled block is guessed (and flagged), and a [Refrain] links to the chorus')
     ok(bl[8]['d'] and bl[7]['t'] == bl[8]['t'], 'a chorus that repeats itself is split in two')
     ok(bl[5]['m'] == 2 and bl[5]['k'] and bl[4]['m'] == 1, 'exact repeats are linked to the first one')
+    # Q87: a bare [Chorus] sings the last one again; a line that only starts with a label word stays a lyric
+    SB = "l=>splitBlocks(l).map(x=>[x.label,x.text,x.match])"
+    ok(pg.evaluate(SB, '[Verse 1]\nOne line here\n\n[Chorus]\nSing it out\n\n[Verse 2]\nTwo line here\n\n[Chorus]\n\n[Bridge]\nBridge words\n\n[Chorus: Sam]')
+       == [['Verse', 'One line here', None], ['Chorus', 'Sing it out', None], ['Verse', 'Two line here', None], ['Chorus', 'Sing it out', 1], ['Bridge', 'Bridge words', None], ['Chorus', 'Sing it out', 1]],
+       'Q87 a bare [Chorus] is a linked repeat of the one before, at the end too')
+    ok(pg.evaluate("l=>buildLyrics(splitBlocks(l)).order.map(x=>x.sid).filter((s,i,a)=>a.indexOf(s)!==i).length", '[Chorus]\nSing it out\n\n[Verse]\nWords\n\n[Chorus 2]') == 1,
+       'Q87 …and shares its section when saved, a [Chorus 2] too')
+    ok([x[0] for x in pg.evaluate(SB, '[Verse 1]\nOne line here\n\n[Verse 2]\n\n[Chorus]\n\n[Bridge]\nBridge words')] == ['Verse', 'Bridge'],
+       'Q87 a bare label with no earlier match is left out, and a bare [Verse 2] isn’t Verse 1')
+    ok([x[1] for x in pg.evaluate(SB, '[Chorus]\nSing it out\n\n[Chorus]\n[Sam]\nNew words here')] == ['Sing it out', 'New words here'],
+       'Q87 two headings for one section don’t add a repeat')
+    lines = ['Walking home', '(Hook me up)', '(Introducing me)', 'HOOKED ON A FEELING', 'TAG ALONG NOW', 'BREAK IT DOWN', 'last line']
+    ok(pg.evaluate(SB, '[Verse 1]\n' + '\n'.join(lines)) == [['Verse', '\n'.join(lines), None]], 'Q87 lines that only start with a label word stay in the song')
+    heads = ['Chorus: Sam', 'Verse 2:', 'CHORUS (X2)', 'VERSE ONE', 'Pre-Chorus', '(Chorus)', 'Chorus (Sam):', 'INSTRUMENTAL BREAK', 'Chorus x2', '[Hook 1: Sam]']
+    ok(pg.evaluate("a=>a.map(x=>(readLabel(x)||{}).label)", heads[1:]) == ['Verse', 'Chorus', 'Verse', 'Pre-chorus', 'Chorus', 'Chorus', 'Interlude', 'Chorus', 'Hook'],
+       'Q87 and whole-line headings still count')
     ok(pg.evaluate("splitBlocks('').length") == 0 and pg.evaluate("splitBlocks('\\n\\n  \\n').length") == 0, 'an empty paste makes no sections')
     ok(pg.evaluate("titleCase('the long and winding road')") == 'The Long And Winding Road' and pg.evaluate("titleCase('OPM iPhone songs')") == 'OPM iPhone Songs',
        'titles are capitalised, words with capitals already are left alone')
