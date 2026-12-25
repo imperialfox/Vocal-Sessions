@@ -53,6 +53,7 @@
   --pk-row-press: #dbe5f3; /* the kit's row press and segment knob, in the new look's blues */
   /* the five song colours, each with the words that go with it (--v), and the navy that sits on them in both modes */
   --ink-soft: color-mix(in srgb, var(--ink) 12%, transparent);
+  --glyph-soft: color-mix(in srgb, var(--on-colour) 50%, transparent); /* the soft parts of an exercise's icon, on its colour (Q83) */
   --sky: #7cc8ff;
   --sky-v: #0b63a5; /* separate from --accent on purpose: a new link blue leaves Sky's songs alone (Q82) */
   --marigold: #ffb92e;
@@ -1350,6 +1351,25 @@ html.motion-reduced .tl-item.now .tl-node::after {
   width: 40px;
   height: 40px;
   stroke-width: 1.7;
+}
+/* an exercise's icon (GLYPH, config.js), wherever it's drawn: solid parts, soft white fills and a soft white line (Q83) */
+.gldot {
+  fill: currentColor;
+  stroke: none;
+}
+.glsoft {
+  fill: var(--glyph-soft);
+  stroke: none;
+}
+.glline {
+  stroke: var(--glyph-soft);
+}
+/* Today's suggestion and Search draw it with the same line as a tile (Search's other small icons keep theirs) */
+:is(.tdglyph, .fglyph) svg,
+.cov.s > svg:has(.gldot, .glsoft, .glline) {
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .grp.tiled > * + *::before {
   left: 62px;

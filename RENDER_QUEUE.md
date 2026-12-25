@@ -107,7 +107,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q80 | Interface: Version 4.0 | Shipped 4.0 | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
 | Q82 | Interface: Colour Sources | Shipped 4.1 | Light to medium | The Colour Sources Blueprint (Recon on 4.0), 25 Dec 2026 |
-| Q83 | Interface: Exercise Icons | Approved — awaiting Build | Light | The refined exercise icons prototype, 25 Dec 2026 |
+| Q83 | Interface: Exercise Icons | Shipped 4.6 | Light | The refined exercise icons prototype, 25 Dec 2026 |
 | Q84 | Data: Recording and Save Safety | Shipped 4.2 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 1, 2, 8 and 12 |
 | Q85 | Session: Double Taps, Typing and Step Times | Shipped 4.3 | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
 | Q86 | Songs: Sheet Music Fixes | Shipped 4.4 | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
@@ -130,13 +130,15 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q83 — the 13 exercise icons redrawn, so each one shows its exercise; needs nothing unshipped (Ivan, 25 Dec 2026)
+Nothing is waiting here right now.
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q83** shipped in 4.6 (Build 25 Dec 2026, 17:27, "Then do the rest one at a time"): the 13 drawings in `GLYPH` redrawn in Two-tone, its *Default if unanswered*, with the soft white as `--glyph-soft`. The parts are `.gldot`, `.glsoft` and `.glline`, not the prototype's `.dot`, `.sf` and `.sl`, which other parts already use. Today's suggestion and Search now draw them with a tile's line (MAINTAINING › The session and the exercises in the new look). With it, every rendered item is built.
 
 **Q87** shipped in 4.5 (Build 25 Dec 2026, 17:27, "Then do the rest one at a time"): Play after the end starts from the first line, a bare [Chorus] is a linked repeat and lines that only start with a label word stay lyrics, marks match whole lines first (`alignLines()`), the app's own guesses fit inside the song and give way to a line you place (`ckGiveWay()`), and a pinch never leaves timing locked (`dropDrag()`). Both *Default if unanswered* were taken (MAINTAINING › Songs, Marks, The timing guard, Song Clock).
 
@@ -378,22 +380,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q83 · Interface: Exercise Icons
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 15:14 ("I’m happy with the exercises icons, render"), for the refined exercise icons prototype (v1, 25 Dec 2026), its *Default if unanswered* taken: the Two-tone style. The build handoff is in Ivan's project notes as `q83_interface_exercise_icons_handoff.md`.
-
-- **Goal:** each exercise's icon shows what you do in it, and the set reads as one family at every size.
-- **Scope:**
-  1. All 13 drawings in `GLYPH` (`js/config.js`): the 12 exercises and your own exercises (`custom`), copied from the prototype's `icons.json`.
-  2. The Two-tone style wherever `exGlyph()` draws: solid parts (`.dot`) in the icon's own colour, soft parts (`.sf`, `.sl`) in white at 50%, as a named colour.
-- **Default if unanswered:** Two-tone (Ivan didn't name a style; Line is the same drawings without the soft parts).
-- **Out of scope:** the tiles' colours, sizes and layout (the prototype draws some icons slightly larger than the app; the app's sizes stay), any other icon, the coach video's pictures, Classic (`classic/`).
-- **Needs:** nothing unshipped (4.1 is on `main`).
-- **Done when:** the Exercises page, an exercise's page, Today's suggestion, the session's rows, Search and the coach video page show the new icons in light and dark, on iPhone and iPad; no old drawing is left outside `classic/`; the tests pass once before the push.
-- **Checks:** on Ivan's iPhone: the small icons in Foundation and Rotation, and the Exercises page in light and dark.
 
 ---
 

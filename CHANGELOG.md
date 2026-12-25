@@ -9,6 +9,16 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.6 · 25 Dec 2026
+*Exercise icons that show the exercise (Q83)*
+<!-- area: look -->
+
+- All 12 exercises have a redrawn icon that shows what you do in them, and your own exercises have a new one too.
+- The icons have two tones, solid and soft white, so they read as one set at every size.
+- On Today and in Search they’re drawn with the same full line as everywhere else. They used to look thin there.
+
+Screens: VS-001, VS-002, VS-003, VS-013, VS-014, VS-015, VS-017, VS-040
+
 ## 4.5 · 25 Dec 2026
 *Lyrics, marks and timing that hold (Q87)*
 <!-- area: fixes -->

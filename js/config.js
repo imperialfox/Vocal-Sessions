@@ -55,33 +55,48 @@ const rungOf = (id) => RUNGS.find((r) => r.id === id) || null;
 // a take's rung, if it's a ladder take (an id this version doesn't know is an ordinary take)
 const takeRung = (t) => (t && t.ext && typeof t.ext.rung === 'string' ? rungOf(t.ext.rung) : null);
 
-/* One glyph per exercise. Its colour is its focus area's (focusCls, screens.js) */
+/* One glyph per exercise (Q83), a 24 pt drawing of what you do in it. Its colour is its focus area's (focusCls, screens.js).
+   Besides lines, three parts: .gldot solid, .glsoft a soft white fill, .glline a soft white line (app.css) */
 const GL = (p) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 const GLYPH = {
-  slides: GL('<path d="M3 18c3 0 4.5-12 9-12s6 12 9 12"/><path d="M3 21h18" opacity=".45"/>'),
+  slides: GL(
+    '<path class="glsoft" d="M2.8 20c4.6 0 4.6-14.2 9.2-14.2S16.6 20 21.2 20z"/><path d="M2.8 20c4.6 0 4.6-14.2 9.2-14.2s4.6 14.2 9.2 14.2"/><circle class="gldot" cx="7.4" cy="12.9" r="2.9"/>'
+  ),
   humming: GL(
-    '<path d="M4.5 14c2.5-1.6 4.8-1.2 7.5 0 2.7-1.2 5-1.6 7.5 0"/><path d="M4.5 14c3 2.6 12 2.6 15 0"/><path d="M9 9V6.5M12 9V5M15 9V6.5"/>'
+    '<path class="glsoft" d="M2.5 15c2.8-3 5.2-4.3 7-4.3 1.1 0 1.6.7 2.5.7s1.4-.7 2.5-.7c1.8 0 4.2 1.3 7 4.3-2.4 3.7-5.7 5.5-9.5 5.5S4.9 18.7 2.5 15z"/><path d="M2.5 15c2.8-3 5.2-4.3 7-4.3 1.1 0 1.6.7 2.5.7s1.4-.7 2.5-.7c1.8 0 4.2 1.3 7 4.3-2.4 3.7-5.7 5.5-9.5 5.5S4.9 18.7 2.5 15z"/><path d="M6.8 15.2c1.8.5 3.5.7 5.2.7s3.4-.2 5.2-.7"/><path d="M5.5 5.3q1.625-3.6 3.25 0t3.25 0 3.25 0 3.25 0"/>'
   ),
   lip: GL(
-    '<path d="M2.5 13c2.3-3.2 6.2-3.2 8.5 0-2.3 3.2-6.2 3.2-8.5 0z"/><path d="M2.5 13H11"/><circle cx="15" cy="10" r="2"/><circle cx="19.5" cy="6" r="1.5"/><circle cx="19" cy="14.5" r="2.5"/>'
+    '<path class="glsoft" d="M2.5 16.2c1.7-2.5 3.3-3.7 4.7-3.7.8 0 1.2.5 1.8.5s1-.5 1.8-.5c1.4 0 3 1.2 4.7 3.7-1.7 3.1-3.9 4.6-6.5 4.6s-4.8-1.5-6.5-4.6z"/><path d="M2.5 16.2c1.7-2.5 3.3-3.7 4.7-3.7.8 0 1.2.5 1.8.5s1-.5 1.8-.5c1.4 0 3 1.2 4.7 3.7-1.7 3.1-3.9 4.6-6.5 4.6s-4.8-1.5-6.5-4.6z"/><path d="M6.6 16.6h4.8"/><circle class="glsoft" cx="17" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle class="gldot" cx="9" cy="6.5" r="1.7"/><circle class="gldot" cx="20" cy="15" r="1.4"/>'
   ),
-  falsetto: GL('<path d="M20 4c-8 0-13 5-13 12v4"/><path d="M20 4c0 8-5 12-13 12"/><path d="M7 16l7-7"/>'),
-  upperlower: GL('<path d="M3 5h4v4h4v4h4v4h5"/><path d="M17 14l3 3-3 3"/>'),
-  straw: GL('<path d="M5.5 9.5h13L17 21H7z"/><path d="M12 9.5 15 3h4"/><path d="M8 14h8" opacity=".45"/>'),
-  rung: GL('<path d="M7 3v18M17 3v18M7 7.5h10M7 12h10M7 16.5h10"/>'),
+  falsetto: GL(
+    '<path class="glsoft" d="M20.8 3.2C13.5 2.6 6.5 7 6 17.9c4.3.2 7.5-.8 9.7-2.9l-1.4-1.7 3.7-.6c2.3-2.5 3.1-5.7 2.8-9.5z"/><path d="M20.8 3.2C13.5 2.6 6.5 7 6 17.9c4.3.2 7.5-.8 9.7-2.9l-1.4-1.7 3.7-.6c2.3-2.5 3.1-5.7 2.8-9.5z"/><path d="M2.8 21.2 14.5 9.5"/>'
+  ),
+  upperlower: GL(
+    '<path class="glsoft" d="M5 5h3.5c7 0 3 14 9.5 14H5z"/><path d="M5 5h3.5c7 0 3 14 9.5 14h2.5"/><path d="m17.7 15.7 3.3 3.3-3.3 3.3"/><circle class="gldot" cx="5" cy="5" r="2.9"/>'
+  ),
+  straw: GL(
+    '<path class="glsoft" d="M5.2 12h13.6l-.9 8.2a1.6 1.6 0 0 1-1.6 1.4H7.7a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M4.7 8h14.6l-1.4 12.2a1.6 1.6 0 0 1-1.6 1.4H7.7a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M19.5 2.5h-3.7L11.2 16.5"/><circle class="gldot" cx="15.3" cy="17.7" r="1.2"/><circle class="gldot" cx="15.8" cy="13" r="1.2"/>'
+  ),
+  rung: GL(
+    '<path class="glsoft" d="M5 6.5h14v11H5z"/><path d="M5 2.5v19M19 2.5v19M5 6.5h14M5 12h14M5 17.5h14"/><circle class="gldot" cx="12" cy="12" r="3"/>'
+  ),
   hinge: GL(
-    '<path d="M5 21V4l8 2.5V21"/><path d="M10.5 13.5v1"/><path d="M16 9.5c1.3 1.4 1.3 3.6 0 5M19 7.5c2.6 2.6 2.6 6.4 0 9"/>'
+    '<path class="glsoft" d="M4.5 21V3.5l9 2.7V21z"/><path d="M4.5 21V3.5l9 2.7V21M2.5 21h13.5"/><circle class="gldot" cx="10.3" cy="13.7" r="1.3"/><path d="m17.3 9.2 2.6-2.2M17.8 13h3.7M17.3 16.8l2.6 2.2"/>'
   ),
   half: GL(
-    '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>'
+    '<path class="glsoft" d="M11 13c1.8 7 3.7 6 5-1s3.2-7 5 0z"/><path d="M2.5 13 3.9 6.5 6.2 17.5 8.5 6.5 11 13"/><path d="M11 13c1.8 7 3.7 6 5-1s3.2-7 5 0"/>'
   ),
-  vertical: GL('<ellipse cx="12" cy="12" rx="5" ry="8.5"/><path d="M9.2 16.2c1.8-1.4 3.8-1.4 5.6 0"/>'),
+  vertical: GL(
+    '<ellipse class="glsoft" cx="12" cy="12" rx="8.5" ry="9.7"/><ellipse cx="12" cy="12" rx="8.5" ry="9.7"/><circle class="gldot" cx="8.7" cy="8" r="1.3"/><circle class="gldot" cx="15.3" cy="8" r="1.3"/><ellipse class="gldot" cx="12" cy="14.7" rx="2.4" ry="4"/>'
+  ),
   nasal: GL(
-    '<path d="M9.5 3c0 5-.5 7.5-3.5 11 0 2.2 2 3.5 4.5 3.5"/><path d="M14 10c1.6 1.2 1.6 3.8 0 5M17.5 8c3 2.4 3 6.6 0 9"/>'
+    '<path class="glsoft" d="M7 2.5c.3 4.3 2.2 6.9 5.1 10 1.7 1.9.7 4.5-1.7 4.5H8.2c-1.2 0-1.7.7-1.7 1.8v2.7z"/><path d="M7 2.5c.3 4.3 2.2 6.9 5.1 10 1.7 1.9.7 4.5-1.7 4.5H8.2c-1.2 0-1.7.7-1.7 1.8v2.7"/><path d="M16.2 10.7c1.5 2 1.5 4.6 0 6.6M19.3 8c2.9 3.6 2.9 8.4 0 12"/>'
   ),
-  flex: GL('<path d="M2.5 16l3.5-5 3 3.5 3.5-8 3 5.5 3-3.5 3 4"/><circle cx="12" cy="6.5" r="1" fill="currentColor"/>'),
+  flex: GL(
+    '<path class="glline" d="M3.9 18.2 7.7 11.7 12 5l4.3 4.7 3.8 6"/><circle class="gldot" cx="3.9" cy="18.2" r="2.1"/><circle class="gldot" cx="7.7" cy="11.7" r="2.1"/><circle class="gldot" cx="12" cy="5" r="2.1"/><circle class="gldot" cx="16.3" cy="9.7" r="2.1"/><circle class="gldot" cx="20.1" cy="15.7" r="2.1"/>'
+  ),
   custom: GL(
-    '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'
+    '<path class="glsoft" d="m4.5 11.7 9.2-9.2 4.3 4.3-9.2 9.2-5.3 1z"/><path d="m4.5 11.7 9.2-9.2 4.3 4.3-9.2 9.2-5.3 1zM11.2 5l4.3 4.3"/><path d="M4 21q1.6-2.6 3.2 0t3.2 0 3.2 0 3.2 0 3.2 0"/>'
   ),
 };
 const exGlyph = (e) => GLYPH[e.id] || GLYPH.custom;

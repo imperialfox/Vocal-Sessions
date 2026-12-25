@@ -35,6 +35,37 @@ def exercises(b, t):
     pg.context.close()
 
 
+# an exercise's icon where it's drawn: [its parts' paint is right, the line's width, its caps]
+ICON = """s=>[...document.querySelectorAll(s)].map(v=>{const g=(e,p)=>getComputedStyle(e)[p],soft='color(srgb 1 1 1 / 0.5)',ink=g(v,'color'),
+  all=c=>[...v.querySelectorAll('.'+c)];
+  return {n:all('gldot').length+all('glsoft').length+all('glline').length,
+    ok:all('gldot').every(e=>g(e,'fill')===ink&&g(e,'stroke')==='none')&&all('glsoft').every(e=>g(e,'fill')===soft&&g(e,'stroke')==='none')
+      &&all('glline').every(e=>g(e,'stroke')===soft&&g(e,'fill')==='none')
+      &&[...v.children].filter(e=>!e.classList.length).every(e=>g(e,'stroke')===ink&&g(e,'fill')==='none'),
+    w:parseFloat(g(v,'strokeWidth')),cap:g(v,'strokeLinecap')}})"""
+
+
+def icons(b, t):
+    """Q83: the same drawing wherever an exercise's icon is, light and dark, iPhone and iPad."""
+    ok = t.ok
+    for sc, w, h in [('light', 390, 844), ('dark', 390, 844), ('light', 1180, 820)]:
+        pg = t.page(b, w=w, h=h, sc=sc); at = f'{sc} {w}'
+        def look(where, sel, least, js=None):
+            if js: pg.evaluate(js); pg.wait_for_timeout(150)
+            r = pg.evaluate(ICON, sel)
+            ok(len(r) >= least and all(x['n'] and x['ok'] and x['w'] >= 1.7 and x['cap'] == 'round' for x in r),
+               f'{at}: {where}: the icons keep their solid and soft parts and a full, round line ({len(r)}; {[x for x in r if not x["ok"] or x["w"] < 1.7][:2]})')
+        look('Today’s suggestion', '#app .tdglyph svg', 1)
+        look('Exercises', '#app .exbig svg', 12, "go(()=>{U.tab='exercises';U.view=null})")
+        look('your own exercise', '#app .tile svg', 1)
+        look('an exercise’s page', '#app .tile.big svg', 1, "go(()=>{U.view='ex';U.exId='flex'})")
+        look('Search’s best match', '#app .fglyph svg', 1, "go(()=>{U.tab='find';U.view=null})||(()=>{const i=document.querySelector('#fq');i.value='straw';i.dispatchEvent(new Event('input',{bubbles:true}))})()")
+        look('Search’s list', '#app .cov.s > svg:not(.i)', 2)
+        pg.evaluate("go(()=>{U.tab='today';U.view=null})"); pg.click('#app [data-a=start]'); pg.wait_for_timeout(150)
+        look('the session', '#app .rgi .tile svg', 4)
+        pg.context.close()
+
+
 def history(b, t):
     ok = t.ok
     pg = t.page(b)
@@ -141,6 +172,7 @@ def contrast(b, t):
 def run(b, t):
     print('-- contrast'); contrast(b, t)
     print('-- exercises'); exercises(b, t)
+    print('-- icons'); icons(b, t)
     print('-- history'); history(b, t)
     print('-- song practice'); practice(b, t)
     print('-- F-01'); journey(b, t)
