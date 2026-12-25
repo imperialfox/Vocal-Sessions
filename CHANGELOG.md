@@ -9,6 +9,27 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.4 · 25 Dec 2026
+*Sheet music that lines up with the track (Q86)*
+<!-- area: fixes -->
+
+Fixes for sheet music from Ultimate Guitar’s Download PDF, found in the bug hunt of 4.0.
+
+**Reading the print**
+- Download PDFs no longer say they have repeats when they don’t. Bar and page numbers were taken for first and second endings, which kept Line up with the track closed.
+- The printed tempo is read, so the guide plays at the song’s own speed. It used to be 100 for every one of these PDFs.
+- **Read again** (the ⋯ menu, Sheet music) brings both to songs you’ve already added. If you typed a tempo yourself, it stays.
+
+**Playing the guide**
+- Change the octave or tempo while the guide plays and you hear it straight away.
+- Replace a song’s sheet music and the guide playing the old one stops.
+- Start, jump or loop from the middle of a held note and the rest of it sounds. It used to be silent.
+
+**Sheet**
+- Replace a print and Sheet shows the new one’s lines. It kept showing the old ones until you reopened the app.
+
+Screens: VS-010, VS-066, VS-100
+
 ## 4.3 · 25 Dec 2026
 *Double taps, typing and step times (Q85)*
 <!-- area: fixes -->

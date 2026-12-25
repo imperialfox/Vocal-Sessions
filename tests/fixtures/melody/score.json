@@ -369,5 +369,48 @@
     "Fade Out"
    ]
   ]
+ },
+ "score-window-seat.pdf": {
+  "title": "Window Seat",
+  "artist": "The Imagined Trio",
+  "key": 0,
+  "time": [
+   4,
+   4
+  ],
+  "tempo": 126,
+  "tempos": [
+   [
+    1,
+    126
+   ],
+   [
+    4,
+    120
+   ]
+  ],
+  "bars": [
+   "1:8|E3/2 G3/2 A3/2 G3/2|",
+   "2:8|C4/4 A3/4|",
+   "3:8|G3/2 A3/2 G3/4|",
+   "4:8|E3/4 F3/4|",
+   "5:8|G3/2 F3/2 E3/4|"
+  ],
+  "words": [
+   "Trees",
+   "and",
+   "fields",
+   "go",
+   "by",
+   "now",
+   "count-",
+   "ing",
+   "bridges",
+   "slow",
+   "down",
+   "near-",
+   "ly",
+   "home"
+  ]
  }
 }

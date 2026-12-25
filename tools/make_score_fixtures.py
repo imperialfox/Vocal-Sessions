@@ -18,6 +18,8 @@ Q68 added Harbour Steps, the cases found on real Download PDFs: text blocks that
 set once, `fontonce`), a spread-out last page (`spread`), tuplet numbers printed as text with level and slanted
 brackets (`texttup`, `t3s(`), a 7-note run (`t7(`), X noteheads, stacked dots in a chord, a slur over repeated notes,
 a sharp tied over a barline and a stray digit above a bar with notes.
+
+Q86 added Window Seat: the tempo marks' own notes (`met`) and bare numbers above the staff.
 """
 import json, os, re, sys
 import pymupdf
@@ -76,14 +78,15 @@ def parse_bar(s):
     """A bar of tokens. Note: PITCH:EIGHTHS with ~ (tie on), =syl (a word; end it with - when the word goes on),
     chords as TOP+LOWER:d, ^ after the length for no tab number, [ ] beam groups, t3( ) a triplet (t7( a 7-note run; t3s( with a slanted bracket), s( s) a
     slur, xPITCH:d an X notehead (spoken: a rest of its length), g:PITCH a grace note before the next note; r:d a rest;
-    m:N a multi-bar rest. Bar marks: T3/4 (a time signature here), Q120 (a tempo mark), E1 (a first ending), :| (a
+    m:N a multi-bar rest. Bar marks: T3/4 (a time signature here), Q120 (a tempo mark), Qd80 (one for a dotted quarter), E1 (a first ending), :| (a
     repeat sign at its end), C (a coda sign), lab:Verse_1-1 (Q75: a section name over its bar line, or beside the bar's
     tempo mark), over:Capo_1 (other words above the bar), fing7 (a stray music-font digit above the bar)."""
-    bar = {'ev': [], 'time': None, 'tempo': None, 'ending': None, 'repeat': False, 'coda': False, 'stray': None, 'slurs': [], 'lab': None, 'over': None}
+    bar = {'ev': [], 'time': None, 'tempo': None, 'dotted': None, 'ending': None, 'repeat': False, 'coda': False, 'stray': None, 'slurs': [], 'lab': None, 'over': None}
     beam, tup, grace, slur = None, None, None, None
     for tok in s.split():
         if tok.startswith('T') and '/' in tok: bar['time'] = tuple(int(v) for v in tok[1:].split('/')); continue
         if re.fullmatch(r'Q\d+', tok): bar['tempo'] = int(tok[1:]); continue
+        if re.fullmatch(r'Qd\d+', tok): bar['tempo'] = round(int(tok[2:]) * 1.5); bar['dotted'] = int(tok[2:]); continue
         if re.fullmatch(r'E\d', tok): bar['ending'] = int(tok[1:]); continue
         if tok == ':|': bar['repeat'] = True; continue
         if tok == 'C': bar['coda'] = True; continue
@@ -230,8 +233,10 @@ def engrave(spec):
                 x += 2.4 * SP
             if B['tempo']:
                 tx = a + (0.6 * SP if B is not L[0] or li else 0)
-                pg.sym(0xE1D5, tx, nl[0] - 3.4 * SP, MUS * 0.55)
-                pg.text('= %d' % B['tempo'], tx + 0.9 * SP, nl[0] - 3.4 * SP, 220, 'sans')
+                # Q86 `met`: the note UG's own files use (U+ECA5, its dot U+ECB7), not the single note U+E1D5
+                pg.sym(spec.get('met', 0xE1D5), tx, nl[0] - 3.4 * SP, MUS * 0.55)
+                if B['dotted']: pg.sym(0xECB7, tx + 0.8 * SP, nl[0] - 3.4 * SP, MUS * 0.55)
+                pg.text('= %d' % (B['dotted'] or B['tempo']), tx + (1.5 if B['dotted'] else 0.9) * SP, nl[0] - 3.4 * SP, 220, 'sans')
             # Q75 a section name, as UG prints it: centred on its bar line (the line's first bar: over where its notes start),
             # or on the tempo mark's own row just after it
             if B['lab'] and B['tempo']: pg.text(B['lab'], tx + 8.5 * SP, nl[0] - 3.4 * SP, 220, 'sansb')
@@ -534,6 +539,12 @@ PRINTS = [
          ['lab:Chorus A4:2=I A4:2=will G4:2=wait F4:2=by', 'E4:2=the G4:2=wa D4:2=ter E4:2=side', 'lab:Break r:1 r:1 r:1 r:1 r:1 r:1 r:1 r:1', 'lab:Verse_2 E4:2=Win- F4:2=ter G4:2=lights A4:2=glow'],
          ['lab:Pre-Verse G4:2=soft F4:2=on E4:2=the D4:2=bay', 'lab:Guitar_Solo r:1 r:1 r:1 r:1 r:1 r:1 r:1 r:1', 'Q84 lab:Chorus A4:2=I A4:2=will G4:2=wait F4:2=by', 'E4:2=the G4:2=wa D4:2=ter E4:2=side'],
          ['over:Slowly G4:4=still A4:4=here', 'lab:Fade_Out A4:4=I A4:4=will', 'G4:8=wait'],
+     ]},
+    # Q86 the tempo note UG's own files use, a dotted one, and bare numbers above the staff (bar and page numbers, not endings)
+    {'file': 'score-window-seat.pdf', 'title': 'Window Seat', 'artist': 'The Imagined Trio', 'key': 0, 'time': [4, 4], 'tempo': 126, 'met': 0xECA5,
+     'lines': [
+         ['Q126 E4:2=Trees G4:2=and A4:2=fields G4:2=go', 'over:2 C5:4=by A4:4=now', 'over:3 G4:2=count- A4:2=ing G4:4=bridges'],
+         ['Qd80 E4:4=slow F4:4=down', 'over:5 G4:2=near- F4:2=ly E4:4=home'],
      ]},
     {'file': 'score-guitar-part.pdf', 'title': 'Strum Along', 'artist': 'The Imaginary Guitars', 'key': 0, 'time': [4, 4], 'tempo': 110,
      'lines': [['Q110 E4+C4:2 G4+E4:2 A4+F4:2 G4+E4:2', 'C5+G4:4 B4+G4:4', 'A4+F4:2 G4+E4:2 F4+D4:2 E4+C4:2']]},

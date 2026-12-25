@@ -110,7 +110,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q83 | Interface: Exercise Icons | Approved — awaiting Build | Light | The refined exercise icons prototype, 25 Dec 2026 |
 | Q84 | Data: Recording and Save Safety | Shipped 4.2 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 1, 2, 8 and 12 |
 | Q85 | Session: Double Taps, Typing and Step Times | Shipped 4.3 | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
-| Q86 | Songs: Sheet Music Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
+| Q86 | Songs: Sheet Music Fixes | Shipped 4.4 | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
 | Q87 | Songs: Lyrics, Marks and Timing Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
@@ -131,14 +131,15 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
 1. Q83 — the 13 exercise icons redrawn, so each one shows its exercise; needs nothing unshipped (Ivan, 25 Dec 2026)
-2. Q86 — Download PDFs line up with the track and play at their printed tempo; needs nothing unshipped (Ivan, 25 Dec 2026)
-3. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs nothing unshipped (Q85 shipped in 4.3) (Ivan, 25 Dec 2026)
+2. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs nothing unshipped (Q85 shipped in 4.3) (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q86** shipped in 4.4 (Build 25 Dec 2026, 17:27, "Then do the rest one at a time"): Download PDFs read with no false repeats and with their printed tempo (`READER` 5, U+ECA3 to U+ECA8 and their dot U+ECB7), Read again brings both, Sheet's pictures follow the print (`MELODY.printAt()`), a playing guide takes a new octave or tempo at once and stops when its sheet is replaced (`MELPLAY.settingsChanged()`, `replaced()`), and a start, jump or loop inside a held note sounds its rest. Both *Default if unanswered* were taken. Ivan's five real Download PDFs read at 183, 73, 73, 126 and 115 with no repeats (MAINTAINING › Sheet music, The Sheet music page, Playing together).
 
 **Q85** shipped in 4.3 (Build 25 Dec 2026, 17:27, "Then do the rest one at a time"): the pinned button and Finish here rest 0.7 s after a step changes (`OP.settling()`), lyrics being edited, a take's name and its note are saved when the app is hidden (`keepTyped()`), a note also a moment after typing and before Delete take opens, a take ending never redraws the page under typing, a skipped Rotation keeps the real times, and minutes typed after forgetting to finish come off the last step. Both *Default if unanswered* were taken (MAINTAINING › The one-page session, Application, Save safety, The Song Clock's Lyric edits).
 
@@ -392,26 +393,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (4.1 is on `main`).
 - **Done when:** the Exercises page, an exercise's page, Today's suggestion, the session's rows, Search and the coach video page show the new icons in light and dark, on iPhone and iPad; no old drawing is left outside `classic/`; the tests pass once before the push.
 - **Checks:** on Ivan's iPhone: the small icons in Foundation and Rotation, and the Exercises page in light and dark.
-
----
-
-## Q86 · Songs: Sheet Music Fixes
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for finding 4 and the three smaller sheet music ones of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q86_songs_sheet_music_fixes_handoff.md`.
-
-- **Goal:** sheet music from Ultimate Guitar’s Download PDF can be lined up with the track, plays at its printed tempo, and the guide follows changes straight away.
-- **Scope:**
-  1. **False repeats:** bar and page numbers no longer count as first and second endings (`js/melodyread.js:1319`); only a number with a full stop does.
-  2. **Printed tempo:** the reader knows the tempo note these PDFs use (U+ECA3 to U+ECA8 added to `S_METNOTE`, `:937`), and a made-up test print uses U+ECA5.
-  3. **Read again** is offered on saved songs (`READER` and `SCORE_READER` raised) and brings the printed tempo.
-  4. **Old pictures:** Sheet’s pictures follow the print, so replacing or reading again never shows the old one (`sheetView()` and `cutFor()`, `js/melodyplay.js`).
-  5. **A playing guide follows changes:** octave and tempo edits apply at once, and replacing the sheet stops the guide.
-  6. **Starting on a held note** sounds the rest of that note, from a start, a seek or a loop.
-- **Default if unanswered:** Read again changes the tempo only when the saved one is 100, the reader’s old fallback; any other number was typed and stays. An ending printed without a full stop isn’t noticed.
-- **Out of scope:** the reader’s wrong notes (chords, ties over a line break, bracketed harmony; the 21 Dec reader accuracy Recon), old line-up points after a replace, two quick tempo changes, removing a sheet, Classic.
-- **Needs:** nothing unshipped.
-- **Done when:** all five real Download PDFs read with no repeats and their printed tempo (183, 73, 73, 126, 115), and Line up opens on them; the made-up print with real endings still says it repeats; a replaced sheet shows its own pictures; the guide’s speed and octave change while it plays. The full suite passes once before the push, and GitHub's run passes.
-- **Checks:** `melody`, `melpage`, `fromsheet`, `hub` while building; the full suite once before pushing. One receipt.
 
 ---
 

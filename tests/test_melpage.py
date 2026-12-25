@@ -2,7 +2,7 @@
 lines, the guide playing the vocal line, a loop in bars, the speed, and the starting note in one tap.
 
 The prints are the made-up tunes from tools/make_melody_fixtures.py (tests/fixtures/melody/): no real music.
-Parts (VS_MELPAGE=page,guide,taps,loop,sheet,drawn,screens):
+Parts (VS_MELPAGE=page,guide,taps,loop,sheet,drawn,follow,screens):
 - page: the Song page row opens VS-108 (and zooms from its card); the top bar's circle opens VS-099; Back returns to the
   Song page; the dots view has a line per few bars, bar numbers, flagged bars shaded, muted notes hollow, unsure marked;
   the bars stepper; a song with no score; the written line as 10 ms points (H35)
@@ -18,12 +18,14 @@ Parts (VS_MELPAGE=page,guide,taps,loop,sheet,drawn,screens):
   screen decoded (H47)
 - drawn (Q57): a score PDF's lines drawn from the PDF on the page at the view's width × the pixel ratio, a button per
   bar in order on its line, a tap plays from there, the playhead in its bar, at 375 px and on iPad, light and dark
+- follow (Q86): Sheet's pictures change with the print; a playing guide takes a new octave or tempo at once and stops
+  when its sheet is replaced; a start, a jump or a loop inside a held note sounds its rest
 - screens: VS-108 at 375 px and on iPad, light and dark, with Reduce Motion; the transport in the dock"""
-import os
-from harness import ready, until, OUT
+import os, json
+from harness import ready, until, settle, OUT
 from test_melody import read_save, fresh
 
-PARTS = set((os.environ.get('VS_MELPAGE') or 'page,guide,taps,loop,sheet,drawn,screens').split(','))
+PARTS = set((os.environ.get('VS_MELPAGE') or 'page,guide,taps,loop,sheet,drawn,follow,screens').split(','))
 SONG = "go(()=>{U.tab='songs';U.view='lyr';U.songId='g_1';U.sheet=null})"
 OPEN = "TRACK.open('g_1',{view:'notes'})"  # Q64: the song player on Notes (VS-108 merged into VS-010)
 MEL = "U.view==='trk'&&TRACK.view()==='notes'"
@@ -235,6 +237,54 @@ def run(b, t):
             t.ok(pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), f'{name}: no sideways scroll')
             t.shot(pg, 'melpage-drawn-' + name)
             pg.close()
+
+    if 'follow' in PARTS:
+        # Q86 the pictures follow the print, and a playing guide follows its score
+        pg = fresh(t, b)
+        read_save(pg, 'score-harbour-steps.pdf')
+        pg.evaluate("Object.assign(sgp(),{melView:'sheet'});saveSGP()")
+        pg.evaluate(OPEN)
+        PICS = "[...document.querySelectorAll('#mpBody .mpimg img')].map(i=>i.dataset.src)"
+        until(pg, ST + ".sheet.state==='ready'&&" + PICS + ".length===2", 20000)
+        old = pg.evaluate(PICS)
+        t.ok(len(old) == 2 and read_save(pg, 'score-lantern-walk.pdf'), 'a second print replaces the first, whose lines were on screen')
+        pg.evaluate("U.sheet=null;U.sd={};rerender()")
+        pg.evaluate(OPEN)
+        t.ok(until(pg, ST + ".sheet.state==='ready'&&" + PICS + ".length===2&&!" + PICS + ".some(x=>" + json.dumps(old) + ".includes(x))", 20000), 'Sheet shows the new print’s own lines, never the old ones')
+        t.ok(until(pg, "[...document.querySelectorAll('#mpBody .mpimg img')].every(i=>i.complete&&i.naturalWidth>0)"), 'and they load')
+        now = pg.evaluate(PICS)
+        pg.evaluate("MELODY.edit('g_1',{octave:-1})"); pg.wait_for_timeout(300)
+        t.ok(pg.evaluate(PICS) == now, 'a new octave draws nothing again: it’s the same print')
+        # the sheet replaced while the guide plays it: the guide stops
+        pg.evaluate("MELPLAY.play(0)"); until(pg, ST + ".on")
+        read_save(pg, 'score-harbour-steps.pdf')
+        t.ok(not pg.evaluate(ST + ".on"), 'replacing the sheet stops the guide playing the old one')
+        pg.close()
+        pg = page_with_score(t, b)
+        pg.evaluate(OPEN); until(pg, MEL); pg.evaluate(SPY)
+        pg.click('#mpPP'); until(pg, ST + ".tick>300")
+        pg.click('#barR [data-a="trkMenu"]'); until(pg, "document.querySelector('#melTempoIn')"); settle(pg)
+        pg.fill('#melTempoIn', '60'); pg.evaluate("document.querySelector('#melTempoIn').blur()")
+        t.ok(until(pg, "MELODY.get('g_1').tempo===60&&" + ST + ".on&&" + ST + ".tps===480"), 'a tempo typed while the guide plays changes its speed at once (120 to 60)')
+        n = pg.evaluate("window.__notes.length")
+        pg.click('#layer [data-a="melOct"][data-v="-1"]')
+        t.ok(until(pg, "n=>window.__notes.length>=n+3", 4000, n) and until(pg, "window.__notes.slice(-2).every(x=>x.m<60)", 3000) and pg.evaluate(ST + ".on"), 'Lower while it plays: the notes carry on an octave down')
+        pg.evaluate("MELPLAY.stop();U.sheet=null;U.sd={};rerender()")
+        # a held note: 67 from beat 3 of bar 1 to the end of bar 2, then 64
+        pg.evaluate("""async()=>{const s=MELODY.get('g_1');await MELODY._put('g_1',Object.assign({},s,{rev:s.rev+1,tempo:120,octave:0,notes:[{tick:0,len:480,midi:60},{tick:960,len:2880,midi:67},{tick:3840,len:960,midi:64}]}),s.rev);rerender()}""")
+        pg.evaluate("window.__notes=[]"); pg.evaluate("SG_ACT.mpBar(null,'1')")
+        t.ok(until(pg, ST + ".tick>2500") and [x['m'] for x in pg.evaluate("window.__notes")] == [67], 'started on a note held over the bar line: it sounds once, not silence')
+        t.ok(abs(pg.evaluate("window.__notes[0].d") - 1920 / 960 * 0.96) < 0.02, 'for the rest of its length')
+        pg.evaluate("window.__notes=[]"); pg.evaluate("SG_ACT.mpBar(null,'1')")
+        t.ok(pg.evaluate("window.__notes.map(x=>x.m)") == [67], 'a jump there while playing sounds it too')
+        pg.evaluate("MELPLAY.stop();MELPLAY.place('g_1',3820);window.__notes=[];MELPLAY.play()")
+        t.ok(pg.evaluate("window.__notes.map(x=>x.m)") == [64], 'a sliver left of a held note is left out')
+        pg.evaluate("MELPLAY.stop()")
+        pg.evaluate("MELODY.edit('g_1',{loop:{from:1920,to:3840,on:true}})"); pg.wait_for_timeout(200); pg.evaluate("rerender();TRACK.setSpeed(2,true);window.__notes=[]")
+        pg.evaluate("MELPLAY.play(1920)")
+        t.ok(until(pg, "window.__notes.length>=3", 6000) and set(pg.evaluate("window.__notes.map(x=>x.m)")) == {67}, 'and each time a loop starts on it')
+        pg.evaluate("MELPLAY.stop()")
+        pg.close()
 
     if 'screens' in PARTS:
         for (w, h, sc, name) in [(375, 812, 'light', '375-light'), (375, 812, 'dark', '375-dark'), (820, 1180, 'light', 'ipad')]:

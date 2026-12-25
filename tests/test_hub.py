@@ -648,6 +648,20 @@ def together(b, t):
     importing(pg, good); pg.click('[data-a=importYes]'); until(pg, "U.sheet===null", 10000)
     ok(until(pg, "MELODY.has('g_1')&&MELODY.get('g_1').anchors.length===2&&LINEUP.ready('g_1')"), 'restoring it brings the line-up back')
     pg.close()
+    # Q86 together: an octave change is heard at once, and a held note sounds its rest from a jump, once
+    pg = tog_page(t, b)
+    pg.evaluate("TRACK.open('g_1',{view:'notes'})"); on(pg, 'g_1', 'notes')
+    pg.evaluate("(()=>{window.__n=[];const g=PAT.guide,o=g.note;g.note=function(m,at,d){window.__n.push({m,d});return o.apply(this,arguments)}})()")
+    pg.evaluate("MELPLAY.play(0)"); until(pg, "MELPLAY.state().started&&__n.length>=2")
+    n = pg.evaluate("MELODY.edit('g_1',{octave:-1}).then(()=>__n.length)")
+    ok(until(pg, "n=>__n.length>=n+3", 6000, n) and pg.evaluate("n=>__n.slice(n).every(x=>x.m<60)", n) and pg.evaluate(TWO), 'Lower while both play: every note after it is an octave down, and both carry on')
+    pg.evaluate("MELPLAY.stop()")
+    pg.evaluate("""async()=>{const s=MELODY.get('g_1');await MELODY._put('g_1',Object.assign({},s,{rev:s.rev+1,octave:0,notes:[{tick:960,len:6720,midi:67},{tick:7680,len:960,midi:64}]}),s.rev);MELPLAY.mapChanged()}""")
+    pg.evaluate("__n.length=0;MELPLAY.play(1920)")
+    until(pg, "MELPLAY.state().started&&MELPLAY.state().tick>4800", 9000)
+    r = pg.evaluate("[__n.map(x=>x.m),MELPLAY.state().replans]")
+    ok(len(r[0]) >= 1 and set(r[0]) == {67} and len(r[0]) == r[1], f'started inside a held note, its rest sounds with the track; the small corrections never sound it again ({r})')
+    pg.evaluate("MELPLAY.stop()"); pg.close()
     # random taps across both views while together: never one sound alone, never two windows
     pg = tog_page(t, b)
     import random

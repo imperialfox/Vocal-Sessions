@@ -20,7 +20,7 @@ const MELODY = (() => {
     MB = 1048576,
     MAX_MB = 30,
     DAYS = 30,
-    SCORE_READER = 4; // Q68 READER in js/melodyread.js (the page doesn't load it): a score-pdf score read before this offers Read again
+    SCORE_READER = 5; // Q68 READER in js/melodyread.js (the page doesn't load it): a score-pdf score read before this offers Read again
   const MDB = IDB.define('vocalMelodies', 1, { melodies: null, prints: null, undo: null });
   const scores = new Map(); // song id → its score (cleaned), once loaded
   const prints = new Map(); // song id → {name, size, pages, ug, at}: prints on this device (their bytes stay in IndexedDB)
@@ -325,6 +325,7 @@ const MELODY = (() => {
     else scores.delete(id);
   }
   // change one of the score's own settings (tempo, octave): one write with its rev
+  // Q86 the guide, if it's playing this song, carries on with a new octave or tempo
   async function edit(id, patch) {
     const s = scores.get(id);
     if (!s) return;
@@ -335,6 +336,7 @@ const MELODY = (() => {
       if (e instanceof Stale) toast('Sheet music changed in another window. Showing the latest.', 4000, 'long');
       else toast('Couldn’t save that. Storage may be full.');
     }
+    if ('octave' in patch || 'tempo' in patch) MELPLAY.settingsChanged(id);
     rerender();
   }
   // Q75 the words printed above the staff → the section names among them: [{bar, tick, name, kind}]. The label words are
@@ -406,6 +408,7 @@ const MELODY = (() => {
       } catch (e) {}
     }
     await put(id, s, old ? old.rev || 0 : 0);
+    if (old) MELPLAY.replaced(id); // Q86 the guide was playing the old one
     setNote(sg, r.ug && r.ug.id, at, r.sha);
     save();
     RIBBONS.sync(); // Q77: its ribbon follows the new notes
@@ -968,10 +971,12 @@ const MELODY = (() => {
       held = null;
       return rerender();
     }
-    // Q68 Read again: the same print on the same song, so none of the questions; its tempo and octave carry over
+    // Q68 Read again: the same print on the same song, so none of the questions; its octave carries over, and its
+    // tempo unless it's 100, what a read with no tempo was saved at (Q86: then the print's)
     if (h.target.again && h.step < 3) {
       h.step = 3;
-      if (scores.has(sg.id)) h.tempo = scores.get(sg.id).tempo || h.tempo;
+      const was = scores.has(sg.id) ? scores.get(sg.id).tempo : 0;
+      if (was) h.tempo = was === 100 ? h.r.tempo || was : was;
     }
     if (h.step < 1) {
       h.step = 1;
@@ -1120,7 +1125,7 @@ const MELODY = (() => {
       '<div class="hdr">Print</div><div class="grp"><div class="row"><span class="lbl">' +
       (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on this device<small>The score is kept; the print isn’t</small>') +
       '</span></div>' +
-      (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The reader is better now: it finds section names, and notes it missed</small></span></button>' : '') +
+      (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The reader is better now: it finds the tempo and section names, and doesn’t see repeats that aren’t there</small></span></button>' : '') +
       '<button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>'
     );
   }
@@ -1593,6 +1598,7 @@ const MELODY = (() => {
     raw: (id) => scores.get(id) || null, // Q71 the kept score itself, read only (MAP reads it every frame)
     has: (id) => scores.has(id),
     hasPrint: (id) => prints.has(id),
+    printAt: (id) => (prints.has(id) ? prints.get(id).at : 0), // Q86 when the print was saved: another number, another print
     readAgain: (id) => prints.has(id) && again(scores.get(id)), // Q68
     SCORE_READER,
     print: (id) => (prints.has(id) ? Object.assign({}, prints.get(id)) : null),

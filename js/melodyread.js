@@ -11,7 +11,7 @@
    'fail' | 'nopdf' | 'cut' | 'cutfail'}. */
 (function (root) {
   'use strict';
-  const READER = 4; // the reader's version (2: Q57, both readers; 3: Q68, score-pdf's real-file fixes; 4: Q75, score-pdf's section names): a score keeps the version that read it, so a better one can offer Read again
+  const READER = 5; // the reader's version (2: Q57, both readers; 3: Q68, score-pdf's real-file fixes; 4: Q75, score-pdf's section names; 5: Q86, score-pdf's printed tempo and no false repeats): a score keeps the version that read it, so a better one can offer Read again
   const TUNE = [64, 59, 55, 50, 45, 40];
   const SP_TAB = 28.8;
   const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF', NAMES = 'CDEFGAB';
@@ -934,7 +934,9 @@
   const S_ACC = { 0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2 };
   const S_DOT = 0xE1E7;
   const S_CLEF = { 0xE050: 30, 0xE052: 23, 0xE053: 37, 0xE062: 18, 0xE05C: 24 }; // the bottom line's step (C0 = 0): G, G 8vb, G 8va, F, C
-  const S_METNOTE = { 0xE1D2: 4, 0xE1D3: 2, 0xE1D4: 2, 0xE1D5: 1, 0xE1D6: 1, 0xE1D7: 0.5, 0xE1D8: 0.5, 0xE1D9: 0.25, 0xE1DA: 0.25 };
+  const S_METNOTE = { 0xE1D2: 4, 0xE1D3: 2, 0xE1D4: 2, 0xE1D5: 1, 0xE1D6: 1, 0xE1D7: 0.5, 0xE1D8: 0.5, 0xE1D9: 0.25, 0xE1DA: 0.25,
+    0xECA3: 2, 0xECA4: 2, 0xECA5: 1, 0xECA6: 1, 0xECA7: 0.5, 0xECA8: 0.5 }; // Q86 the metronome marks' own notes, as UG's Download PDF prints them
+  const S_METDOT = 0xECB7; // and their own dot
   const S_TUPLET = { 2: 3 / 2, 3: 2 / 3, 4: 3 / 4, 5: 4 / 5, 6: 4 / 6, 7: 4 / 7, 9: 8 / 9 };
   const S_SIGNS = [0xE045, 0xE046, 0xE047, 0xE048]; // D.S., D.C., segno, coda
   const isDigit = c => c >= 0xE080 && c <= 0xE089;
@@ -1288,7 +1290,7 @@
       const r = rows.find(r => Math.abs(r.y - m.y) < 0.8 * sp && r.x0 > m.x && r.x0 - m.x < 6 * sp && /\d/.test(r.str));
       const v = r && /(\d{2,3})/.exec(r.str);
       if (!v) continue;
-      const dotted = G.some(d => d.c === S_DOT && d.x > m.x && d.x - m.x < 2.5 * sp && Math.abs(d.y - m.y) < sp);
+      const dotted = G.some(d => (d.c === S_DOT || d.c === S_METDOT) && d.x > m.x && d.x - m.x < 2.5 * sp && Math.abs(d.y - m.y) < sp);
       const bpm = Math.round(+v[1] * S_METNOTE[m.c] * (dotted ? 1.5 : 1));
       if (bpm >= 20 && bpm <= 300) tempos.push({ x: m.x, bpm });
     }
@@ -1316,7 +1318,8 @@
       heard.push({ x: bars[k], name, at: mid });
     }
     heard.sort((p, q) => p.at - q.at);
-    const endings = rows.filter(r => /^\d\.?$/.test(r.str) && r.x0 > bars[0] + 2 * sp && !r.chars.some(c => tupText.has(c))).length;
+    // first and second endings: "1.", with its full stop. Q86 a bare number is a bar or page number
+    const endings = rows.filter(r => /^\d\.$/.test(r.str) && r.x0 > bars[0] + 2 * sp && !r.chars.some(c => tupText.has(c))).length;
     const coda = G.filter(g => S_SIGNS.includes(g.c)).length + rowsOf(it.text.filter(t => inX(t.x) && t.y >= aboveTop && t.y <= nl[4] + 6 * sp)).filter(r => /\b(D\.\s?S\.|D\.\s?C\.|Coda|Fine)\b/.test(r.str)).length;
     const dots = G.filter(g => (g.c === 0xE044 || g.c === 0xE043) && g.y > nl[0] - 0.5 * sp && g.y < nl[4] + 0.5 * sp);
     const repeats = [];

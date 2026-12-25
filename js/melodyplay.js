@@ -23,13 +23,15 @@ const MELPLAY = (() => {
   const TPB = MELODY.TPB;
   const AHEAD = 0.35, // s of notes scheduled ahead
     EVERY = 50, // ms between scheduling passes
-    CHUNK = 0.1; // s scheduled in one step
+    CHUNK = 0.1, // s scheduled in one step
+    REST_MIN = 0.12; // Q86 s: less than this left of a held note isn't worth sounding
   const P = {
     id: null, // the song playing (or last played)
     on: false,
     bus: null,
     seg: [], // [{tick, time}]: where the playhead was at a time on the audio clock (a loop wrap or a jump adds one)
     cur: null, // {tick, time}: the next tick to schedule and when it sounds
+    join: false, // Q86 cur is a start, a jump or a loop wrap: a note already under way there sounds its rest
     endAt: null, // the audio time the song ends (no loop)
     timer: 0,
     raf: 0,
@@ -39,7 +41,7 @@ const MELPLAY = (() => {
   const bus = () => PAT.guide.bus(LINEUP.gain()); // Q71 a bus at the guide's level
   const pos = {}; // song id → the tick the playhead rests at
   let pick = null, // choosing a loop: {step: 1 | 2, a}
-    sheet = { id: null, state: 'none', lines: [], urls: [] }, // the sheet view's lines, last song only
+    sheet = { id: null, at: 0, state: 'none', lines: [], urls: [] }, // the sheet view's lines, last song only (at: which print, Q86)
     seen = null, // the IntersectionObserver for the sheet view's pictures
     lastLn = -1;
   const q = (sel) => document.querySelector(sel);
@@ -69,6 +71,17 @@ const MELPLAY = (() => {
     return s;
   }
   const fresh = () => (shown = null);
+  // Q86 (MELODY.edit) the octave or tempo changed: a guide playing this song carries on with it from where it is
+  function settingsChanged(id) {
+    if (shown && shown.id === id) fresh();
+    if (P.on && P.id === id) resync();
+  }
+  // Q86 (MELODY.keep) the song has a new score: the guide playing the old one stops, and its place starts again
+  function replaced(id) {
+    if (P.on && P.id === id) stop();
+    if (shown && shown.id === id) fresh();
+    delete pos[id];
+  }
   const here = () => U.view === 'trk' && !!U.songId && TRACK.view(U.songId) === 'notes'; // Q64 the hub's Notes view
   const lastTick = (s) => {
     const b = s.bars[s.bars.length - 1];
@@ -129,10 +142,14 @@ const MELPLAY = (() => {
     while (P.cur.time < ac.currentTime + AHEAD && guard++ < 200) {
       const stopAt = L ? L.b : end,
         to = Math.min(stopAt, P.cur.tick + P.tps * CHUNK);
+      const join = P.join;
+      P.join = false;
       notes.forEach((n) => {
-        if (n.tick < P.cur.tick || n.tick >= to) return;
-        const at = P.cur.time + (n.tick - P.cur.tick) / P.tps,
-          d = (Math.min(n.len, stopAt - n.tick) / P.tps) * 0.96;
+        const held = join && n.tick < P.cur.tick && (Math.min(n.tick + n.len, stopAt) - P.cur.tick) / P.tps >= REST_MIN;
+        if ((n.tick < P.cur.tick && !held) || n.tick >= to) return;
+        const from = held ? P.cur.tick : n.tick,
+          at = P.cur.time + (from - P.cur.tick) / P.tps,
+          d = ((Math.min(n.tick + n.len, stopAt) - from) / P.tps) * 0.96;
         if (at >= ac.currentTime - 0.01) PAT.guide.note(n.midi, at, Math.max(0.06, d), P.bus, 1);
       });
       P.cur.time += (to - P.cur.tick) / P.tps;
@@ -140,6 +157,7 @@ const MELPLAY = (() => {
       if (to >= stopAt) {
         if (L) {
           P.cur.tick = L.a;
+          P.join = true;
           P.seg.push({ tick: L.a, time: P.cur.time });
           if (P.seg.length > 6) P.seg.splice(0, P.seg.length - 6);
         } else {
@@ -176,6 +194,7 @@ const MELPLAY = (() => {
     P.endAt = null;
     const at = ac.currentTime + 0.06;
     P.cur = { tick: from, time: at };
+    P.join = true;
     P.seg = [{ tick: from, time: at }];
     sched();
     P.timer = setInterval(sched, EVERY);
@@ -201,6 +220,7 @@ const MELPLAY = (() => {
     let f = from;
     if (L && (f < L.a || f >= L.b)) f = L.a;
     P.cur = { tick: f, time: at };
+    P.join = true;
     P.seg = [{ tick: f, time: at }];
     sched();
   }
@@ -382,6 +402,12 @@ const MELPLAY = (() => {
     T.rate = rate;
     T.next = T.nt.findIndex((n) => n.tt >= tt + 0.005);
     if (T.next < 0) T.next = T.nt.length;
+    // Q86 a note already under way here sounds its rest. Only on a fresh plan: the nudges in togCheck never come here
+    const L = liveLoop(T.id),
+      h = T.nt.find((n) => n.tt < tt + 0.005 && (Math.min(n.te, L ? L.end : Infinity) - tt) / rate >= REST_MIN);
+    if (h) {
+      PAT.guide.note(h.midi, ac.currentTime + 0.01, ((Math.min(h.te, L ? L.end : Infinity) - tt) / rate) * 0.96, P.bus, 1);
+    }
     plan();
   }
   function plan() {
@@ -683,7 +709,7 @@ const MELPLAY = (() => {
     const id = U.songId;
     if (!MELODY.hasPrint(id))
       return '<div class="mpmsg"><p class="note">Print not on this device</p><p class="foot">The dots still play. Add the print again from the ⋯ menu’s Sheet music group to see its lines.</p></div>';
-    if (sheet.id !== id || sheet.state === 'none') cutFor(id);
+    if (sheet.id !== id || sheet.at !== MELODY.printAt(id) || sheet.state === 'none') cutFor(id);
     if (sheet.state === 'cutting') return '<div class="mpmsg"><p class="note">Getting the print ready…</p></div>';
     if (sheet.state === 'fail') return '<div class="mpmsg"><p class="note">The print couldn’t be opened</p><p class="foot">The dots still play.</p></div>';
     const flags = flagged(s),
@@ -725,14 +751,15 @@ const MELPLAY = (() => {
   }
   // the print's lines, cut again (decision 22): only the last song's are kept, as PNGs
   async function cutFor(id) {
-    if (sheet.id === id && sheet.state !== 'none') return;
+    const at = MELODY.printAt(id);
+    if (sheet.id === id && sheet.at === at && sheet.state !== 'none') return;
     sheet.urls.forEach((u) => URL.revokeObjectURL(u));
-    sheet = { id, state: 'cutting', lines: [], urls: [] };
+    const mine = (sheet = { id, at, state: 'cutting', lines: [], urls: [] }); // Q86 a newer print's cut takes over from this one
     // Q57 the view's width, read once it's drawn. Q64 (2a): only ever called with Notes › Sheet on screen, so #mpBody has
     // its real width; the width used is kept (sheet.w) so turning the phone draws again only when it changed
     let usedW = 0;
     const got = await MELODY.cut(id, () => (usedW = (q('#mpBody') || {}).clientWidth || 0));
-    if (sheet.id !== id) return;
+    if (sheet !== mine) return;
     if (!got) {
       sheet.state = 'fail';
       return here() && U.songId === id && rerender();
@@ -741,10 +768,11 @@ const MELPLAY = (() => {
     for (const l of got) {
       const url = l.url || (await pngOf(l)); // Q57 a score PDF's lines come drawn already
       out.push({ i: l.i, w: l.w, h: l.h, both: l.both, url, W: l.W, ox: l.ox });
+      if (sheet !== mine) return url && URL.revokeObjectURL(url);
       if (url) sheet.urls.push(url);
       l.g = null; // let the grey pixels go (H47)
       await new Promise((r) => setTimeout(r, 0));
-      if (sheet.id !== id) return;
+      if (sheet !== mine) return;
     }
     sheet.lines = out;
     sheet.state = 'ready';
@@ -917,7 +945,7 @@ const MELPLAY = (() => {
     const b = q('#mpBody');
     if (!b || !b.clientWidth || Math.abs(b.clientWidth - sheet.w) < 3) return;
     sheet.urls.forEach((u) => URL.revokeObjectURL(u));
-    sheet = { id: null, state: 'none', lines: [], urls: [] };
+    sheet = { id: null, at: 0, state: 'none', lines: [], urls: [] };
     rerender();
   });
 
@@ -1231,6 +1259,8 @@ const MELPLAY = (() => {
     // Q71 playing together
     together,
     mapChanged,
+    settingsChanged, // Q86
+    replaced, // Q86
     levelChanged,
     place,
     togLog: () => (P.tog ? P.tog.log.map((x) => Object.assign({}, x)) : []),
