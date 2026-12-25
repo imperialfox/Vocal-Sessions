@@ -1364,6 +1364,12 @@ html.motion-reduced .tl-item.now .tl-node::after {
 .glline {
   stroke: var(--glyph-soft);
 }
+/* a tab's icon (TABI, helpers.js): its soft part is the tab's own colour, as white would be lost on the bar's glass (Q92) */
+.gltint {
+  fill: currentColor;
+  fill-opacity: 0.26;
+  stroke: none;
+}
 /* Today's suggestion and Search draw it with the same line as a tile (Search's other small icons keep theirs) */
 :is(.tdglyph, .fglyph) svg,
 .cov.s > svg:has(.gldot, .glsoft, .glline) {
@@ -2876,6 +2882,7 @@ body.wide .side-nav {
 .sbi svg {
   width: 20px;
   height: 20px;
+  stroke-width: 1.9;
   color: var(--accent);
 }
 .sbi.on {
@@ -3330,6 +3337,7 @@ html.motion-reduced *::after {
 .dockrow .pk-tab svg {
   width: 26px;
   height: 26px;
+  stroke-width: 1.9;
 }
 /* Q77 the bar keeps its red: the picked tab, its pill, and the bubble's picked icons (the kit reads --accent here) */
 .dockrow > .pk-tabbar {

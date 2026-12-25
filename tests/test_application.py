@@ -102,7 +102,7 @@ def carry_on(b, t):
     # a song whose carried-on section has gone, and a session's "practised, not recorded" song
     pg = t.page(b, touch=True)
     sid = lyric_song(pg, timed=False)
-    pg.evaluate("([id])=>{D.sessions.push({id:'sx',date:new Date(Date.now()-864e5).toISOString(),end:new Date(Date.now()-864e5+18e5).toISOString(),mins:30,f:{},rot:{},xn:{},rate:{},takes:[],how:[],howNote:'',songName:'Harbour Lights',ext:{app:{song:id,o:'gone',noRec:true}}});save()}", [sid])
+    pg.evaluate("([id])=>{D.sessions.push({id:'sx',date:new Date(Date.now()-864e5-18e5).toISOString(),end:new Date(Date.now()-864e5).toISOString(),mins:30,f:{},rot:{},xn:{},rate:{},takes:[],how:[],howNote:'',songName:'Harbour Lights',ext:{app:{song:id,o:'gone',noRec:true}}});save()}", [sid])
     to_app(pg)
     st = pg.evaluate("APPL.state()")
     ok(st['id'] == sid and st['o'] is None, 'a practised-not-recorded session is where you left off; a section that’s gone falls back to Whole song')

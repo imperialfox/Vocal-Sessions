@@ -66,6 +66,31 @@ def icons(b, t):
         pg.context.close()
 
 
+# a tab's icon: its soft part is the tab's own colour, thinned, never the exercises' white
+TAB = """s=>[...document.querySelectorAll(s)].map(v=>{const g=(e,p)=>getComputedStyle(e)[p],ink=g(v,'color'),all=c=>[...v.querySelectorAll('.'+c)];
+  return {tint:all('gltint').length,flat:!v.querySelector('[transform]'),
+    ok:all('gltint').every(e=>g(e,'fill')===ink&&g(e,'stroke')==='none'&&Math.abs(g(e,'fillOpacity')-.26)<.01)&&all('gldot').every(e=>g(e,'fill')===ink&&g(e,'stroke')==='none')
+      &&[...v.children].filter(e=>!e.classList.length).every(e=>g(e,'stroke')===ink&&g(e,'fill')==='none'),
+    w:parseFloat(g(v,'strokeWidth')),html:v.innerHTML}})"""
+
+
+def tabicons(b, t):
+    """Q92: the five tabs' own icons in the iPhone's bar (upright, on its side) and the Mac's sidebar, light and dark."""
+    ok = t.ok
+    drawn = set()
+    for sc, w, h, sel in [('light', 390, 844, '#dock .pk-tab svg'), ('dark', 390, 844, '#dock .pk-tab svg'),
+                          ('light', 844, 390, '#dock .pk-tab svg'), ('dark', 1440, 900, '#side .sbi svg')]:
+        pg = t.page(b, w=w, h=h, sc=sc)
+        for tab in ['today', 'exercises']:
+            pg.evaluate("t=>go(()=>{U.tab=t;U.view=null})", tab); pg.wait_for_timeout(500)
+            r = pg.evaluate(TAB, sel)
+            ok(len(r) == 5 and all(x['ok'] and x['tint'] and x['flat'] and x['w'] == 1.9 for x in r),
+               f'{sc} {w}, on {tab}: five icons, each with a soft part in its own colour, the 1.9 line and no transform ({len(r)}; {[i for i, x in enumerate(r) if not x["ok"] or x["w"] != 1.9]})')
+            drawn |= {x['html'] for x in r}
+        pg.context.close()
+    ok(len(drawn) == 5, f'and they are the same five drawings everywhere ({len(drawn)})')
+
+
 def history(b, t):
     ok = t.ok
     pg = t.page(b)
@@ -173,6 +198,7 @@ def run(b, t):
     print('-- contrast'); contrast(b, t)
     print('-- exercises'); exercises(b, t)
     print('-- icons'); icons(b, t)
+    print('-- tab icons'); tabicons(b, t)
     print('-- history'); history(b, t)
     print('-- song practice'); practice(b, t)
     print('-- F-01'); journey(b, t)

@@ -9,6 +9,16 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.8 · 25 Dec 2026
+*Nav bar icons to match the exercises (Q92)*
+<!-- area: look -->
+
+- The five nav bar icons are redrawn in the same two-tone style as the exercise icons.
+- Today is a sun coming up over a voice line, Progress is rising bars, Songs is a song sheet, Exercises is the page's tiles, and Search is a magnifier with a soft lens.
+- On a Mac the sidebar has the same icons.
+
+Screens: VS-001, VS-006, VS-008, VS-013, VS-017
+
 ## 4.7 · 25 Dec 2026
 *Progress opens on the view you chose (Q90)*
 <!-- area: progress -->

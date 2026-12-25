@@ -201,10 +201,6 @@ const ICON = {
   clock: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   chart: '<svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M10.5 20V5M16 20v-6M21.5 20H2.5"/></svg>',
   list: '<svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',
-  // 3.17 tab icons: Progress is a ring about three quarters full (like Today's goal arch), Exercises a deck of cards
-  ring: '<svg class="i" viewBox="0 0 24 24"><path d="M3.5 12A8.5 8.5 0 0 1 12 3.5" opacity=".3"/><path d="M12 3.5A8.5 8.5 0 1 1 3.5 12"/></svg>',
-  library:
-    '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="9.5" width="12.5" height="11.5" rx="2.5"/><path d="M6 6.5h10a2.5 2.5 0 0 1 2.5 2.5v9M9 3.5h10A2.5 2.5 0 0 1 21.5 6v9"/></svg>',
   gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   back: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   down: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
@@ -247,14 +243,30 @@ function layout() {
   b.toggle('land', MQ.land.matches && !MQ.reg.matches);
   b.toggle('phone', !MQ.reg.matches && !MQ.land.matches); // 3.23 (Q08): iPhone upright, where the bars sit as Apple's do
 }
+// Q92 the tabs' own icons, in the exercise icons' style: solid parts (.gldot) and a soft one in the tab's own colour
+// (.gltint). No transform in a drawing: the parts kit's bubble draws them again and leaves it out
+const TABI = {
+  // the sun coming up over a voice line
+  today:
+    '<svg class="i" viewBox="0 0 24 24"><path class="gltint" d="M5.7 15.5a6.3 6.3 0 0 1 12.6 0z"/><path d="M5.7 15.5a6.3 6.3 0 0 1 12.6 0M12 2.8v2.5M3.7 6.9l1.8 1.7M20.3 6.9l-1.8 1.7"/><path d="M2.5 19.8q2.375-3.8 4.75 0t4.75 0 4.75 0 4.75 0"/></svg>',
+  progress:
+    '<svg class="i" viewBox="0 0 24 24"><rect class="gltint" x="3" y="13.8" width="3.8" height="7.2" rx="1.7"/><rect class="gltint" x="10.1" y="8.7" width="3.8" height="12.3" rx="1.7"/><rect x="3" y="13.8" width="3.8" height="7.2" rx="1.7"/><rect x="10.1" y="8.7" width="3.8" height="12.3" rx="1.7"/><rect class="gldot" x="16.3" y="2.3" width="5.6" height="19.6" rx="2.6"/></svg>',
+  songs:
+    '<svg class="i" viewBox="0 0 24 24"><path class="gltint" d="M4.5 5.2a2.7 2.7 0 0 1 2.7-2.7h9.6a2.7 2.7 0 0 1 2.7 2.7v13.6a2.7 2.7 0 0 1-2.7 2.7H7.2a2.7 2.7 0 0 1-2.7-2.7z"/><path d="M4.5 5.2a2.7 2.7 0 0 1 2.7-2.7h9.6a2.7 2.7 0 0 1 2.7 2.7v13.6a2.7 2.7 0 0 1-2.7 2.7H7.2a2.7 2.7 0 0 1-2.7-2.7zM12.4 15.4V7c.4 1.7 2.6 1.8 3.1 3.8"/><circle class="gldot" cx="10.3" cy="15.6" r="2.6"/></svg>',
+  // the page's tiles, one picked
+  exercises:
+    '<svg class="i" viewBox="0 0 24 24"><rect class="gltint" x="3" y="3" width="7.6" height="7.6" rx="2.2"/><rect class="gltint" x="13.4" y="13.4" width="7.6" height="7.6" rx="2.2"/><rect x="3" y="3" width="7.6" height="7.6" rx="2.2"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2.2"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2.2"/><circle class="gldot" cx="17.2" cy="6.8" r="4.3"/></svg>',
+  search:
+    '<svg class="i" viewBox="0 0 24 24"><circle class="gltint" cx="10.2" cy="10.2" r="6.9"/><circle cx="10.2" cy="10.2" r="6.9"/><path d="M15.1 15.1 18 18"/><path d="M17.6 17.6 20.2 20.2" stroke-width="3.7"/></svg>',
+};
 // 3.17: Today, Progress, Songs, Exercises (the tab bar, iPad's top capsule, the sidebar and Cmd/Ctrl + 1–5); Q77
 // (D24) Search is the fifth
 const TABS = () => [
-  ['today', 'Today', ICON.mic],
-  ['history', 'Progress', ICON.ring],
-  ['songs', 'Songs', SGI.music],
-  ['exercises', 'Exercises', ICON.library],
-  ['find', 'Search', SGI.search],
+  ['today', 'Today', TABI.today],
+  ['history', 'Progress', TABI.progress],
+  ['songs', 'Songs', TABI.songs],
+  ['exercises', 'Exercises', TABI.exercises],
+  ['find', 'Search', TABI.search],
 ];
 // Settings opens from the gear on Today, so it belongs to Today
 const tabOf = (t) => (t === 'settings' ? 'today' : t);
