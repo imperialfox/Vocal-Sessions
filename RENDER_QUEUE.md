@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q82**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q83**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -106,6 +106,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q79 | Session: New Look | Shipped 3.91 | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 4 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q80 | Interface: Version 4.0 | Shipped 4.0 | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
+| Q82 | Interface: Colour Sources | Approved — awaiting Build | Light to medium | The Colour Sources Blueprint (Recon on 4.0), 25 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -124,13 +125,15 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-Nothing is waiting here right now.
+1. Q82 — each app colour typed once, so a colour change is one edit; needs nothing unshipped (4.0 is live) (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q82** (Render 25 Dec 2026, 12:43, "render the colour plan and build"): the Colour Sources Blueprint, its *Default if unanswered* taken (Sky's words stay separate from the link blue). It needs nothing unshipped. The Colour page stays under Not scheduled.
 
 **Q81** shipped in 3.90 (Render 24 Dec 2026, 17:02, "Do what you think is best for it"; Build 24 Dec 2026, 18:40, "build q81"): while Search's field is typed in with the keyboard up, the tab bar goes and the field takes its place, and a tap on the field no longer lets Safari shift the page. New look only.
 
@@ -361,6 +364,26 @@ Nothing is waiting here right now.
 
 ---
 
+## Q82 · Interface: Colour Sources
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 12:43 ("render the colour plan and build"), for the Colour Sources Blueprint (`colour_sources_blueprint.md` in Ivan's project notes, checked against 4.0), its *Default if unanswered* taken. The build handoff is in Ivan's project notes as `q82_interface_colour_sources_handoff.md`.
+
+- **Goal:** each base colour is typed once for light and once for dark, and everything made from it follows. Changing the link blue becomes a two-number edit.
+- **Scope:**
+  1. **One source each** in `css/app.css` for the link blue, navy, pale words, card navy, page navy, line blue, Today's link red, Today's red, the dark red words and the grey-blue; the rest point at it with `var()` or `color-mix()`. Names that say what a colour is for stay.
+  2. **A "Base colours" block** at the top of the list, light and dark, with a plain comment on each.
+  3. **The copy check** in `test_values.py`: a colour typed twice fails, naming both lines; white, black and `--sys-` are exempt; matches meant to be separate are listed with a reason.
+  4. **The copies CSS can't reach** (`index.html`'s first frame and `theme-color`, `tools/make_icon.py`) are compared with the list, saying when the launch pictures need redrawing.
+  5. **The readability check** in `test_hig.py`: words on `--hl`, on `--accent-wash` and on `--bg3`.
+  6. **MAINTAINING › Design foundations:** "Changing a colour".
+- **Default taken:** Sky's words (`--sky-v`) keep their own number, on the separate-on-purpose list.
+- **Out of scope:** changing any colour, Classic, the parts kit's files, Apple's system colours, redrawing the icon or launch pictures, the Colour page.
+- **Needs:** nothing unshipped (4.0 is on `main`).
+- **Done when:** every colour name resolves to the same colour before and after, light and dark, with Reduce Transparency on and off; before and after pictures match; one edit to the light link blue moves links, highlights and washes and leaves Sky alone; a pasted copy and a too-pale blue each fail clearly; the full suite passes once, and GitHub's run passes.
+- **Checks:** `values`, `hig`, `pip`, `parts` while building; the full suite once before pushing. One receipt.
+
+---
+
 ## Not scheduled
 
 Ideas kept so they aren't lost. None are queued; ask Ivan before planning any of them.
@@ -413,9 +436,7 @@ Each idea has its priority, the date it was added and a *Why* line. New ideas go
   *Why:* a guide that sounds like you is easier to match than any instrument, so finding notes gets easier; practice works without it, since Recorded piano and Soft tone already do the job.
 - **Bug: marks sheet left open after switching to Lyrics edit (12 Nov 2026).** Seen in the random taps, seed 11, on 3.72, once in four runs, during the floating window missing Recon (`fw_missing_recon_2026-11-12.md` in Ivan's project notes). Logged by Q63's Render; not planned.
   *Why:* a sheet left open over the editor gets in the way of editing words, but it's rare and practice works around it.
-- **Colour Sources (25 Dec 2026; planned, ready for Render).** Each base colour typed once for light and once for dark in `css/app.css`, with its highlights and see-through versions worked out from it, so changing the link blue is a two-number edit (it's typed eight times today, the navy nine). Nothing looks different when it ships. With it, two checks: one fails when a base colour is typed twice, the other when words get too hard to read on highlights and inner boxes. *Default if unanswered:* the Sky song colour's words stay separate from the link blue. Classic and the parts kit are untouched. Effort: light to medium. Plan: `claude/colour_sources_blueprint.md` in Ivan's project notes.
-  *Why:* behind the scenes; look changes get quicker and safer, but practice works without it.
-- **Colour page (25 Dec 2026).** A slider for each base colour, with real screens in light and dark that change as you drag, the readability numbers, and Copy values. Needs Colour Sources first, then a prototype.
+- **Colour page (25 Dec 2026).** A slider for each base colour, with real screens in light and dark that change as you drag, the readability numbers, and Copy values. Needs Q82 · Interface: Colour Sources first, then a prototype.
   *Why:* behind the scenes; colours can be picked by eye instead of described, but practice works without it.
 
 ### Priority 3 · Polish
