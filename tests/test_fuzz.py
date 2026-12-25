@@ -58,6 +58,8 @@ INV=r"""(()=>{const p=[];const L=document.getElementById('layer');
  if(FW.shown==='video'&&(cvs||U.view==='coach'))p.push('video window on its own screen');
  if(FW.shown==='video'&&cv&&!fw.contains(cv))p.push('video window without the video');
  if(LAUNCH.busy()){window.__lb=window.__lb||performance.now();if(performance.now()-window.__lb>8000)p.push('launch ripple stuck')}else window.__lb=0;
+ // stuck is one zoom busy for 5 s: between two checks (seconds apart on a slow machine) a zoom can end and another start
+ if(!window.__zi)window.__zi=setInterval(()=>{if(!ZOOM.busy())window.__zb=0},30);
  if(ZOOM.busy()){window.__zb=window.__zb||performance.now();if(performance.now()-window.__zb>5000)p.push('card zoom stuck')}else{window.__zb=0;
    if(document.querySelector('.zm'))p.push('a zoom layer left behind');if(document.querySelector('.zm-src'))p.push('a card left hidden after a zoom');}
  const ck=CLOCK.state();
