@@ -1,6 +1,19 @@
 /* Vocal Sessions · all styles. Light and dark colours are the --variables at the top. */
 
 :root {
+  /* Q82 Base colours: each one is typed here, once for light and once for dark (the block in the dark :root below), and
+     everything made from it follows. To change a colour, change it here (MAINTAINING.md › Changing a colour);
+     tests/test_values.py fails if one is typed a second time */
+  --bg: #ffffff; /* the page. Follows in dark: the nav bar's tint. Also index.html's theme-color */
+  --bg2: #f0f4fa; /* a card (secondary grouped background). Follows: --surface; in dark, menus, warnings and marker washes */
+  --ink: #0d1a33; /* navy, the same in both modes: words on the song colours. Follows in light: --fg and all it gives,
+     sheets' dimming; in dark: words on the pale buttons */
+  --accent: #0b63a5; /* links and picks. Follows: --hl, --accent-wash, --sel. Sky's words (--sky-v) don't */
+  --line: #0f285a; /* the blue lines and grids are drawn in, always see-through. Follows: --sep, --grid, --fg4 */
+  --today-rgb: 210, 48, 26; /* Today's links and the nav bar's picked tab, as numbers so the kit can read its fill */
+  --today: rgb(var(--today-rgb));
+  --stage: #dc3620; /* Today's red, the top of Today. Follows: --launch. Also index.html's first frame and tools/make_icon.py */
+  --done: #7584a3; /* the grey-blue of a finished thing, the same in both modes */
   /* Q10 Apple's system colours (light). The app's own colours below point at these */
   --sys-red: #ff3b30;
   --sys-orange: #ff9500;
@@ -16,38 +29,32 @@
   --sys-brown: #a2845e;
   --sys-gray: #8e8e93;
   /* Q10 grouped backgrounds and labels, Apple's layers: page, card, then anything inside a card */
-  --bg2: #f0f4fa; /* secondary grouped background (a card) */
   --bg3: #e1e9f5; /* tertiary grouped background (a box inside a card) */
-  --fg4: rgba(15, 40, 90, 0.18); /* quaternary label (an empty value's dash) */
-  --bg: #ffffff;
-  --launch: #dc3620; /* the launch screen: Today's red, the same as its pictures (splash/) and index.html's first frame */
+  --fg4: color-mix(in srgb, var(--line) 18%, transparent); /* quaternary label (an empty value's dash) */
+  --launch: var(--stage); /* the launch screen: Today's red, as its pictures (splash/) and index.html's first frame are */
   --surface: var(--bg2);
-  --fg: #0d1a33;
+  --fg: var(--ink);
   --fg2: #56627c;
   --fg3: #97a2b8;
-  --sep: rgba(15, 40, 90, 0.13);
+  --sep: color-mix(in srgb, var(--line) 13%, transparent);
   --fill: rgba(20, 55, 120, 0.08);
-  --accent: #0b63a5;
   --on-accent: #ffffff; /* text on the accent and on --tint (dark mode: navy, since both are pale there) */
   --on-colour: #ffffff; /* text on a strong colour that stays the same in both modes */
   --on-danger: #ffffff;
   /* Q77 the new look (colours from the redesign prototype): white and dark navy pages. Red is only for delete, Today
      and the nav bar; main buttons are navy (--pri), links and picks blue (--accent) */
-  --pri: #0d1a33;
+  --pri: var(--fg);
   --on-pri: #ffffff;
-  --today: #d2301a; /* Today's links and the nav bar's picked tab */
-  --on-pick: #d2301a; /* the picked tab's word (dark mode: on its solid pill) */
-  --stage: #dc3620; /* the top of Today */
+  --on-pick: var(--today); /* the picked tab's word (dark mode: on its solid pill) */
   --on-stage: #ffffff;
   --stage-soft: rgba(255, 255, 255, 0.18);
   --stage-deep: rgba(0, 0, 0, 0.26);
   --go-ink: #b32310; /* the words on Today's white button */
   --pk-row-press: #dbe5f3; /* the kit's row press and segment knob, in the new look's blues */
   /* the five song colours, each with the words that go with it (--v), and the navy that sits on them in both modes */
-  --ink: #0d1a33;
-  --ink-soft: rgba(13, 26, 51, 0.12);
+  --ink-soft: color-mix(in srgb, var(--ink) 12%, transparent);
   --sky: #7cc8ff;
-  --sky-v: #0b63a5;
+  --sky-v: #0b63a5; /* separate from --accent on purpose: a new link blue leaves Sky's songs alone (Q82) */
   --marigold: #ffb92e;
   --marigold-v: #8a5200;
   --pink: #ff95c2;
@@ -62,7 +69,6 @@
   --good: #12a594;
   --log-rec: #ff7a5c; /* the Changelog's Recordings and Fixes; the rest are the song colours (Q80) */
   --log-fix: #a9b6ce;
-  --done: #7584a3;
   --on-done: #ffffff;
   /* Q33 the glass material, from numbers measured against iOS 27 (light): a lighter blur with no brightness boost, a
      #F8F8F8 tint, a barely-there shadow on floating glass, and a 0.5 pt hairline with a rim light at the top */
@@ -85,23 +91,23 @@
   --rim1: rgba(255, 255, 255, 0.95);
   --rim2: rgba(255, 255, 255, 0.55);
   --spec: rgba(255, 255, 255, 0.55);
-  --tint: rgba(13, 26, 51, 0.92);
-  --hl: rgba(11, 99, 165, 0.14);
+  --tint: color-mix(in srgb, var(--fg) 92%, transparent);
+  --hl: color-mix(in srgb, var(--accent) 14%, transparent);
   --sel: color-mix(in srgb, var(--accent) 22%, transparent); /* Q10 selected text */
   --glass-shadow: rgba(20, 20, 40, 0.15);
-  --scrim: rgba(13, 26, 51, 0.42);
+  --scrim: color-mix(in srgb, var(--ink) 42%, transparent);
   --hx: rgba(120, 120, 128, 0.2);
   --coral: var(--sys-red); /* Q10: Apple's red (was #f0524a) */
   /* Q10 warnings: an orange tint with dark text, and orange for the warning's own icon or dot */
   --warnbg: color-mix(in srgb, var(--sys-orange) 16%, #ffffff);
-  --warnfg: #0d1a33;
+  --warnfg: var(--fg);
   --warn: var(--sys-orange);
   --pause: var(--sys-orange);
   /* the Progress gradient F → R → A (Q10: indigo, teal, orange; A shares the loop's orange) */
   --cF: #8b6cf6;
   --cR: #12a594;
   --cA: #f59e0b;
-  --grid: rgba(15, 40, 90, 0.13);
+  --grid: var(--sep);
   /* 3.19 the track player: the loop's orange, the playhead's darker orange, and audio outside the loop */
   --trk-loop: var(--sys-orange);
   --trk-head: #c85400; /* (until 3.22; the playhead is --trk-playhead since Q02) */
@@ -179,6 +185,14 @@ body.phone {
 }
 @media (prefers-color-scheme: dark) {
   :root {
+    /* Q82 Base colours, dark (see the light block above) */
+    --bg: #0c1938;
+    --bg2: #182950;
+    --fg: #f3f6ff; /* pale words. Follows: --pri, --tint, --warnfg */
+    --accent: #8fd0ff;
+    --line: #cddeff;
+    --today-rgb: 255, 129, 105;
+    --stage: #b32813;
     --sys-red: #ff453a;
     --sys-orange: #ff9f0a;
     --sys-yellow: #ffd60a;
@@ -192,28 +206,19 @@ body.phone {
     --sys-pink: #ff375f;
     --sys-brown: #ac8e68;
     --sys-gray: #8e8e93;
-    --bg2: #182950;
     --bg3: #22376a;
-    --fg4: rgba(205, 222, 255, 0.18);
-    --bg: #0c1938;
-    --launch: #b32813;
     --surface: var(--bg2);
-    --fg: #f3f6ff;
     --fg2: #a9b7d2;
     --fg3: #7584a3;
-    --sep: rgba(205, 222, 255, 0.14);
+    --sep: color-mix(in srgb, var(--line) 14%, transparent);
     --fill: rgba(185, 210, 255, 0.12);
-    --accent: #8fd0ff;
-    --on-accent: #0d1a33;
+    --on-accent: var(--ink);
     --on-danger: #330a02;
-    --pri: #f3f6ff;
-    --on-pri: #0d1a33;
-    --today: #ff8169;
-    --on-pick: #330a02;
-    --stage: #b32813;
+    --on-pri: var(--ink);
+    --on-pick: var(--on-danger);
     --pk-row-press: #2a4179;
     --pk-seg-knob: #3a528a;
-    --pk-menu: rgba(24, 41, 80, 0.86);
+    --pk-menu: color-mix(in srgb, var(--bg2) 86%, transparent);
     --sky-v: #8fd0ff;
     --marigold-v: #ffc858;
     --pink-v: #ffa8cd;
@@ -224,11 +229,10 @@ body.phone {
     --rec: var(--sys-red);
     --good: #2fc4b0;
     --log-fix: #6b7da3;
-    --done: #7584a3;
     --on-done: #ffffff;
     /* Q33 dark glass (iOS 27): a thin white layer with gentler colour, lit from the bottom edge, and no shadow */
     --glass: rgba(255, 255, 255, 0.12);
-    --bar-glass: rgba(12, 25, 56, 0.6); /* Q77 (D26) the nav bar's own tint in dark mode, so its white words read over bright covers */
+    --bar-glass: color-mix(in srgb, var(--bg) 60%, transparent); /* Q77 (D26) the nav bar's own tint in dark mode, so its white words read over bright covers */
     --glass-sat: 140%;
     --glass-float: 0 0 0 transparent;
     --glass-line-end: transparent;
@@ -245,26 +249,23 @@ body.phone {
     --rim1: rgba(255, 255, 255, 0.42);
     --rim2: rgba(255, 255, 255, 0.14);
     --spec: rgba(255, 255, 255, 0.16);
-    --tint: rgba(243, 246, 255, 0.92);
-    --hl: rgba(143, 208, 255, 0.2);
+    --hl: color-mix(in srgb, var(--accent) 20%, transparent);
     --glass-shadow: rgba(0, 0, 0, 0.55);
     --scrim: rgba(0, 0, 0, 0.6);
     --hx: rgba(152, 152, 160, 0.26);
     color-scheme: dark;
     --coral: var(--sys-red);
-    --warnbg: color-mix(in srgb, var(--sys-orange) 22%, #182950);
-    --warnfg: #f3f6ff;
+    --warnbg: color-mix(in srgb, var(--sys-orange) 22%, var(--bg2));
     --warn: var(--sys-orange);
     --pause: var(--sys-orange);
     --cF: #a48bff;
     --cR: #2fc4b0;
     --cA: #ffb92e;
-    --grid: rgba(205, 222, 255, 0.14);
     --trk-loop: var(--sys-orange);
     --trk-head: #ff6b1a;
     --trk-dim: rgba(235, 235, 245, 0.24);
     --trk-mk: var(--sys-purple);
-    --trk-mk-wash: color-mix(in srgb, var(--sys-purple) 30%, #182950);
+    --trk-mk-wash: color-mix(in srgb, var(--sys-purple) 30%, var(--bg2));
     --trk-mkfg: #ffffff;
     --trk-mk-ink: #da8fff;
     --trk-mk-inkfg: #1c0b33;
@@ -374,7 +375,7 @@ html.glass-solid {
 @media (prefers-color-scheme: dark) {
   html.glass-solid {
     --glass: rgba(255, 255, 255, 0.46);
-    --bar-glass: rgba(12, 25, 56, 0.7); /* .6 → .7, the same sum */
+    --bar-glass: color-mix(in srgb, var(--bg) 70%, transparent); /* .6 → .7, the same sum */
   }
 }
 /* Q33 the hairline: 0.5 pt, darkest across the light's direction and fading where the light hits it (top and bottom) */
@@ -3272,12 +3273,12 @@ html.motion-reduced *::after {
 }
 /* 3.8 Songs */
 :root {
-  --accent-wash: rgba(11, 99, 165, 0.1);
+  --accent-wash: color-mix(in srgb, var(--accent) 10%, transparent);
   --note: var(--sys-indigo);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent-wash: rgba(143, 208, 255, 0.18);
+    --accent-wash: color-mix(in srgb, var(--accent) 18%, transparent);
     --note: #8e8cff;
   }
 }
@@ -3316,7 +3317,7 @@ html.motion-reduced *::after {
 }
 @media (prefers-color-scheme: light) {
   .dockrow > .pk-tabbar {
-    --pk-rest: rgba(210, 48, 26, 0.14);
+    --pk-rest: rgba(var(--today-rgb), 0.14); /* the kit's bubble reads this one as numbers, so no color-mix() */
   }
 }
 /* Q77 (D25) in dark mode the picked tab is a solid coral pill with dark words (6.5:1): the coral word on glass fell under

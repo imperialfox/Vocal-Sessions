@@ -105,7 +105,8 @@ const ZOOM = (() => {
   function strong(c) {
     const lum = (x) => {
       const m = /(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)\D+(\d+(?:\.\d+)?)/.exec(x || '');
-      return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : 0;
+      const full = /^color\(srgb/.test(x) ? 1 : 255; // Q82 a mixed colour reads back as color(srgb 0.05 …), 0 to 1
+      return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / full : 0;
     };
     return Math.abs(lum(c) - lum(getComputedStyle(document.body).backgroundColor)) > 0.35;
   }

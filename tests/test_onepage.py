@@ -260,8 +260,10 @@ def motion(b, t):
     ok(until(pg, OPEN('f', 'slides'), timeout=4000), 'then the box unfolds, inside the green')
     t.shot(pg, 'sweep')
     pg.evaluate("MOTION.setSpeed(1)")
-    tap(pg, 'f', 'humming', 2)
-    ok(not pg.evaluate(OPEN('f', 'humming')), 'level 2 waits for the settle')
+    tap(pg, 'f', 'humming')
+    # Q82: the second tap and the look in one step, so a busy machine can't take longer than the 700 ms settle between them
+    r = pg.evaluate("s=>{const e=document.querySelector(s);e.querySelector('[data-a=ring]').click();return [X.f.humming,!!document.querySelector(s+' .unfold.open')]}", ROW('f', 'humming'))
+    ok(r == [2, False], f'level 2 waits for the settle ({r})')
     ok(until(pg, OPEN('f', 'humming'), timeout=3000), 'then its box opens')
     pg.evaluate("FOUND.forEach(e=>{if(!(e.id in X.f))X.f[e.id]=1});saveDraft()")
     pg.click('#dock [data-a=cta]'); pg.wait_for_timeout(30)

@@ -4,8 +4,9 @@ with the app's own colours pointing at them (marker numbers tinted so their labe
 (a box inside a card is the darker grey with no outline; an empty value shows a faint dash), 4 the marker tiles
 following their own side's width (three, two or one across), 5 a soft fade on whichever edge of a sideways row has
 more behind it, 6 selected text in a wash of the accent, 7 All takes under a header per section (Q70; fold-out rows before), 8 hover hints on
-icon-only buttons with a mouse or trackpad only.
-VS_HIG=sizes,colours,layers,adaptive,fade,select,fold,hints runs only those parts."""
+icon-only buttons with a mouse or trackpad only, 9 (Q82) words on highlights, washes and inner boxes at 4.5:1, and one
+edit to the link blue moving everything made from it.
+VS_HIG=sizes,colours,washes,layers,adaptive,fade,select,fold,hints runs only those parts."""
 import os, re
 from harness import ROOT, UA_IPHONE
 from test_layout import SONG
@@ -94,6 +95,49 @@ def colours(b, t):
         wb, wf = rgba(pg.evaluate(RES, '--warnbg')), rgba(pg.evaluate(RES, '--warnfg'))
         ok(contrast(wf, wb) >= 7, f'{sc}: warning text on its orange tint reads clearly ({contrast(wf, wb):.1f}:1)')
         ok(wb[0] > wb[1] > wb[2], f'{sc}: the warning tint is orange ({wb[:3]})')
+        pg.close()
+
+
+# Q82 words on the washes and inner boxes that really carry them, each over what's behind it: (words, wash, behind)
+ON_WASH = [('--fg', '--hl', '--bg'), ('--fg', '--hl', '--bg2'), ('--fg2', '--hl', '--bg'), ('--fg2', '--hl', '--bg2'),
+           ('--accent', '--hl', '--bg'), ('--accent', '--hl', '--bg2'),
+           ('--accent', '--accent-wash', '--bg'), ('--accent', '--accent-wash', '--bg2'), ('--fg', '--accent-wash', '--bg'), ('--fg2', '--accent-wash', '--bg'),
+           ('--fg', '--bg3', None), ('--fg2', '--bg3', None), ('--accent', '--bg3', None)]
+# pairs already under 4.5 when the check arrived, held where they are: they may not get worse
+UNDER = {('dark', '--fg2', '--hl', '--bg2'): 4.39}  # the small grey line in a picked own exercise's row (iPad and Mac, dark): 4.40
+
+
+def on_wash(pg, sc):
+    """[(pair in words, contrast, least allowed)] as the page has the colours now."""
+    get = lambda k: rgba(pg.evaluate(RES, k))
+    out = []
+    for w, wash, under in ON_WASH:
+        bg = over(get(wash), get(under)) if under else get(wash)
+        out.append((f'{sc}: {w} on {wash}' + (f' over {under}' if under else ''), contrast(get(w), bg), UNDER.get((sc, w, wash, under), 4.5)))
+    return out
+
+
+def washes(b, t):
+    """Q82: words stay readable on highlights, washes and inner boxes, and the base colours really are the one source."""
+    ok = t.ok
+    SET = "o=>{for(const [k,v] of Object.entries(o))v?document.documentElement.style.setProperty(k,v):document.documentElement.style.removeProperty(k)}"
+    for sc in ['light', 'dark']:
+        pg = t.page(b, 390, 844, sc)
+        for what, r, least in on_wash(pg, sc):
+            ok(r >= least, f'{what} meets {least:g}:1 ({r:.2f})')
+        # a blue too pale (light) or too deep (dark) to read is caught, by name
+        pg.evaluate(SET, {'--accent': '#2f8fd6' if sc == 'light' else '#3f74a8'})
+        low = [w for w, r, least in on_wash(pg, sc) if r < least]
+        ok(any('--accent on --hl' in w for w in low), f'{sc}: a link blue that can’t be read on a highlight is caught ({low[:2]})')
+        # one edit: links, highlights and washes follow; Sky, and every other song colour, stays
+        follow, stay = ['--accent', '--hl', '--accent-wash', '--sel', '--trk-line'], ['--sky', '--sky-v', '--fg', '--sep', '--today']
+        pg.evaluate(SET, {'--accent': ''})
+        a = {k: pg.evaluate(RES, k) for k in follow + stay}
+        pg.evaluate(SET, {'--accent': '#0a7a3c'})
+        z = {k: pg.evaluate(RES, k) for k in follow + stay}
+        ok(all(tuple(round(x) for x in rgba(z[k])[:3]) == (10, 122, 60) for k in follow), f'{sc}: changing --accent alone moves links, highlights and washes ({z})')
+        ok(all(a[k] == z[k] for k in stay), f'{sc}: and leaves Sky, words, lines and Today’s red alone')
+        ok(all(rgba(a[k])[3] == rgba(z[k])[3] for k in follow), f'{sc}: each keeps its own strength')
         pg.close()
 
 
@@ -238,6 +282,7 @@ def hints(b, t):
 def run(b, t):
     if wanted('sizes'): sizes(b, t)
     if wanted('colours'): colours(b, t)
+    if wanted('washes'): washes(b, t)
     if wanted('layers'): layers(b, t)
     if wanted('adaptive'): adaptive(b, t)
     if wanted('fade'): fade(b, t)

@@ -9,6 +9,19 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.1 · 25 Dec 2026
+*Each colour set in one place (Q82)*
+<!-- area: fixes -->
+
+Nothing looks different. This makes later colour changes quicker and safer.
+
+**Behind the scenes**
+- Every main colour is now set once for light and once for dark, and its highlights, washes and see-through versions follow it. Changing the link blue used to mean eight edits; now it's two.
+- The Sky song colour keeps its own blue, so a new link blue won't recolour your songs.
+- Every build now checks that no colour is written down twice, and that words stay readable on highlights and inner boxes.
+
+Screens: none
+
 ## 4.0 · 25 Dec 2026
 *The new look (Q80)*
 <!-- area: look -->

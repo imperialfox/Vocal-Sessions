@@ -22,8 +22,13 @@ Exempt: graphic corners of 6 px and under (bars, ticks, meters, waveform bits fo
 and circles (50%); slow ambient loops (1 s and over: Today's drifting gradient, pulses); delays; spring names from
 MOTION (gentle, nav, ripple, press, release); shadows that only draw a ring or a stroke (inset, or no offset and no
 blur); masks' colours; proportions in code (d * 0.3); the named tables in js/motion.js.
+Q82 (4.1) one source for each colour: no colour is typed twice in css/app.css, names included and see-through versions
+too, light and dark together (white, black and Apple's --sys- set are exempt; colours that match but do different jobs
+are on SEPARATE with their reason, and may drift apart freely); and the copies the stylesheet can't reach (index.html's
+first frame and theme-color, tools/make_icon.py, the launch pictures) match their base colours.
+
 How to add a value on purpose, and why the list only shrinks: MAINTAINING.md › Value set (Q40).
-VS_VALUES=named,css,js,guard,fixes runs only those parts."""
+VS_VALUES=named,css,js,colours,guard,fixes runs only those parts."""
 import os, re, glob, collections
 from harness import ROOT
 
@@ -75,8 +80,10 @@ def _decl(stack, chunk, start, src):
     if ':' not in chunk:
         return None
     k = chunk.index(':')
-    p = chunk[:k].strip().lower()
-    if not re.fullmatch(r'-?[a-z][a-z-]*', p):
+    p = chunk[:k].strip()
+    if not p.startswith('--'):  # a name (--cF) keeps its capitals
+        p = p.lower()
+    if not re.fullmatch(r'-?[a-z][a-z-]*|--[A-Za-z][\w-]*', p):
         return None
     lead = len(chunk) - len(chunk.lstrip())
     line = src.count('\n', 0, start + lead) + 1
@@ -204,7 +211,7 @@ def shadows(css):
     return out
 
 
-def colours(css):
+def hexes(css):
     """Hex colours written in rules, as 'selector · property · #hex' with their line. Custom properties are where
     colours are named; masks are exempt (only their alpha counts)."""
     out = []
@@ -212,6 +219,81 @@ def colours(css):
         if p.startswith('--') or 'mask' in p:
             continue
         out += [(f'{sel} · {p} · {h.lower()}', line) for h in re.findall(r'#[0-9a-fA-F]{3,8}\b', v)]
+    return out
+
+
+# ---------------------------------------------------------------- reading the colours (Q82)
+
+COLOUR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d[^()]*\)')
+
+
+def rgb_of(tok):
+    """(r, g, b) of a typed colour: #abc, #aabbcc, rgb(), rgba() or bare numbers (a name ending -rgb). Its strength is
+    left out, so a see-through copy counts as the same colour."""
+    if tok[0] == '#':
+        h = tok[1:].lower()
+        h = ''.join(c * 2 for c in h) if len(h) < 5 else h
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return tuple(round(float(x)) for x in re.findall(r'\d*\.?\d+', tok)[:3])
+
+
+def dark_parts(css):
+    """Where the dark-mode blocks start and end in the text."""
+    src = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), css, flags=re.S)
+    out = []
+    for m in re.finditer(r'@media \(prefers-color-scheme: dark\) \{', src):
+        d = 0
+        for i in range(m.end() - 1, len(src)):
+            d += (src[i] == '{') - (src[i] == '}')
+            if d == 0:
+                break
+        out.append((m.start(), i))
+    return out
+
+
+def typed(css):
+    """Every colour typed in the stylesheet, names included: (place, line, (r, g, b)). A place reads 'light --accent',
+    'dark --bg' or 'light .cvthumb · background'."""
+    out, dark = [], dark_parts(css)
+    src = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), css, flags=re.S)
+    for sel, line, p, _, a, b in declarations(css):
+        if p.startswith('--sys-') or 'mask' in p:
+            continue
+        v = src[a:b]
+        found = [v.strip()] if p.endswith('-rgb') else COLOUR.findall(v)
+        mode = 'dark' if any(x <= a <= y for x, y in dark) else 'light'
+        place = f'{mode} {p}' if sel == ':root' else f'{mode} {sel} · {p}'
+        out += [(place, line, c) for c in map(rgb_of, found) if c not in ((0, 0, 0), (255, 255, 255))]
+    return out
+
+
+def copies(css, separate):
+    """Colours typed more than once, as messages naming every line; places sharing a SEPARATE entry are left out."""
+    by = collections.defaultdict(list)
+    for place, line, c in typed(css):
+        by[c].append((place, line))
+    out = []
+    for c, at in by.items():
+        if len(at) > 1 and (len({p for p, _ in at}) < len(at) or not any({p for p, _ in at} <= set(names) for names, _ in separate)):
+            out.append('#%02x%02x%02x: ' % c + ', '.join(f'line {l} ({p})' for p, l in at))
+    return out
+
+
+def outside(css, html, icon):
+    """The copies the stylesheet can't reach that no longer match their base colour."""
+    base = {p: c for p, _, c in typed(css)}
+    base.setdefault('light --bg', (255, 255, 255))  # white isn't listed by typed()
+    first = re.search(r'<style>html\{background:(#\w+)\}@media \(prefers-color-scheme:dark\)\{html\{background:(#\w+)\}\}</style>', html)
+    theme = [re.search(r'name="theme-color" content="(#\w+)" media="\(prefers-color-scheme: ' + m + r'\)"', html) for m in ('light', 'dark')]
+    red = re.search(r"^RED = \{'light': '(#\w+)', 'dark': '(#\w+)'\}", icon, re.M)
+    out = []
+    for i, m in enumerate(('light', 'dark')):
+        for name, got, what in (('--stage', first and first.group(i + 1), 'index.html’s first frame'),
+                                ('--bg', theme[i] and theme[i].group(1), 'index.html’s theme-color'),
+                                ('--stage', red and red.group(i + 1), 'RED in tools/make_icon.py (then redraw the launch pictures with it)')):
+            want = base.get(f'{m} {name}')
+            if not got or rgb_of(got) != want:
+                out.append(f'{m}: {what} is {got}, but {name} is ' + ('#%02x%02x%02x' % want if want else 'missing'))
     return out
 
 
@@ -394,6 +476,20 @@ KNOWN_COLOUR = [
     ('.mpsheet .mpimg · background · #fff', 'a sheet music page stays paper white in dark mode'),
 ]
 
+# Q82 colours that match but do different jobs, so each keeps its own number and changing one leaves the other alone. Unlike
+# the lists above, a line stays when its colours drift apart; take it off when one of its names goes.
+SEPARATE = [
+    (('light --accent', 'light --sky-v'), 'Sky’s words are the link blue today; a new link blue mustn’t recolour songs'),
+    (('dark --accent', 'dark --sky-v'), 'the same in dark mode'),
+    (('light --done', 'dark --fg3'), 'a finished thing’s grey-blue, and dark mode’s faintest words'),
+    (('light --good', 'light --cR'), '“going well”, and Rotation’s part of the Progress bars'),
+    (('dark --good', 'dark --cR'), 'the same in dark mode'),
+    (('light --marigold', 'dark --cA'), 'a song colour, and Application’s part of the Progress bars in dark mode'),
+    (('light --glass', 'light html.glass-solid · --glass'), 'the glass, and its more solid version for Reduce Transparency (Q33’s measured numbers)'),
+    (('light --trk-mkfg', 'light --tile-ink', 'light .cvthumb · background'), 'near-black: a marker’s number, the GitHub tile, an empty video'),
+    (('dark --tile-ink', 'light .cvthumb · background'), 'dark grey: the GitHub tile, an empty video'),
+]
+
 # Q40's two fixes
 GLASS_FIX = []  # Q40's two glass fixes (.phbar, .pmenu) left with their parts at Q41: the parts kit's slider and menus
 PRESS_FIX = []  # Q40's six solid presses left with their :active rules at Q53: every button presses through the kit
@@ -460,7 +556,7 @@ def css_strays(b, t):
     ok(not gone, 'every known shadow is still in app.css' + ('' if not gone else ': the list can shrink, so take these off '
        'KNOWN_SHADOW in tests/test_values.py: ' + '; '.join(gone[:8])))
     # Q54 hex colours in rules: tokens (--on-accent, --pk-knob, --fg …), or a known one with its reason
-    cl = colours(css)
+    cl = hexes(css)
     new, gone = compare([x[0] for x in cl], keys(KNOWN_COLOUR))
     at = {x[0]: x[1] for x in cl}
     ok(not new, 'no new hex colours in app.css rules' + ('' if not new else ': use a colour token: '
@@ -493,6 +589,33 @@ def js_strays(b, t):
     ok(not new, 'no new keyword easings in js/' + (f': use MOTION.EASE or a spring ({new})' if new else ''))
     ok(not gone, 'every known keyword easing in code is still there' + (f': the list can shrink, so take these off KNOWN_JS_EASE ({gone})' if gone else ''))
     ok(all(r.strip() for _, r in KNOWN_JS + KNOWN_JS_TIMES + KNOWN_JS_EASE), 'every value left in code has its reason')
+
+
+def one_source(b, t):
+    """Q82: each colour typed once, and the copies the stylesheet can't reach."""
+    ok = t.ok
+    css = open(CSS, encoding='utf-8').read()
+    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    icon = open(os.path.join(ROOT, 'tools', 'make_icon.py'), encoding='utf-8').read()
+    twice = copies(css, SEPARATE)
+    ok(not twice, 'every colour in app.css is typed once' + ('' if not twice else ': point the copy at the first with var() or '
+       'color-mix(), or put both on SEPARATE with a reason (MAINTAINING › Changing a colour): ' + '; '.join(twice[:6])))
+    places = {p for p, _, _ in typed(css)}
+    gone = [n for names, _ in SEPARATE for n in names if n not in places]
+    ok(not gone, f'every name on SEPARATE still has a colour of its own ({gone})')
+    ok(all(r.strip() for _, r in SEPARATE), 'and every line there has its reason')
+    off = outside(css, html, icon)
+    ok(not off, 'index.html and tools/make_icon.py match the base colours' + ('' if not off else ': ' + '; '.join(off)))
+    # the launch pictures themselves: the corner of the first light and the first dark one
+    want = {p: list(c) for p, _, c in typed(css)}
+    pg = t.page(b)
+    for m in ('light', 'dark'):
+        pic = sorted(x for x in os.listdir(os.path.join(ROOT, 'splash')) if x.startswith('launch-') and ('dark' in x) == (m == 'dark'))[0]
+        got = pg.evaluate("""async src=>{const i=new Image();i.src=src;await i.decode();const c=document.createElement('canvas');
+          c.width=c.height=1;const g=c.getContext('2d');g.drawImage(i,0,0);return [...g.getImageData(0,0,1,1).data].slice(0,3)}""", 'splash/' + pic)
+        ok(got == want[f'{m} --stage'], f'{m}: the launch pictures are --stage’s red' + ('' if got == want[f'{m} --stage'] else
+           f': redraw them with tools/make_icon.py ({pic} is {got}, --stage {want[f"{m} --stage"]})'))
+    pg.context.close()
 
 
 def guard(b, t):
@@ -529,8 +652,23 @@ def guard(b, t):
             'color: var(--on-accent); mask-image: linear-gradient(#000, transparent); }\n')
     new, _ = compare([x[0] for x in shadows(css + look)], keys(KNOWN_SHADOW))
     ok(new == ['.vtest'], f'a new shadow is caught; the kit’s names, rings and strokes pass ({new})')
-    new, _ = compare([x[0] for x in colours(css + look)], keys(KNOWN_COLOUR))
+    new, _ = compare([x[0] for x in hexes(css + look)], keys(KNOWN_COLOUR))
     ok(new == ['.vtest · color · #fff'], f'a new hex colour is caught; tokens and masks pass ({new})')
+    # Q82 a colour typed twice: a see-through copy in a rule, a copy in a name, other spellings; and the outside copies
+    for extra, what in (('.vtest { background: rgba(11, 99, 165, 0.3); }', 'a see-through copy of the link blue'),
+                        (':root { --vtest: #0B63A5; }', 'the link blue under a new name'),
+                        ('.vtest { color: rgb(210 48 26 / 14%); }', 'a copy of Today’s red in the newer spelling')):
+        got = copies(css + '\n' + extra + '\n', SEPARATE)
+        last = css.count('\n') + 2
+        ok(len(got) == 1 and f'line {last} (' in got[0] and got[0].count('line ') >= 2, f'{what} is caught, naming both lines ({got})')
+    fine = '.vtest { color: var(--accent); background: color-mix(in srgb, var(--accent) 30%, transparent); border-color: #fff; }'
+    ok(not copies(css + '\n' + fine + '\n', SEPARATE), 'pointing at a base colour, and white, pass')
+    blue = css.replace('--accent: #0b63a5', '--accent: #0a5a99', 1)
+    ok(blue != css and not copies(blue, SEPARATE), 'changing the link blue is one edit: nothing else has to follow it')
+    html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    icon = open(os.path.join(ROOT, 'tools', 'make_icon.py'), encoding='utf-8').read()
+    got = outside(css.replace('--stage: #dc3620', '--stage: #dc3000', 1).replace('--bg: #0c1938', '--bg: #0c1940', 1), html, icon)
+    ok(len(got) == 3 and any('redraw the launch pictures' in x for x in got), f'a new red or page colour names the copies left behind ({got})')
     # code: a new curve, time and keyword easing; named ones pass
     files = _js_files()
     found, _ = js_curves(files + [('new.js', "el.animate(f, {easing: 'cubic-bezier(.1,.2,.3,1)'})")])
@@ -571,5 +709,6 @@ def run(b, t):
     if wanted('named'): named(b, t)
     if wanted('css'): css_strays(b, t)
     if wanted('js'): js_strays(b, t)
+    if wanted('colours'): one_source(b, t)
     if wanted('guard'): guard(b, t)
     if wanted('fixes'): fixes(b, t)
