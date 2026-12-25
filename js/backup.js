@@ -398,6 +398,10 @@ async function restoreImport() {
         draft: X && X.start ? JSON.parse(JSON.stringify(X)) : null,
         takes: here,
         restored: p.data.sessions.concat(p.data.songSessions).map((x) => x.id),
+        // Q84: what else came from the backup, so Undo can tell what's been added since
+        restoredSongs: p.data.songs.map((x) => x.id),
+        restoredCustom: p.data.custom.map((x) => x.id),
+        restoredTakes: p.takes.map((x) => x.id),
         from: r.name || '',
         keptTakes: !!r.noRec,
       });
@@ -482,15 +486,42 @@ async function undoRestore() {
     toast('Couldn’t undo the restore');
   }
 }
-// sessions logged after a restore, which undoing it would remove
+// "1 session, 2 songs and 1 recording", from counts and words, leaving out what there's none of
+const listOf = (a) => {
+  const l = a.filter(Boolean);
+  return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '';
+};
+// songs with their names, while there are few enough to read: "2 songs (Harbour, Blue Moon)"
+const songsOf = (a) =>
+  a.length ? plural(a.length, 'song') + (a.length <= 3 ? ' (' + a.map((s) => s.name).join(', ') + ')' : '') : '';
+// what's been added after a restore, which undoing it would remove (Q84: songs, your own exercises and recordings too).
+// An undo copy made before Q84 doesn't say which of those came from the backup, so there their dates tell (an exercise
+// has none, so it isn't counted)
 function sinceRestore(u) {
-  if (!u) return 0;
+  if (!u) return { n: 0, text: '' };
   const keep = new Set(
     (u.restored || []).concat(
       ((u.data || {}).sessions || []).concat((u.data || {}).songSessions || []).map((x) => x.id)
     )
   );
-  return D.sessions.concat(D.songSessions).filter((x) => !keep.has(x.id)).length;
+  const added = (now, before, ids, at) => {
+    const had = new Set((before || []).map((x) => x.id).concat(ids || []));
+    return now.filter((x) => !had.has(x.id) && (ids ? true : at(x) > u.at));
+  };
+  const ss = D.sessions.concat(D.songSessions).filter((x) => !keep.has(x.id)).length,
+    songs = added(D.songs, (u.data || {}).songs, u.restoredSongs, (x) => +x.added || 0),
+    own = added(D.custom, (u.data || {}).custom, u.restoredCustom, () => 0).length,
+    // a restore that kept the recordings is undone without touching them
+    takes = u.keptTakes ? 0 : added(TAKES, u.takes, u.restoredTakes, (x) => +x.created || 0).length;
+  return {
+    n: ss + songs.length + own + takes,
+    text: listOf([
+      ss ? plural(ss, 'session') : '',
+      songsOf(songs),
+      own ? plural(own, 'exercise') + ' of your own' : '',
+      takes ? plural(takes, 'recording') : '',
+    ]),
+  };
 }
 
 const BK_STAT = (r) =>
@@ -635,18 +666,24 @@ function bkReportHTML(r, mode) {
       '</div>';
     const ids = new Set(r.p.data.sessions.map((x) => x.id)),
       gids = new Set(r.p.data.songSessions.map((x) => x.id)),
-      tids = new Set(r.p.takes.map((x) => x.id));
+      tids = new Set(r.p.takes.map((x) => x.id)),
+      sids = new Set(r.p.data.songs.map((x) => x.id)),
+      cids = new Set(r.p.data.custom.map((x) => x.id));
     const lS = D.sessions.filter((x) => !ids.has(x.id)).length,
       lG = D.songSessions.filter((x) => !gids.has(x.id)).length,
-      lT = r.noRec ? 0 : TAKES.filter((x) => !tids.has(x.id)).length;
-    const lost = [
+      lT = r.noRec ? 0 : TAKES.filter((x) => !tids.has(x.id)).length,
+      lSg = D.songs.filter((x) => !sids.has(x.id)), // Q84 songs and your own exercises count too
+      lC = D.custom.filter((x) => !cids.has(x.id)).length,
+      nLost = lS + lG + lT + lSg.length + lC;
+    const list = listOf([
       lS ? plural(lS, 'session') : '',
       lG ? plural(lG, 'song practice', 'song practices') : '',
+      songsOf(lSg),
+      lC ? plural(lC, 'exercise') + ' of your own' : '',
       lT ? plural(lT, 'recording') : '',
-    ].filter(Boolean);
+    ]);
     const older = H.last && (!S.last || new Date(S.last) < new Date(H.last));
-    if (lost.length) {
-      const list = lost.length > 1 ? lost.slice(0, -1).join(', ') + ' and ' + lost[lost.length - 1] : lost[0];
+    if (nLost) {
       b +=
         '<div class="bkstat warn" style="margin-top:12px">' +
         ICON.warn +
@@ -656,14 +693,14 @@ function bkReportHTML(r, mode) {
         esc(list) +
         ' on ' +
         thisDev() +
-        (lS + lG + lT === 1 ? ' isn’t' : ' aren’t') +
+        (nLost === 1 ? ' isn’t' : ' aren’t') +
         ' in this backup. Restoring removes ' +
-        (lS + lG + lT === 1 ? 'it' : 'them') +
+        (nLost === 1 ? 'it' : 'them') +
         '.</div></div>' +
         '<button class="ghost" data-a="exportPrep">Back up ' +
         thisDev() +
         ' first</button>';
-    } else if (D.sessions.length || D.songSessions.length || TAKES.length)
+    } else if (D.sessions.length || D.songSessions.length || TAKES.length || D.songs.length || D.custom.length)
       b += '<p class="note" style="margin-top:12px">Everything on ' + thisDev() + ' is also in this backup.</p>';
     else
       b +=
@@ -747,19 +784,19 @@ function bkLogHTML() {
 function undoHTML() {
   const u = UNDO;
   if (!u) return '';
-  const n = sinceRestore(u),
+  const since = sinceRestore(u),
     until = new Date(u.at + UNDO_DAYS * 864e5);
   return sheetWrap(
     'Undo last restore?',
     '<p class="note">This puts back everything as it was before you restored a backup on ' +
       when(u.at) +
       '.</p>' +
-      (n
+      (since.n
         ? '<div class="bkstat warn">' +
           ICON.warn +
           '<div><b>' +
-          plural(n, 'session') +
-          ' since then</b>Anything you’ve logged since the restore will be removed. Back up first if you want to keep it.</div></div><button class="ghost" data-a="exportPrep">Back up first</button>'
+          esc(since.text) +
+          ' since then</b>Anything you’ve added since the restore will be removed. Back up first if you want to keep it.</div></div><button class="ghost" data-a="exportPrep">Back up first</button>'
         : '') +
       (u.keptTakes
         ? '<p class="note">That backup didn’t include recordings, so your recordings were kept as they were. Undoing leaves them as they are now.</p>'

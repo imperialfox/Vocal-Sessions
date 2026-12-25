@@ -9,6 +9,31 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.2 · 25 Dec 2026
+*Recordings and songs that can’t be lost (Q84)*
+<!-- area: fixes -->
+
+Fixes for the ways a take, a song or a session could go missing without a word, found in the bug hunt of 4.0.
+
+**Recording**
+- Recording works after you’ve played a pattern or a guide note. On iPhone the sound it makes could stop the microphone from opening until you reopened the app.
+- “Microphone access was blocked” shows only when it really was. Anything else says the microphone couldn’t start.
+- “Your take was saved when you left the app” shows only once it is. If storage is full, it says so, with Retry.
+- A take still waiting to be saved is tried again as soon as you delete another one, and an update waits for it.
+
+**Updates**
+- A new version opens only once all of it has downloaded. Until then the one you have keeps opening.
+- If part of the app is ever missing, it says so and offers Try again, and leaves your songs, sessions and takes alone. Before, songs could be dropped as damaged.
+
+**Finishing**
+- If storage is full when you finish, your session or song practice stays open instead of being called saved. Free some space and finish again.
+
+**Backups**
+- Restoring an older backup now names the songs you’d lose, and counts your own exercises too. It used to say everything was in the backup.
+- Undo last restore tells you about songs, exercises and recordings added since, as well as sessions.
+
+Screens: VS-002, VS-003, VS-004, VS-009, VS-012, VS-086, VS-090
+
 ## 4.1 · 25 Dec 2026
 *Each colour set in one place (Q82)*
 <!-- area: fixes -->

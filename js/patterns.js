@@ -452,13 +452,32 @@ const PAT = (() => {
       }
     } catch (e) {}
   }
+  /* The page's audio session (where Safari has navigator.audioSession). Safari refuses the microphone while it's
+     'playback', which is what this player's sound needs with the silent switch on. micHold() (Q84) makes it
+     'play-and-record' for as long as anything has the microphone, a recording included; the function it returns gives
+     it back, once: 'playback' if this player has made its sound, else 'auto' */
+  const session = (t) => {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = t;
+    } catch (e) {}
+  };
+  let mics = 0;
+  function micHold() {
+    let on = true;
+    mics++;
+    session('play-and-record');
+    return () => {
+      if (!on) return;
+      on = false;
+      mics--;
+      if (!mics) session(AC ? 'playback' : 'auto');
+    };
+  }
   // in a tap: the context made or woken, and the silent loop started
   function audio() {
     unmute();
     if (!AC) {
-      try {
-        if (navigator.audioSession) navigator.audioSession.type = 'playback';
-      } catch (e) {}
+      if (!mics) session('playback');
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       try {
@@ -1022,29 +1041,24 @@ const PAT = (() => {
      Through the shared audio service (AUDIO.listen, its own context, which only ever hears the microphone) and the
      pitch listener (PITCH.live on one 2048 analyser, on the shared frame clock). The pattern's sound stays on this
      player's own context. Nothing is recorded. While the microphone is open the page's audio session is
-     'play-and-record' (where Safari has navigator.audioSession), then back to 'playback'. */
-  const session = (t) => {
-    try {
-      if (navigator.audioSession) navigator.audioSession.type = t;
-    } catch (e) {}
-  };
+     'play-and-record' (micHold(), above). */
   const MIC_OPTS = { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-  // fn(points, last) as PITCH.live gives them; onFail('blocked' | 'none'). Call it in a tap. Returns stop()
+  // fn(points, last) as PITCH.live gives them; onFail('blocked' | 'start' | 'none'). Call it in a tap. Returns stop()
   function micOpen(fn, onFail) {
-    const me = { off: false, stop: null },
-      back = () => session(AC ? 'playback' : 'auto'),
-      fail = (why) => {
-        if (me.off) return;
-        me.off = true;
-        back();
-        if (onFail) onFail(why);
-      };
+    const me = { off: false, stop: null };
+    let back = () => {};
+    const fail = (why) => {
+      if (me.off) return;
+      me.off = true;
+      back();
+      if (onFail) onFail(why);
+    };
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !PITCH.has()) {
       setTimeout(() => fail('none'));
       return () => (me.off = true);
     }
     AUDIO.wake(); // in the tap: iOS only starts a context from one
-    session('play-and-record');
+    back = micHold();
     navigator.mediaDevices
       .getUserMedia({ audio: MIC_OPTS })
       .then((stream) => {
@@ -1062,7 +1076,7 @@ const PAT = (() => {
           drop();
         };
       })
-      .catch(() => fail('blocked'));
+      .catch((e) => fail(micWhy(e)));
     return () => {
       if (me.off) return;
       me.off = true;
@@ -1078,8 +1092,11 @@ const PAT = (() => {
   const HOLD = { on: false, t0: 0, lastT: 0, done: false };
   const MIC_FAIL = {
     blocked: 'Microphone access was blocked. Allow it in Settings, then try again.',
+    start: 'The microphone couldn’t start. Try again.',
     none: 'Listening isn’t supported in this browser',
   };
+  // Q84: why the microphone didn't open: 'blocked' only when permission was refused
+  const micWhy = (e) => (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'blocked' : 'start');
   function listenStart() {
     if (LS || !S.playing || !opt('listen')) return;
     const me = { trail: [], last: null, n: 0, stop: null };
@@ -2918,6 +2935,8 @@ const PAT = (() => {
     notes,
     nameOf,
     clean,
+    micHold, // Q84: a recording holds the audio session too
+    micFail: (e) => MIC_FAIL[micWhy(e)],
     use,
     card,
     dock,

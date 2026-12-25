@@ -107,6 +107,8 @@ const cmpVer = (a, b) => {
   }
   return 0;
 };
+// The offline helper answers this request with the new page only once every file of it is on the device (sw.js), so the
+// reload that follows opens the whole of the new version (Q84)
 async function refreshApp() {
   const t0 = Date.now();
   let newer = null;
@@ -121,10 +123,16 @@ async function refreshApp() {
     if (m && cmpVer(m[1], APP_VERSION) > 0) newer = m[1];
   } catch (e) {}
   await new Promise((r) => setTimeout(r, Math.max(0, 700 - (Date.now() - t0))));
-  if (newer) {
+  // Q84: reloading would lose a take that isn't saved yet, so it's tried again first; if it still can't be saved the
+  // update waits for the next pull, and the Retry message says why
+  if (newer && UNSAVED.length) await retryUnsaved(true);
+  if (newer && !takeAtRisk()) {
     toast('Updating to ' + newer + '…');
-    setTimeout(() => location.reload(), 800);
-    return 'reload';
+    await new Promise((r) => setTimeout(r, 800));
+    if (!takeAtRisk()) {
+      location.reload();
+      return 'reload';
+    }
   }
   render(true);
   return 'ok';
@@ -261,15 +269,12 @@ window.addEventListener('scrollend', scrolled, { passive: true });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (rec) {
-      bgSaved = true;
+      bgRec = rec;
       stopRec();
     }
   } else {
     if (!U.sheet && !rec) render(true);
-    if (bgSaved) {
-      bgSaved = false;
-      setTimeout(() => toast('Your take was saved when you left the app'), 500);
-    }
+    bgSay();
   }
 });
 

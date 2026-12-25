@@ -191,16 +191,19 @@ function holdSaves(p) {
 function lockSaves(why) {
   SAVE_LOCK = SAVE_LOCK || why || 'locked';
 }
+// Q84: true if it was saved (or will be, once a safety copy is made); false if it couldn't be, or saving is off
 function save() {
-  if (SAVE_LOCK) return;
+  if (SAVE_LOCK) return false;
   if (saveHolds) {
     saveLater = true;
-    return;
+    return true;
   }
   try {
     localStorage.setItem(KEY, JSON.stringify(D));
+    return true;
   } catch (e) {
     toast('Couldn’t save. Storage may be full.');
+    return false;
   }
 }
 // a message for when the launch screen has gone (it would be hidden behind it before then)
@@ -257,6 +260,7 @@ function loadDraft() {
 }
 let draftWarned = 0;
 function saveDraft() {
+  if (SAVE_LOCK === 'lost') return; // Q84: a file of the app is missing, so what's here isn't the session in progress
   try {
     X && X.start ? localStorage.setItem(DRAFT, JSON.stringify(X)) : localStorage.removeItem(DRAFT);
   } catch (e) {
@@ -604,7 +608,11 @@ const allTakes = () =>
     .then((r) => r || [])
     .catch(() => null);
 const putTake = (t) => tx('readwrite', (s) => s.put(t));
-const delTake = (id) => tx('readwrite', (s) => s.delete(id));
+const delTake = (id) =>
+  tx('readwrite', (s) => s.delete(id)).then((r) => {
+    if (UNSAVED.length) retrySoon(); // Q84: there may be room now for a take still waiting
+    return r;
+  });
 const clearTakes = () => tx('readwrite', (s) => s.clear()).catch(() => {});
 // Q67 every recording swapped in one transaction (restore and its Undo): if the phone is full, it aborts and the
 // old recordings stay as they were, rather than some cleared and only part of the new ones written

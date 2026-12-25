@@ -80,9 +80,20 @@ function afterLong() {
   U.sheet = 'how';
   rerender();
 }
+// Q84 the session couldn't be saved: it isn't over. Its draft stays, and so does the page; Finish tries again
+function finishFailed() {
+  U.sheet = null;
+  U.sd = {};
+  rerender();
+  toast(
+    SAVE_LOCK
+      ? 'Saving is off, so this isn’t saved yet. Close the app, open it again, then finish.'
+      : 'Storage may be full, so this isn’t saved yet. Free some space, then finish again.',
+    9000,
+    'long'
+  );
+}
 function finishSession() {
-  // song practice shrinks back into its card (a still of it, taken now); a focused session lands on Session saved (Q21)
-  const zc = ZOOM.finishing(X.kind !== 'song');
   const end = Date.now(),
     mins = finalMins();
   const song = D.songs.find((s) => s.id === X.song);
@@ -99,7 +110,11 @@ function finishSession() {
   if (X.kind === 'song') {
     const ss = Object.assign(base, { kind: 'song', songId: X.song });
     D.songSessions.push(ss);
-    save();
+    if (!save()) {
+      D.songSessions.pop();
+      return finishFailed();
+    }
+    const zc = ZOOM.finishing(false); // it shrinks back into its card (a still of it, taken now)
     X = null;
     saveDraft();
     U.view = null;
@@ -120,6 +135,8 @@ function finishSession() {
   });
   // Q19 "Just Foundation today? Finish here" from an empty Rotation: Rotation ends now, as its button would have
   // ended it, so Application gets no time (the split is worked out exactly as before)
+  const wasHere = U.finHere,
+    wasR = [X.rEnd, X.rE];
   if (U.finHere && X.fEnd && !X.rEnd) {
     X.rEnd = Date.now();
     X.rE = elapsedSec();
@@ -151,6 +168,7 @@ function finishSession() {
           },
         }
   );
+  const was = { months: Object.assign({}, D.months), ex: JSON.parse(JSON.stringify(D.ex)) };
   D.sessions.push(ss);
   const k = monthKey(new Date(X.start));
   D.months[k] = (D.months[k] || 0) + mins;
@@ -159,7 +177,16 @@ function finishSession() {
     D.ex[id].n++;
     D.ex[id].last = ss.end;
   });
-  save();
+  if (!save()) {
+    // Q84: as if Finish hadn't been tapped
+    D.sessions.pop();
+    D.months = was.months;
+    D.ex = was.ex;
+    U.finHere = wasHere;
+    [X.rEnd, X.rE] = wasR;
+    return finishFailed();
+  }
+  const zc = ZOOM.finishing(true); // a focused session lands on Session saved (Q21), so there's nothing to shrink
   X = null;
   saveDraft();
   // Q21: the Session saved screen, which Done turns into Today (saved.js). The session's own sheet is still a tap
@@ -322,6 +349,7 @@ async function startRec(target, over) {
   }
   recBusy = true;
   AUDIO.wake(); // in the tap: iOS only starts the shared audio context from one
+  const letSession = PAT.micHold(); // Q84: Safari refuses the microphone after a pattern's sound without this
   let stream;
   try {
     // voice processing off, so the take sounds like the voice in the room
@@ -330,26 +358,39 @@ async function startRec(target, over) {
     });
   } catch (e) {
     recBusy = false;
+    letSession();
     AUDIO.rest(); // nothing to listen to: the context rests again
-    toast('Microphone access was blocked. Allow it in Settings, then try again.');
+    toast(PAT.micFail(e)); // Q84: blocked only when permission was refused
     return;
   }
-  const mic = AUDIO.listen(stream), // Q16: the microphone, heard once through the shared audio service
-    mono = await monoStream(stream, mic); // 3.20: one channel, so takes play in both ears
-  recBusy = false;
-  const mime = pickMime();
-  let mr;
+  let mic, mono, mr;
   try {
-    // AAC mono at about 96 kbps where the browser offers it
-    mr = new MediaRecorder(mono.stream, Object.assign({ audioBitsPerSecond: 96000 }, mime ? { mimeType: mime } : {}));
+    mic = AUDIO.listen(stream); // Q16: the microphone, heard once through the shared audio service
+    mono = await monoStream(stream, mic); // 3.20: one channel, so takes play in both ears
+    const mime = pickMime();
+    try {
+      // AAC mono at about 96 kbps where the browser offers it
+      mr = new MediaRecorder(mono.stream, Object.assign({ audioBitsPerSecond: 96000 }, mime ? { mimeType: mime } : {}));
+    } catch (e) {
+      mr = new MediaRecorder(mono.stream);
+    }
   } catch (e) {
-    mr = new MediaRecorder(mono.stream);
+    // Q84: no recorder: let go of the microphone and the audio session, and say so
+    recBusy = false;
+    stream.getTracks().forEach((t) => t.stop());
+    if (mono && mono.close) mono.close();
+    if (mic) mic.close();
+    letSession();
+    toast(PAT.micFail(e));
+    return;
   }
+  recBusy = false;
   rec = {
     mr,
     stream,
     mono,
     mic,
+    letSession, // Q84: gives the audio session back once the take ends
     chunks: [],
     t: 0,
     songId: tg.songId,
@@ -540,6 +581,7 @@ function recDone(r) {
     if (r.mono && r.mono.close) r.mono.close();
   } catch (e) {}
   if (r.mic) r.mic.close(); // Q16: lets go of the shared context, which rests once nothing listens
+  if (r.letSession) r.letSession(); // Q84
   saveRec(r);
 }
 // 3.20: the microphone mixed down to one channel before it's encoded (a headset can give the voice on one side only).
@@ -576,6 +618,8 @@ async function saveRec(r) {
   if (blob.size < 1000) {
     unstartIfNoTakes(r);
     toast('That take was empty. Try again.');
+    r.out = 'empty';
+    bgSay();
     rerender();
     return;
   }
@@ -596,6 +640,7 @@ async function saveRec(r) {
   // which practice it belongs to, so a take saved later (Retry) only joins the practice it was recorded in
   const xs = X && X.start;
   let saved = false;
+  savingTakes++;
   try {
     await putTake(t);
     saved = true;
@@ -603,6 +648,8 @@ async function saveRec(r) {
     // Q11: the take isn't lost. It stays here, with its audio, and the toast offers Retry
     keepUnsaved(t, r, xs);
   }
+  savingTakes--;
+  r.out = saved ? 'saved' : 'unsaved';
   if (saved) tookTake(t, r, xs);
   if (saved && UNSAVED.length) retryUnsaved(); // there's room again: save any take still waiting
   await refreshTakes(); // 3.20: every take is kept; nothing is removed automatically
@@ -612,6 +659,15 @@ async function saveRec(r) {
   rerender();
   if (sh && sh.id === r.songId) takeSavedToast(t);
   if (saved && r.app) APPL.arrived(t.id);
+  bgSay();
+}
+// Q84 back in the app after leaving mid-take: say it was saved, once it's known to be. A take that couldn't be saved
+// has its own message, with Retry
+function bgSay() {
+  const r = bgRec;
+  if (!r || !r.out || document.hidden) return;
+  bgRec = null;
+  if (r.out === 'saved') setTimeout(() => toast('Your take was saved when you left the app'), 500);
 }
 // Q70 "Take 4 saved · Verse 1", with Listen: the Takes page on that section, the new take open (not playing)
 function takeSavedToast(t) {
@@ -658,7 +714,16 @@ function askRetry(again) {
     12000
   );
 }
-let retrying = false;
+let retrying = false,
+  savingTakes = 0, // takes being written now
+  retryT = 0;
+// Q84 a take that reloading the page would lose: being recorded, being written, or still waiting to be saved
+const takeAtRisk = () => !!(rec || recBusy || savingTakes || UNSAVED.length);
+// Q84 a take was deleted, so there may be room now (delTake): try the ones still waiting, once the deleting is done
+function retrySoon() {
+  clearTimeout(retryT);
+  retryT = setTimeout(() => retryUnsaved(true), 400);
+}
 async function retryUnsaved(asked) {
   if (retrying || !UNSAVED.length) return;
   retrying = true;

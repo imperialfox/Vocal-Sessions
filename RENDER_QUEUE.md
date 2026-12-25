@@ -108,7 +108,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
 | Q82 | Interface: Colour Sources | Shipped 4.1 | Light to medium | The Colour Sources Blueprint (Recon on 4.0), 25 Dec 2026 |
 | Q83 | Interface: Exercise Icons | Approved — awaiting Build | Light | The refined exercise icons prototype, 25 Dec 2026 |
-| Q84 | Data: Recording and Save Safety | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 1, 2, 8 and 12 |
+| Q84 | Data: Recording and Save Safety | Shipped 4.2 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 1, 2, 8 and 12 |
 | Q85 | Session: Double Taps, Typing and Step Times | Approved — awaiting Build | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
 | Q86 | Songs: Sheet Music Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
 | Q87 | Songs: Lyrics, Marks and Timing Fixes | Approved — awaiting Build | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
@@ -131,16 +131,17 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
 1. Q83 — the 13 exercise icons redrawn, so each one shows its exercise; needs nothing unshipped (Ivan, 25 Dec 2026)
-2. Q84 — recordings and songs can’t be lost, and Record works after a pattern; needs nothing unshipped (Ivan, 25 Dec 2026)
-3. Q85 — a double tap can’t end a session, typed words are kept, and step times are right; needs Q84 (same files) (Ivan, 25 Dec 2026)
-4. Q86 — Download PDFs line up with the track and play at their printed tempo; needs nothing unshipped (Ivan, 25 Dec 2026)
-5. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs Q85 (same code) (Ivan, 25 Dec 2026)
+2. Q85 — a double tap can’t end a session, typed words are kept, and step times are right; needs nothing unshipped (Q84 shipped in 4.2) (Ivan, 25 Dec 2026)
+3. Q86 — Download PDFs line up with the track and play at their printed tempo; needs nothing unshipped (Ivan, 25 Dec 2026)
+4. Q87 — Play works after the end, pasted choruses and lines stay, marks stay put, and timing isn’t refused; needs Q85 (same code) (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q84** shipped in 4.2 (Build 25 Dec 2026, 17:26, "Build q84 then", ahead of Q83): the microphone opens after any sound (`PAT.micHold()`), a launch with a file of the app missing touches nothing and offers Try again (`LOST`, `appLost()`), a new version opens only once all of it is here (`sw.js`), the restore and Undo warnings count songs, your own exercises and recordings, an unsaved take is never called saved or lost to an update, and Finish with storage full keeps the session. Both *Default if unanswered* were taken; pull to refresh waits for the download, then reloads (MAINTAINING › Save safety, Backups, Bridge-aware patterns).
 
 **Q84 to Q87** (Render 25 Dec 2026, 17:22, “Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”): the 12 main findings of the bug hunt of 4.0 as four builds, in the order suggested there, after Q83. Q85 needs Q84 and Q87 needs Q85, because they edit the same code; Q86 needs nothing. The files they touch are the same in 4.1 as in 4.0, so the findings still hold. The rest of the hunt’s findings are under Not scheduled.
 
@@ -393,26 +394,6 @@ Nothing is waiting here right now.
 
 ---
 
-## Q84 · Data: Recording and Save Safety
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for findings 1, 2, 8 and 12 of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q84_data_recording_and_save_safety_handoff.md`.
-
-- **Goal:** recording works after any sound the app makes, and an update, a restore or full storage can’t lose songs, takes or a session without saying so.
-- **Scope:**
-  1. **Record after a pattern:** `startRec()` (`js/session.js`) sets `navigator.audioSession.type` to `play-and-record` before asking for the microphone and puts it back when the take ends or fails; `js/patterns.js:460` sets `playback` and nothing undoes it. The “Microphone access was blocked” message shows only when permission was refused; any other failure says the microphone couldn’t start.
-  2. **An update that loses a file:** before `load()`, `js/boot.js` checks that every script ran; if one didn’t, saving is locked (`lockSaves`) and the app offers Try again, so good songs are never dropped as damaged.
-  3. **No half-arrived version:** `page()` in `sw.js` keeps showing the saved version until every file of the new one is downloaded.
-  4. **Restore warnings that count everything:** the restore screen’s “Everything on this iPhone is also in this backup” counts songs too (`js/backup.js:642`); Undo last restore counts songs and recordings made since, and warns before removing them (`sinceRestore()`, `:486`).
-  5. **A take that couldn’t be saved:** “Your take was saved when you left the app” shows only when it was (`js/gestures.js:264`); an update never reloads the page while a take is unsaved (`:126`); deleting a take tries the unsaved one again.
-  6. **A session with storage full:** `save()` reports whether it worked, and `finishSession()` and the song practice finish keep the draft and stay on the page if it didn’t.
-- **Default if unanswered:** No new screen or row for an unsaved take: the existing Retry message is what shows. If keeping the saved version (3) breaks pull to refresh’s “Updating to”, pull to refresh waits for the download, then reloads.
-- **Out of scope:** importing a rescued copy, merging backups, two open tabs, saving a take in pieces while it records, a take when the screen locks (Q66 decision A), the 2:00 limit, Classic.
-- **Needs:** nothing unshipped.
-- **Done when:** a take records after a pattern, a guide note and Find your bridge, with the audio session checked at each step; cutting off any one script during an update loses nothing on the next launch; a restore of an older backup names the missing songs; Undo last restore names newer takes; a forced storage failure never says “saved”. The full suite passes once before the push, and GitHub's run passes.
-- **Checks:** `recording`, `patterns`, `backup`, `safety`, `extras` and the update checks while building; the full suite once before pushing. One receipt.
-
----
-
 ## Q85 · Session: Double Taps, Typing and Step Times
 
 **Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 17:22 (“Re: bug hunt, I’m happy with the order and also the suggestions, let’s render them all”), for findings 3, 5 and 7 of the bug hunt of 4.0 (Ivan's private report, 25 Dec 2026). The build handoff is in Ivan's project notes as `q85_session_double_taps_typing_and_step_times_handoff.md`.
@@ -427,7 +408,7 @@ Nothing is waiting here right now.
   6. **Forgot to finish:** typed minutes take the extra time off the last step; Foundation and Rotation keep their logged times, and all steps shrink only when the typed total is less than those two.
 - **Default if unanswered:** A New song or Add lyrics sheet left half filled isn’t kept (not in the approved list). Past sessions keep their saved times.
 - **Out of scope:** sessions carried past midnight, Change song in Song practice, take numbers (all three still Ivan’s to decide), “You were away”, Classic.
-- **Needs:** Q84 (both edit `js/session.js` and `js/gestures.js`).
+- **Needs:** Q84 (both edit `js/session.js` and `js/gestures.js`): shipped, 4.2 is on `main`.
 - **Done when:** a double tap at 0.1 to 0.6 s on both buttons only moves one step; lyrics, notes and names typed just before the app is hidden are there after a reload; 25 min of Foundation with Rotation skipped saves 25, 0, 0; 15, 15, 10 and three idle hours with 40 typed saves 15, 15, 10. The full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `onepage`, `application`, `clock`, `lyrics`, `takes_page`, `recording` while building; the full suite once before pushing. One receipt.
 

@@ -156,7 +156,7 @@ def sheet(b, t):
     ok(pg.evaluate("NOW.kind()") is None, 'one sound at a time: anything playing stops before it listens')
     pg.click('#layer .xbtn'); until(pg, "U.sheet===null&&AUDIO.state().users===0", 5000)
     # a blocked microphone
-    pg.evaluate("()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('no'))}")
+    pg.evaluate("()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('no','NotAllowedError'))}")
     pg.click('[data-a=patBridge]'); until(pg, "U.sheet==='bridge'")
     pg.click('#layer [data-a=bfStart]')
     ok(until(pg, f"{FS}.phase==='blocked'") and 'Microphone access was blocked' in pg.inner_text('#layer') and pg.locator('#layer [data-a=bfUse]').count() == 1,

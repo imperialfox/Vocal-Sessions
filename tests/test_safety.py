@@ -1,7 +1,7 @@
 """Q11 Save safety: damaged saved data rescued before anything saves over it, one bad song dropped on its own, the shared
 IndexedDB helper (abort, a dropped connection, blocked), takes that fail to save kept for Retry, a draft that can't be
 saved, and a launch that always ends even when the first draw or the data goes wrong."""
-import json, os
+import json, os, re
 from harness import ready, url, APP_PATH, SP, sample, SEED, until
 
 LAUNCH_ARGS = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
@@ -32,6 +32,8 @@ def fresh(b, t, data, init=None, route=None, **ctx):
 
 
 def run(b, t):
+    lost(b, t)
+    full(b, t)
     ok = t.ok
 
     # ----- a cut-off save is copied before anything saves over it, and the app says so -----
@@ -178,4 +180,65 @@ def run(b, t):
     ok(pg.evaluate("localStorage.getItem('vocalTracker')") == good, 'and the stored data is left exactly as it was')
     pg.wait_for_function("document.querySelector('.pk-toast')", timeout=8000)
     ok('left as it was' in pg.evaluate(TOAST), 'and says so')
+    pg.context.close()
+
+
+def lost(b, t):
+    """Q84: a launch with any one file of the app missing, or cut short, reads and saves nothing and offers Try again."""
+    ok = t.ok
+    data = sample(); data['songs'].append({'id': 'g_2', 'name': 'Second Song', 'added': 1761955200000})
+    raw = json.dumps(data); draft = json.dumps({'start': 1761955200000, 'kind': 'focused', 'f': {'slides': 2}})
+    files = re.findall(r'<script src="js/([^"?]+)', open(APP_PATH, encoding='utf-8').read())
+    c = b.new_context(viewport={'width': 390, 'height': 844}, timezone_id='Europe/London', service_workers='block')
+    c.add_init_script("try{localStorage.setItem('vocalMotion','0')}catch(e){}")
+    pg = c.new_page(); gone = {'f': None, 'how': 'missing'}
+
+    def handle(route):
+        if f"js/{gone['f']}?" not in route.request.url: return route.continue_()
+        if gone['how'] == 'missing': return route.abort()
+        body = open(os.path.join(os.path.dirname(APP_PATH), 'js', gone['f']), encoding='utf-8').read()
+        route.fulfill(content_type='text/javascript', body=body[:len(body) // 2] + '\n({')
+    pg.route('**/js/*.js*', handle)
+    pg.goto(url(APP_PATH)); ready(pg)
+    seed = "([d,x])=>{localStorage.setItem('vocalTracker',d);localStorage.setItem('vocalDraft',x)}"
+    pg.evaluate(seed, [raw, draft])
+    kept = "[localStorage.getItem('vocalTracker'),localStorage.getItem('vocalDraft')]"
+    bad = []
+    for f, how in [(f, 'missing') for f in files] + [(f, 'cut') for f in ('storage.js', 'songs.js', 'marks.js', 'boot.js')]:
+        gone.update(f=f, how=how); pg.reload()
+        shown = until(pg, "document.getElementById('bootRetry')&&!document.getElementById('splash')", 5000)
+        pg.evaluate("document.dispatchEvent(new Event('visibilitychange'));typeof saveDraft==='function'&&saveDraft();0")
+        if not shown or 'didn’t download' not in pg.inner_text('body') or pg.evaluate(kept) != [raw, draft]: bad.append(f + ' ' + how)
+    ok(len(files) > 40 and not bad, f'Q84: with any one of the {len(files)} files missing (or cut short), nothing saved is touched and Try again shows' + (': not ' + ', '.join(bad) if bad else ''))
+    gone.update(f='songs.js', how='missing'); pg.reload(); until(pg, "document.getElementById('bootRetry')"); t.shot(pg, 'file-missing')
+    gone['f'] = None; pg.click('#bootRetry'); pg.wait_for_function("typeof BOOT_ERRORS!=='undefined'&&typeof D==='object'&&D&&D.songs", timeout=8000); ready(pg)
+    ok(pg.evaluate("D.songs.map(s=>s.name)") == ['Versace on the Floor · bridge', 'Second Song'] and pg.evaluate("SAFE.rescued().length") == 0 and pg.evaluate("X&&X.start") == 1761955200000,
+       'Q84: Try again opens the app with every song and the session in progress')
+    c.close()
+
+
+def full(b, t):
+    """Q84: Finish with storage full keeps the session, says so, and saves it once there's room."""
+    ok = t.ok
+    pg = t.page(b, init="""(()=>{const S=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){
+      if(window.__full&&k==='vocalTracker')throw new DOMException('full','QuotaExceededError');return S.call(this,k,v)}})()""")
+    draft = "JSON.stringify(Object.assign({},X,{seen:0}))"  # seen: when the app was last on screen, kept up by the clock
+    snap = "JSON.stringify([D.sessions,D.songSessions,D.months,D.ex])"
+    for kind in ('focused', 'song'):
+        if kind == 'focused':
+            pg.evaluate("newSession();X.start-=30*6e4;X.f={slides:3};X.fEnd=Date.now();X.fE=900;saveDraft();go(()=>{U.view='rot'});U.finHere=true;0")
+        else:
+            pg.evaluate(SP); pg.evaluate("X.start=Date.now()-10*6e4;X.song='g_1';X.how=['Warm'];saveDraft();U.sheet='how';rerender()")
+        was, x, view = pg.evaluate(snap), pg.evaluate(draft), pg.evaluate("U.view")
+        pg.evaluate("window.__full=true;finishSession();0"); settled = until(pg, "U.sheet===null", 3000)
+        ok(settled and pg.evaluate(snap) == was and pg.evaluate(draft) == x and pg.evaluate("U.view") == view and pg.evaluate("!!localStorage.getItem('vocalDraft')"),
+           f'Q84: finishing a {kind} session with storage full keeps it, on the same page')
+        ok(until(pg, "[...document.querySelectorAll('.pk-toast')].some(e=>e.textContent.includes('Storage may be full, so this isn’t saved yet'))", 3000)
+           and 'Session saved' not in pg.inner_text('body'), 'Q84: and never says it was saved')
+        t.shot(pg, 'finish-full-' + kind)
+        pg.evaluate("window.__full=false;finishSession();0"); pg.wait_for_timeout(300)
+        n = pg.evaluate("[D.sessions.length,D.songSessions.length,X===null,!localStorage.getItem('vocalDraft'),JSON.parse(localStorage.getItem('vocalTracker')).sessions.length]")
+        ok(n == ([4, 0, True, True, 4] if kind == 'focused' else [4, 1, True, True, 4]), f'Q84: with room again it saves once: {n}')
+        pg.evaluate("U.sheet=null;U.view=null;U.tab='today';rerender()")
+    pg.evaluate("lockSaves('test');0"); ok(pg.evaluate("save()") is False, 'Q84: save() says so when saving is off')
     pg.context.close()

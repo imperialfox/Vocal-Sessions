@@ -2,7 +2,7 @@
 
 Every key, store and setting the app saves, in one list: what it holds in plain words, the version it arrived in, whether a backup carries it, and its status. Everything stays on the device; there is no server. **Hand-kept:** update it in the same push as any change to a key, a store or a setting (MAINTAINING › [Rules that keep old data working](../MAINTAINING.md#rules-that-keep-old-data-working)). A renamed or retired key keeps its row, folded under Retired, pointing to what replaced it. The tests check every storage key in the code is here (`tests/test_screens.py` › `saved_data`). How the app checks and keeps this data: [MAINTAINING › Where data lives](../MAINTAINING.md#where-data-lives).
 
-**Last checked:** 23 Dec 2026, against Q77.
+**Last checked:** 25 Dec 2026, against Q84.
 
 ## Storage
 
@@ -26,7 +26,7 @@ Every key, store and setting the app saves, in one list: what it holds in plain 
 | localStorage (in `vocalTracker`) | each song's `timing.slots[o].lines[li][2].keep` | Q75: Keep mine on Check timing's Sheet music differs: a short mark of the score and line-up it was answered for. The line is asked about again when either changes | 3.86 | Yes, with the song | In use |
 | localStorage | `vocalCoach` | The coach video's place, speed and Loop on this device, `{t, speed, loop}` | 3.16 | No | In use |
 | IndexedDB `vocalTakes` (version 2) | store `takes` | Recordings, with their audio as Blobs | Before 3.0 | Yes, unless Exclude recordings is on | In use |
-| IndexedDB `vocalTakes` | store `undo` | The copy kept for 30 days after a restore | Before 3.0 | No | In use |
+| IndexedDB `vocalTakes` | store `undo` | The copy kept for 30 days after a restore. `restored` lists the backup's session and song practice IDs; since 4.2 (Q84) `restoredSongs`, `restoredCustom` and `restoredTakes` list its songs, own exercises and recordings, so Undo can tell what's been added since (a copy without them goes by dates) | Before 3.0 | No | In use |
 | IndexedDB `vocalTakeExtras` (version 1) | stores `peaks`, `mono` | Each take's waveform peaks (and since 3.88 `top`, its loudest moment from 0 to 1, so a silent take draws flat), and the both-ears copy of a take with one silent side (see Recordings) | 3.20 | No: made again from the take | In use |
 | IndexedDB `vocalCoach` (version 1) | store `video`, key `v` | The coach video: `{name, size, type, dur, added, blob}`. Reset all data leaves it | 3.16 | No | In use |
 | IndexedDB `vocalSafety` (version 1, Q11) | store `copies`, keyed by name | The safety copies (`SAFE`): `vocalBeforeUpgrade` is `{from, to, at, data}`, the data as it was before the last data upgrade, kept for 30 days; `rescued:<ms>` is `{at, why, text, bytes, appVersion}`, saved data that couldn't be read (`why: 'unreadable'`) or that had a song that couldn't be checked (`'song'`), exactly as it was stored, kept until deleted in Settings › Backup. Restores and Reset all data leave it. Counted in Storage with Sessions and songs | 3.29 | No | In use |

@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 4.1](https://img.shields.io/badge/version-4.1-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 4.2](https://img.shields.io/badge/version-4.2-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 4.1 · 25 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 4.2 · 25 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -156,7 +156,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
   - **Export backup:** one file with everything (sessions, minutes, exercises, songs with their lyrics and marks, and recordings), checked before you save it. **Exclude recordings** makes a smaller file without them (the sheet shows the size either way); restoring it keeps the device's recordings. Takes' names and comments are always included. Keep it in iCloud Drive › Vocal Sessions › Backups.
   - **Import backup:** checks the file and compares it with what's on this device, then replaces this device's data after you confirm.
   - **Check a backup:** tells you whether a file is complete and what's inside, without changing anything.
-  - **Undo last restore:** for 30 days after a restore.
+  - **Undo last restore:** for 30 days after a restore. It tells you what you've added since, which undoing would remove.
   - When you last backed up, which turns red after two weeks (on the Settings list too)
   - **Backup history**, **Where backups go** (a set-up guide) and **Save a read-me file**
 - **Storage** (a page with a short explanation at the top): one bar showing what's using space (recordings, song tracks, the coach video, sessions and songs, and sheet music), then recordings (how many takes and how much space), **Review old takes** (unstarred takes with no comments, oldest first, to clear by hand: nothing is ever removed for you), and **Storage protection**, which shows whether iOS has agreed not to clear the app's data when space runs low
@@ -291,7 +291,7 @@ Since 3.16 the coach video can play inside the app, from a copy kept on your iPh
 
 ## Offline
 
-A small service worker (`sw.js`) keeps a copy of the app on your device. When you're online, the app loads fresh and picks up updates. With no signal, or a connection too slow to answer within 4 seconds, it opens from the saved copy. The changelog is kept for offline use the same way. Classic and the new look (Settings › Appearance › Theme) each keep their own copy.
+A small service worker (`sw.js`) keeps a copy of the app on your device. When you're online, the app loads fresh and picks up updates; a new version opens only once all of its files have downloaded. With no signal, or a connection too slow to answer within 4 seconds, it opens from the saved copy. The changelog is kept for offline use the same way. Classic and the new look (Settings › Appearance › Theme) each keep their own copy.
 
 ## Data and privacy
 

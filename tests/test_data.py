@@ -108,7 +108,9 @@ def run(b, t):
     html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
     broken = _re.sub(r'\?v=[\d.]+"', '?v=99.0"', html).replace("const APP_VERSION='" + v_old, "const APP_VERSION='99.0").replace('js/boot.js?v=99.0', 'js/not-there.js?v=99.0')
     open(os.path.join(site, 'index.html'), 'w', encoding='utf-8').write(broken)
-    pg.reload(); pg.wait_for_timeout(2500)  # the new page arrives, but one of its files is missing
+    pg.reload(); ready(pg)  # the new page arrives, but one of its files is missing
+    ok(pg.evaluate("APP_VERSION") == v_old and pg.locator('[data-a=tab]').count() > 0, 'Q84: an update with a missing file isn’t shown: the saved version opens')
+    ok(pg.evaluate("fetch(location.href,{cache:'reload'}).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='" + v_old + "'\"))"), 'Q84: nor does pull to refresh hear of it')
     ok(pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.match('./')).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='" + v_old + "'\"))"),
        'an update with a missing file is not saved for offline use')
     site_page = os.path.join(site, 'index.html')
@@ -116,7 +118,11 @@ def run(b, t):
     ok(pg.evaluate("APP_VERSION") == v_old and pg.locator('[data-a=tab]').count() > 0, f'offline, the complete {v_old} still opens')
     online(site_page)
     open(os.path.join(site, 'index.html'), 'w', encoding='utf-8').write(html.replace("const APP_VERSION='" + v_old, "const APP_VERSION='99.1").replace('?v=' + v_old + '"', '?v=99.1"'))
+    # Q84: pull to refresh waits for the files, then says there's a new version, so its reload opens the whole of it
+    ok(pg.evaluate("fetch(location.href,{cache:'reload'}).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='99.1'\"))"), 'Q84: pull to refresh finds a complete update once its files are here')
+    ok(pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.keys()).then(k=>k.filter(r=>r.url.includes('?v=" + v_old + "')).length)") > 40, 'Q84: and the version still open keeps its files')
     pg.reload(); ready(pg); pg.wait_for_timeout(1500)
+    ok(pg.evaluate("APP_VERSION") == '99.1', 'Q84: the next launch is the new version')
     ok(pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.match('./')).then(r=>r.text()).then(t=>t.includes(\"APP_VERSION='99.1'\"))"),
        'a complete update is saved for offline use')
     offline(site_page); pg.reload(); ready(pg)
@@ -124,4 +130,8 @@ def run(b, t):
     ok(pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.keys()).then(k=>k.filter(r=>/\\/js\\//.test(r.url)&&!r.url.includes('v=99.1')).length)") == 0,
        'files from older versions are cleared from the offline copy')
     online(site_page)
+    # Q84: another page of the site (the reference page) is shown as it is, and never saved as the app
+    os.makedirs(os.path.join(site, 'reference')); open(os.path.join(site, 'reference', 'index.html'), 'w').write('<p>reference</p>')
+    ok('reference' in pg.evaluate("fetch('reference/index.html').then(r=>r.text())") and pg.evaluate("caches.open('vocal-sessions-v4').then(c=>c.match('./')).then(r=>r.text()).then(t=>t.includes('APP_VERSION'))"),
+       'Q84: the reference page isn’t saved in place of the app')
     ctx.close()

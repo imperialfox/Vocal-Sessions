@@ -553,7 +553,7 @@ const freshU = () => ({
 });
 let U = freshU();
 let E = null,
-  bgSaved = false,
+  bgRec = null, // Q84 the recording that leaving the app stopped, until coming back has said what became of it
   lastLayerKey = '';
 let rec = null,
   player = null,

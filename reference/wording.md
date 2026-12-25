@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**860 rows: 196 toasts, 88 alerts and action sheets, 10 empty states, 287 button labels, 250 screen reader labels, 29 fixed word lists. 13 couldn't be read.**
+**861 rows: 197 toasts, 88 alerts and action sheets, 10 empty states, 287 button labels, 250 screen reader labels, 29 fixed word lists. 15 couldn't be read.**
 
 ## Toasts
 
@@ -82,7 +82,6 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | These lines already have the sheet’s times | Toast | `fromsheet.js` |  | In use |
 | That would pass “{ckShort}”. Move that line first | Toast | `fromsheet.js` |  | In use |
 | Updating to {newer}… | Toast | `gestures.js` |  | In use |
-| Your take was saved when you left the app | Toast | `gestures.js` |  | In use |
 | Choose the song’s key first | Toast | `key.js` |  | In use |
 | No pattern in the library reaches {nameIn} in this key | Toast | `key.js` |  | In use |
 | Song key · {label} | Toast | `key.js` |  | In use |
@@ -135,10 +134,12 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Bridge set · {zoneName} | Toast | `patterns.js` |  | In use |
 | Screen stays on | Toast | `sclock.js` |  | In use |
 | Session picked up | Toast | `sclock.js` |  | In use |
+| Saving is off, so this isn’t saved yet. Close the app, open it again, then finish. | Toast | `session.js` |  | In use |
+| Storage may be full, so this isn’t saved yet. Free some space, then finish again. | Toast | `session.js` |  | In use |
 | Couldn’t save the note | Toast | `session.js` | VS-048 | In use |
 | Recording isn’t supported in this browser | Toast | `session.js` |  | In use |
-| Microphone access was blocked. Allow it in Settings, then try again. | Toast | `session.js` |  | In use |
 | That take was empty. Try again. | Toast | `session.js` |  | In use |
+| Your take was saved when you left the app | Toast | `session.js` |  | In use |
 | {short} saved [Listen] | Toast | `session.js` |  | In use |
 | {short} saved · {occLabel} [Listen] | Toast | `session.js` |  | In use |
 | Couldn’t save the take. Storage may be full. [Retry] | Toast | `session.js` |  | In use |
@@ -921,6 +922,7 @@ Text the code builds entirely from a value, so the scan can't say what it is. Ea
 | `toast` | `needText()` | `onepage.js` |  |
 | `toast` | `MIC_FAIL[why] \|\| MIC_FAIL.none` | `patterns.js` |  |
 | `toastBtn` | `what` | `sclock.js` |  |
+| `toast` | `PAT.micFail(e)` | `session.js` |  |
 | `toast` | `THEME_WAIT[themeWait()]` | `settings.js` |  |
 | `toast` | `TRK_BAD` | `track.js` |  |
 | `toast` | `msg` | `track.js` |  |

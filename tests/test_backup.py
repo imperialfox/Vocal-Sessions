@@ -107,6 +107,15 @@ def run(b, t):
     pick(pg, 'checkPick', write('partial.json', pt))
     ok(pg.evaluate("pendingImport.status") == 'partial' and pg.evaluate("pendingImport.p.takes.length") == 0, 'a damaged recording is flagged and left out'); close(pg)
 
+    # Q84: songs and your own exercises that aren't in the backup are named, with or without sessions
+    pg.evaluate("D.songs.push({id:'g_new',name:'Blue Moon',added:Date.now()});rerender()")
+    pick(pg, 'importPick', bk); sh = pg.inner_text('.sheet')
+    ok('1 song (Blue Moon) on this iPhone isn’t in this backup. Restoring removes it.' in sh and 'Everything on' not in sh, 'Q84: a song missing from the backup is named'); t.shot(pg, 'restore-song'); close(pg)
+    pg.evaluate("D.songs.push({id:'g_n2',name:'Fields',added:1},{id:'g_n3',name:'Gold',added:1},{id:'g_n4',name:'Home',added:1});D.custom.push({id:'c_n',name:'Mine',focus:'custom'});rerender()")
+    pick(pg, 'importPick', bk)
+    ok('4 songs and 1 exercise of your own on this iPhone aren’t in this backup. Restoring removes them.' in pg.inner_text('.sheet'), 'Q84: more than three songs are counted'); close(pg)
+    pg.evaluate("D.songs.splice(-4);D.custom.pop();rerender()")
+
     # restore comparison and undo
     pg.evaluate("D.sessions.push({id:'snew',date:new Date().toISOString(),mins:22,f:{},rot:{},xn:{},rate:{},takes:[],how:[],howNote:''});save();rerender()")
     pick(pg, 'importPick', bk); sh = pg.inner_text('.sheet')
@@ -115,6 +124,19 @@ def run(b, t):
     pg.click('[data-a=importYes]'); pg.wait_for_function("U.sheet===null", timeout=10000); pg.wait_for_timeout(300)
     ok(pg.evaluate("D.sessions.length") == 3 and not pg.evaluate("D.sessions.some(s=>s.id==='snew')"), 'restore replaces the data')
     ok(pg.evaluate("!!UNDO&&UNDO.takes.length===1"), 'an undo copy is kept, with recordings')
+    # Q84: songs, your own exercises and recordings made since count too, also with an undo copy from before Q84
+    since = "()=>{const s=sinceRestore(UNDO);return [s.n,s.text]}"
+    ok(pg.evaluate(since) == [0, ''], 'Q84: straight after a restore, nothing has been added since')
+    pg.evaluate("async()=>{D.songs.push({id:'g_s',name:'Since <b>',added:Date.now()});D.custom.push({id:'c_s',name:'Mine',focus:'custom'});"
+                "await putTake({id:'t_s',songId:'g_s',created:Date.now(),len:3,size:9,type:'audio/mp4',blob:new Blob(['123456789']),star:false});await refreshTakes()}")
+    ok(pg.evaluate(since) == [3, '1 song (Since <b>), 1 exercise of your own and 1 recording'], 'Q84: what’s been added since a restore is named')
+    ok(pg.evaluate("()=>{const u=Object.assign({},UNDO);delete u.restoredSongs;delete u.restoredTakes;delete u.restoredCustom;return sinceRestore(u).text}") == '1 song (Since <b>) and 1 recording',
+       'Q84: an older undo copy goes by their dates')
+    ok(pg.evaluate("sinceRestore(Object.assign({},UNDO,{keptTakes:true})).text") == '1 song (Since <b>) and 1 exercise of your own', 'Q84: recordings aren’t counted when Undo leaves them')
+    pg.evaluate("U.sheet='undoRestore';U.sd={};rerender()"); sh = pg.inner_text('.sheet')
+    ok('1 song (Since <b>), 1 exercise of your own and 1 recording since then' in sh and pg.locator('.sheet [data-a=exportPrep]').count() == 1, 'Q84: Undo last restore warns, and offers to back up first')
+    t.shot(pg, 'undo-since')
+    pg.evaluate("async()=>{D.songs.pop();D.custom.pop();save();await delTake('t_s');await refreshTakes();U.sheet=null;rerender()}")
     pg.evaluate("U.tab='settings';U.view='set';U.setPg='backup';U.sheet=null;render()"); pg.wait_for_timeout(300); ok(pg.locator('[data-v=undoRestore]').count() == 1, 'Settings › Backup shows Undo last restore')
     pg.evaluate("D.sessions.push({id:'safter',date:new Date().toISOString(),mins:10,f:{},rot:{},xn:{},rate:{},takes:[],how:[],howNote:''});save();rerender()")
     pg.click('[data-v=undoRestore]'); pg.wait_for_timeout(400); ok('1 session since then' in pg.inner_text('.sheet'), 'undo warns about sessions logged since')
