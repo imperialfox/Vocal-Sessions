@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q83**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q84**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -107,6 +107,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q80 | Interface: Version 4.0 | Shipped 4.0 | Medium to heavy | The Opus 5.6 redesign (21 Dec 2026), item 5 of 5 of its version 4.0 Blueprint; replaces Q74 |
 | Q81 | Search: Field and Keyboard | Shipped 3.90 | Light | Search bar position with the keyboard (Recon 24 Dec 2026) |
 | Q82 | Interface: Colour Sources | Shipped 4.1 | Light to medium | The Colour Sources Blueprint (Recon on 4.0), 25 Dec 2026 |
+| Q83 | Interface: Exercise Icons | Approved — awaiting Build | Light | The refined exercise icons prototype, 25 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -125,13 +126,15 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-Nothing is waiting here right now.
+1. Q83 — the 13 exercise icons redrawn, so each one shows its exercise; needs nothing unshipped (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q83** joined on 25 Dec 2026 (Render, 15:14, "I’m happy with the exercises icons, render"). It's the only item waiting and needs nothing unshipped (4.1 is on `main`).
 
 **Q82** shipped in 4.1 (Render and Build 25 Dec 2026, 12:43, "render the colour plan and build"): each base colour is typed once for light and once for dark in `css/app.css` and the rest point at it, with a check for colours typed twice and one for words on highlights, washes and inner boxes. Its *Default if unanswered* was taken (Sky's words stay separate from the link blue). Nothing looks different (MAINTAINING › Design foundations › Changing a colour). The Colour page stays under Not scheduled.
 
@@ -361,6 +364,22 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
+
+---
+
+## Q83 · Interface: Exercise Icons
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 15:14 ("I’m happy with the exercises icons, render"), for the refined exercise icons prototype (v1, 25 Dec 2026), its *Default if unanswered* taken: the Two-tone style. The build handoff is in Ivan's project notes as `q83_interface_exercise_icons_handoff.md`.
+
+- **Goal:** each exercise's icon shows what you do in it, and the set reads as one family at every size.
+- **Scope:**
+  1. All 13 drawings in `GLYPH` (`js/config.js`): the 12 exercises and your own exercises (`custom`), copied from the prototype's `icons.json`.
+  2. The Two-tone style wherever `exGlyph()` draws: solid parts (`.dot`) in the icon's own colour, soft parts (`.sf`, `.sl`) in white at 50%, as a named colour.
+- **Default if unanswered:** Two-tone (Ivan didn't name a style; Line is the same drawings without the soft parts).
+- **Out of scope:** the tiles' colours, sizes and layout (the prototype draws some icons slightly larger than the app; the app's sizes stay), any other icon, the coach video's pictures, Classic (`classic/`).
+- **Needs:** nothing unshipped (4.1 is on `main`).
+- **Done when:** the Exercises page, an exercise's page, Today's suggestion, the session's rows, Search and the coach video page show the new icons in light and dark, on iPhone and iPad; no old drawing is left outside `classic/`; the tests pass once before the push.
+- **Checks:** on Ivan's iPhone: the small icons in Foundation and Rotation, and the Exercises page in light and dark.
 
 ---
 
