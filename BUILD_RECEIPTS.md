@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 25 Dec 2026 | Q86 | 4.4 | Medium | Light to medium (judged) | about 25 | not readable here | not readable here | 1 (plus GitHub's) | The new checks and the made-up print, then the full test run |
 | 25 Dec 2026 | Q85 | 4.3 | Light to medium | Light to medium (judged) | about 30 | not readable here | not readable here | 1 (plus GitHub's) | The new checks and making older ones wait between two steps, then the full test run |
 | 25 Dec 2026 | Q84 | 4.2 | Medium | Light to medium (judged) | about 25 | not readable here | not readable here | 1 (plus GitHub's) | The new checks (each of the 46 app files missing in turn, a stand-in for Safari's microphone rule), then the full test run |
 | 25 Dec 2026 | Q82 | 4.1 | Light to medium | Light to medium (judged) | about 35 | not readable here | not readable here | 1 (plus GitHub's) | Measuring every colour and picturing 12 pages before and after, then the full test run |
