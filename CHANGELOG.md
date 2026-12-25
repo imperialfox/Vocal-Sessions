@@ -9,7 +9,7 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
-## 4.0 · 24 Dec 2026
+## 4.0 · 25 Dec 2026
 *The new look (Q80)*
 <!-- area: look -->
 <!-- era: The new look · Every song in its own colour, and a ribbon that follows your voice -->

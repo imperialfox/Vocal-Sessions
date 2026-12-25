@@ -6,7 +6,7 @@ It's a web app styled like a native iOS app: a single HTML file with no install,
 
 ![Version 4.0](https://img.shields.io/badge/version-4.0-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 4.0 · 24 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 4.0 · 25 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
