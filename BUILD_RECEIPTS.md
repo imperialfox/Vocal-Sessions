@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 25 Dec 2026 | Q83 | 4.6 | Light | Light to medium (judged) | about 20 | not readable here | not readable here | 1 (plus GitHub's) | Picturing the icons on every screen, then the full test run |
 | 25 Dec 2026 | Q87 | 4.5 | Medium | Medium (judged) | about 25 | not readable here | not readable here | 1 (plus GitHub's 2) | The six fixes and their new checks, then the full test run |
 | 25 Dec 2026 | Q86 | 4.4 | Medium | Light to medium (judged) | about 25 | not readable here | not readable here | 1 (plus GitHub's) | The new checks and the made-up print, then the full test run |
 | 25 Dec 2026 | Q85 | 4.3 | Light to medium | Light to medium (judged) | about 30 | not readable here | not readable here | 1 (plus GitHub's) | The new checks and making older ones wait between two steps, then the full test run |
