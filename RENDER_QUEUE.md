@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q91**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q92**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -115,6 +115,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q88 | Tests: Reader Answer Keys | Approved — awaiting Build | Light to medium | Piece 1 of the Universal sheet music reading Recon and part A of its stage 1 Blueprint, 25 Dec 2026 |
 | Q89 | Songs: Notation-First Reading | Approved — awaiting Build | Medium | Piece 2 of the Universal sheet music reading Recon and part B of its stage 1 Blueprint, 25 Dec 2026; the reader accuracy Recon, 21 Dec 2026 |
 | Q90 | Interface: Pill Opens in Place | Shipped 4.7 | Light | The Progress range pill Recon (“Investigate Progress jumping to week view”), 25 Dec 2026 |
+| Q91 | Interface: Titles on the Bar's Line | Approved — awaiting Build | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -135,12 +136,15 @@ Build top to bottom; each still needs its own **Build**. One line per item: `N. 
 
 1. Q88 — the reader's answer keys come first, so the next item is measured against known right notes; needs nothing unshipped (Ivan, 25 Dec 2026)
 2. Q89 — notation-first reading for Download PDFs; needs Q88 (Ivan, 25 Dec 2026)
+3. Q91 — the tabs' titles use the top bar's line on iPhone, as Today's does; needs nothing unshipped (Ivan, 25 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q91** (Render 25 Dec 2026, 22:58, “render”): on iPhone the titles of Progress, Songs, Exercises and Search move up onto the top bar's line, level with Today's. It overlaps with nothing in Q88 or Q89, so it can be built before them.
 
 **Q90** shipped in 4.7 (Render and Build 25 Dec 2026, 21:37, “okay lets render it and build if no conflicts with other threads or others in the queue”), ahead of Q88 and Q89, which it doesn’t overlap: with Parts kit 1.5.1 a pill just drawn has its knob on the pick from the first frame, and one drawn again just after a tap carries on its slide; Progress’s range is `range` in `vocalLook`, on this device. Today’s week card still opens this week and leaves the remembered view alone (its *Default if unanswered*) (MAINTAINING › Parts kit).
 
@@ -432,6 +436,23 @@ Nothing is waiting here right now.
 - **Needs:** Q88.
 - **Done when:** on Q88's answer keys the full test tune reaches at least 95% on all three numbers and no other file drops; on Ivan's real files, checked locally and never committed, All Of Me and Talking To The Moon agree with their prints at least as well as the Recon's trial (87.4% and 64.0%), the other three don't drop and note counts stay within 1%; Safari prints read exactly as before.
 - **Checks:** `melody`, `melpage`, `hub` while building; the full suite once before pushing. Screens: none new. One receipt.
+
+---
+
+## Q91 · Interface: Titles on the Bar's Line
+
+**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 22:58 (“render”). The build handoff, the tested patch and a before and after picture are in Ivan's project notes as `q91_interface_titles_on_the_bars_line_handoff.md`.
+
+- **Goal:** on iPhone, Progress (VS-006), Songs (VS-008), Exercises (VS-013) and Search (VS-017) use the full header, as Today does. Since Q77 only Today's title shares the top bar's line; the others sit 50 pt lower, under an empty strip.
+- **Scope:**
+  1. iPhone, upright and on its side: those four large titles move up 50 pt, level with Today's.
+  2. On those pages the soft edge comes after 4 pt of scroll and the small title after 50 pt, so the large title doesn't run into the clock.
+  3. While choosing songs, the page's own “Select songs” title is hidden on iPhone; the bar already says it.
+  - *Default taken:* pages with a Back button keep their layout, because that line holds the button.
+- **Out of scope:** iPad and Mac; the gap under the tab bar and the search field's height; Classic.
+- **Needs:** nothing unshipped. No overlap with Q88 or Q89 (the sheet music reader).
+- **Done when:** the four titles are level with Today's and clear of the bar's buttons at every iPhone size, iPad and Mac are unchanged, and Ivan confirms it on their iPhone.
+- **Checks:** `layout`, `native`, `songs`, `zoom` while building; the full suite once before pushing. Screens: VS-006, VS-008, VS-013, VS-017. One receipt.
 
 ---
 
