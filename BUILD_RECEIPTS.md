@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 26 Dec 2026 | Q94 | 4.13 | Light to medium | Light to medium (judged) | about 30 | not readable here | not readable here | 1 (plus GitHub's) | Finding every place that quoted an old line, then the full test run |
 | 26 Dec 2026 | Q89 | 4.12 | Medium | Medium (judged) | about 30 | not readable here | not readable here | 1 (plus GitHub's) | Reading the reader and checking its changes against the real files, then the full test run |
 | 26 Dec 2026 | Q88 | 4.11 | Light to medium | Light to medium (judged) | about 25 | not readable here | not readable here | 1 (plus GitHub's) | Writing the tunes and their engraving tool, then the full test run |
 | 26 Dec 2026 | Q91 | 4.10 | Light | Light to medium (judged) | about 30 | not readable here | not readable here | 1 (plus GitHub's) | Test runs: the trial's 18 files, then the full run · includes earlier work |
