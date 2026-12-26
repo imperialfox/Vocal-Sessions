@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q94**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q95**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -118,6 +118,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q91 | Interface: Titles on the Bar's Line | Approved — awaiting Build | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
 | Q92 | Interface: Nav Bar Icons | Shipped 4.8 | Light | “Redraw the nav bar icons”, 25 Dec 2026 |
 | Q93 | Interface: Search Bar and Nav Bar Position | Approved — awaiting Build | Light | The search bar fix after Q81; “Search bar too high on the iPhone” Recon, 25 Dec 2026 |
+| Q94 | Interface: Agreed Wording | Approved — awaiting Build | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -140,12 +141,15 @@ Build top to bottom; each still needs its own **Build**. One line per item: `N. 
 2. Q89 — notation-first reading for Download PDFs; needs Q88 (Ivan, 25 Dec 2026)
 3. Q91 — the tabs' titles use the top bar's line on iPhone, as Today's does; needs nothing unshipped (Ivan, 25 Dec 2026)
 4. Q93 — the nav bar sits at the bottom of the screen on short pages, and the search bar right above the keyboard, on iPhone; needs nothing unshipped (Ivan, 26 Dec 2026)
+5. Q94 — the 114 agreed wording changes, last because Q89 changes some of the same sheet music messages; needs Q89 (Ivan, 26 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q94** (Render 26 Dec 2026, 09:20, chosen on a card, “Render and Build”): the wording Ivan agreed line by line on 26 Dec. It changes words in most of `js/`, so it isn’t built at the same time as anything else, and it follows Q89.
 
 **Q93** (Render 26 Dec 2026, 08:51, “Render search bar fix”): what Q81 (3.90) left, from Ivan's iPhone screenshots of 25 Dec. It overlaps with nothing in Q88 or Q89. Q91 also changes `css/app.css`, in other rules, so the two are built one after the other, in either order.
 
@@ -477,6 +481,22 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped. Q91 also changes `css/app.css`, so not at the same time.
 - **Done when:** With a simulated keyboard at 402 × 812 and 402 × 874 (505 pt visible), the field's bottom is within 1 pt of the visible area's at no shift, part shift and full shift (4.6: 8 to 21 pt above), and the tab bar doesn't show. A shift as the keyboard opens is put back, and one made by a finger isn't. No page gains a scroll in a browser tab, or where the status bar's inset is 0. Typing, clearing, leaving Search and coming back still work. Classic's checksum is unchanged. The full suite passes once before the push, and GitHub's run passes.
 - **Checks:** on Ivan's iPhone, because Chromium can't show the short page or iOS's shift: the nav bar on Search with the keyboard closed, the search bar with it open, and that the pinned songs stay in view. One receipt.
+
+---
+
+## Q94 · Interface: Agreed Wording
+
+**Status:** Approved — awaiting Build. **Render:** 26 Dec 2026, 09:20 (“Render and Build”, chosen on a card), for the scope below. The build handoff is in Ivan's project notes as `q94_interface_agreed_wording_handoff.md`, with the agreed lines, `agreed-wording.md`.
+
+- **Goal:** Every line Ivan agreed reads the new way in the app, and the repo says how new wording must read.
+- **Scope:**
+  1. The 114 rewrites on the agreed list, word for word, and the few lines that share one of them (named in the handoff).
+  2. A short “Wording” section in MAINTAINING.md with the rules for new wording, and a one-line pointer to it from AGENTS.md and PROTOTYPE_DEFAULTS.md.
+  3. The tests, Atlas text and docs that quote the old lines, `reference/wording.md` rebuilt, and one app version (the next 4.x), changelog headline ending "(Q94)".
+- **Out of scope:** Classic, the Changelog's past entries, the quick words in `js/content.js` (saved notes use them), the parts kit, layout, and any line not on the list.
+- **Needs:** Q89, because both change the sheet music reader's messages.
+- **Done when:** every agreed line is in the app or explained in the Debrief, none of the old lines is left in `js/`, singular and plural forms read properly, nothing is cut short at 375 px, Classic's checksum is unchanged, the full suite passes once before the push, and GitHub's run passes.
+- **Checks:** on Ivan's iPhone: Your voice, an exercise page, and a song's ⋯ menu. One receipt.
 
 ---
 
