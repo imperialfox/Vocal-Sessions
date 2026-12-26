@@ -126,7 +126,7 @@ function tdTakeCard() {
     return (
       '<div data-rise>' +
       secHead('Latest take') +
-      '<div class="softcard tdtake"><b>Your first take will land here</b><p>Takes you record in a session or on a song show here.</p></div></div>'
+      '<div class="softcard tdtake"><b>Your first take will show here</b><p>Takes you record in a session or on a song show here.</p></div></div>'
     );
   const sg = songById(t.songId),
     nm = sg ? songTitle(sg) : 'Take',
@@ -252,7 +252,7 @@ function scrToday() {
     '</span><span><b>Try ' +
     esc(s.name.charAt(0).toLowerCase() + s.name.slice(1)) +
     '</b><small>' +
-    (ex && (ex.n || ex.last) ? tdCap(lastDone(s.id)) : 'A rotation you haven’t sung yet') +
+    (ex && (ex.n || ex.last) ? tdCap(lastDone(s.id)) : 'You haven’t tried this one yet') +
     '</small></span></button>' +
     STAGE_EDGE +
     '</section><div class="tdy">' +
@@ -691,7 +691,7 @@ function scrHistory() {
       .slice(0, 3)
       .map((x) => songRow(x))
       .join('') +
-    '</div><p class="foot">Kept apart from your focused practice time.</p>';
+    '</div><p class="foot">Song practice doesn’t count towards your goal or streak.</p>';
   return (
     '<h1>Progress</h1><div class="p-time">' +
     timeB +
@@ -1110,7 +1110,7 @@ function exSlides(col) {
     ]
       .map(([l, x]) => '<text x="' + x + '" y="114" text-anchor="middle" class="plab">' + l + '</text>')
       .join('') +
-    '</svg><div class="pstat"><b>Follow the coach</b><span>No “Hear it” for slides</span></div></div>'
+    '</svg><div class="pstat"><b>Follow the coach</b><span style="white-space:normal">“Hear it” isn’t available for slides</span></div></div>'
   );
 }
 function exSummary(e, d, P) {
@@ -1625,7 +1625,7 @@ function scrFlow() {
 }
 function scrSong() {
   let h =
-    '<h1>Song practice</h1><p class="note">Just singing. Record takes and note how they went. This never counts towards your focused goal or streak.</p>' +
+    '<h1>Song practice</h1><p class="note">Sing without a session. Record takes and note how they went. Song practice doesn’t count towards your goal or streak.</p>' +
     songPicker();
   if (X.song) h += takeRows(X.song);
   return (

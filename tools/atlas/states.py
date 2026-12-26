@@ -129,8 +129,8 @@ ROOTS = [
     dict(id='check-timing', screen='VS-011', title='Check timing', area='Songs', kind='Screen', key='Screen:ckCheck', steps=CHECK_TIMING, setup=['track', 'takes']),
     dict(id='check-timing-overlaps', screen='VS-011', title='Check timing · Overlaps', area='Songs', kind='State', key='Screen:ckCheck',
          steps=CHECK_TIMING, setup=['track', 'takes', 'timed', 'moved'], state_of='check-timing', state='overlaps'),
-    # VS-072 · Past the new end: the track replaced through the track menu with a 20 s file, with lines and a marker past it
-    dict(id='track-past-end', screen='VS-072', title='Past the new end', area='Songs', kind='Sheet', key='Sheet:trkPast',
+    # VS-072 · The new track is shorter: the track replaced through the track menu with a 20 s file, with lines and a marker past it
+    dict(id='track-past-end', screen='VS-072', title='The new track is shorter', area='Songs', kind='Sheet', key='Sheet:trkPast',
          steps=SONG_PAGE + [T('VS-009 › track-row'), T('VS-010 › track-settings-button'), T('VS-066 › replace-track-button'),
                             UNTIL("U.sheet==='trkPast'", 'the shorter track didn’t ask about what’s past its end', 20000)],
          setup=['track', 'timed', 'late-marker', 'short-track']),

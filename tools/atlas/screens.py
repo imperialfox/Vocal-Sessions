@@ -14,7 +14,7 @@ there explains every name below). This file is everything the kit needs to know 
   - which area each screen belongs to, which doc sections explain it, and which buttons are never tapped;
   - the screen register from Q36 (IDS), so screens, notes and the map layout are keyed by VS-… IDs;
   - Q35: starting states for the screens no tap reaches from the tabs (the coach video, recording and takes, How did it
-    go?, the peek card, Check timing's Overlaps, Past the new end, rescued data), a caption for every screen (CAPTIONS),
+    go?, the peek card, Check timing's Overlaps, The new track is shorter, rescued data), a caption for every screen (CAPTIONS),
     the first flows, F-01 and F-02 from the register (FLOWS), and the doors the scan can't test, written by hand (DOORS).
 """
 import datetime as dt
@@ -145,7 +145,7 @@ def load(pg, setup, ctx):
 
 
 def _big(name, mb):
-    """Q46: a sparse file of `mb` MB for the size checks (VS-073 · A large file, VS-104 · Big or long PDF). Only its size
+    """Q46: a sparse file of `mb` MB for the size checks (VS-073 · This file is large, VS-104 · Big or long PDF). Only its size
     is read before the app asks, so it holds nothing."""
     import tempfile
     d = os.path.join(tempfile.gettempdir(), 'vs-atlas-big'); os.makedirs(d, exist_ok=True)
@@ -183,7 +183,7 @@ SETUP_JS = {
       end:new Date(t+72e4).toISOString(),mins:12,songId:'g_1',songName:'Versace on the Floor · bridge',takes:[],how:['Warm'],howNote:''});save();render()}""",
     # Q46 (after 'takes'): a comment on the newest take, so it can be held (VS-058 · Comment menu)
     'take-comment': "()=>{const sg=songById(U.songId);sg.takeNotes=Object.assign(sg.takeNotes||{},{lt3:{comments:[{t:5,text:'Breathe before the high note'}]}});save();rerender()}",
-    # Q46: three songs pinned already, so pinning the sample song asks first (VS-063 · Pinned is full)
+    # Q46: three songs pinned already, so pinning the sample song asks first (VS-063 · Unpin a song first)
     'pins-full': """()=>{for(let i=1;i<=3;i++)D.songs.push({id:'pin'+i,name:'Pinned song '+i,artist:'Example Band',pinned:true,order:[],secs:{}});
       save();render()}""",
     # Q46: the song's length unlinked from its track and set to 1:30, so Relink asks first (VS-060 · Relink to track)
@@ -241,7 +241,7 @@ CAPTIONS = {
     'VS-007': 'Every session and song practice, by month', 'VS-008': 'Pinned and recently practised songs, and search',
     'VS-009': 'One song: practise, recall, perform, record', 'VS-009~section-selected': 'A section picked: record it, its takes, marks',
     'VS-010': 'The song’s music: Waveform (the track) or Notes', 'VS-011': 'Sections and lines, and whether they’re timed',
-    'VS-011~overlaps': 'A timed section moved: dashed lines, Overlaps flags', 'VS-012': 'Just singing: pick a song and record takes',
+    'VS-011~overlaps': 'A timed section moved: dashed lines, Overlaps flags', 'VS-012': 'Sing without a session: pick a song and record takes',
     'VS-013': 'The exercise library and the coach video', 'VS-014': 'One exercise: its pattern, levels and how to do it',
     'VS-015': 'The coach video player: levels, Loop, every exercise', 'VS-016': 'Every pattern the app can play, by group',
     'VS-017': 'Search songs, lyrics, exercises and sessions', 'VS-018': 'A list of rows, each opening its own page',
@@ -261,10 +261,10 @@ CAPTIONS = {
     'VS-054': 'Became the Takes page, VS-115 (3.83)', 'VS-055': 'A take’s menu: Star, Rename, Delete', 'VS-056': 'Delete this take?',
     'VS-057': 'Old takes to keep or clear', 'VS-058': 'A comment on a take: edit or delete', 'VS-059': 'Stop the song’s length following its track?',
     'VS-060': 'Match the song’s length to its track again?', 'VS-061': 'A line on how to sing a section', 'VS-062': 'Stop this section sharing with its copies?',
-    'VS-063': 'Pinned is full: unpin one first', 'VS-064': 'Give the song a new name', 'VS-065': 'Delete this song (or the chosen songs)?',
+    'VS-063': 'Unpin a song first: three are pinned already', 'VS-064': 'Give the song a new name', 'VS-065': 'Delete this song (or the chosen songs)?',
     'VS-066': 'The song player’s ⋯: track, speed lock, sheet music', 'VS-067': 'Remove the track from this phone?', 'VS-068': 'A marker’s menu: rename, loop, section start',
     'VS-069': 'Make this marker a section start', 'VS-070': 'Give the marker a name', 'VS-071': 'Clear every marker?',
-    'VS-072': 'A shorter track: trim what’s past its end, or keep it', 'VS-073': 'A large file: add it anyway?', 'VS-074': 'Add your own exercise',
+    'VS-072': 'A shorter track: trim what’s past its end, or keep it', 'VS-073': 'This file is large: add it anyway?', 'VS-074': 'Add your own exercise',
     'VS-075': 'Describe what the exercise is', 'VS-076': 'Delete this exercise?', 'VS-077': 'How much space recordings use',
     'VS-078': 'Delete every recording?', 'VS-079': 'Remove the coach video from this phone?', 'VS-080': 'Delete the rescued copy?',
     'VS-081': 'Set this month’s minutes back to zero?', 'VS-082': 'Delete everything and start again?', 'VS-083': 'Making the backup file',
@@ -321,7 +321,7 @@ DOORS = [
     {'from': 'VS-066', 'to': 'VS-103', 'how': 'Replace with a new print…, then choose a print', 'kind': 'File picker'},
     {'from': 'VS-009', 'to': 'VS-104', 'how': 'Add sheet music: a PDF over 30 MB or 40 pages', 'kind': 'File picker'},
     {'from': 'VS-100', 'to': 'VS-098', 'how': 'Save sheet music: the print’s key is offered on the key sheet', 'kind': 'After a read'},
-    {'from': 'VS-020', 'to': 'VS-107', 'how': 'A sheet whose song was deleted or reset, under Sheets with no song: Delete', 'kind': 'After a reset'},
+    {'from': 'VS-020', 'to': 'VS-107', 'how': 'A sheet whose song was deleted or reset, under Sheet music without a song: Delete', 'kind': 'After a reset'},
 ]
 
 

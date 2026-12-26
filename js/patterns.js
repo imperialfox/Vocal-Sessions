@@ -1305,7 +1305,7 @@ const PAT = (() => {
         (j.to > j.from ? ', up to ' : ', down to ') +
         nameOf(Math.round(j.to)) +
         '. Your bridge is suggested around it.';
-    else t = 'No jump this time: your voice stayed smooth. Set it by feel: where does it start to feel thin or tight?';
+    else t = 'Your voice didn’t jump this time. Set your bridge by feel. Where does your voice start to feel thin or tight?';
     return (
       '<p class="note bfres">' +
       t +
@@ -1836,7 +1836,7 @@ const PAT = (() => {
   // Q38 the bridge line: where your bridge is and which rounds cross it, a door to Find your bridge
   function bridgeHTML() {
     const b = bridge();
-    if (!b) return '<span><b>Find your bridge</b>Where your voice changes gear</span><span class="pbgo">Find it</span>';
+    if (!b) return '<span><b>Find your bridge</b>Where your voice switches between chest and head</span><span class="pbgo">Find it</span>';
     const p = pat(),
       xs = [];
     route().forEach((k, i) => {
@@ -1860,7 +1860,7 @@ const PAT = (() => {
         relDay(new Date(lt.at)) +
         (opt('stopLast') ? ' · stops one round past it' : '')
       );
-    return opt('stopLast') ? 'Last time: not yet. Listen while you sing to set it.' : '';
+    return opt('stopLast') ? 'No last time yet. Turn on Listen while I sing to set it.' : '';
   }
   function listenHTML() {
     const on = !!opt('listen');
@@ -2515,18 +2515,18 @@ const PAT = (() => {
             '</div>'
         )
         .join('') +
-      '</div><p class="foot">Changing a note makes your voice type Custom. Falsetto voice, Squeaky hinge, Upper to lower voice and the Flips patterns are checked against your falsetto top; everything else against your highest comfortable note.</p>' +
+      '</div><p class="foot">If you change a note, your voice type becomes Custom. The app checks Falsetto voice, Squeaky hinge, Upper to lower voice and the Flips patterns against your falsetto top. It checks everything else against your highest comfortable note.</p>' +
       '<div class="hdr">While you practise</div><div class="grp">' +
       sw('patStopTop', !!opt('stopTop'), 'Stop at my top note') +
       sw('patStopLast', !!opt('stopLast'), 'Stop one past last time') +
       '</div>' +
-      '<p class="foot">Stop at my top note: off, the exercise only warns you; on, it ends before any round goes above your top. Stop one past last time: it ends one round past the highest top you last held cleanly while listening. When both are on, the earlier stop wins.</p>' +
+      '<p class="foot">Stop at my top note ends the exercise before a round goes above your top. With it off, you only get a warning. Stop one past last time ends one round above the highest note you held cleanly last time. If both are on, the exercise stops at whichever comes first.</p>' +
       '<div class="grp setgap"><button class="row" data-a="patBridge"><span class="lbl">Your bridge</span><span class="mut">' +
       (v.bridge ? zoneName(v.bridge) : 'Not set') +
       '</span>' +
       chev +
       '</button></div>' +
-      '<p class="foot">Where your voice flips. On the exercise pages it’s shaded on the drawing, and its notes play softer.</p>'
+      '<p class="foot">Where your voice switches between chest and head. Exercise pages shade it on the drawing and play its notes more softly.</p>'
     );
   }
   function playerPage() {
@@ -2546,7 +2546,7 @@ const PAT = (() => {
           '</span></button>'
       ).join('') +
       '</div><div class="grp setgap">' +
-      sw('patDrone', !!opt('drone'), 'Held note underneath', 'The key an octave down, under each round') +
+      sw('patDrone', !!opt('drone'), 'Held note underneath', 'Plays the home note an octave down, under each round') +
       sw(
         'patCue',
         !!opt('cue'),
@@ -2555,7 +2555,7 @@ const PAT = (() => {
       ) +
       '</div>' +
       '<div class="hdr">Your bridge</div><div class="grp">' +
-      sw('patBCue', !!opt('bcue'), 'Bridge cue', 'Thinner · quieter, while a note in your bridge plays') +
+      sw('patBCue', !!opt('bcue'), 'Bridge cue', 'Shows “Thinner · quieter” while a note in your bridge plays') +
       sw('patListen', !!opt('listen'), 'Listen while I sing', 'Your voice as a dot on the drawing. Headphones in, so it only hears you') +
       '</div>' +
       '<div class="hdr">Ending</div><div class="psetbox">' +
@@ -2570,7 +2570,7 @@ const PAT = (() => {
         'Ending'
       ) +
       '</div>' +
-      '<p class="foot">After the last round it brings you back to the starting key, as a teacher does at the piano. Stop fades out gently either way.</p>' +
+      '<p class="foot">After the last round, this plays the starting key again, as a teacher does at the piano. Pressing Stop always fades out.</p>' +
       '<div class="hdr">Vowel cue</div><div class="psetbox">' +
       segH(
         'patVowel',
@@ -2583,7 +2583,7 @@ const PAT = (() => {
         'Vowel cue'
       ) +
       '</div>' +
-      '<p class="foot">Shows what to sing each round on exercises sung on open vowels, with a scale pattern.</p>' +
+      '<p class="foot">Shows what to sing each round. It works on open-vowel exercises that use a scale pattern.</p>' +
       '<div class="hdr">Notes on the drawing</div><div class="psetbox">' +
       segH(
         'patNotes',

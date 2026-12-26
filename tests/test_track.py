@@ -412,12 +412,12 @@ def data(b, t):
     ok(not pg.evaluate("id=>TRACK.has(id)", sid), 'on another device, the restored song has no track')
     pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", sid); pg.wait_for_timeout(250)
     r = pg.locator('#app [data-a=trkOpen]')
-    ok(r.count() == 1 and 'Track not on this device' in r.inner_text(),
-       'its song page shows “Track not on this device” on the Track row: ' + r.inner_text().replace('\n', ' '))
+    ok(r.count() == 1 and 'Track not on this iPhone' in r.inner_text(),
+       'its song page shows “Track not on this iPhone” on the Track row: ' + r.inner_text().replace('\n', ' '))
     ok(pg.evaluate("id=>JSON.stringify(songById(id).timing)", sid) == timing and pg.evaluate("id=>songById(id).loop.end", sid) == 7.5,
        'its loop and timings are intact')
     pg.evaluate("id=>TRACK.open(id)", sid); pg.wait_for_timeout(300)
-    ok('Track not on this device' in pg.inner_text('#app') and pg.locator('#app [data-a=trkAdd]').count() == 1, 'the player says the same, with Add track')
+    ok('Track not on this iPhone' in pg.inner_text('#app') and pg.locator('#app [data-a=trkAdd]').count() == 1, 'the player says the same, with Add track')
     t.shot(pg, 'missing')
     with pg.expect_file_chooser() as fc: pg.click('#app [data-a=trkAdd]')
     fc.value.set_files(track()); loaded(pg, sid)
@@ -426,7 +426,7 @@ def data(b, t):
     ok('different length' not in (pg.inner_text('.pk-toast') if pg.locator('.pk-toast').count() else ''), 'with no length note for the same file')
     # a different length: a quiet note
     pg.click('#barR [data-a=trkMenu]'); pg.wait_for_timeout(250)
-    ok('Replace track' in pg.inner_text('.sheet') and 'Remove track' in pg.inner_text('.sheet') and 'isn’t included in backups' in pg.inner_text('.sheet'),
+    ok('Replace track' in pg.inner_text('.sheet') and 'Remove track' in pg.inner_text('.sheet') and 'isn’t in backups' in pg.inner_text('.sheet'),
        'the settings button offers Replace track and Remove track')
     with pg.expect_file_chooser() as fc: pg.click('.sheet [data-a=trkReplace]')
     fc.value.set_files(F('Paper Boats long.wav', 63)); pg.wait_for_function("id=>!TRACK.busy()&&TRACK.state().id===id&&TRACK.state().dur>62", arg=sid, timeout=15000)

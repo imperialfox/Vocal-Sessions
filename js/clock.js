@@ -1556,7 +1556,7 @@ function ckCheckPage() {
       '<p class="foot ckfootc">' +
       (can
         ? 'This song isn’t timed yet. Place its sections and lines on the track’s waveform.'
-        : 'Timing runs off the song’s track. Add it from Files to time this song.') +
+        : 'The app times a song from its track. Add the track from Files to start.') +
       '</p>' +
       (can
         ? '<button class="cta ink ckcta" data-a="ckRetime" data-v="0">Time it on the track</button>'
@@ -1566,7 +1566,7 @@ function ckCheckPage() {
     h +=
       '<div class="cknote2">' +
       (sg.track ? 'The song’s track isn’t on this ' + deviceName() + '. ' : '') +
-      'Play-along needs the song’s track. Its timing is kept with the song.<div><button class="sgpill blue" data-a="ckAddTrack">Add track</button></div></div>';
+      'Add the song’s track to play along. The timing you set is still saved.<div><button class="sgpill blue" data-a="ckAddTrack">Add track</button></div></div>';
   const firstEst = M.est.indexOf(true);
   if (firstEst >= 0)
     h +=
@@ -1823,7 +1823,7 @@ function ckGridSheet() {
       '</div><p class="foot ckgnote">' +
       (ed
         ? 'Choose up to 3 to pin beside the artist. ' + p.pins.length + ' of 3 pinned.'
-        : 'Coloured is on. A means it adjusts by itself.') +
+        : 'Coloured tiles are on. Tiles marked A adjust by themselves.') +
       '</p>' +
       // Q04 the Marks guide: a row under the tiles (not pinnable, so it stays as it is in Edit)
       '<div class="grp tiled ckgguide"><button class="row gdrow" data-a="gdOpen" data-v="home"><span class="gdg gdbook" aria-hidden="true">' +
@@ -1842,7 +1842,7 @@ function ckTileAct(id, fromGrid) {
     const i = p.pins.indexOf(id);
     if (i >= 0) p.pins.splice(i, 1);
     else {
-      if (p.pins.length >= 3) return toast('Unpin one first. 3 is the most');
+      if (p.pins.length >= 3) return toast('You can pin up to 3. Unpin one first.');
       p.pins.push(id);
     }
     saveSGP();
@@ -2143,8 +2143,8 @@ const CLOCK = {
     if (!CLOCK.marking()) return '';
     return (
       '<button class="pill glass mktp" data-a="ckPP" aria-label="' +
-      (CK.pc.run ? 'Pause' : 'Play') +
-      ' play-along">' +
+      (CK.pc.run ? 'Pause play-along' : 'Play along') +
+      '">' +
       (CK.pc.run ? ICON.pause : ICON.play) +
       '<span id="mkT">' +
       ckFmt(ckNow(CK.pc)) +
@@ -2255,7 +2255,7 @@ const CLOCK = {
         : '') +
       // Q05: Flag while playing (a marker on the track); paused, the same slot is Retime (this line on the waveform)
       (CK.pc.run
-        ? '<button class="cknb ckfl" data-a="ckFlag" aria-label="Flag: add a marker here">' + CKI.flag + '</button>'
+        ? '<button class="cknb ckfl" data-a="ckFlag" aria-label="Add a marker here">' + CKI.flag + '</button>'
         : '<button class="cknb ckfl" data-a="ckRetimeNow" aria-label="Retime this line">' + CKI.retime + '</button>') +
       '</div>'
     );

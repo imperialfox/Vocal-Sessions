@@ -112,7 +112,7 @@ const TRACK = (() => {
   let alongOff = false; // Q61: play-along just paused the audio; its pause event isn't yours, so it hides no window
   let mdl = null; // Q02: the song's timing (ckModel), kept until the next redraw or change
   let ctxAt = null; // the line the lyric card last showed
-  let mute = false; // Q09 Backing Sound off: the track plays silently in Markers (on again whenever you leave the player)
+  let mute = false; // Q09 Backing sound off: the track plays silently in Markers (on again whenever you leave the player)
   let wrapT = 0; // Q09 the timer that wraps the loop right at its end (a frame can be up to 16 ms late; a locked screen more)
   const wraps = []; // Q09 the last few wraps, for the tests: {t, start, end, rate, by}
   let lane = null; // Q05 the line block selected on the line lane: {id: song id, i: index into ckLines}
@@ -952,9 +952,9 @@ const TRACK = (() => {
     const b = document.querySelector('#app .trklv button[data-v="' + i + '"]');
     if (b) segPick(b);
     body();
-    // Q02: Markers has its own transport (Q09: Replay, Play/Pause and Next pads, under Backing Sound and Loop)
+    // Q02: Markers has its own transport (Q09: Replay, Play/Pause and Next pads, under Backing sound and Loop)
     if (!!TRK_LEVELS[was].grid !== grid()) renderDock();
-    syncMute(); // Q09: Backing Sound off only silences Markers
+    syncMute(); // Q09: Backing sound off only silences Markers
     const box = $('trkWave');
     showHead();
     // eases on gentle (Reduce Motion: a short fade; motion off: a jump). Never while playing: stillness while singing
@@ -1780,7 +1780,7 @@ const TRACK = (() => {
   const HUSH = 'data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==';
   async function playSong(id) {
     if (!songById(id)) return;
-    if (!have.has(id)) return toast('Upload a track to play', 1100);
+    if (!have.has(id)) return toast('Add a track to play', 1100);
     if (rec) return toast('Stop recording first');
     if (cur && cur.id === id) return toggle();
     const v = audio();
@@ -2142,7 +2142,7 @@ const TRACK = (() => {
     if (Math.abs(dy) < 1) return;
     window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: MOTION.on() ? 'smooth' : 'auto' });
   }
-  // Q09 Backing Sound: in Markers the track can play silently while the playhead, the loop and Next carry on, so you
+  // Q09 Backing sound: in Markers the track can play silently while the playhead, the loop and Next carry on, so you
   // sing the marker on your own. Only on the player, in Markers: any other view, the floating window or a song row is
   // heard, and leaving the player turns it back on (so it's on by default)
   function syncMute() {
@@ -2157,7 +2157,7 @@ const TRACK = (() => {
     if (b) {
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on);
-      b.innerHTML = (on ? CKI.sound : CKI.muted) + '<span>Backing Sound</span>';
+      b.innerHTML = (on ? CKI.sound : CKI.muted) + '<span>Backing sound</span>';
     }
   }
   // Q09 the Loop pill in Markers: the loop on or off; with no loop yet, the active marker's
@@ -2426,7 +2426,7 @@ const TRACK = (() => {
       '<div class="sgempty trkempty">' +
       WAVE +
       '<b>' +
-      (miss ? 'Track not on this device' : 'Add the track') +
+      (miss ? 'Track not on ' + thisDev() : 'Add the track') +
       '</b>' +
       (miss
         ? 'The loop and timings are kept with the song. Add the same file again from Files to line them up.'
@@ -2550,7 +2550,7 @@ const TRACK = (() => {
     const on = playing(),
       L = loopNow();
     // Q09 Markers: three wide pads (Replay the marker, Play/Pause, Next marker) under a floating row of pills
-    // (Backing Sound and Loop). Phrase, Line and Song keep the round transport below
+    // (Backing sound and Loop). Phrase, Line and Song keep the round transport below
     if (grid()) {
       const lo = !!(L && L.on);
       return (
@@ -2560,7 +2560,7 @@ const TRACK = (() => {
         !mute +
         '">' +
         (mute ? CKI.muted : CKI.sound) +
-        '<span>Backing Sound</span></button><button class="trkpill trkpl glass' +
+        '<span>Backing sound</span></button><button class="trkpill trkpl glass' +
         (lo ? ' on' : '') +
         '" id="trkLoopB" data-a="trkMdLoop" aria-pressed="' +
         lo +
@@ -2614,7 +2614,7 @@ const TRACK = (() => {
       const m = have.get(sg.id),
         L = sg.loop;
       bits.push(fmt(m.dur) + (L ? ' · loop ' + fmt(L.start) + '–' + fmt(L.end) : ''));
-    } else if (miss) bits.push('Track not on this device');
+    } else if (miss) bits.push('Track not on ' + thisDev());
     if (mel) bits.push(mel.text);
     let sub = bits.join(' · ');
     if (!bits.length) sub = 'Add the track or sheet music to loop a phrase and slow it down';
@@ -2634,7 +2634,7 @@ const TRACK = (() => {
     let h = '<div class="grp">';
     h +=
       '<button class="row" data-a="hubKey" data-k="' + sg.id + '"><span class="lbl">Practise in key<small>' +
-      (k ? esc(SONGKEY.label(k)) + (view() === 'notes' ? ', from the key alone. Tap a bar’s top note to start there' : ', from the key alone') : 'Choose the song’s key first') +
+      (k ? 'Practise patterns in ' + esc(SONGKEY.label(k)) + (view() === 'notes' ? '. Tap a bar’s top note to start there' : '') : 'Choose the song’s key first') +
       '</small></span>' + chev + '</button>';
     if (undos)
       h += '<button class="row" data-a="ckUndoStep" data-k="' + sg.id + '"><span class="lbl">Undo timing change<small>' + undos + ' step' + (undos > 1 ? 's' : '') + ' kept on this ' + deviceName() + '</small></span></button>';
@@ -2671,13 +2671,13 @@ const TRACK = (() => {
     if (typeof LINEUP !== 'undefined') h += LINEUP.menuRows(sg.id); // Q71 the guide's level, Line up, Clear line-up
     return (
       h +
-      '<p class="foot">The track stays on this ' + deviceName() + ' and isn’t included in backups, and nor are the speed, the jog wheel and Allow faster. The loop, the song’s timings and the sheet music stay with the song.</p>'
+      '<p class="foot">The track stays on ' + thisDev() + ' and isn’t in backups. Your speed, jog wheel and Allow faster settings aren’t either. The loop, the timings and the sheet music are saved with the song.</p>'
     );
   }
   // Q64 ⋯ › Keyboard shortcuts (kit part 41): J, K and L as in DaVinci Resolve, and the rest (MAINTAINING › Keyboard)
   const KEYS_TABLE = [
-    ['L', 'Play forward. Again: one speed faster'],
-    ['J', 'Go backward. Again: faster'],
+    ['L', 'Play forward. Press again to go faster'],
+    ['J', 'Go backward. Press again to go faster'],
     ['K', 'Stop, back to your speed'],
     ['K + L, K + J (held)', 'Slow forward or backward'],
     ['Hold K, tap L or J', 'One small step (a note on Notes)'],
@@ -2687,7 +2687,7 @@ const TRACK = (() => {
     ['M', 'Add a marker (Waveform)'],
     ['↑, ↓', 'Previous or next section (a line on Notes)'],
     ['Shift + ↑, ↓', 'Previous or next marker'],
-    ['←, →', '1 s (a bar on Notes). Shift: 5 s (4 bars)'],
+    ['←, →', 'Move 1 second, or 1 bar on Notes. Hold Shift for 5 seconds or 4 bars'],
   ];
   function keysHTML() {
     return (
@@ -2735,7 +2735,7 @@ const TRACK = (() => {
             m.id +
             '"><span class="lbl acc">Make this a section start…<small>' +
             fmt1(m.t) +
-            ' becomes where a section starts in Song Clock</small></span>' +
+            ' becomes the start of a section</small></span>' +
             chev +
             '</button></div>'
           : '') +
@@ -2805,7 +2805,7 @@ const TRACK = (() => {
     if (s === 'trkPast' && past) {
       const n = (c, w) => c + ' ' + w + (c === 1 ? '' : 's');
       return sheetWrap(
-        'Past the new end',
+        'The new track is shorter',
         '<p class="note">The new track is ' +
           fmt(past.dur) +
           '. ' +
@@ -2817,7 +2817,7 @@ const TRACK = (() => {
     }
     if (s === 'trkBig' && big)
       return sheetWrap(
-        'A large file',
+        'This file is large',
         '<p class="note">This file is ' +
           mb(big.file.size) +
           '. Reading it may take a while and uses space on your ' +
@@ -3114,7 +3114,7 @@ const TRACK = (() => {
     mdl = null; // Q02: the song's timing is read again after any change
     ctxAt = null;
     if (!here() && drag && drag.kind === 'edge') dropDrag(); // Q87: left with an edge held
-    if (!here()) mute = false; // Q09: Backing Sound is on again whenever you come back
+    if (!here()) mute = false; // Q09: Backing sound is on again whenever you come back
     if (U.view !== 'trk') ret = null;
     if (lane && (U.view !== 'trk' || lane.id !== U.songId)) lane = null;
     // Q64 the speed slider and J/K/L's shuttle belong to the hub on screen

@@ -14,7 +14,7 @@ Parts (VS_MELPAGE=page,guide,taps,loop,sheet,drawn,follow,screens):
 - loop: Loop on the line, the guide wrapping inside it, Change by tapping two bars, off and on again, saved on the score
   (H14) and never on the track player's sg.loop
 - sheet: the print's lines cut again from the kept print (decision 22), a button per bar on its line, the playhead on the
-  bar, the fallback on the page when pdf.js won't load in the Worker, Print not on this device, only lines near the
+  bar, the fallback on the page when pdf.js won't load in the Worker, Print not on this iPhone, only lines near the
   screen decoded (H47)
 - drawn (Q57): a score PDF's lines drawn from the PDF on the page at the view's width × the pixel ratio, a button per
   bar in order on its line, a tap plays from there, the playhead in its bar, at 375 px and on iPad, light and dark
@@ -206,7 +206,7 @@ def run(b, t):
         pg.evaluate("async()=>{await MELODY.removePrints()}")
         pg.evaluate("go(()=>{U.view='lyr'})")
         pg.evaluate("Object.assign(sgp(),{melView:'sheet'});saveSGP();go(()=>{U.view='mel';U.songId='g_1'})")
-        t.ok(until(pg, "document.querySelector('#app').textContent.includes('Print not on this device')"), 'with the print removed: Print not on this device, and the dots still play')
+        t.ok(until(pg, "document.querySelector('#app').textContent.includes('Print not on '+thisDev())"), 'with the print removed: Print not on this iPhone, and the dots still play')
         pg.close()
 
     if 'drawn' in PARTS:

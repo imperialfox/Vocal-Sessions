@@ -508,7 +508,7 @@ const TAKE = (() => {
       (cm.length || (dr && dr.t != null)
         ? ''
         : '<p class="foot">Pin a note to a moment, such as “breathe before the high note”.</p>') +
-      (fresh ? '<p class="foot tkfresh">Fresh ears help. Try listening again tomorrow.</p>' : '') +
+      (fresh ? '<p class="foot tkfresh">Listen again tomorrow. A take is easier to judge after a break.</p>' : '') +
       (before ? '<h2 class="sech">Compare with</h2><div class="tklist">' + rowHTML(sg, before) + '</div>' : '')
     );
   }
@@ -651,7 +651,7 @@ const TAKE = (() => {
       );
     return sheetWrap(
       'Review old takes',
-      '<p class="note">Takes that aren’t starred and have no comments, oldest first. Nothing is ever removed for you.</p><div class="grp">' +
+      '<p class="note">Takes with no star and no comments, oldest first. The app never deletes a take by itself.</p><div class="grp">' +
         list
           .map((t) => {
             const sg = songById(t.songId);

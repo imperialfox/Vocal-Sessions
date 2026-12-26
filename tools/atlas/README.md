@@ -104,7 +104,7 @@ Holds and swipes take selectors too (they're JavaScript): `#mksheet .mkb[data-v=
 | VS-031 · How did it go? | song practice of the sample song with one of its takes | the song › Song practice row › Save song practice. Its Save opens VS-044 · Song practice saved |
 | VS-095 · Peek card | none | the song › pencil › Marks › a word › hold Peak. The peek card counts as a sheet (`SHEET`), so its own ID is read |
 | VS-011 · Check timing · overlaps | every line placed by hand, then the last section moved above the one before | the song › Song controls › Check timing |
-| VS-072 · Past the new end | lines and a marker past 0:20, and the next file picker answered with a 20 s track | the song › Track › ⋯ › Replace track… |
+| VS-072 · The new track is shorter | lines and a marker past 0:20, and the next file picker answered with a 20 s track | the song › Track › ⋯ › Replace track… |
 | VS-019 · Settings › Backup · rescued data | saved data cut off part-way, so the app rescues a copy as it opens | Settings › Backup (and its Delete, for VS-080 · Delete the rescued copy, a starting state of its own: the copy's button names the moment it was rescued, different in every fresh copy) |
 
 **Captions** (`CAPTIONS`): one plain line for every screen in the register, and for each state (`VS-004~takes`), on cards and in details. A new screen needs one: `test_atlas.py` fails without it.

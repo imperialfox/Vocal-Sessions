@@ -135,7 +135,7 @@ def add_sheet(b, t):
     pg.fill('#sgTitle', 'Custom length'); pg.fill('#sgArtist', 'Someone')
     pg.click('.sheet [data-a=sgAddLen]'); settle(pg)
     ok(pg.evaluate("U.sheet") == 'sgLenUnlink' and 'Unlink from track?' in pg.inner_text('#layer .pk-alert')
-       and 'stop matching the uploaded audio' in pg.inner_text('#layer .pk-alert') and pg.locator('#layer .pk-alert .pk-blue').inner_text() == 'Unlink',
+       and 'stop following its track' in pg.inner_text('#layer .pk-alert') and pg.locator('#layer .pk-alert .pk-blue').inner_text() == 'Unlink',
        'tapping a linked length asks “Unlink from track?” (Unlink in navy: nothing is lost)')
     pg.click('#layer .pk-alert .pk-blue'); pg.wait_for_timeout(400)
     ok(pg.evaluate("U.sheet") == 'sgNew' and pg.locator('#ckpk').count() == 1, 'Unlink goes back to the sheet with the length picker open')
@@ -171,7 +171,7 @@ def rows(b, t):
     ok(pg.evaluate(f"(()=>{{const r=document.querySelector('#app [data-fk=\"sg:{sid}\"] .rowc').getBoundingClientRect(),p=document.querySelector('#app [data-a=sgRowPlay][data-k=\"{sid}\"]').getBoundingClientRect();return p.right<=r.right&&p.left>r.left+r.width/2&&Math.abs((p.top+p.bottom)/2-(r.top+r.bottom)/2)<6}})()"),
        'on the right, in line with the name')
     btn.click(force=True); settle(pg)  # aria-disabled, so Playwright needs force
-    ok(pg.inner_text('.pk-toast') == 'Upload a track to play' and pg.evaluate("U.view") is None, 'still tappable: it says “Upload a track to play” and stays on the list')
+    ok(pg.inner_text('.pk-toast') == 'Add a track to play' and pg.evaluate("U.view") is None, 'still tappable: it says “Add a track to play” and stays on the list')
     pg.wait_for_timeout(1200)
     ok(pg.locator('.pk-toast').count() == 0, 'for about a second')
     rm = pg.inner_text(f'#app [data-fk="sg:{sid}"] .rmeta')

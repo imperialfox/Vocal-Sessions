@@ -134,7 +134,7 @@ def sheet(b, t):
     pg.evaluate("window.__voice=t=>t>1.6?null:60")
     pg.click('#layer [data-a=bfStart]'); until(pg, f"{FS}.points>20", 8000); pg.wait_for_timeout(1700)
     pg.click('#layer [data-a=bfStop]'); until(pg, f"{FS}.phase==='done'")
-    ok('No jump this time' in pg.inner_text('#layer') and pg.inner_text('#bf_lo') == 'E4' and pg.inner_text('#bf_hi') == 'G4',
+    ok('Your voice didn’t jump this time' in pg.inner_text('#layer') and pg.inner_text('#bf_lo') == 'E4' and pg.inner_text('#bf_hi') == 'G4',
        'a slide with no jump says so, and From and To start on your bridge, to set by feel')
     ok(pg.locator('#layer [data-a=bfStart]').inner_text() == 'Try again', 'with Try again')
     pg.click('#layer [data-a=bfStart]')
@@ -265,7 +265,7 @@ def stop(b, t):
     pg.click('[data-a=patStopLast]')
     ok(pg.evaluate("D.prefs.pat.stopLast") is True, 'and switches on')
     on_page(pg, 'flex', 1)
-    ok(len(pg.evaluate(ST)['route']) == len(full) and 'Last time: not yet' in pg.inner_text('#pcLast'), 'with no Last time the route is whole, and the card says how to set it')
+    ok(len(pg.evaluate(ST)['route']) == len(full) and 'No last time yet' in pg.inner_text('#pcLast'), 'with no Last time the route is whole, and the card says how to set it')
     lm = full[6] + hi
     pg.evaluate(f"D.prefs.pat.ex={{flex:{{last:{{m:{lm},at:Date.now()}}}}}};save();rerender()")
     ix = next(i for i, k in enumerate(full) if k + hi > lm)

@@ -73,7 +73,7 @@ def routes(b, t):
         if got != want: bad.append(f'{id} {n}: {got} vs {want}')
     ok(not bad, 'every level plays the coach’s starting notes from the note data (shifted onto key notes where the coach starts above the key; Squeaky hinge made up)' + (': ' + '; '.join(bad[:3]) if bad else ''))
     pg.evaluate(EX, 'slides')
-    ok(pg.locator('#pcCard').count() == 0 and pg.locator('#app .patcard .pdraw').count() == 1 and 'No “Hear it”' in pg.inner_text('#app .patcard')
+    ok(pg.locator('#pcCard').count() == 0 and pg.locator('#app .patcard .pdraw').count() == 1 and '“Hear it” isn’t available' in pg.inner_text('#app .patcard')
        and pg.locator('#dock .pdock').count() == 0 and pg.locator('#dock .pk-tabbar').count() == 1,
        'Vocal slides has no “Hear it”: a still picture of the slides, and the tab bar stays')
     # the level shown: the last logged, then the dots

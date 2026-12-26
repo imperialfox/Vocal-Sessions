@@ -193,7 +193,7 @@ def run(b, t):
     pg.click('.sheet [data-a=ckTile][data-v=check]'); settle(pg)
     ok('3 of 3 pinned' in pg.inner_text('.sheet'), 'tapping a tile in Edit pins it')
     pg.click('.sheet [data-a=ckTile][data-v=blur]'); settle(pg)
-    ok('3 is the most' in pg.inner_text('.pk-toast') and '3 of 3 pinned' in pg.inner_text('.sheet'), 'no more than 3 can be pinned')
+    ok('You can pin up to 3. Unpin one first.' in pg.inner_text('.pk-toast') and '3 of 3 pinned' in pg.inner_text('.sheet'), 'no more than 3 can be pinned')
     pg.click('.sheet [data-a=ckTile][data-v=key]'); settle(pg)
     pg.click('.sheet [data-a=ckGridEdit]'); settle(pg)
     pg.click('.sheet [data-a=close]'); settle(pg)
@@ -214,8 +214,8 @@ def run(b, t):
     ok(pg.get_attribute('.ckrow [data-v=timing]', 'aria-label') == 'Add a track to time this song', 'with timing but no track, Timing still asks for the track')
     pg.click('.ckrow [data-a=ckTile][data-v=check]'); settle(pg)
     txt = pg.inner_text('#app')
-    ok(pg.locator('.ckr').count() == 8 and 'Play-along needs the song’s track' in txt and pg.locator('#app [data-a=ckAddTrack]').count() == 1,
-       'Check timing shows the saved timing, and says play-along needs the track')
+    ok(pg.locator('.ckr').count() == 8 and 'Add the song’s track to play along' in txt and pg.locator('#app [data-a=ckAddTrack]').count() == 1,
+       'Check timing shows the saved timing, and asks for the track to play along')
     pg.click('#barL [data-a=ckCheckBack]'); settle(pg)
     pg.evaluate("ckOn(songById(U.songId))"); settle(pg)
     ok(not pg.evaluate("CLOCK.state().on") and pg.locator('#ckpa:not([hidden])').count() == 0, 'no play-along on the app\'s own clock without the track')

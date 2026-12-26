@@ -1365,7 +1365,7 @@ const SCREENS = {
     },
     {
       id: 'VS-063',
-      name: 'Pinned is full',
+      name: 'Unpin a song first',
       area: 'Songs',
       kind: 'Sheet',
       key: 'sheet:sgPinFull',
@@ -1477,7 +1477,7 @@ const SCREENS = {
     },
     {
       id: 'VS-072',
-      name: 'Past the new end',
+      name: 'The new track is shorter',
       area: 'Songs',
       kind: 'Sheet',
       key: 'sheet:trkPast',
@@ -1488,7 +1488,7 @@ const SCREENS = {
     },
     {
       id: 'VS-073',
-      name: 'A large file',
+      name: 'This file is large',
       area: 'Songs',
       kind: 'Sheet',
       key: 'sheet:trkBig',

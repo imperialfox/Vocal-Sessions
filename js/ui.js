@@ -651,7 +651,7 @@ function renderSheet() {
     const so = D.songs.find((x) => x.id === k);
     h = confirmSheet(
       'Delete song?',
-      esc(so ? so.name : '') + ' and its saved takes will be deleted from this phone.',
+      esc(so ? so.name : '') + ' and its saved takes will be deleted from ' + thisDev() + '. This can’t be undone.',
       'Delete song',
       'delSong',
       k
@@ -662,7 +662,7 @@ function renderSheet() {
       'Delete take?',
       'This ' +
         (t ? mmss(t.len) + ' ' : '') +
-        'recording will be deleted from this phone. Copies you saved to Files stay.',
+        'recording will be deleted from ' + thisDev() + '. Copies you saved to Files stay. This can’t be undone.',
       'Delete take',
       'delTake',
       k
@@ -671,8 +671,7 @@ function renderSheet() {
     const ss = D.sessions.find((x) => x.id === k);
     h = confirmSheet(
       'Delete session?',
-      (ss ? dayLabel(ss.date) + ' (' + hm(ss.mins) + ')' : 'This session') +
-        ' will be removed. Its minutes come off that month and its exercises’ last-done dates are updated.',
+      'This deletes the session and takes its minutes off that month. The last-done dates for its exercises change too.',
       'Delete session',
       'delSession',
       k
@@ -683,7 +682,7 @@ function renderSheet() {
       'Delete song practice?',
       (ss ? dayLabel(ss.date) + ' (' + hm(ss.mins) + ')' : 'This song practice') +
         ' will be removed from your history. Its recordings stay.',
-      'Delete',
+      'Delete song practice',
       'delSongSess',
       k
     );
@@ -697,12 +696,12 @@ function renderSheet() {
         (size / 1048576).toFixed(1) +
         ' MB</span></div><div class="row"><span class="lbl">Starred</span><span class="mut">' +
         TAKES.filter((t) => t.star).length +
-        '</span></div></div><p class="note" style="margin-top:10px">Recordings live on this phone and in your backups. Use Share on a take to save it to iCloud Drive on its own.</p><button class="cta red" data-a="sheet" data-v="clearRec">Delete all recordings</button><button class="ghost" data-a="close" data-v="done">Done</button>'
+        '</span></div></div><p class="note" style="margin-top:10px">Recordings are kept on ' + thisDev() + ', and in any backup you made with recordings included. To save one take to iCloud Drive, use Share on that take.</p><button class="cta red" data-a="sheet" data-v="clearRec">Delete all recordings</button><button class="ghost" data-a="close" data-v="done">Done</button>'
     );
   } else if (s === 'clearRec')
     h = confirmSheet(
       'Delete all recordings?',
-      'Every saved take on this phone will be deleted. This can’t be undone.',
+      'Every saved take on ' + thisDev() + ' will be deleted. This can’t be undone.',
       'Delete all recordings',
       'clearRec'
     );
@@ -734,7 +733,7 @@ function renderSheet() {
   else if (s === 'resetAll')
     h = sheetWrap(
       'Reset all data?',
-      '<p class="note">Deletes your history, minutes, streak, custom exercises, songs, song practice and recordings on this phone. This can’t be undone.</p><button class="cta" data-a="exportPrep">Back up first</button><button class="cta red" data-a="resetAll">Delete everything</button><button class="ghost" data-a="close" data-v="cancel">Cancel</button>',
+      '<p class="note">This deletes your history, minutes, streak, your own exercises, songs, song practice and recordings from ' + thisDev() + '. This can’t be undone.</p><button class="cta" data-a="exportPrep">Back up first</button><button class="cta red" data-a="resetAll">Delete everything</button><button class="ghost" data-a="close" data-v="cancel">Cancel</button>',
       '',
       '',
       'alert'
@@ -811,10 +810,10 @@ function renderSheet() {
         (on ? 'On' : PERSIST === 'na' ? 'Not available here' : 'Off for now') +
         '</b>' +
         (on
-          ? 'iOS has agreed to keep Vocal Sessions’ data, even when space runs low.'
+          ? 'iOS will keep Vocal Sessions’ data, even when space runs low.'
           : PERSIST === 'na'
             ? 'This browser doesn’t let apps ask for protected storage.'
-            : 'iOS hasn’t agreed yet. It decides this itself, and usually agrees for apps on the Home Screen.') +
+            : 'iOS hasn’t turned this on yet. It usually does for apps on the Home Screen.') +
         '</div></div>' +
         '<p class="note" style="margin-top:12px">When ' +
         (deviceName() === 'computer' ? 'a device' : 'an ' + deviceName()) +
@@ -1165,9 +1164,9 @@ function songSessionBody(ss, mode) {
         })
         .join('') +
       '</div>';
-  else if ((ss.takes || []).length) b += '<p class="foot">This practice’s takes are no longer on this phone.</p>';
+  else if ((ss.takes || []).length) b += '<p class="foot">The takes from this practice are no longer on ' + thisDev() + '.</p>';
   b +=
-    '<p class="foot">Kept out of your focused goal and streak.</p>' +
+    '<p class="foot">Song practice doesn’t count towards your goal or streak.</p>' +
     (done ? '<button class="ghost" data-a="close" data-v="done">Done</button>' : '') +
     (done
       ? ''

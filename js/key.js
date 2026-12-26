@@ -452,7 +452,7 @@ const SONGKEY = (() => {
       (deg ? ', the ' + deg : '') +
       '</p>' +
       PAT.card() +
-      '<p class="foot">It stays on this key until you switch off Stay on this key. Your exercises’ own choices aren’t changed.</p>'
+      '<p class="foot">The pattern stays in this key until you turn off Stay on this key. Your exercises keep their own settings.</p>'
     );
   }
   const title = () => (U.keyp && valid(U.keyp.k) ? 'Practise in ' + label(U.keyp.k) : 'Practise');
@@ -558,7 +558,7 @@ const SONGKEY = (() => {
       '"><span class="tile" style="background:var(--sys-indigo)" aria-hidden="true">' +
       '<svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>' +
       '</span><span class="lbl">Key<small>' +
-      (k ? esc(label(k)) : 'Not set · found from your takes, or choose it') +
+      (k ? esc(label(k)) : 'Not set. The app can find it from your takes, or you can choose it') +
       '</small></span>' +
       chev +
       '</button>'

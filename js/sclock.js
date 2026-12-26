@@ -2,7 +2,7 @@
    The session clock (Q22, 3.42): the timer pill opens a ring you can read at a glance, in the one-page session's family.
    - One ring, three slices (Foundation, Rotation, Application in the step colours --cF, --cR, --cA), each as long as
      Ivan's usual time for that step (usual(): the median of the last 10 sessions with that step, or set times until
-     there are 3). The step on now fills its slice as time passes; a tick marks where its slice ends ("Usual move-on").
+     there are 3). The step on now fills its slice as time passes; a tick marks where its slice ends (the usual move-on).
      A logged step fills its whole slice, however short it was, and going past the usual length changes nothing.
      Song practice is one slice round the whole ring, with no tick.
    - Paused: the ring breathes (not with Reduce Motion), the numbers go grey, the main button is Resume.
@@ -17,7 +17,7 @@
      a sheet asks whether to take the time out. Nothing changes unless Ivan says so.
    - Undo after a Log tap (logged()), fixing a finished step's time (hold and slide), "Session picked up" on reopening,
      and tapping the big number to swap the total and the step's time (kept on this device in vocalClock).
-   Step ends stay exact: an Undo puts back the stamps as they were; a time fix or Take it out moves the uncounted time
+   Step ends stay exact: an Undo puts back the stamps as they were; a time fix or Remove that time moves the uncounted time
    (X.pausedTotal) and every later stamp by the same amount, so each step keeps its own length and Progress's split is
    worked out from them as before.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
@@ -200,7 +200,7 @@ const SCLOCK = (() => {
     if (fin) return SAVED.line();
     if (X.paused) return 'Paused time isn’t counted';
     if (m.song) return 'Started at ' + timeOf(X.start);
-    return 'Usual move-on ~' + Math.round(m.steps[m.cur].usual / 60) + ' min';
+    return 'You usually move on after ' + Math.round(m.steps[m.cur].usual / 60) + ' min';
   }
   function editor(i, s) {
     const f = fix,
@@ -751,11 +751,11 @@ const SCLOCK = (() => {
       s = st.steps[st.cur];
     return sheetWrap(
       'You were away ' + m + ' min',
-      '<p class="note">Left during ' +
+      '<p class="note">You left during ' +
         esc(s.name) +
-        ' at ' +
+        ', at ' +
         clk(left) +
-        '. The clock kept counting while you were away.</p><div style="margin-top:14px"><button class="cta" data-a="awayOut">Take it out</button></div><button class="ghost" data-a="awayKeep">Keep it, I was singing</button>',
+        '. The clock kept counting while you were away.</p><div style="margin-top:14px"><button class="cta" data-a="awayOut">Remove that time</button></div><button class="ghost" data-a="awayKeep">Keep it, I was singing</button>',
       'You were away ' + m + ' minutes'
     );
   }

@@ -343,7 +343,7 @@ const OP = (() => {
   function needText() {
     if (U.view === 'found') {
       const n = FOUND.filter((e) => !(e.id in X.f)).length;
-      if (n) return n === 1 ? 'Set the last exercise first' : 'Set a level or Skip for each exercise';
+      if (n) return n === 1 ? 'Set the last exercise first' : 'Choose a level or Skip for each exercise';
     }
     if (U.view === 'rot' && !Object.keys(X.rot).length) return 'Pick some, or tap Skip rotation';
     if (U.view === 'app') return 'This is the last step';

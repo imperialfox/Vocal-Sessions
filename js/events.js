@@ -918,7 +918,7 @@ document.addEventListener('click', (e) => {
     case 'persistAsk':
       checkPersist(true).then((r) => {
         rerender();
-        toast(r === true ? 'Storage protection is on' : 'iOS didn’t turn it on this time');
+        toast(r === true ? 'Storage protection is on' : 'iOS didn’t turn on storage protection. You can ask again later.', 4000, 'long');
       });
       break;
     case 'bkGuideFrom':

@@ -316,10 +316,10 @@ const SHEETTIME = (() => {
     const st = state(id);
     if (!st) return '';
     if (st === 'empty')
-      return '<div class="row" aria-disabled="true"><span class="lbl">Time from the sheet<small>This print has no words or section names to read. UG’s Download PDF has both</small></span></div>';
+      return '<div class="row" aria-disabled="true"><span class="lbl">Time from the sheet<small>This print has no words or section names. The Download PDF from Ultimate Guitar has both</small></span></div>';
     if (st === 'line')
       return '<button class="row" data-a="fsLineUp" data-k="' + id + '"><span class="lbl">Time from the sheet<small>Line up the sheet with the track first</small></span><span class="mut">Line up</span>' + chev + '</button>';
-    return '<button class="row" data-a="fsTime" data-k="' + id + '"><span class="lbl acc">Time from the sheet<small>Times your sections and lines from the print. Yours stay as they are</small></span></button>';
+    return '<button class="row" data-a="fsTime" data-k="' + id + '"><span class="lbl acc">Time from the sheet<small>Sets the times of your sections and lines from the print. Any you set yourself stay the same</small></span></button>';
   }
   const menuRows = (id) => {
     const r = row(id);

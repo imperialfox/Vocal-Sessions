@@ -4,9 +4,9 @@ going over changing nothing, steps not reached showing ~N min; paused (breathing
 from the clock into Session saved's own line with Done; opening from the pill and closing by ✕, the dimmed page,
 Escape and a sideways swipe either way (follow, threshold, flick, spring back, scrolling and the slider winning);
 the floating window's small ring and its pause button; the screen kept on (and let go, and failing quietly);
-"Were you away?" (Take it out, Keep it, short gaps); Undo on Log; fixing a step time with hold and slide; surviving
+"Were you away?" (Remove that time, Keep it, short gaps); Undo on Log; fixing a step time with hold and slide; surviving
 a reload ("Session picked up"); tapping the big number (remembered); steady digits; Progress's split staying exact
-after Undo, a time fix and Take it out; Song practice's one slice; motion on, Reduce Motion, and 390 and 375 in
+after Undo, a time fix and Remove that time; Song practice's one slice; motion on, Reduce Motion, and 390 and 375 in
 light and dark. Synthetic data only."""
 import time
 import datetime as dt
@@ -90,7 +90,7 @@ def ring(b, t):
     fills = dict(pg.evaluate(FILLS))
     ok(fills[0] == 1 and abs(fills[1] - 15 / 19) < 0.01, f'Foundation (logged) fills its slice, Rotation fills as time passes ({fills})')
     ok(pg.locator('#sckRing .scktk').count() == 1, 'a tick marks the usual move-on')
-    ok(pg.inner_text('#sckSub') == 'Usual move-on ~19 min', 'with “Usual move-on ~19 min” under the ring')
+    ok(pg.inner_text('#sckSub') == 'You usually move on after 19 min', 'with “You usually move on after 19 min” under the ring')
     ok(pg.inner_text('#sckC b') == '37:00' and pg.inner_text('#sckC small').startswith('Rotation · 15:0'), 'the total, and the step with its time')
     rows = pg.evaluate("[...document.querySelectorAll('.sckrow')].map(r=>[r.querySelector('.sckn').textContent,r.querySelector('.sckt').textContent,r.style.getPropertyValue('--sc')])")
     ok(rows[0][:2] == ['Foundation', '22:00'] and rows[1][0] == 'Rotation' and rows[2][:2] == ['Application', '~14 min'],
@@ -102,7 +102,7 @@ def ring(b, t):
     ok(fills[0] == 1 and fills[1] == 1, f'a 1-minute Foundation still fills its slice; Rotation past its usual length is simply full ({fills})')
     ok(pg.evaluate("document.querySelector('#sckRing .sf[data-i=\"1\"]').getAttribute('stroke')") == 'var(--cR)'
        and 'over' not in pg.inner_text('#layer .sck').lower(), 'no colour change and no “over” label')
-    ok(pg.inner_text('#sckSub') == 'Usual move-on ~19 min', 'and the line under the ring stays as it was')
+    ok(pg.inner_text('#sckSub') == 'You usually move on after 19 min', 'and the line under the ring stays as it was')
     t.shot(pg, 'running')
     # usual lengths from recent sessions
     pg.context.close()
@@ -456,14 +456,14 @@ def away(b, t):
     ok(until(pg, TOAST, arg='Session picked up'), 'reopening the app carries on: “Session picked up”')
     ok(pg.evaluate("U.view===null&&X.fE===22*60&&X.fEnd>0"), 'with the steps kept')
     ok(until(pg, "U.sheet==='away'"), 'after 25 min away it asks')
-    ok(pg.inner_text('#layer .sheet h2') == 'You were away 25 min' and pg.locator('[data-a=awayOut]').inner_text() == 'Take it out'
-       and pg.locator('[data-a=awayKeep]').inner_text() == 'Keep it, I was singing', '“You were away 25 min”: Take it out / Keep it, I was singing')
+    ok(pg.inner_text('#layer .sheet h2') == 'You were away 25 min' and pg.locator('[data-a=awayOut]').inner_text() == 'Remove that time'
+       and pg.locator('[data-a=awayKeep]').inner_text() == 'Keep it, I was singing', '“You were away 25 min”: Remove that time / Keep it, I was singing')
     t.shot(pg, 'away')
     e0 = pg.evaluate("elapsedSec()")
     pg.click('[data-a=awayOut]')
     e1 = pg.evaluate("elapsedSec()")
     ok(not pg.evaluate("U.sheet") and abs((e0 - e1) - 25 * 60) < 3 and pg.evaluate("X.fE") == 22 * 60,
-       f'Take it out: 25 min less, all of it from the step that was running ({round((e0 - e1) / 60, 1)} min)')
+       f'Remove that time: 25 min less, all of it from the step that was running ({round((e0 - e1) / 60, 1)} min)')
     # Keep it changes nothing
     back_after(pg, 12)
     until(pg, "U.sheet==='away'")
@@ -486,7 +486,7 @@ def away(b, t):
     ok(abs(pg.evaluate("JSON.parse(localStorage.getItem('vocalDraft')).seen") - pg.evaluate("Date.now()")) < 2000, 'leaving the app notes when, in the draft')
     pg.evaluate("X.seen=Date.now()-15*60e3;Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))")
     ok(until(pg, "U.sheet==='away'") and 'away 15 min' in pg.inner_text('#layer .sheet h2'), 'coming back after 15 min asks')
-    # a step logged after coming back, then Take it out: that step's end moves with it
+    # a step logged after coming back, then Remove that time: that step's end moves with it
     pg.evaluate("go(()=>{U.view='rot'})")
     pg.evaluate("X.rot={rung:2};OP.dockUpd()")
     st = pg.evaluate("[X.fE,elapsedSec()]")
@@ -505,7 +505,7 @@ def away(b, t):
     e0 = pg.evaluate("elapsedSec()")
     pg.click('[data-a=awayOut]')
     e1 = pg.evaluate("elapsedSec()")
-    ok(abs((e0 - e1) - 15 * 60) < 3 and pg.evaluate("X.fE") == 22 * 60, f'Take it out never takes more than the running step had (15 of 30 min: {round((e0 - e1) / 60, 1)})')
+    ok(abs((e0 - e1) - 15 * 60) < 3 and pg.evaluate("X.fE") == 22 * 60, f'Remove that time never takes more than the running step had (15 of 30 min: {round((e0 - e1) / 60, 1)})')
     pg.context.close()
 
 

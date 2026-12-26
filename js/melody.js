@@ -421,7 +421,7 @@ const MELODY = (() => {
     } catch (e) {
       prints.delete(id);
       MDB.tx('prints', 'readwrite', (p) => p.delete(id)).catch(() => {});
-      toast('Print not saved; storage is full', 4000, 'long');
+      toast('Couldn’t save the print. Storage is full.', 4000, 'long');
       return false;
     }
   }
@@ -636,9 +636,9 @@ const MELODY = (() => {
         const b = t / TPB;
         return Number.isInteger(b) ? String(b) : Number.isInteger(b * 2) ? Math.floor(b) + (Math.floor(b) ? ' and a half' : 'half a') : b.toFixed(2);
       };
-    if (s.repeats) out.push({ n: null, why: 'This print uses repeats; the order may be wrong.' });
+    if (s.repeats) out.push({ n: null, why: 'This print uses repeats, so the order of the bars may be wrong.' });
     // Q57 a score PDF with more than one part, and tempo changes (playback uses the first tempo)
-    if (s.parts) out.push({ n: null, why: 'More than one part on this print; the vocal line was guessed.' });
+    if (s.parts) out.push({ n: null, why: 'This print has more than one part, so the app guessed which is the vocal line.' });
     const tm = Array.isArray(s.tempos) ? s.tempos : [];
     if (tm.length > 1) {
       out.push({ n: null, why: 'Tempo changes in this print. It plays at the first tempo, ' + tm[0].bpm + '.' });
@@ -648,13 +648,13 @@ const MELODY = (() => {
       const f = b.f || [];
       // Q89 a bar kept at the time signature's length (score-pdf since reader 6), or one that has the length that was read
       if (f.includes('sum') && b.len === b.exp) out.push({ n: b.n, why: 'The notes in this bar don’t add up to ' + beats(b.exp) + ' beats, so the app kept the bar at ' + beats(b.exp) + '.' });
-      else if (f.includes('sum')) out.push({ n: b.n, why: 'Adds up to ' + beats(b.len) + ' of ' + beats(b.exp || b.len) + ' beats. It plays as read.' });
+      else if (f.includes('sum')) out.push({ n: b.n, why: 'This bar has ' + beats(b.len) + (b.len === TPB || b.len * 2 === TPB ? ' beat' : ' beats') + ', not ' + beats(b.exp || b.len) + '. It plays as it was read.' });
       if (f.includes('empty')) out.push({ n: b.n, why: 'Nothing could be read in this bar.' });
       if (f.includes('multi')) out.push({ n: b.n, why: 'A rest’s bar count couldn’t be read, so it counts as one bar.' });
       if (f.includes('part')) out.push({ n: b.n, why: 'A note’s length couldn’t be read, so it’s left out.' });
-      if (f.includes('silent')) out.push({ n: b.n, why: 'A note was read outside any voice, so it’s left silent.' });
+      if (f.includes('silent')) out.push({ n: b.n, why: 'The app couldn’t tell which part one note belongs to, so it stays silent.' });
       if (f.includes('repeat')) out.push({ n: b.n, why: 'A repeat sign. The bars are kept in printed order.' });
-      if (f.includes('numbers')) out.push({ n: b.n, why: 'The print says bar ' + b.pn + ' here; the reader counted ' + b.n + '.' });
+      if (f.includes('numbers')) out.push({ n: b.n, why: 'The print says bar ' + b.pn + ' here, but the app counted ' + b.n + '.' });
     });
     const barAt = (t) => {
       let n = null;
@@ -664,7 +664,7 @@ const MELODY = (() => {
     const WHY = {
       fret: 'A tab number couldn’t be read, so the note is muted.',
       range: 'A note far outside the song’s range, so it’s muted.',
-      jump: 'A one-note jump of 10 semitones or more, so it’s muted.',
+      jump: 'One note jumps 10 semitones or more from its neighbours, so it’s muted.',
       unsure:
         s.fmt === 'score-pdf' && s.reader >= 6
           ? 'The app isn’t sure of this note, because it’s in brackets or the tab shows a different one. It plays the note as written.'
@@ -690,20 +690,20 @@ const MELODY = (() => {
   const ERR = {
     notpdf: 'This isn’t a PDF.',
     damaged: 'This PDF can’t be opened.',
-    notug: 'This doesn’t look like an Ultimate Guitar print. Print it from UG as notation plus tab.',
+    notug: 'This doesn’t look like a print from Ultimate Guitar. Print it again there, with both notation and tab showing.',
     guitar: 'This looks like a guitar part. Print the Vocals part.',
     toomuch: 'This print has more than a song’s worth of music, so it wasn’t read.',
-    broken: 'Couldn’t read this print. Try printing it again from UG.',
-    unknown: 'This doesn’t look like sheet music the app can read yet. Use the PDF from UG’s Download PDF, or print it from UG.', // Q57
+    broken: 'Couldn’t read this print. Try printing it again from Ultimate Guitar.',
+    unknown: 'The app can’t read this kind of sheet music yet. Use Download PDF on Ultimate Guitar, or print it from there.', // Q57
   };
   function errText(code, info) {
     if (code === 'view')
       return info && info.want === 'notation'
-        ? 'This print has the tab but no notation. In UG choose notation plus tab, then print again.'
-        : 'This print has the notation but no tab. In UG choose notation plus tab, then print again.';
+        ? 'This print has the tab but no notation. In Ultimate Guitar, show both and print it again.'
+        : 'This print has the notation but no tab. In Ultimate Guitar, show both and print it again.';
     if (code === 'few')
       return (
-        'Only ' + (info.ok || 0) + ' of ' + (info.bars || 0) + ' bars could be read, too few to keep. Check it’s the notation plus tab view.'
+        'The app could only read ' + (info.ok || 0) + ' of ' + (info.bars || 0) + ' bars, so it didn’t keep them. Check that the print shows both notation and tab.'
       );
     return ERR[code] || ERR.broken;
   }
@@ -1128,7 +1128,7 @@ const MELODY = (() => {
       (k ? esc(SONGKEY.label(k)) : 'Not set') + '<small>From the print: ' + esc(keyText(sc.key)) + '</small></span>' + chev + '</button></div>' +
       '<div class="hdr">To check</div>' + checkList(checks(sc), all) +
       '<div class="hdr">Print</div><div class="grp"><div class="row"><span class="lbl">' +
-      (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on this device<small>The score is kept; the print isn’t</small>') +
+      (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on ' + thisDev() + '<small>The score is kept; the print isn’t</small>') +
       '</span></div>' +
       (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The app now reads chords, triplets, key changes and held notes more accurately</small></span></button>' : '') +
       '<button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>'
@@ -1150,7 +1150,7 @@ const MELODY = (() => {
       return { has: true, text: bits.join(' · ') };
     }
     if (note && !loaded) return { text: 'Sheet music loading…' };
-    if (note) return { miss: true, text: 'Sheet not on this device' };
+    if (note) return { miss: true, text: 'Sheet music not on ' + thisDev() };
     return null;
   }
   // the settings a read or a score has: the octave (Lower · As written · Higher) and the tempo (± by 1, or typed)
@@ -1388,7 +1388,7 @@ const MELODY = (() => {
       // VS-103 a second print for a song that has sheet music
       return confirmSheet(
         'Replace the sheet music?',
-        'The old score is kept in the safety copies for 30 days. Its octave and settings carry over.',
+        'The app keeps a copy of the old score for 30 days. Its octave and settings carry over to the new one.',
         'Replace',
         'melReplaceYes'
       );
@@ -1409,12 +1409,12 @@ const MELODY = (() => {
       // VS-105 Settings › Storage › Remove prints, keep scores
       return confirmSheet(
         'Remove the prints?',
-        'The PDFs go from this ' + deviceName() + '. Every song keeps its sheet music score, so nothing else changes.',
+        'This removes the PDFs from ' + thisDev() + '. Every song keeps its score, so nothing else changes.',
         'Remove prints',
         'melPrintsYes'
       );
     if (s === 'melOrphanDel')
-      return confirmSheet('Delete this sheet music?', 'Its song isn’t on this ' + deviceName() + ' any more. The score and its print go.', 'Delete', 'melOrphanYes', sd.k);
+      return confirmSheet('Delete this sheet music?', 'Its song isn’t on ' + thisDev() + ' any more. This deletes the score and its print.', 'Delete', 'melOrphanYes', sd.k);
     return '';
   }
   function readFields(h) {
@@ -1435,7 +1435,7 @@ const MELODY = (() => {
     const o = orphans();
     if (!o.length) return '';
     return (
-      '<div class="hdr">Sheets with no song</div><div class="grp">' +
+      '<div class="hdr">Sheet music without a song</div><div class="grp">' +
       o.map((id) => {
         const s = scores.get(id);
         return '<button class="row" data-a="sheet" data-v="melOrphanDel" data-k="' + id + '"><span class="lbl">' + esc((s.ug && s.ug.title) || 'Sheet music') + '<small>' + lastBar(s) + ' bars</small></span><span class="dng">Delete</span></button>';

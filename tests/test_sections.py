@@ -94,7 +94,7 @@ def run(b, t):
     ok(pg.evaluate("isSong()&&X.song===U.songId&&X.start>0&&X.takes.length===1"), '3.20: a take on the song page starts song practice for that song, timed from it')
     pg.click('.pk-toast .pk-toast-undo'); pg.wait_for_function("U.view==='sgtake'", timeout=5000); pg.wait_for_timeout(300)
     txt = pg.text_content('#app')
-    ok('Take 1 · Chorus 2' in txt and 'Fresh ears help' in txt and pg.evaluate("TAKE.state().open") == tk[0]['id'],
+    ok('Take 1 · Chorus 2' in txt and 'Listen again tomorrow' in txt and pg.evaluate("TAKE.state().open") == tk[0]['id'],
        'Q78: Listen opens the new take’s own page')
     ok(pg.evaluate("playingId") is None, 'not playing yet')
     ok(pg.locator('#dock [data-a=tkAgain]').inner_text().strip() == 'Record again', 'with Record again in the dock')

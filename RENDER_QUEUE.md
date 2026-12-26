@@ -118,7 +118,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q91 | Interface: Titles on the Bar's Line | Shipped 4.10 | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
 | Q92 | Interface: Nav Bar Icons | Shipped 4.8 | Light | “Redraw the nav bar icons”, 25 Dec 2026 |
 | Q93 | Interface: Search Bar and Nav Bar Position | Shipped 4.9 | Light | The search bar fix after Q81; “Search bar too high on the iPhone” Recon, 25 Dec 2026 |
-| Q94 | Interface: Agreed Wording | Approved — awaiting Build | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
+| Q94 | Interface: Agreed Wording | Shipped 4.13 | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -137,13 +137,15 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q94 — the 114 agreed wording changes; Q89, which it needed, is live in 4.12 (Ivan, 26 Dec 2026)
+Nothing is waiting here right now.
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q94** shipped in 4.13 (Render and Build 26 Dec 2026, 09:20, “Render and Build”, chosen on a card): 113 of the 114 agreed lines are in the app word for word. The other, Read again’s small print, keeps the line Q89 wrote, because the agreed one described an older version. The rules for new wording are in MAINTAINING › Wording. With it, every rendered item is built.
 
 **Q89** shipped in 4.12 (Render 25 Dec 2026, 21:33, “render the blueprint”; Build 26 Dec 2026, 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”): Download PDFs take the pitch from the written note, with the tab as a check, and read bracketed notes, triplets with no bracket, ties over a line break, and key and clef changes mid-line; a bar that doesn't add up keeps its proper length (`READER` 6). Both *Default if unanswered* were taken, with one addition to the second: two short bars that make one full bar between them keep their read length (MAINTAINING › Sheet music › The written note first).
 
@@ -152,7 +154,6 @@ Nothing is waiting here right now.
 **Q91** shipped in 4.10 (Render 25 Dec 2026, 22:58, “render”; Build 26 Dec 2026, 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”), ahead of Q88 and Q89, which it doesn’t overlap: on iPhone the large titles of Progress, Songs, Exercises and Search share the top bar's line, level with Today's (`main.toptitle`). Pages with a Back button keep their layout, its *Default if unanswered* (MAINTAINING › Native bars).
 
 **Q93** shipped in 4.9 (Render 26 Dec 2026, 08:51, “Render search bar fix”; Build 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”): in the Home Screen app a short page is as tall as the screen, so iOS doesn't cut it one status bar short, and while Search is typed in its field sits right above the keyboard with the page put back if iOS shifts it.
-**Q94** (Render 26 Dec 2026, 09:20, chosen on a card, “Render and Build”): the wording Ivan agreed line by line on 26 Dec. It changes words in most of `js/`, so it isn’t built at the same time as anything else, and it follows Q89.
 
 **Q92** shipped in 4.8 (Render 25 Dec 2026, 23:26, chosen on a card; Build 23:26, “after the render, build it if theres not conflict”), ahead of Q88, Q89 and Q91, which it doesn’t overlap: the five tabs have their own icons, `TABI`, in the exercise icons' style (MAINTAINING › The tabs' icons).
 
@@ -402,22 +403,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q94 · Interface: Agreed Wording
-
-**Status:** Approved — awaiting Build. **Render:** 26 Dec 2026, 09:20 (“Render and Build”, chosen on a card), for the scope below. The build handoff is in Ivan's project notes as `q94_interface_agreed_wording_handoff.md`, with the agreed lines, `agreed-wording.md`.
-
-- **Goal:** Every line Ivan agreed reads the new way in the app, and the repo says how new wording must read.
-- **Scope:**
-  1. The 114 rewrites on the agreed list, word for word, and the few lines that share one of them (named in the handoff).
-  2. A short “Wording” section in MAINTAINING.md with the rules for new wording, and a one-line pointer to it from AGENTS.md and PROTOTYPE_DEFAULTS.md.
-  3. The tests, Atlas text and docs that quote the old lines, `reference/wording.md` rebuilt, and one app version (the next 4.x), changelog headline ending "(Q94)".
-- **Out of scope:** Classic, the Changelog's past entries, the quick words in `js/content.js` (saved notes use them), the parts kit, layout, and any line not on the list.
-- **Needs:** Q89 (shipped 4.12), because both change the sheet music reader's messages.
-- **Done when:** every agreed line is in the app or explained in the Debrief, none of the old lines is left in `js/`, singular and plural forms read properly, nothing is cut short at 375 px, Classic's checksum is unchanged, the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: Your voice, an exercise page, and a song's ⋯ menu. One receipt.
 
 ---
 

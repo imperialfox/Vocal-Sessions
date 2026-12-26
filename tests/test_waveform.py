@@ -4,7 +4,7 @@ rehearsal tiles), a marker made into a section start through the section picker 
 timing and the marker), the Markers grid's tiles, loops, transport and quick add, the jog wheel on the left, the
 right or as a bottom roller, the red playhead, play-along running off the song's track (with a mute button; Q05: none
 without the track), the loop kept after the phone sleeps, the level reset, and old data.
-Q09 (the follow-up): the Markers dock's three pads under Backing Sound and Loop, Replay and Next (scrolling the tile
+Q09 (the follow-up): the Markers dock's three pads under Backing sound and Loop, Replay and Next (scrolling the tile
 into view), 108 px tiles with a thumb-reach loop button, the edge jog wheels growing in place, the Lyrics pill on the
 Song card, the teleprompter's line change, and the loop wrapping close to its end at 0.5×, 0.75× and 1×.
 The audio is synthetic: tones with gaps, written by the test as WAV files. Nothing copyrighted is ever used."""
@@ -618,7 +618,7 @@ def q09_dock(b, t):
                f'375: the pads keep their 95:140:95 proportions in the room there is ({pads})')
         ok(all(p[2] >= 64 for p in pads), f'{w}: tall enough to hit without looking ({[p[2] for p in pads]})')
         pills = pg.evaluate("[...document.querySelectorAll('#dock .trkmp > button')].map(b=>[b.id,b.textContent.trim()])")
-        ok(pills == [['trkSnd', 'Backing Sound'], ['trkLoopB', 'Loop'], ['hubSpd', '1×']], f'{w}: a row of pills above them: Backing Sound, Loop and the speed pill (Q64) ({pills})')
+        ok(pills == [['trkSnd', 'Backing sound'], ['trkLoopB', 'Loop'], ['hubSpd', '1×']], f'{w}: a row of pills above them: Backing sound, Loop and the speed pill (Q64) ({pills})')
         mp, pd = pg.evaluate(RECT, '#dock .trkmp'), pg.evaluate(RECT, '#dock .trkpads')
         ok(mp[5] <= pd[1] and pd[5] <= h + 1 and no_side(pg), f'{w}: pills over the pads, all in view, no sideways scroll ({mp[5]:.0f} ≤ {pd[1]:.0f}, {pd[5]:.0f})')
         # the floating window keeps clear of the taller dock
@@ -654,8 +654,8 @@ def q09_controls(b, t):
     ts = [2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46]
     pg.evaluate(SETMK, [sid, ts])
     level(pg, 3)
-    # Backing Sound: on by default; off silences the track while it carries on playing and looping
-    ok(pg.get_attribute('#trkSnd', 'aria-pressed') == 'true' and pg.evaluate("TRACK.backing()"), 'Backing Sound is on to start with')
+    # Backing sound: on by default; off silences the track while it carries on playing and looping
+    ok(pg.get_attribute('#trkSnd', 'aria-pressed') == 'true' and pg.evaluate("TRACK.backing()"), 'Backing sound is on to start with')
     pg.click('#trkGrid .trktl[data-mk=m0] .trktlb'); pg.wait_for_function("TRACK.state().playing", timeout=5000)
     pg.click('#trkSnd'); pg.wait_for_timeout(150)
     st = pg.evaluate("[TRACK.state().muted,TRACK.state().playing,document.getElementById('trkSnd').getAttribute('aria-pressed')]")
@@ -665,7 +665,7 @@ def q09_controls(b, t):
     pg.click('#dock [data-a=trkNext]'); pg.wait_for_timeout(200)
     ok(abs(pg.evaluate("TRACK.now()") - 6) < 0.4 and pg.evaluate("TRACK.state().muted"), 'Next carries on without it too')
     level(pg, 1)
-    ok(pg.evaluate("TRACK.state().muted") is False, 'Line is heard (Backing Sound is a Markers control)')
+    ok(pg.evaluate("TRACK.state().muted") is False, 'Line is heard (Backing sound is a Markers control)')
     level(pg, 3)
     ok(pg.evaluate("TRACK.state().muted") is True and pg.get_attribute('#trkSnd', 'aria-pressed') == 'false', 'back in Markers it’s off again')
     pg.click('#barL [data-a=trkBack]'); pg.wait_for_timeout(300)

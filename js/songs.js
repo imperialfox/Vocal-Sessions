@@ -1715,7 +1715,7 @@ function songSheet(s) {
   if (s === 'sgLenUnlink')
     return confirmSheet(
       'Unlink from track?',
-      'The length will stop matching the uploaded audio. You can relink it later.',
+      'The song’s length will stop following its track. You can relink it later.',
       'Unlink',
       'sgLenUnlinkYes',
       sd.k || '',
@@ -1765,7 +1765,7 @@ function songSheet(s) {
     const w = songById(sd.k);
     if (!w) return '';
     return sheetWrap(
-      'Pinned is full',
+      'Unpin a song first',
       '<p class="note">You can pin up to ' +
         MAXPIN +
         ' songs. Unpin one to make room for “' +
@@ -1932,7 +1932,7 @@ function newSongSheet() {
           '<div class="sgtiles"><button class="sgway c-sky" data-a="sgAddPick"><i><voice-ribbon place="takeIcon" of="new"></voice-ribbon></i><b>Choose audio</b><span>MP3, M4A or WAV from Files</span></button>' +
           '<button class="sgway c-lilac" data-a="sgAddPdf"><i>' +
           SGI.sheet +
-          '</i><b>Choose sheet music</b><span>A UG print as PDF: title, artist, notes and key</span></button></div>' +
+          '</i><b>Choose sheet music</b><span>A PDF from Ultimate Guitar. It fills in the title, artist, notes and key</span></button></div>' +
           '<p class="foot">The track and the print stay on this ' +
           deviceName() +
           ' and aren’t included in backups. You can paste the lyrics next, or later.</p>'
@@ -1979,7 +1979,7 @@ function newSongSheet() {
   }
   const gc = d.blocks.filter((b) => b.guessed).length;
   let h =
-    '<p class="note">Tap a label to change it. Exact repeats are linked so marks only need adding once.' +
+    '<p class="note">Tap a label to change it. Exact repeats are linked, so you only add marks once.' +
     (gc ? ' Check the ' + gc + ' marked “Guessed”.' : '') +
     '</p>';
   d.blocks.forEach((b, i) => {

@@ -217,9 +217,9 @@ const SET = (() => {
     '</div>' +
     '<p class="foot">' +
     (THEME_WAIT[themeWait()] ||
-      'Classic is the app as it was before the redesign. Both use the same songs, takes and sessions, and switching reopens the app. This ' +
-        deviceName() +
-        ' only, never in backups.') +
+      'Classic is the app as it was before the redesign. Both use the same songs, takes and sessions, and switching reopens the app. This setting stays on ' +
+        thisDev() +
+        ' and isn’t in backups.') +
     '</p>';
   const REDUCE = [
     ['system', () => 'Match ' + deviceName()],
@@ -354,7 +354,7 @@ const SET = (() => {
     return (
       hero(
         'backup',
-        'Saves everything in one file: sessions, minutes, exercises, songs with their lyrics and marks, and recordings. Keep it in iCloud Drive, and import it after re-adding the app or switching phones.'
+        'Saves your sessions, minutes, exercises, songs with their lyrics and marks, and recordings in one file. Keep it in iCloud Drive. Import it if you add the app again or move to a new device.'
       ) +
       '<div class="grp setgap">' +
       '<button class="row" data-a="exportPrep"><span class="lbl acc">Export backup</span>' +
@@ -428,9 +428,9 @@ const SET = (() => {
             '"><span class="lbl dng">Delete the rescued copy</span></button>'
         )
         .join('') +
-      '</div><p class="foot">Your saved data as it was when the app couldn’t read it, kept on this ' +
-      deviceName() +
-      ' so nothing is lost. Save it to Files, and it can usually be mended.</p>'
+      '</div><p class="foot">This is a copy of the data the app couldn’t read, kept on ' +
+      thisDev() +
+      ' so you don’t lose it. Save it to Files. It can usually be repaired.</p>'
     );
   }
 
@@ -463,7 +463,7 @@ const SET = (() => {
       '<div class="row"><span class="lbl">Sessions and songs</span><span class="mut">' +
       mb(s.find((x) => x.k === 'app').b) +
       '</span></div></div>' +
-      MELODY.orphanRows() + // Q42 Sheets with no song, each with Delete
+      MELODY.orphanRows() + // Q42 Sheet music without a song, each with Delete
       '<div class="grp setgap">' +
       '<button class="row" data-a="sheet" data-v="persist"><span class="lbl">Storage protection<small>' +
       (PERSIST === true
@@ -531,9 +531,9 @@ const SET = (() => {
       '"><span class="lbl">Show screen IDs</span>' +
       switchHTML(idsOn()) +
       '</button></div>' +
-      '<p class="foot">A small label in the corner with each screen’s ID, such as VS-001, for pointing at a screen in a note. This ' +
-      deviceName() +
-      ' only, never in backups.</p>'
+      '<p class="foot">A small label in the corner with each screen’s ID, such as VS-001, for pointing at a screen in a note. This setting stays on ' +
+      thisDev() +
+      ' and isn’t in backups.</p>'
     );
   }
 
@@ -541,7 +541,7 @@ const SET = (() => {
     const m = reduceMode();
     return (
       '<h1>Accessibility</h1>' +
-      lead('Calmer movement and more solid glass.') +
+      lead('Reduce movement and make the glass less see-through.') +
       '<div class="hdr">Reduce motion</div><div class="grp" role="radiogroup" aria-label="Reduce motion">' +
       REDUCE.map(
         (r) =>
@@ -571,7 +571,7 @@ const SET = (() => {
       '</button></div>' +
       '<p class="foot">Makes the glass more solid, so what’s on it is easier to read. ' +
       (transpSet() || !(tmq && tmq.matches)
-        ? 'This ' + deviceName() + ' only, never in backups.'
+        ? 'This setting stays on ' + thisDev() + ' and isn’t in backups.'
         : 'On at the moment, because this browser’s own Reduce Transparency setting is on.') +
       '</p>' +
       '<div class="hdr">Tuning</div><div class="grp">' +
@@ -580,9 +580,9 @@ const SET = (() => {
       '"><span class="lbl">Slow motion</span>' +
       switchHTML(slow()) +
       '</button></div>' +
-      '<p class="foot">Plays every animation four times slower, to check how it feels. This ' +
-      deviceName() +
-      ' only, never in backups.</p>'
+      '<p class="foot">Plays every animation four times slower, to check how it feels. This setting stays on ' +
+      thisDev() +
+      ' and isn’t in backups.</p>'
     );
   }
 

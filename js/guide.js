@@ -30,7 +30,7 @@ const GUIDE = {
       peek: 'Glide into, off or between notes.',
       what: 'Gliding smoothly through the pitches. A scoop starts just below and slides up, a fall-off drops away at the end, and slide between joins two notes.',
       how: 'Keep it short and on purpose, usually well under a second. Keep the air flowing through the glide and land exactly on the target.',
-      when: 'The original does it, or you’re finding a note’s pocket with your slide-in method. Shrink the slide each time until you land straight on.',
+      when: 'The original does it, or you’re sliding in to find a note. Make the slide smaller each time until you land straight on the note.',
       ex: { w: 'along the water', m: [['slide', 'Scoop up', 2]] },
       vs: { to: 'ornament', t: 'A slide is one smooth glide. An ornament has separate quick notes.' },
     },
@@ -56,7 +56,7 @@ const GUIDE = {
       how: 'Feel the pulse first by tapping or nodding, then place the words against it. The tempo never changes.',
       when: 'A line sounds stiff next to the original, or you keep rushing.',
       ex: { w: 'counting lights', m: [['rhythm', 'Pushed', 1]] },
-      vs: { to: '', t: 'Song Clock timing records when a line happens. Rhythm says how it feels against the beat.' },
+      vs: { to: '', t: 'A line’s timing is when it starts and ends. Rhythm is how it feels against the beat.' },
     },
     phrase: {
       peek: 'One musical sentence, sung as one gesture.',
@@ -70,7 +70,7 @@ const GUIDE = {
       peek: 'No reset between two phrases.',
       what: 'A link meaning you don’t breathe or start fresh between two phrases. The second carries on from the first.',
       how: 'Take a breath before the chain that’s big enough for both, and keep your energy up through the join.',
-      when: 'One thought runs across two phrases, or the original goes straight through. A missing breath mark is undecided; a chain is a decision.',
+      when: 'One thought runs across two phrases, or the original goes straight through. No breath mark means you haven’t decided yet. A chain means you’ve decided not to breathe.',
       ex: {
         w: 'Hold on, hold on till the morning breaks',
         m: [
@@ -84,7 +84,7 @@ const GUIDE = {
     peak: {
       peek: 'The word the phrase leans towards.',
       what: 'A small tick over the point of greatest energy. It’s often the highest note, but not always.',
-      how: 'Build towards it and ease off after it. One peak per phrase; two cancel each other out.',
+      how: 'Build towards it and ease off after it. Use one peak per phrase. Two cancel each other out.',
       when: 'A phrase sounds flat, or every word gets the same weight.',
       ex: { w: 'Walking slow along the water', m: [['peak', '', 4]] },
       vs: { to: 'stress', t: 'Stress marks meaning. Peak marks the top of the musical arc.' },
@@ -196,7 +196,7 @@ const GUIDE = {
       peek: 'What you mean in this section.',
       what: 'One short line above a section: who you’re singing to and what you want them to feel.',
       how: 'Think it before the section starts and let it change your breath and phrasing.',
-      when: 'Last, once the song is secure, or whenever a performance feels empty. Feeling cues like this are strong memory landmarks.',
+      when: 'Last, once you know the song well, or whenever a performance feels empty. Cues about feeling also help you remember the song.',
       ex: { it: 'to someone who isn’t coming back', w: 'every corner calls me back again', m: [] },
       vs: { to: 'note', t: 'Intention is a performance choice. Notes are study reminders.' },
     },

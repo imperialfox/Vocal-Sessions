@@ -113,7 +113,7 @@ def run(b, t):
     pg.click('.sheet [data-a=wTog][data-v="Breath ran short"]'); pg.click('[data-a=saveHow]'); pg.wait_for_timeout(600)
     so = pg.evaluate("D.songSessions[0]"); ok(so['mins'] == 30 and so['how'] == ['Breath ran short'], 'song practice saved with 30 minutes')
     ok(pg.evaluate("weekInfo().mins") == w0 and pg.evaluate(f"D.months['{mk}']||0") == m1, 'song practice leaves weekly and monthly minutes alone')
-    ok('Toggl' not in pg.inner_text('.sheet') and 'Kept out of your focused goal and streak.' in pg.inner_text('.sheet'),
+    ok('Toggl' not in pg.inner_text('.sheet') and 'Song practice doesn’t count towards your goal or streak.' in pg.inner_text('.sheet'),
        "song practice's sheet has no Copy for Toggl or Toggl tag (Q28)")
     pg.click('.sheet .xbtn[data-a=close]'); pg.wait_for_timeout(300)
     # the session started 125 minutes ago: just after midnight on a Monday that's last week, so the card has no line

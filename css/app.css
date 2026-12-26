@@ -6273,7 +6273,7 @@ body.reg .trkroll {
   font-size: var(--t-subhead);
   font-weight: 500;
 }
-/* Q09 Markers: a floating row of pills (Backing Sound, Loop) over three wide pads (Replay, Play/Pause, Next) */
+/* Q09 Markers: a floating row of pills (Backing sound, Loop) over three wide pads (Replay, Play/Pause, Next) */
 .trkmd {
   display: flex;
   flex-direction: column;

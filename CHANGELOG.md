@@ -9,6 +9,18 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.13 · 26 Dec 2026
+*Clearer wording across the app (Q94)*
+<!-- area: look -->
+
+- 113 lines across the app are rewritten in plainer words: messages, small print, the exercise pages, Your voice, the Marks guide and Sheet music. The app works as it did before.
+- Messages that delete something now say what goes and from which device, and tell you when it can’t be undone.
+- Each thing has one name. Your bridge is where your voice switches between chest and head, and the app says Ultimate Guitar in full in these lines.
+- The app now calls your device by its name, such as “this iPhone” or “this iPad”, where it used to say “this phone” or “this device”.
+- A few lines said something that wasn’t quite true, such as recordings always being in your backups. They’re now right.
+
+Screens: VS-001, VS-002, VS-006, VS-008, VS-009, VS-010, VS-011, VS-012, VS-014, VS-019, VS-020, VS-023, VS-024, VS-025, VS-026, VS-030, VS-035, VS-041, VS-042, VS-043, VS-046, VS-049, VS-050, VS-051, VS-057, VS-059, VS-063, VS-066, VS-068, VS-072, VS-073, VS-077, VS-078, VS-082, VS-085, VS-087, VS-092, VS-096, VS-097, VS-099, VS-100, VS-103, VS-105, VS-107, VS-108, VS-112, VS-116, VS-117
+
 ## 4.12 · 26 Dec 2026
 *Sheet music reads more of the right notes (Q89)*
 <!-- area: songs -->

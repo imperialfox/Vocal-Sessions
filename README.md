@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 4.12](https://img.shields.io/badge/version-4.12-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 4.13](https://img.shields.io/badge/version-4.13-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 4.12 · 26 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 4.13 · 26 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -89,7 +89,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 **Songs**
 - **New song (+):** one button, two ways in. **Add media** (the default) picks the song's audio from Files: once it's read, the form opens with the length taken from the file (linked to it) and the title empty (left blank, it uses the file's name, since metadata can't be trusted). Lyrics are optional; save and the song opens, ready to paste them later. **Manually** is the form below, as it always was. Nothing is stored until you save.
 - **Lyrics:** paste lyrics from anywhere. Labels like `[Chorus]`, `Verse 2:` or `PRECHORUS` start sections, and blank lines split them too. Website clutter (links, "You might also like", "Embed") is removed, a chorus that repeats itself is split in two, and exact repeats are linked. Check the labels, change any marked **Guessed**, and save. The original paste is kept untouched.
-- **The list:** up to 3 pinned songs at the top, then the rest sorted by Recently practised, Recently added or Title A–Z (tap the heading). Each row says when you last practised it and how many takes it has ("Practised today · 2 takes", or "Not practised yet"), never graded, and has a **play button** for the song's track (greyed, with "Upload a track to play", when there's no track on this device).
+- **The list:** up to 3 pinned songs at the top, then the rest sorted by Recently practised, Recently added or Title A–Z (tap the heading). Each row says when you last practised it and how many takes it has ("Practised today · 2 takes", or "Not practised yet"), never graded, and has a **play button** for the song's track (greyed, with "Add a track to play", when there's no track on this device).
   - Swipe right to pin, left to delete. Press and hold (or right-click) for Pin, Rename and Delete. **Edit** selects several songs to pin or delete.
   - **Search songs** (the field under the title) filters the list by titles, artists and lyrics. You type in the field itself, with Cancel beside it. It ignores case, punctuation and accents, finds words in any order, even across lines, and forgives a slipped letter in longer words. Lyric matches show the line with the words highlighted.
   - **Covers:** every song shows its cover, its own colour with its ribbon. The list can also go By artist, and a long list by title or artist has an **A to Z strip** down its right edge to slide along. On iPad and Mac the songs are covers across the page, and a song opens on its own page instead of beside the list.
@@ -295,7 +295,7 @@ A small service worker (`sw.js`) keeps a copy of the app on your device. When yo
 
 ## Data and privacy
 
-- Session data and songs are stored in `localStorage`, and recordings, the coach video and song tracks in IndexedDB, all on your device only. The coach video and song tracks are never in backups: a restored song keeps its loop and timings, and says **Track not on this device** until you add the same file again. Lyrics you paste stay on your device and in your backups; they're never part of the public app.
+- Session data and songs are stored in `localStorage`, and recordings, the coach video and song tracks in IndexedDB, all on your device only. The coach video and song tracks are never in backups: a restored song keeps its loop and timings, and says **Track not on this iPhone** (or whichever device it is) until you add the same file again. Lyrics you paste stay on your device and in your backups; they're never part of the public app.
 - There's no server, analytics or tracking.
 - Backups are plain JSON files that you keep. See [Backups](#backups).
 

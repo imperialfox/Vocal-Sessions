@@ -30,7 +30,9 @@ function deviceName() {
   if (/Android/.test(u)) return 'Android';
   return 'computer';
 }
-const thisDev = () => 'this ' + deviceName();
+// Q94 the device in a sentence: “this iPhone”, “this computer”, “this Android device”
+const devWord = () => (deviceName() === 'Android' ? 'Android device' : deviceName());
+const thisDev = () => 'this ' + devWord();
 const ym = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 const backupName = (d) => 'Vocal Sessions backup · ' + ym(d) + ' · ' + deviceName() + '.json';
 const mb = (n) => (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
@@ -736,7 +738,7 @@ function bkReportHTML(r, mode) {
 function bkGuideHTML() {
   return sheetWrap(
     'Where backups go',
-    '<p class="note">Keep every backup in one folder in iCloud Drive, so it’s safe if you lose your phone or remove the app.</p>' +
+    '<p class="note">Keep every backup in one folder in iCloud Drive, so your practice is safe if you lose your ' + devWord() + ' or remove the app.</p>' +
       '<ol class="steps"><li>Tap <b>Export backup</b>, then <b>Save backup</b>.</li><li>In the share sheet, choose <b>Save to Files</b>.</li>' +
       '<li>Go to <b>iCloud Drive</b>. The first time, tap the new-folder button to make a folder called <b>Vocal Sessions</b>, and inside it one called <b>Backups</b>.</li>' +
       '<li>Open Backups and tap <b>Save</b>. Files remembers this folder for next time.</li></ol></div>' +

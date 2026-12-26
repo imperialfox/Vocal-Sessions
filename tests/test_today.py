@@ -1,7 +1,7 @@
 """Q62 · Today: Practice Room (3.73), in Q77's new look (3.88). Today (VS-001): the red stage with the week's ribbon, its
 days and minutes, Start or Resume with ••• (Discard) and the suggested rotation; then Carry on with, the Latest take
 card and All takes (VS-109), the pinned songs' covers, the day sheet (VS-111) and the quiet backup line; nothing left of
-the arch, the month bar, the banner or Just singing; and the four states (normal, a session going, the week's goal met, a
+the arch, the month bar, the banner or Song practice's note; and the four states (normal, a session going, the week's goal met, a
 first open) at 390 and 375 in light and dark, plus iPad and iPhone on its side.
 VS_TODAY=week,cards,more,take,states runs only those parts."""
 import os, json, datetime as dt
@@ -32,8 +32,8 @@ def gone(pg, ok):
     ok(pg.locator('#app .arch, #app .nudge, #app .track, #app [data-a=songStart]').count() == 0,
        'no arch, banner, month bar or Song practice row on Today')
     body = pg.inner_text('#app')
-    ok(all(w not in body for w in ('min to go', 'This month', 'Just singing', 'Suggested rotation', 'never counts towards')),
-       'no "min to go", "This month", "Just singing", its footnote or the Suggested rotation row')
+    ok(all(w not in body for w in ('min to go', 'This month', 'Sing without a session', 'Suggested rotation', 'doesn’t count towards')),
+       'no "min to go", "This month", "Sing without a session", its footnote or the Suggested rotation row')
 
 
 def week(b, t):

@@ -202,7 +202,7 @@ const LINEUP = (() => {
     else
       h +=
         '<button class="row" data-a="luOpen" data-k="' + id + '"><span class="lbl' + (check(id) ? ' red' : '') + '">' + (check(id) ? 'Check line-up' : 'Line up with the track') +
-        '<small>' + (check(id) ? 'The track changed length. Check the points, then Done' : n ? 'Lined up · ' + n + ' point' + (n > 1 ? 's' : '') + ' · plays together' : 'Play the sheet and the track on one playhead') +
+        '<small>' + (check(id) ? 'The track changed length. Check the points, then tap Done' : n ? 'Lined up · ' + n + ' point' + (n > 1 ? 's' : '') + ' · plays together' : 'Play the sheet music and the track together') +
         '</small></span>' + chev + '</button>';
     if (n) h += '<button class="row" data-a="luClear" data-k="' + id + '"><span class="lbl red">Clear line-up</span></button>';
     return h + '</div>';
@@ -270,7 +270,7 @@ const LINEUP = (() => {
     const a = cur(),
       n = W.list.length,
       body =
-        '<p class="note luhelp">Play the track and tap <b>Now</b> when you hear this, or drag the waveform until the marker sits on it. Then nudge by ear with Hear it.</p>' +
+        '<p class="note luhelp">Play the track and tap <b>Now</b> when you hear this. You can also drag the waveform until the marker is on it. Tap <b>Hear it</b> to check, then nudge it into place.</p>' +
         '<div class="lustep" id="luStep" role="status">' + esc(stepText(s)) + '</div>' +
         '<div class="lupoints" role="group" aria-label="Points">' +
         W.list.map((x, i) => '<button class="cvpill' + (i === W.at ? ' on' : '') + '" data-a="luPoint" data-v="' + i + '" aria-pressed="' + (i === W.at) + '">Bar ' + barNum(s, barAt(s, x.tick)) + '</button>').join('') +
@@ -278,14 +278,14 @@ const LINEUP = (() => {
         '<div class="lubar" role="group" aria-label="Bar"><button class="shbtn glass" data-a="luBar" data-v="-1" aria-label="Earlier bar"' + (W.at === 0 && a.tick === firstNote(s) ? ' disabled' : '') + '>‹</button>' +
         '<span class="lut" id="luT">' + fmtT(a.t) + '</span><button class="shbtn glass" data-a="luBar" data-v="1" aria-label="Later bar">›</button></div>' +
         '<div class="lustrip" id="luStrip" data-own-gesture role="slider" tabindex="0" aria-label="Where this point is on the track" aria-valuetext="' + fmtT(a.t) + '"><canvas id="luC" aria-hidden="true"></canvas></div>' +
-        '<div class="lunudge" role="group" aria-label="Nudge, in milliseconds"><span class="lunl">ms</span>' +
+        '<div class="lunudge" role="group" aria-label="Move this point, in milliseconds"><span class="lunl">ms</span>' +
         LU_NUDGE.map((v) => '<button class="cvpill" data-a="luNudge" data-v="' + v + '" aria-label="' + (v > 0 ? 'Later by ' : 'Earlier by ') + Math.abs(v) + ' milliseconds">' + (v > 0 ? '+' : '−') + Math.abs(v) + '</button>').join('') +
         '</div>' +
         '<div class="luplay"><button class="cta ink" data-a="luPlay" id="luPlay">' + (W.playing ? 'Pause' : 'Play the track') + '</button>' +
         '<button class="cta" data-a="luNow" id="luNow">Now</button></div>' +
         '<div class="luplay"><button class="ghost" data-a="luHear" id="luHear">Hear it</button>' +
         (n < LU_MAX ? '<button class="ghost" data-a="luAdd">' + (n < 2 ? 'Next: a late bar' : 'Add another') + '</button>' : '') + '</div>' +
-        (n < 2 ? '<p class="foot">Two points, one early and one late, line up a studio track. Add more for a live one.</p>' : '') +
+        (n < 2 ? '<p class="foot">A studio track needs two points, one early and one late. Add more for a live recording.</p>' : '') +
         (n > 1 ? '<button class="ghost red" data-a="luDrop">Remove this point</button>' : '') +
         '<button class="cta" data-a="luDone">Done</button>';
     return sheetWrap('Line up with the track', '<div class="lu">' + body + '</div>', 'Line up with the track');
@@ -442,12 +442,12 @@ const LINEUP = (() => {
     const id = W.id,
       m = TRACK.meta(id) || {},
       list = MAP.clean(W.list.map((a) => ({ tick: a.tick, t: a.t, dur: Math.round((m.dur || 0) * 1000) / 1000, size: m.size || 0 })));
-    if (!list.length) return toast('Those points cross each other. Move one and try again');
+    if (!list.length) return toast('Those points are in the wrong order. Move one and try again.', 4000, 'long');
     if (list.length < W.list.length) toast('A point that crossed another was left out');
     close();
     await MELODY.edit(id, { anchors: list });
     MELPLAY.mapChanged();
-    toast(list.length > 1 ? 'Lined up · Play plays both together' : 'Lined up with one point · add a late bar for a better fit');
+    toast(list.length > 1 ? 'Lined up. Play now starts both together.' : 'Lined up with one point. Add a late bar for a better fit.', 4000, 'long');
   }
   // the sheet goes: the working map goes with it, and what it was playing stops
   function close() {

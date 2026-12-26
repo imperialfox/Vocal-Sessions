@@ -112,7 +112,7 @@ def run(b, t):
         pg.evaluate("MKG.open('chain')"); pg.wait_for_timeout(80)
         ok(pg.locator('#app .gdex .mph').count() == 2, 'Chain’s example draws both phrases, joined by the chain')
         pg.evaluate("MKG.open('rhythm')"); pg.wait_for_timeout(80)
-        ok(pg.locator('#app [data-a=gdOpen]').count() == 0 and 'Song Clock' in pg.inner_text('#app'), 'Rhythm’s Don’t confuse with is Song Clock timing, with no link')
+        ok(pg.locator('#app [data-a=gdOpen]').count() == 0 and 'A line’s timing is when it starts and ends.' in pg.inner_text('#app'), 'Rhythm’s Don’t confuse with is a line’s timing, with no link')
         # How to mark a song
         pg.evaluate("MKG.open('home')"); pg.wait_for_timeout(100)
         pg.click('#app [data-a=gdOpen][data-v=how]'); pg.wait_for_timeout(150)

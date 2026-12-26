@@ -142,11 +142,11 @@ const DESC = {
     song: [
       [
         'Scoops and glides into notes',
-        'R&amp;B singers constantly slide into a note rather than hitting it dead-on. Bruno Mars’s slides up into falsetto on <i>Leave the Door Open</i> are that siren in miniature.',
+        'R&amp;B singers often slide up into a note. Listen to Bruno Mars slide up into falsetto on <i>Leave the Door Open</i>.',
       ],
       [
         'Wide-range songs',
-        'Do them before any song that runs from a low verse to a high chorus. Singers say slides right before a show make it feel like their range is opening.',
+        'Do them before any song that runs from a low verse to a high chorus.',
       ],
     ],
   },
@@ -161,7 +161,7 @@ const DESC = {
       ],
       [
         'Quiet, close-to-the-mic moments',
-        'Intimate R&amp;B verses (Daniel Caesar’s <i>Best Part</i>) are sung softly but still need to cut through. Humming trains “quiet but present”.',
+        'Soft R&amp;B verses, like Daniel Caesar’s <i>Best Part</i>, still need to be heard clearly. Humming helps you sing quietly without losing the sound.',
       ],
     ],
   },
@@ -176,14 +176,14 @@ const DESC = {
       ],
       [
         'Pre-show nerves',
-        'A go-to before going on stage for many singers. It also forces deeper breaths without you noticing.',
+        'Many singers do lip trills before going on stage. They also make you take deeper breaths, often without you noticing.',
       ],
     ],
   },
   falsetto: {
     n: 4,
     what: 'Falsetto is the light, breathy voice that sits apart from your chest voice. In this exercise you sing flowing, wave-like patterns in falsetto on <i>hoo</i> and <i>hee</i>, then <i>woh</i> or <i>wah</i>, at whatever volume feels comfortable. Keep your teeth at least half an inch (about 1 cm) apart so your jaw doesn’t clamp.',
-    why: 'Regular practice makes falsetto comfortable and controllable, so it becomes a sound you choose rather than one you slip into. If it feels tight, check your jaw is still loose before changing anything else.',
+    why: 'Regular practice makes falsetto comfortable and gives you control over when you use it. If it feels tight, check your jaw is loose first.',
     song: [
       [
         'Whole songs in falsetto',
@@ -191,7 +191,7 @@ const DESC = {
       ],
       [
         'Soft R&amp;B texture',
-        'Daniel Caesar’s <i>Get You</i> lives in a light, airy upper voice. That relaxed falsetto is what this builds.',
+        'Daniel Caesar sings <i>Get You</i> in a light, airy upper voice. This exercise builds that relaxed falsetto.',
       ],
       [
         'Hooks and ad-libs',
@@ -202,7 +202,7 @@ const DESC = {
   upperlower: {
     n: 5,
     what: 'This exercise trains your voice from high to low. Patterns start high and come down on <i>woh</i> or <i>woo</i>, then <i>we</i>, then <i>wah</i> or <i>way</i>. Sing them slowly and quietly, in slow motion, so you pass from head voice down into chest voice without a bump. You can also do them on a lip trill or through a straw.',
-    why: 'Most practice works the voice upwards, and this trains the way down. The goal is no audible change in tone as you cross between registers in either direction. If you hear a bump on the way down, slow the pattern further rather than forcing through it.',
+    why: 'Most exercises take your voice up. This one brings it down. Aim for the same tone all the way as you move between head voice and chest voice. If you hear a bump, slow the pattern down.',
     song: [
       [
         'Coming down from a peak',
@@ -217,7 +217,7 @@ const DESC = {
   straw: {
     n: 6,
     what: 'Straw singing is humming and singing patterns through a straw into a cup of water, which adds a little resistance. Start with a wide straw and only a little water.',
-    why: 'It’s a semi-occluded vocal tract (SOVT) exercise. The partly blocked airway creates back-pressure that lets your vocal folds vibrate with less effort. The bubbles show you straight away if your air stops flowing, which builds steady breath support. It should feel soothing, never like work; if it doesn’t, use a wider straw or less water.',
+    why: 'The straw partly blocks your air. The pressure that builds up helps your vocal folds vibrate with less effort. If your air stops, the bubbles stop, so you learn to keep it steady. It should feel soothing. If it feels like work, use a wider straw or less water. Voice teachers call this an SOVT (semi-occluded vocal tract) exercise.',
     song: [
       [
         'Mapping a hard song safely',
@@ -236,7 +236,7 @@ const DESC = {
     song: [
       [
         'Tenor choruses in the passaggio',
-        'A lot of Bruno Mars’s choruses sit right in the tenor middle zone, where voices crack or get shouty. <i>Rung</i> trains you to sail through it with an open jaw.',
+        'Many Bruno Mars choruses sit in the middle of the tenor range, where voices often crack or get shouty. <i>Rung</i> helps you sing through it with an open jaw.',
       ],
       [
         'Big ballad climbs',
@@ -247,9 +247,9 @@ const DESC = {
   hinge: {
     n: 8,
     what: 'The squeaky hinge is a glide on a creaky sound, like an old door hinge, usually on <i>hmmm</i>. Imagine the sound in the centre of your head, and aim high even on the low note. As you go up, let the sound get thinner and narrower.',
-    why: 'It’s one of the most direct ways to find your mixed voice. With good placement and support, it can feel easy right up to your top notes, and it can also soothe a hoarse voice. If your throat tightens as you rise, let the sound get smaller rather than louder.',
+    why: 'It’s one of the most direct ways to find your mixed voice. With good placement and support, it can feel easy right up to your top notes. Some people also find it soothing when their voice is hoarse. If your throat tightens as you rise, make the sound smaller.',
     song: [
-      ['Songs with a big range', 'When a song spans low verses to a high chorus, the squeaky door bridges that gap.'],
+      ['Songs with a big range', 'Use it for songs with low verses and a high chorus. It takes you smoothly through the notes in between.'],
       [
         'High mix instead of falsetto',
         'When an R&amp;B chorus needs power up high (think <i>When I Was Your Man</i>), you want a strong mix, not a flip into breathy falsetto. This is where that mix starts.',
@@ -259,7 +259,7 @@ const DESC = {
   half: {
     n: 9,
     what: 'This is the second part of the squeaky hinge. You keep some of the squeak while blending in your normal singing tone, first on <i>wah</i>, then <i>bow</i>, then <i>way</i> or <i>wah</i>, with your jaw dropped open.',
-    why: 'It bridges the gap between an unusual exercise sound and your real singing voice. You keep the easy, forward placement of the squeak, with a tone you’d actually use on stage. If the squeak disappears completely, go back to more squeak and blend in your normal tone again gradually.',
+    why: 'It takes you from the squeak to your real singing voice. You keep the squeak’s easy, forward placement, with a tone you’d use in a song. If the squeak disappears, go back to more squeak and blend your normal tone in again slowly.',
     song: [
       [
         'Practising the hard line',
@@ -267,14 +267,14 @@ const DESC = {
       ],
       [
         'Keeping a climax easy',
-        'When a song builds to its last big chorus, this blend lets you add power without the throat taking over.',
+        'When a song builds to its last big chorus, this blend lets you add power without tightening your throat.',
       ],
     ],
   },
   vertical: {
     n: 10,
     what: 'Vertical mouth exercises keep your mouth in a relaxed, tall oval rather than a wide smile. Sing patterns on <i>mum</i>, then <i>lum</i>, then <i>yum</i>, holding that shape throughout.',
-    why: 'A spread, smiling mouth tightens the neck and makes high notes harder over time. The vertical shape gives a warmer tone and a freer throat, and many singers find it brings a new sense of freedom. Keep the oval relaxed; if your jaw starts to ache, it’s open too far.',
+    why: 'A wide, smiling mouth tightens your neck and makes high notes harder over time. The vertical shape gives a warmer tone and a freer throat. Keep the oval relaxed. If your jaw starts to ache, it’s open too far.',
     song: [
       [
         'Emotional high notes',
@@ -288,7 +288,7 @@ const DESC = {
   },
   nasal: {
     n: 11,
-    what: 'This exercise uses a deliberately nasal sound to set your placement. Sing patterns on <i>may</i> and <i>me</i>, then <i>nay-yay</i>. The goal isn’t a nasal tone; it’s to lock in a forward placement.',
+    what: 'This exercise uses a nasal sound on purpose, to help you place your voice forward. Sing patterns on <i>may</i> and <i>me</i>, then <i>nay-yay</i>. You drop the nasal tone when you go back to a song.',
     why: 'It strengthens low notes, which become muffled and muddy when the sound drops into the back of the throat. It also gives you another smooth route into the mixed middle range. When you move on to a song, keep the forward feeling but let the nasal quality go.',
     song: [
       [
@@ -304,7 +304,7 @@ const DESC = {
   flex: {
     n: 12,
     what: 'Vocal flexibility exercises are scale patterns built on the pentatonic scale, sung on <i>woo</i>, then <i>woh</i> or <i>wah</i>, then <i>he</i>. Learn each pattern slowly and cleanly, then sing it a cappella, then speed it up.',
-    why: 'The pentatonic scale is the template most R&amp;B and gospel runs are built on. Practising it builds agility and pitch accuracy at speed. Stay at each tempo until the notes come out clearly before going faster.',
+    why: 'Most R&amp;B and gospel runs use the pentatonic scale. Practising it helps you sing fast notes in tune. Stay at each tempo until every note is clear, then go faster.',
     song: [
       [
         'Runs and riffs',
@@ -312,7 +312,7 @@ const DESC = {
       ],
       [
         'Riffs that mean something',
-        'A riff should “say” something even without words. Once the shapes are automatic, you can focus on the feeling rather than the notes.',
+        'A riff should carry a feeling, even without words. Once you know the notes by heart, you can think about the feeling.',
       ],
       [
         'Your ad-libs',

@@ -9,7 +9,7 @@ music or words. Parts (VS_MELODY=read,catcher,clean,backup,guards,screens,offlin
   fallback when pdf.js won't load in the Worker; nothing fetched from anywhere else
 - catcher: fret, range, jump and unsure checks, and the "to check" list
 - clean: cleanMelody() record by record, a damaged score to Rescued data, the note and score put back together, the
-  score-shape upgrade with its safety copy, two windows, deleting a song, Reset all, Sheets with no song, Remove
+  score-shape upgrade with its safety copy, two windows, deleting a song, Reset all, Sheet music without a song, Remove
   prints, a print that won't save
 - backup: the melodies field and its own check code (checkCode unchanged), a round trip, 3.5 and 3.6 backups, a
   backup made now opening in 3.6 as good, damaged sheet music, restore's Undo, prints never in backups
@@ -133,8 +133,8 @@ def part_read(b, t, ok):
             ok(got == want, f'{name} reads as written ({[g for g, w in zip(got, want) if g != w]})')
         ok(blips(pg, sid) == 0, f'blip test: no one-note spike in what plays of {name}')
     ok(pg.evaluate("MELODY.get('g_r').key") == -3, 'a flat key: 3 flats')
-    ok(pg.evaluate("MELODY.get('g_l').repeats") and pg.evaluate("MELODY.checks(MELODY.get('g_l'))[0].why") == 'This print uses repeats; the order may be wrong.',
-       'repeats, a first ending and a coda are flagged: "This print uses repeats; the order may be wrong"')
+    ok(pg.evaluate("MELODY.get('g_l').repeats") and pg.evaluate("MELODY.checks(MELODY.get('g_l'))[0].why") == 'This print uses repeats, so the order of the bars may be wrong.',
+       'repeats, a first ending and a coda are flagged: "This print uses repeats, so the order of the bars may be wrong"')
     ok(pg.evaluate("MELODY.get('g_l').bars.filter(b=>(b.f||[]).includes('repeat')).length") == 1, 'the bar with the repeat sign is flagged once')
     ok(not [u for u in reqs if not u.startswith('http://localhost')], 'no request leaves the app’s own address')
     ok(any('/js/vendor/pdfjs-4.10.38/pdf.min.js' in u for u in reqs) and any('/js/melodyread.js?v=' in u for u in reqs), 'the Worker and pdf.js load from the app’s own folders')
@@ -161,8 +161,8 @@ def part_catcher(b, t, ok):
     ok(pg.evaluate("MELODY.line(MELODY.get('g_n')).length") == len(s['notes']) - 3, 'caught notes are muted; the unsure one plays')
     ck = pg.evaluate("MELODY.checks(MELODY.get('g_n'))")
     whys = ' / '.join(c['why'] for c in ck)
-    ok(any('The print says bar 7 here; the reader counted 6.' == c['why'] and c['n'] == 6 for c in ck), 'a printed bar number that disagrees flags its line (H1)')
-    ok('tab number couldn’t be read' in whys and 'far outside the song’s range' in whys and 'jump of 10 semitones' in whys and 'disagree' in whys, 'the "to check" list says why for each')
+    ok(any('The print says bar 7 here, but the app counted 6.' == c['why'] and c['n'] == 6 for c in ck), 'a printed bar number that disagrees flags its line (H1)')
+    ok('tab number couldn’t be read' in whys and 'far outside the song’s range' in whys and 'jumps 10 semitones' in whys and 'disagree' in whys, 'the "to check" list says why for each')
     # the catcher itself, on made-up notes
     pg.evaluate("()=>new Promise(r=>{const s=document.createElement('script');s.src=document.querySelector('link[href^=\"js/melodyread.js\"]').getAttribute('href');s.onload=r;document.head.appendChild(s)})")
     res = pg.evaluate("""MELREAD.catchNotes([60,62,64,65,67,65,64,62,60,62,64,62,60].map(m=>({midi:m,sure:true})).concat([{midi:84,sure:true},{midi:62,sure:true},{midi:62,bad:true},{midi:64,sure:false},{midi:62,sure:true}])).map(n=>n.flag||'')""")
@@ -191,7 +191,7 @@ def part_clean(b, t, ok):
     until(pg, "MELODY.loaded()")
     ok(pg.evaluate("SAFE.rescued().some(c=>c.why==='melody')") and not pg.evaluate("MELODY.has('g_1')"), 'an unreadable score goes to Rescued data')
     pg.evaluate(SONG); pg.wait_for_timeout(200)
-    ok('Sheet not on this device' in pg.inner_text('[data-a="trkOpen"]'), 'a note with no score shows "Sheet not on this device"; the song works')
+    ok('Sheet music not on this iPhone' in pg.inner_text('[data-a="trkOpen"]'), 'a note with no score shows "Sheet music not on this iPhone"; the song works')
     ok(pg.evaluate("MELODY.orphans()") == ['g_x'], 'a score with no song is listed, not deleted at launch')
     # a score with no note gets its note back at launch
     pg.evaluate("songById('g_1').ext={};save()")
@@ -216,7 +216,7 @@ def part_clean(b, t, ok):
     pg.evaluate(TOASTS)
     pg.evaluate("id=>{D.songs.push({id,name:'Rain On The Ferry',added:Date.now()});save()}", 'g_r')
     read_save(pg, 'rain-on-the-ferry.pdf', 'g_r')
-    ok(pg.evaluate("MELODY.has('g_r')&&!MELODY.hasPrint('g_r')") and 'Print not saved; storage is full' in pg.evaluate("window.__toasts"), 'a print that won’t save leaves the score usable, with "Print not saved; storage is full"')
+    ok(pg.evaluate("MELODY.has('g_r')&&!MELODY.hasPrint('g_r')") and 'Couldn’t save the print. Storage is full.' in pg.evaluate("window.__toasts"), 'a print that won’t save leaves the score usable, with "Couldn’t save the print. Storage is full."')
     pg.reload(); ready(pg); until(pg, "MELODY.loaded()")
     # deleting a song deletes its score and print
     pg.evaluate("id=>{D.songs.push({id,name:'Paper Lanterns',added:Date.now()});save()}", 'g_p')
@@ -232,7 +232,7 @@ def part_clean(b, t, ok):
     until(pg, "D.songs.length===0", 5000)
     ok(pg.evaluate(COUNT, 'melodies') == n0 and pg.evaluate(COUNT, 'prints') == 1, 'Reset all data leaves scores and prints, as it leaves tracks')
     pg.evaluate("U.tab='settings';U.view='set';U.setPg='storage';render()"); pg.wait_for_timeout(200)
-    ok(pg.locator('text=Sheets with no song').count() == 1 and pg.locator('[data-v="melOrphanDel"]').count() == n0, 'Storage lists "Sheets with no song", each with Delete')
+    ok(pg.locator('text=Sheet music without a song').count() == 1 and pg.locator('[data-v="melOrphanDel"]').count() == n0, 'Storage lists "Sheet music without a song", each with Delete')
     t.shot(pg, 'storage-orphans')
     pg.locator('[data-v="melOrphanDel"]').first.click(); pg.wait_for_timeout(300)
     ok(pg.locator('[data-screen="VS-107"]').count() == 1, 'Delete asks first (VS-107)')
@@ -337,12 +337,12 @@ def part_guards(b, t, ok):
     until(pg, "MELODY.reading()===null", 15000); pg.wait_for_timeout(100)
     ok(last() == 'This PDF can’t be opened.', 'a damaged PDF: "This PDF can’t be opened."')
     go('locked.pdf'); ok(last() == 'This PDF can’t be opened.', 'a locked PDF: "This PDF can’t be opened."')
-    go('no-footer.pdf'); ok(last() == 'This doesn’t look like an Ultimate Guitar print. Print it from UG as notation plus tab.', 'no UG footer: not an Ultimate Guitar print')
-    go('no-music.pdf'); ok(last() == 'This doesn’t look like sheet music the app can read yet. Use the PDF from UG’s Download PDF, or print it from UG.', 'no music pictures or symbols: no reader knows it (Q57\'s refusal)')
-    go('notation-only.pdf'); ok(last() == 'This print has the notation but no tab. In UG choose notation plus tab, then print again.', 'notation only: says which view to print')
-    go('tab-only.pdf'); ok(last() == 'This print has the tab but no notation. In UG choose notation plus tab, then print again.', 'tab only: says which view to print')
+    go('no-footer.pdf'); ok(last() == 'This doesn’t look like a print from Ultimate Guitar. Print it again there, with both notation and tab showing.', 'no UG footer: not an Ultimate Guitar print')
+    go('no-music.pdf'); ok(last() == 'The app can’t read this kind of sheet music yet. Use Download PDF on Ultimate Guitar, or print it from there.', 'no music pictures or symbols: no reader knows it (Q57\'s refusal)')
+    go('notation-only.pdf'); ok(last() == 'This print has the notation but no tab. In Ultimate Guitar, show both and print it again.', 'notation only: says which view to print')
+    go('tab-only.pdf'); ok(last() == 'This print has the tab but no notation. In Ultimate Guitar, show both and print it again.', 'tab only: says which view to print')
     go('guitar-part.pdf'); ok(last() == 'This looks like a guitar part. Print the Vocals part.', 'a guitar part: "Print the Vocals part"')
-    go('few-bars.pdf'); ok(last() == 'Only 2 of 8 bars could be read, too few to keep. Check it’s the notation plus tab view.', 'under a third of bars adding up: not saved, says what it found')
+    go('few-bars.pdf'); ok(last() == 'The app could only read 2 of 8 bars, so it didn’t keep them. Check that the print shows both notation and tab.', 'under a third of bars adding up: not saved, says what it found')
     go('paper-lanterns.pdf', {'limits': {'notes': 20}}); ok(last().startswith('This print has more than a song’s worth'), 'over the limit of notes or bars: the read stops')
     ok(pg.evaluate(COUNT, 'melodies') == 0 and not pg.evaluate("songById('g_1').ext"), 'none of these saved anything')
     # over 40 pages: asks first
@@ -352,7 +352,7 @@ def part_guards(b, t, ok):
     ok(until(pg, "MELODY.reading()===null"), 'Cancel stops it')
     pg.evaluate(START, ['long.pdf', {'id': 'g_1'}, None, False]); until(pg, "U.sheet==='melBig'", 15000)
     pg.evaluate("window.__toasts=[]"); pg.locator('.pk-alert-btn.pk-blue').click()
-    ok(until(pg, "MELODY.reading()===null", 15000) and last().startswith('This doesn’t look like'), 'Read it anyway carries on (this one has no music)')
+    ok(until(pg, "MELODY.reading()===null", 15000) and last().startswith('The app can’t read this kind'), 'Read it anyway carries on (this one has no music)')
     # over 30 MB: asks first, before reading anything
     pg.evaluate("""async()=>{const f=new File([new Uint8Array(31*1048576)],'big.pdf');await MELODY.start(f,{id:'g_1'})}""")
     ok(until(pg, "U.sheet==='melBig'") and 'It is 31 MB' in pg.inner_text('#layer') and pg.evaluate("MELODY.reading()") is None, 'over 30 MB: asks first, before reading')
@@ -453,7 +453,7 @@ def part_screens(b, t, ok):
             # the row with no print on this device, and with a note but no score
             pg.evaluate("songById('g_1').ext.melody={ug:'1',at:1};save()")
             pg.evaluate("async()=>{await MELODY.forget(['g_1']);rerender()}"); pg.wait_for_timeout(200)
-            ok('Sheet not on this device' in row.inner_text(), f'{tag}: "Sheet not on this device" when the score isn’t here')
+            ok('Sheet music not on ' + pg.evaluate("thisDev()") in row.inner_text(), f'{tag}: "Sheet music not on" the device, by its name, when the score isn’t here')
             # New song (VS-051): Add media takes a PDF too
             pg.evaluate("U.tab='songs';U.view=null;render()")
             pg.evaluate("U.sDraft={step:1,title:'',artist:'',text:'',mode:'media'};U.sheet='sgNew';U.sd={};rerender()"); pg.wait_for_timeout(300)
@@ -533,8 +533,8 @@ def part_score(b, t, ok):
     ok(pg.evaluate("MELODY.checks(MELODY.get('g_1')).length") == 0, 'Lantern Walk: every bar adds up, nothing to check')
     f = pg.evaluate("MELODY.checks(MELODY.get('g_f')).map(c=>(c.n==null?'*':c.n)+' '+c.why)")
     ok('* Tempo changes in this print. It plays at the first tempo, 88.' in f and '4 The print’s tempo changes to 120 here.' in f, 'tempo changes: in "to check", with their bar; it plays at the first (%s)' % f)
-    ok('* This print uses repeats; the order may be wrong.' in f and pg.evaluate("MELODY.get('g_f').bars.filter(b=>(b.f||[]).includes('repeat')).length") == 1, 'Ferry Lights: the repeat, the ending and the coda are flagged, the repeat\'s bar once')
-    ok('* More than one part on this print; the vocal line was guessed.' in pg.evaluate("MELODY.checks(MELODY.get('g_t')).map(c=>(c.n==null?'*':c.n)+' '+c.why)"), 'two parts: the staff with the words is read, and "to check" says it was guessed')
+    ok('* This print uses repeats, so the order of the bars may be wrong.' in f and pg.evaluate("MELODY.get('g_f').bars.filter(b=>(b.f||[]).includes('repeat')).length") == 1, 'Ferry Lights: the repeat, the ending and the coda are flagged, the repeat\'s bar once')
+    ok('* This print has more than one part, so the app guessed which is the vocal line.' in pg.evaluate("MELODY.checks(MELODY.get('g_t')).map(c=>(c.n==null?'*':c.n)+' '+c.why)"), 'two parts: the staff with the words is read, and "to check" says it was guessed')
     ok(pg.evaluate("MELODY.get('g_f').repeats") and pg.evaluate("LINEUP.repeats('g_f')"), 'Ferry Lights’ real endings still say the print repeats')
     ok(not pg.evaluate("MELODY.get('g_w').repeats||LINEUP.repeats('g_w')") and pg.evaluate("MELODY.get('g_w').tempos.map(x=>x.bpm)") == [126, 120],
        'Q86 Window Seat: bare numbers above the staff aren’t endings, so it can be lined up; its tempo notes (U+ECA5, one dotted) are read (%s)' % pg.evaluate("[MELODY.get('g_w').repeats,MELODY.get('g_w').tempos]"))
@@ -553,7 +553,7 @@ def part_score(b, t, ok):
     # number, a bracketed head under a plain one's rule and alone, a bend, a triplet with no bracket, a tie over a line
     # break, a 12 stacked on a 2, two bars kept at the time signature's length and two halves of one bar as printed
     f = pg.evaluate("MELODY.checks(MELODY.get('g_c')).map(c=>c.n+' '+c.why)")
-    ok(f == ['2 B3: ' + UNSURE, '2 G3: ' + UNSURE] + ['%d The notes in this bar don’t add up to 4 beats, so the app kept the bar at 4.' % n for n in (5, 7)] + ['10 Adds up to 1 of 4 beats. It plays as read.', '11 Adds up to 3 of 4 beats. It plays as read.'],
+    ok(f == ['2 B3: ' + UNSURE, '2 G3: ' + UNSURE] + ['%d The notes in this bar don’t add up to 4 beats, so the app kept the bar at 4.' % n for n in (5, 7)] + ['10 This bar has 1 beat, not 4. It plays as it was read.', '11 This bar has 3 beats, not 4. It plays as it was read.'],
        'Copper Kettle: the bend, the bracketed note and the bars that don’t add up are in "to check" (%s)' % f)
     ok(pg.evaluate("MELODY.get('g_c').bars.map(x=>x.tick/480)") == [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 37, 40], 'Copper Kettle: every bar starts in time, after the ones that don’t add up too')
     ok(pg.evaluate("MELODY.edit('g_c',{fmt:'ug-print'}).then(()=>MELODY.checks(MELODY.get('g_c')).some(c=>c.why.endsWith('It plays as the tab says.')))"), 'a Safari print’s unsure note still says it plays as the tab says')

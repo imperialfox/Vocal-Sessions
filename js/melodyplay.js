@@ -708,7 +708,7 @@ const MELPLAY = (() => {
   function sheetView(s) {
     const id = U.songId;
     if (!MELODY.hasPrint(id))
-      return '<div class="mpmsg"><p class="note">Print not on this device</p><p class="foot">The dots still play. Add the print again from the ⋯ menu’s Sheet music group to see its lines.</p></div>';
+      return '<div class="mpmsg"><p class="note">Print not on ' + thisDev() + '</p><p class="foot">The dots still play. Add the print again from the ⋯ menu’s Sheet music group to see its lines.</p></div>';
     if (sheet.id !== id || sheet.at !== MELODY.printAt(id) || sheet.state === 'none') cutFor(id);
     if (sheet.state === 'cutting') return '<div class="mpmsg"><p class="note">Getting the print ready…</p></div>';
     if (sheet.state === 'fail') return '<div class="mpmsg"><p class="note">The print couldn’t be opened</p><p class="foot">The dots still play.</p></div>';
@@ -828,12 +828,12 @@ const MELPLAY = (() => {
   function emptyHTML(sg, keyDoor) {
     const note = sg && sg.ext && sg.ext.melody;
     return (
-      '<div class="sgempty trkempty">' + NOTE + '<b>' + (note ? 'Sheet not on this device' : 'Add sheet music') + '</b>' +
+      '<div class="sgempty trkempty">' + NOTE + '<b>' + (note ? 'Sheet music not on ' + thisDev() : 'Add sheet music') + '</b>' +
       (rec
         ? 'Finish the take first.'
         : note
         ? 'Add the print again to read it.'
-        : 'A UG print as PDF gives you the written melody: its notes and bars to play as a guide, loop by bars and slow down, and its key.') +
+        : 'Add a PDF from Ultimate Guitar to get the song’s melody and key. You can play it as a guide, loop bars and slow it down.') +
       '<div style="margin-top:18px"><button class="cta ink" data-a="melAdd" data-k="' + sg.id + '"' + (rec ? ' aria-disabled="true"' : '') +
       ' style="max-width:260px;margin:0 auto">Add sheet music</button></div>' + (keyDoor || '') + '</div>'
     );
@@ -866,7 +866,7 @@ const MELPLAY = (() => {
     const lu = LINEUP.check(U.songId)
       ? '<p class="foot mplu red">The track changed length. Check the line-up in the ⋯ menu to play them together again.</p>'
       : LINEUP.ready(U.songId) && s.shift
-      ? '<p class="foot mplu">Key moves are paused while the track plays under the guide; octave moves still apply.</p>'
+      ? '<p class="foot mplu">Your key change is off while the track plays with the guide. Octave changes still work.</p>'
       : '';
     return (
       '<div class="mp">' +
@@ -1148,7 +1148,7 @@ const MELPLAY = (() => {
       const s = score(),
         n = s && s.notes[+v];
       if (!n) return;
-      if (n.flag === 'fret' || n.flag === 'range' || n.flag === 'jump') return toast('This note was caught as a misread, so it stays silent');
+      if (n.flag === 'fret' || n.flag === 'range' || n.flag === 'jump') return toast('The app probably misread this note, so it stays silent', 4000, 'long');
       if (P.on && P.id === U.songId) return resync(n.tick);
       pos[U.songId] = n.tick;
       const m = n.midi + 12 * (s.octave || 0) + (s.shift || 0);

@@ -86,7 +86,7 @@ def levels(b, t):
        '+ Your own adds a word, kept for next time')
     # missing: the button says so and points at it
     pg.click('#dock [data-a=cta]'); pg.wait_for_timeout(200)
-    ok(pg.evaluate("U.view") == 'found' and 'Set a level or Skip for each exercise' in pg.inner_text('.pk-toast'), 'Log foundation with exercises unset says so')
+    ok(pg.evaluate("U.view") == 'found' and 'Choose a level or Skip for each exercise' in pg.inner_text('.pk-toast'), 'Log foundation with exercises unset says so')
     ok(pg.evaluate(f"document.querySelector('{ROW('f', 'lip')}').classList.contains('rneed')"), 'and flashes what’s missing')
     tap(pg, 'f', 'lip', 4); tap(pg, 'f', 'straw', 2)
     ok('tinted' in pg.get_attribute('#dock [data-a=cta]', 'class') and 'Next: Rotation' in pg.inner_text('#opHint'), 'all set: the button is ready, Next: Rotation')
@@ -286,7 +286,7 @@ def pull(b, t):
     st = pg.evaluate("OP.state()")
     tf = pg.evaluate("document.getElementById('app').style.transform")
     ok(st['pull'] and 0 < st['off'] < 300 and tf.startswith('translateY(-'), 'pulling past the bottom moves the page with resistance (' + tf + ')')
-    ok('Set a level or Skip for each exercise' in pg.inner_text('#opPull') and float(pg.evaluate("getComputedStyle(document.getElementById('opPull')).opacity")) > 0.5,
+    ok('Choose a level or Skip for each exercise' in pg.inner_text('#opPull') and float(pg.evaluate("getComputedStyle(document.getElementById('opPull')).opacity")) > 0.5,
        'and says what’s still needed')
     t.shot(pg, 'pull')
     send('touchEnd', 0); cdp.detach(); pg.wait_for_timeout(300)

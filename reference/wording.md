@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**861 rows: 197 toasts, 88 alerts and action sheets, 10 empty states, 287 button labels, 250 screen reader labels, 29 fixed word lists. 15 couldn't be read.**
+**860 rows: 197 toasts, 88 alerts and action sheets, 10 empty states, 287 button labels, 249 screen reader labels, 29 fixed word lists. 15 couldn't be read.**
 
 ## Toasts
 
@@ -28,7 +28,7 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | That timing didn’t fit, so nothing changed | Toast | `clock.js` |  | In use |
 | Undone | Toast | `clock.js`, `songs.js` |  | In use |
 | There’s a marker here already | Toast | `clock.js`, `track.js` |  | In use |
-| Unpin one first. 3 is the most | Toast | `clock.js` |  | In use |
+| You can pin up to 3. Unpin one first. | Toast | `clock.js` |  | In use |
 | Marks while playing: {CK_MPNAME} | Toast | `clock.js` |  | In use |
 | Marks while playing: {CK_MPNAME} ({mkLayerName}) | Toast | `clock.js` |  | In use |
 | Blur ahead off | Toast | `clock.js` |  | In use |
@@ -68,7 +68,7 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | This month reset | Toast | `events.js` |  | In use |
 | All data deleted | Toast | `events.js` |  | In use |
 | Storage protection is on | Toast | `events.js` |  | In use |
-| iOS didn’t turn it on this time | Toast | `events.js` |  | In use |
+| iOS didn’t turn on storage protection. You can ask again later. | Toast | `events.js` |  | In use |
 | Rescued copy downloaded | Toast | `events.js` |  | In use |
 | Rescued copy saved | Toast | `events.js` |  | In use |
 | Rescued copy deleted | Toast | `events.js` |  | In use |
@@ -88,15 +88,15 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Play the track first, then tap Now when you hear it | Toast | `lineup.js` |  | In use |
 | That bar already has a point | Toast | `lineup.js` |  | In use |
 | No bar left to add a point to | Toast | `lineup.js` |  | In use |
-| Those points cross each other. Move one and try again | Toast | `lineup.js` |  | In use |
+| Those points are in the wrong order. Move one and try again. | Toast | `lineup.js` |  | In use |
 | A point that crossed another was left out | Toast | `lineup.js` |  | In use |
-| Lined up with one point · add a late bar for a better fit | Toast | `lineup.js` |  | In use |
-| Lined up · Play plays both together | Toast | `lineup.js` |  | In use |
+| Lined up with one point. Add a late bar for a better fit. | Toast | `lineup.js` |  | In use |
+| Lined up. Play now starts both together. | Toast | `lineup.js` |  | In use |
 | Line-up cleared [Undo] | Toast | `lineup.js` |  | In use |
 | This song has a track too. Line them up to play together [Line up] | Toast | `lineup.js` |  | In use |
 | Sheet music changed in another window. Showing the latest. | Toast | `melody.js` |  | In use |
 | Couldn’t save that. Storage may be full. | Toast | `melody.js` |  | In use |
-| Print not saved; storage is full | Toast | `melody.js` |  | In use |
+| Couldn’t save the print. Storage is full. | Toast | `melody.js` |  | In use |
 | Still reading the last print | Toast | `melody.js` |  | In use |
 | Stopped reading | Toast | `melody.js` |  | In use |
 | Sheet ready [Open] | Toast | `melody.js` |  | In use |
@@ -110,7 +110,7 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | Loop cleared | Toast | `melodyplay.js`, `track.js` |  | In use |
 | No notes after here | Toast | `melodyplay.js` |  | In use |
 | The track loops these bars too | Toast | `melodyplay.js` |  | In use |
-| This note was caught as a misread, so it stays silent | Toast | `melodyplay.js` |  | In use |
+| The app probably misread this note, so it stays silent | Toast | `melodyplay.js` |  | In use |
 | {name} tops bar {barNum} [Practise in key] | Toast | `melodyplay.js` |  | In use |
 | Set a level for each exercise you picked | Toast | `onepage.js` |  | In use |
 | This browser can’t play sounds | Toast | `patterns.js` |  | In use |
@@ -191,7 +191,7 @@ Short messages at the bottom of the screen (toast(), toastBtn(); a button is sho
 | That’s before the line above starts | Toast | `track.js` |  | In use |
 | That’s after the next line starts | Toast | `track.js` |  | In use |
 | Move the playhead past the line’s start | Toast | `track.js` |  | In use |
-| Upload a track to play | Toast | `track.js` |  | In use |
+| Add a track to play | Toast | `track.js` |  | In use |
 | Move the playhead past marker {mks} first | Toast | `track.js` |  | In use |
 | Too short to loop: under half a second to the next marker | Toast | `track.js` |  | In use |
 | Add a marker first | Toast | `track.js` |  | In use |
@@ -222,7 +222,7 @@ confirmSheet() (the kit's alert) and choiceSheet() (the kit's action sheet): the
 | Add it to {name} | Option | `melody.js` | VS-102 | In use |
 | Make a new song | Option | `melody.js` | VS-102 | In use |
 | Replace the sheet music? | Title | `melody.js` | VS-103 | In use |
-| The old score is kept in the safety copies for 30 days. Its octave and settings carry over. | Message | `melody.js` | VS-103 | In use |
+| The app keeps a copy of the old score for 30 days. Its octave and settings carry over to the new one. | Message | `melody.js` | VS-103 | In use |
 | Replace | Button | `melody.js` | VS-103 | In use |
 | This PDF is big | Title | `melody.js` | VS-104 | In use |
 | This PDF is long | Title | `melody.js` | VS-104 | In use |
@@ -233,13 +233,13 @@ confirmSheet() (the kit's alert) and choiceSheet() (the kit's action sheet): the
 | Read it anyway | Button | `melody.js` | VS-104 | In use |
 | Cancel | Cancel | `melody.js` | VS-104 | In use |
 | Remove the prints? | Title | `melody.js` | VS-105 | In use |
-| The PDFs go from this {deviceName}. Every song keeps its sheet music score, so nothing else changes. | Message | `melody.js` | VS-105 | In use |
+| This removes the PDFs from {thisDev}. Every song keeps its score, so nothing else changes. | Message | `melody.js` | VS-105 | In use |
 | Remove prints | Button | `melody.js` | VS-105 | In use |
 | Delete this sheet music? | Title | `melody.js` | VS-107 | In use |
-| Its song isn’t on this {deviceName} any more. The score and its print go. | Message | `melody.js` | VS-107 | In use |
-| Delete | Button | `melody.js`, `ui.js` | VS-043, VS-107 | In use |
+| Its song isn’t on {thisDev} any more. This deletes the score and its print. | Message | `melody.js` | VS-107 | In use |
+| Delete | Button | `melody.js` | VS-107 | In use |
 | Unlink from track? | Title | `songs.js` | VS-059 | In use |
-| The length will stop matching the uploaded audio. You can relink it later. | Message | `songs.js` | VS-059 | In use |
+| The song’s length will stop following its track. You can relink it later. | Message | `songs.js` | VS-059 | In use |
 | Unlink | Button | `songs.js` | VS-059 | In use |
 | Delete | Option | `takes.js` | VS-055 | In use |
 | How it went | Option | `takes.js` | VS-055 | In use |
@@ -267,20 +267,20 @@ confirmSheet() (the kit's alert) and choiceSheet() (the kit's action sheet): the
 | {name} will be removed from your rotation. Past sessions keep it. | Message | `ui.js` | VS-076 | In use |
 | Delete exercise | Button | `ui.js` | VS-076 | In use |
 | Delete song? | Title | `ui.js` | VS-046 | In use |
-| {name} and its saved takes will be deleted from this phone. | Message | `ui.js` | VS-046 | In use |
+| {name} and its saved takes will be deleted from {thisDev}. This can’t be undone. | Message | `ui.js` | VS-046 | In use |
 | Delete song | Button | `ui.js` | VS-046 | In use |
 | Delete take? | Title | `ui.js` | VS-049 | In use |
-| This recording will be deleted from this phone. Copies you saved to Files stay. | Message | `ui.js` | VS-049 | In use |
-| This {mmss} recording will be deleted from this phone. Copies you saved to Files stay. | Message | `ui.js` | VS-049 | In use |
+| This recording will be deleted from {thisDev}. Copies you saved to Files stay. This can’t be undone. | Message | `ui.js` | VS-049 | In use |
+| This {mmss} recording will be deleted from {thisDev}. Copies you saved to Files stay. This can’t be undone. | Message | `ui.js` | VS-049 | In use |
 | Delete session? | Title | `ui.js` | VS-041 | In use |
-| This session will be removed. Its minutes come off that month and its exercises’ last-done dates are updated. | Message | `ui.js` | VS-041 | In use |
-| {dayLabel} ({hm}) will be removed. Its minutes come off that month and its exercises’ last-done dates are updated. | Message | `ui.js` | VS-041 | In use |
+| This deletes the session and takes its minutes off that month. The last-done dates for its exercises change too. | Message | `ui.js` | VS-041 | In use |
 | Delete session | Button | `ui.js` | VS-041 | In use |
 | Delete song practice? | Title | `ui.js` | VS-043 | In use |
 | This song practice will be removed from your history. Its recordings stay. | Message | `ui.js` | VS-043 | In use |
 | {dayLabel} ({hm}) will be removed from your history. Its recordings stay. | Message | `ui.js` | VS-043 | In use |
+| Delete song practice | Button | `ui.js` | VS-043 | In use |
 | Delete all recordings? | Title | `ui.js` | VS-078 | In use |
-| Every saved take on this phone will be deleted. This can’t be undone. | Message | `ui.js` | VS-078 | In use |
+| Every saved take on {thisDev} will be deleted. This can’t be undone. | Message | `ui.js` | VS-078 | In use |
 | Delete all recordings | Button | `ui.js` | VS-078 | In use |
 | Remove the coach video? | Title | `ui.js` | VS-079 | In use |
 | It’s removed from this {deviceName}. Your file in Files stays, so you can add it again any time. | Message | `ui.js` | VS-079 | In use |
@@ -449,7 +449,7 @@ The words on a button (<button>…</button>), icons left out.
 | Save time | Button | `sclock.js` |  | In use |
 | Resume | Button | `sclock.js` |  | In use |
 | Keep it, I was singing | Button | `sclock.js` |  | In use |
-| Take it out | Button | `sclock.js` |  | In use |
+| Remove that time | Button | `sclock.js` |  | In use |
 | Back up | Button | `screens.js` |  | In use |
 | All takes | Button | `screens.js` |  | In use |
 | All {TAKES} takes | Button | `screens.js` |  | In use |
@@ -534,7 +534,7 @@ The words on a button (<button>…</button>), icons left out.
 | Delete {list} songs | Button | `songs.js` | VS-065 | In use |
 | Next | Button | `songs.js` |  | In use |
 | Choose audio · MP3, M4A or WAV from Files | Button | `songs.js` |  | In use |
-| {sheet}Choose sheet music · A UG print as PDF: title, artist, notes and key | Button | `songs.js` |  | In use |
+| {sheet}Choose sheet music · A PDF from Ultimate Guitar. It fills in the title, artist, notes and key | Button | `songs.js` |  | In use |
 | Choose a different file | Button | `songs.js` |  | In use |
 | Choose a different print | Button | `songs.js` |  | In use |
 | Add the track too | Button | `songs.js` |  | In use |
@@ -580,7 +580,7 @@ The words on a button (<button>…</button>), icons left out.
 | Set start | Button | `track.js` |  | In use |
 | Use on the sheet | Button | `track.js` |  | In use |
 | {MKI}Marker | Button | `track.js` |  | In use |
-| {sound} · Backing Sound | Button | `track.js` |  | In use |
+| {sound} · Backing sound | Button | `track.js` |  | In use |
 | {TILE} · Track · {chev} | Button | `track.js` |  | In use |
 | Practise in key · {chev} | Button | `track.js` |  | In use |
 | Undo timing change | Button | `track.js` |  | In use |
@@ -648,14 +648,13 @@ What VoiceOver reads for a part (aria-label).
 | Minutes | Label | `clock.js`, `ui.js` |  | In use |
 | Seconds | Label | `clock.js` |  | In use |
 | Pause play-along | Label | `clock.js` |  | In use |
-| Play play-along | Label | `clock.js` |  | In use |
-| Flag: add a marker here | Label | `clock.js` |  | In use |
+| Play along | Label | `clock.js` |  | In use |
+| Add a marker here | Label | `clock.js` |  | In use |
 | Move all lyrics 0.2 seconds earlier | Label | `clock.js` |  | In use |
 | Move all lyrics 0.2 seconds later | Label | `clock.js` |  | In use |
 | Mute the track | Label | `clock.js` |  | In use |
 | Pause | Label | `clock.js`, `coach.js`, `melodyplay.js`, `sclock.js`, `takes.js`, `track.js`, `window.js` |  | In use |
 | Play | Label | `clock.js`, `coach.js`, `key.js`, `melodyplay.js`, `patterns.js`, `track.js`, `window.js` |  | In use |
-| Play along | Label | `clock.js` |  | In use |
 | Retime this line | Label | `clock.js` |  | In use |
 | Unmute the track | Label | `clock.js` |  | In use |
 | Back | Label | `clock.js`, `songs.js`, `track.js`, `ui.js` |  | In use |
@@ -689,7 +688,7 @@ What VoiceOver reads for a part (aria-label).
 | Bar | Label | `lineup.js` |  | In use |
 | Earlier bar | Label | `lineup.js` |  | In use |
 | Later bar | Label | `lineup.js` |  | In use |
-| Nudge, in milliseconds | Label | `lineup.js` |  | In use |
+| Move this point, in milliseconds | Label | `lineup.js` |  | In use |
 | Points | Label | `lineup.js` |  | In use |
 | Where this point is on the track | Label | `lineup.js` |  | In use |
 | Earlier by {abs} milliseconds | Label | `lineup.js` |  | In use |
@@ -927,4 +926,4 @@ Text the code builds entirely from a value, so the scan can't say what it is. Ea
 | `toast` | `TRK_BAD` | `track.js` |  |
 | `toast` | `msg` | `track.js` |  |
 
-Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-008 · Songs, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Pinned is full, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · Past the new end, VS-073 · A large file, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-110 · Session options, VS-111 · Day, VS-113 · Allow faster than 1.2×?
+Screens: VS-001 · Today, VS-006 · Progress, VS-007 · All sessions, VS-008 · Songs, VS-011 · Check timing, VS-012 · Song practice, VS-013 · Exercises, VS-014 · Exercise page, VS-027 · Changelog, VS-031 · How did it go?, VS-032 · How long did you practise?, VS-033 · Exercise notes, VS-034 · Your own words, VS-037 · Discard session, VS-038 · Calendar, VS-041 · Delete session, VS-043 · Delete song practice, VS-045 · Add song, VS-046 · Delete song, VS-048 · Take notes, VS-049 · Delete take, VS-055 · Take menu, VS-056 · Delete this take, VS-059 · Unlink from track, VS-060 · Relink to track, VS-061 · Expressive cue, VS-062 · Unlink this section, VS-063 · Unpin a song first, VS-064 · Rename song, VS-065 · Delete song (from its page), VS-067 · Remove the track, VS-068 · Marker menu, VS-069 · Section start, VS-070 · Rename marker, VS-071 · Clear all markers, VS-072 · The new track is shorter, VS-073 · This file is large, VS-074 · Add exercise, VS-075 · Exercise description, VS-076 · Delete exercise, VS-077 · Recordings (storage), VS-078 · Delete all recordings, VS-079 · Remove the coach video, VS-080 · Delete the rescued copy, VS-081 · Reset this month, VS-082 · Reset all data, VS-084 · Backup ready, VS-085 · Storage protection, VS-100 · Sheet music read, VS-101 · Already on another song, VS-102 · A different song?, VS-103 · Replace the sheet music?, VS-104 · Big or long PDF, VS-105 · Remove the prints?, VS-107 · Delete sheet music with no song?, VS-110 · Session options, VS-111 · Day, VS-113 · Allow faster than 1.2×?
