@@ -195,7 +195,7 @@ def rows(b, t):
     ok(pg.evaluate("U.tab") == 'today' and pg.evaluate("FW.shown") == 'track', 'it plays there without leaving Today')
     pg.click(f'#app .covtile [data-a=sgRowPlay][data-k="{sid}"]'); settle(pg)
     # a take: the row says so
-    pg.evaluate(f"songById('{sid}').pinned=false;save()"); pg.evaluate(wav_take(), ['tk1', sid, None, 1]); pg.evaluate(LIST); settle(pg)
+    pg.evaluate(f"songById('{sid}').pinned=false;save()"); pg.evaluate(wav_take(), ['tk1', sid, None, .001]); pg.evaluate(LIST); settle(pg)  # just now: a minute ago is yesterday at midnight
     rm = pg.inner_text(f'#app [data-fk="sg:{sid}"] .rmeta')
     ok('Practised today' in rm and '1 take' in rm, 'with a take: “Practised today · 1 take”: ' + rm)
     pg.context.close()
