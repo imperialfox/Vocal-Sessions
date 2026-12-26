@@ -112,7 +112,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q85 | Session: Double Taps, Typing and Step Times | Shipped 4.3 | Light to medium | The bug hunt of 4.0 (25 Dec 2026), findings 3, 5 and 7 |
 | Q86 | Songs: Sheet Music Fixes | Shipped 4.4 | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
 | Q87 | Songs: Lyrics, Marks and Timing Fixes | Shipped 4.5 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
-| Q88 | Tests: Reader Answer Keys | Approved — awaiting Build | Light to medium | Piece 1 of the Universal sheet music reading Recon and part A of its stage 1 Blueprint, 25 Dec 2026 |
+| Q88 | Tests: Reader Answer Keys | Shipped 4.11 | Light to medium | Piece 1 of the Universal sheet music reading Recon and part A of its stage 1 Blueprint, 25 Dec 2026 |
 | Q89 | Songs: Notation-First Reading | Approved — awaiting Build | Medium | Piece 2 of the Universal sheet music reading Recon and part B of its stage 1 Blueprint, 25 Dec 2026; the reader accuracy Recon, 21 Dec 2026 |
 | Q90 | Interface: Pill Opens in Place | Shipped 4.7 | Light | The Progress range pill Recon (“Investigate Progress jumping to week view”), 25 Dec 2026 |
 | Q91 | Interface: Titles on the Bar's Line | Shipped 4.10 | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
@@ -137,15 +137,16 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q88 — the reader's answer keys come first, so the next item is measured against known right notes; needs nothing unshipped (Ivan, 25 Dec 2026)
-2. Q89 — notation-first reading for Download PDFs; needs Q88 (Ivan, 25 Dec 2026)
-3. Q94 — the 114 agreed wording changes, last because Q89 changes some of the same sheet music messages; needs Q89 (Ivan, 26 Dec 2026)
+1. Q89 — notation-first reading for Download PDFs; Q88, which it needed, is live in 4.11 (Ivan, 25 Dec 2026)
+2. Q94 — the 114 agreed wording changes, last because Q89 changes some of the same sheet music messages; needs Q89 (Ivan, 26 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q88** shipped in 4.11 (Render 25 Dec 2026, 21:33, “render the blueprint”; Build 26 Dec 2026, 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”): 17 made-up tunes with answer keys, a scorer, and a check that the reader never gets worse (MAINTAINING › Sheet music › How accurate is it). Its *Default if unanswered* was taken: MuseScore 4 runs without a screen, so two of the tunes come from it.
 
 **Q91** shipped in 4.10 (Render 25 Dec 2026, 22:58, “render”; Build 26 Dec 2026, 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”), ahead of Q88 and Q89, which it doesn’t overlap: on iPhone the large titles of Progress, Songs, Exercises and Search share the top bar's line, level with Today's (`main.toptitle`). Pages with a Back button keep their layout, its *Default if unanswered* (MAINTAINING › Native bars).
 
@@ -403,27 +404,6 @@ Nothing is waiting here right now.
 
 ---
 
-## Q88 · Tests: Reader Answer Keys
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 21:33 (“render the blueprint”), for part A of the Reader Answer Keys and Notation-First Reading Blueprint (`universal_reader_stage1_blueprint.md` in Ivan's project notes, draft 1, 25 Dec 2026, checked against 4.5), its *Default if unanswered* taken. The build handoff is in Ivan's project notes as `q88_tests_reader_answer_keys_handoff.md`.
-
-- **Goal:** made-up tunes with known right answers, so every later reader change can prove it helped and nothing got worse.
-- **Scope** (the Blueprint's part A, items 1 to 7):
-  1. `tools/make_reader_bench.py` writes each made-up tune as MusicXML with its answer key (every note's pitch, start and length, and the words).
-  2. MuseScore 3.6.2 (Leland) and LilyPond 2.24 engrave the PDFs once; they're committed, so GitHub's run needs neither program.
-  3. The first set: a plain tune; a triplet with no bracket; a key change mid-line; a tie over a line break; bass clef and treble an octave down; chords with the tune on top; a time signature change and a pickup; words with a held syllable; fingering numbers with no triplets; and the plain tune in Bravura, Petaluma, LilyPond and as voice with two more staves, recorded as refused or unread (today's result).
-  4. `tests/reader_bench.py` scores a read against its key: pitch in order; pitch and length; pitch, length and start; words on the right note.
-  5. `tests/test_readbench.py` with `tests/fixtures/reader-bench/bench.json`: fails if any file's number drops or a file that read now refuses. Part of `tests/run.py melody`.
-  6. One command on the private real-file script (kept outside the repo) that prints the same summary each time.
-  7. MAINTAINING › Sheet music › How accurate is it, and Tests.
-  - *Default taken:* MuseScore 4 is tried in the build; if it runs without a screen, two tunes are added from it, and if not, that's recorded.
-- **Out of scope:** any change to `js/melodyread.js`; scans and photos.
-- **Needs:** nothing unshipped.
-- **Done when:** every tune has a PDF and an answer key in the repo, all made-up; `test_readbench.py` is green locally and on GitHub with today's numbers recorded; the real-file command matches the Recon's numbers; `test_melody.py` passes untouched.
-- **Checks:** `melody` while building; the full suite once before pushing. Screens: none. One receipt.
-
----
-
 ## Q89 · Songs: Notation-First Reading
 
 **Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 21:33 (“render the blueprint”), for part B of the Reader Answer Keys and Notation-First Reading Blueprint (`universal_reader_stage1_blueprint.md` in Ivan's project notes, draft 1, 25 Dec 2026, checked against 4.5), both *Default if unanswered* taken. The build handoff is in Ivan's project notes as `q89_songs_notation_first_reading_handoff.md`.
@@ -441,7 +421,7 @@ Nothing is waiting here right now.
   9. Each item is proven on Q88's answer keys, with made-up tab cases added to `tools/make_score_fixtures.py`.
   - *Defaults taken:* a bracketed note on its own is kept, marked 'unsure'; item 6 ships as written and comes out if the real files show more bars sounding wrong.
 - **Out of scope:** other music fonts, LilyPond, several staves and MusicXML import; the Safari print reader (`ug-print`); new saved fields; repeats, voices and playback; Classic.
-- **Needs:** Q88.
+- **Needs:** Q88 (shipped 4.11).
 - **Done when:** on Q88's answer keys the full test tune reaches at least 95% on all three numbers and no other file drops; on Ivan's real files, checked locally and never committed, All Of Me and Talking To The Moon agree with their prints at least as well as the Recon's trial (87.4% and 64.0%), the other three don't drop and note counts stay within 1%; Safari prints read exactly as before.
 - **Checks:** `melody`, `melpage`, `hub` while building; the full suite once before pushing. Screens: none new. One receipt.
 

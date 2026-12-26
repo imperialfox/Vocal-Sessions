@@ -15,8 +15,9 @@ Exits with 1 if anything fails, so GitHub shows a red cross. Screenshots go to t
 import sys, os, time, json, importlib, traceback, subprocess, tempfile, concurrent.futures as cf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-ORDER = ['release', 'content', 'flows', 'today', 'ribbon', 'songslook', 'sessionlook', 'onepage', 'application', 'pitch', 'ladder', 'bridge', 'key', 'melody', 'melpage', 'saved', 'sclock', 'progress', 'edge', 'backup', 'songs', 'data', 'safety', 'changelog', 'recording', 'sections', 'takes_page', 'recall', 'fixes', 'lyrics', 'window', 'pip', 'details', 'launch', 'zoom', 'coach', 'clock', 'track', 'waveform', 'hub', 'fromsheet', 'integrity', 'frames', 'batch12', 'settings', 'settingslook', 'theme', 'screens', 'search', 'keys', 'native', 'glass', 'hig', 'values', 'parts', 'marks', 'guide', 'extras', 'patterns', 'sound', 'layout', 'fuzz']
+ORDER = ['release', 'content', 'flows', 'today', 'ribbon', 'songslook', 'sessionlook', 'onepage', 'application', 'pitch', 'ladder', 'bridge', 'key', 'melody', 'readbench', 'melpage', 'saved', 'sclock', 'progress', 'edge', 'backup', 'songs', 'data', 'safety', 'changelog', 'recording', 'sections', 'takes_page', 'recall', 'fixes', 'lyrics', 'window', 'pip', 'details', 'launch', 'zoom', 'coach', 'clock', 'track', 'waveform', 'hub', 'fromsheet', 'integrity', 'frames', 'batch12', 'settings', 'settingslook', 'theme', 'screens', 'search', 'keys', 'native', 'glass', 'hig', 'values', 'parts', 'marks', 'guide', 'extras', 'patterns', 'sound', 'layout', 'fuzz']
 QUICK = [n for n in ORDER if n not in ('layout', 'fuzz')]
+WITH = {'melody': ['readbench']}  # Q88: asking for one of these runs its companions too
 HERE = os.path.abspath(__file__)
 
 
@@ -84,7 +85,7 @@ def main():
     unknown = [p for p in picked if p not in ORDER]
     if unknown:
         print('Unknown test files:', ', '.join(unknown), '\nChoose from:', ', '.join(ORDER), 'or quick'); return 2
-    picked = [n for n in ORDER if n in picked]
+    picked = [n for n in ORDER if n in picked or any(n in WITH.get(p, []) for p in picked)]
     import harness
     print(f'Testing {harness.APP_PATH}\n')
     t0, results = time.time(), []

@@ -1,0 +1,19 @@
+{
+"plain": {"of": 43, "pitch": 43, "length": 43, "time": 43, "extra": 0, "stray": 0, "sung": 39, "words": 39},
+"triplet": {"of": 44, "pitch": 44, "length": 29, "time": 3, "extra": 0, "stray": 2},
+"key-change": {"of": 38, "pitch": 20, "length": 19, "time": 18, "extra": 18, "stray": 0},
+"tie-over-line": {"of": 31, "pitch": 31, "length": 29, "time": 29, "extra": 2, "stray": 0},
+"bass-clef": {"of": 43, "pitch": 43, "length": 43, "time": 43, "extra": 0, "stray": 0, "sung": 39, "words": 39},
+"treble-8vb": {"of": 43, "pitch": 43, "length": 43, "time": 43, "extra": 0, "stray": 0, "sung": 39, "words": 39},
+"chords": {"of": 39, "pitch": 39, "length": 39, "time": 39, "extra": 0, "stray": 0},
+"time-change": {"of": 34, "pitch": 34, "length": 34, "time": 34, "extra": 0, "stray": 0},
+"held-syllable": {"of": 38, "pitch": 38, "length": 38, "time": 38, "extra": 0, "stray": 0, "sung": 25, "words": 25},
+"fingering": {"of": 44, "pitch": 44, "length": 44, "time": 44, "extra": 0, "stray": 0},
+"full": {"of": 45, "pitch": 36, "length": 32, "time": 14, "extra": 9, "stray": 10, "sung": 45, "words": 35},
+"plain-bravura": {"refused": "few"},
+"plain-petaluma": {"refused": "few"},
+"plain-three-staves": {"refused": "guitar"},
+"plain-lilypond": {"refused": "unknown"},
+"plain-ms4": {"of": 43, "pitch": 43, "length": 22, "time": 0, "extra": 0, "stray": 1, "sung": 39, "words": 37},
+"triplet-ms4": {"of": 44, "pitch": 44, "length": 6, "time": 0, "extra": 0, "stray": 2}
+}

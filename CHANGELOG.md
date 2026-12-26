@@ -9,6 +9,16 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.11 · 26 Dec 2026
+*A way to measure how well sheet music is read (Q88)*
+<!-- area: songs -->
+
+- Nothing looks or reads differently yet. This is the groundwork for reading sheet music better.
+- There are now 17 short made-up tunes where every right note is known. The app’s reader is checked against them after every change, so it can’t quietly get worse.
+- Today it gets every note right in simple tunes, chords, bass clef, time changes and held words. It still slips on triplets with no bracket, key changes in the middle of a line and notes held over a line break. The next version works on those.
+
+Screens: none
+
 ## 4.10 · 26 Dec 2026
 *Page titles that use the full header on iPhone (Q91)*
 <!-- area: look -->
