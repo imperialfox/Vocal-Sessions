@@ -20,7 +20,7 @@ const MELODY = (() => {
     MB = 1048576,
     MAX_MB = 30,
     DAYS = 30,
-    SCORE_READER = 5; // Q68 READER in js/melodyread.js (the page doesn't load it): a score-pdf score read before this offers Read again
+    SCORE_READER = 6; // Q68 READER in js/melodyread.js (the page doesn't load it): a score-pdf score read before this offers Read again
   const MDB = IDB.define('vocalMelodies', 1, { melodies: null, prints: null, undo: null });
   const scores = new Map(); // song id → its score (cleaned), once loaded
   const prints = new Map(); // song id → {name, size, pages, ug, at}: prints on this device (their bytes stay in IndexedDB)
@@ -646,7 +646,9 @@ const MELODY = (() => {
     }
     s.bars.forEach((b) => {
       const f = b.f || [];
-      if (f.includes('sum')) out.push({ n: b.n, why: 'Adds up to ' + beats(b.len) + ' of ' + beats(b.exp || b.len) + ' beats. It plays as read.' });
+      // Q89 a bar kept at the time signature's length (score-pdf since reader 6), or one that has the length that was read
+      if (f.includes('sum') && b.len === b.exp) out.push({ n: b.n, why: 'The notes in this bar don’t add up to ' + beats(b.exp) + ' beats, so the app kept the bar at ' + beats(b.exp) + '.' });
+      else if (f.includes('sum')) out.push({ n: b.n, why: 'Adds up to ' + beats(b.len) + ' of ' + beats(b.exp || b.len) + ' beats. It plays as read.' });
       if (f.includes('empty')) out.push({ n: b.n, why: 'Nothing could be read in this bar.' });
       if (f.includes('multi')) out.push({ n: b.n, why: 'A rest’s bar count couldn’t be read, so it counts as one bar.' });
       if (f.includes('part')) out.push({ n: b.n, why: 'A note’s length couldn’t be read, so it’s left out.' });
@@ -663,7 +665,10 @@ const MELODY = (() => {
       fret: 'A tab number couldn’t be read, so the note is muted.',
       range: 'A note far outside the song’s range, so it’s muted.',
       jump: 'A one-note jump of 10 semitones or more, so it’s muted.',
-      unsure: 'The tab and the notation disagree on a note. It plays as the tab says.',
+      unsure:
+        s.fmt === 'score-pdf' && s.reader >= 6
+          ? 'The app isn’t sure of this note, because it’s in brackets or the tab shows a different one. It plays the note as written.'
+          : 'The tab and the notation disagree on a note. It plays as the tab says.',
     };
     s.notes.forEach((n) => {
       if (WHY[n.flag]) out.push({ n: barAt(n.tick), why: nameOf(n.midi) + ': ' + WHY[n.flag], note: true });
@@ -1125,7 +1130,7 @@ const MELODY = (() => {
       '<div class="hdr">Print</div><div class="grp"><div class="row"><span class="lbl">' +
       (p ? esc(p.name || 'Print') + '<small>' + mb(p.size) + (p.pages ? ' · ' + p.pages + ' page' + (p.pages > 1 ? 's' : '') : '') + ' · on this ' + deviceName() + ' only</small>' : 'Print not on this device<small>The score is kept; the print isn’t</small>') +
       '</span></div>' +
-      (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The reader is better now: it finds the tempo and section names, and doesn’t see repeats that aren’t there</small></span></button>' : '') +
+      (p && again(sc) ? '<button class="row" data-a="melAgain" data-k="' + sg.id + '"><span class="lbl acc">Read again<small>The app now reads chords, triplets, key changes and held notes more accurately</small></span></button>' : '') +
       '<button class="row" data-a="melReplaceAsk" data-k="' + sg.id + '"><span class="lbl acc">Replace with a new print…</span></button></div>'
     );
   }

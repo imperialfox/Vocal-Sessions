@@ -26,6 +26,7 @@ How a tune is written: a list of bars, each a string of notes "pitch:length", or
 - length: w h q e s (whole to 16th), "." for dotted, "t" after it for a triplet's note
 - "r:q" a rest; "A4:q~" tied to the next note; "C5+A4:q" a chord, the tune first; "G4:e^3" a fingering number
 - options: key (sharps positive), time (n, d), pickup, br (a new line starts here)
+- "clef:F" or "clef:G" before a note: the clef changes there (Q89)
 Words: one per struck note, "-" at the end when the word carries on, "_" for a note that holds the syllable before.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
@@ -82,6 +83,13 @@ FINGERS = [
     dict(br=1), 'C5:h^5 A4:h^3', 'r:e B4:e A4:e^3 G4:e F4:q E4:q', 'D4:q^2 F4:q^3 A4:q^5 F4:q^3', 'G4:h. r:q',
     dict(br=1), 'E4:e^3 F4:e G4:e A4:e^3 G4:q E4:q', 'r:e A4:e G4:e^3 F4:e E4:h', 'D4:q^2 G4:q^5 F4:q D4:q^3', 'C4:w^1',
 ]
+# Q89 clefs that change in the middle of a bar, at a bar line and over a line break; a key taken away in the middle of a
+# line (naturals only) and one that changes at a line break (printed at the end of the line before)
+CLEFS = [
+    dict(key=2, time=(4, 4)), 'D4:q F#4:q A4:q F#4:q', 'E4:q C#4:q clef:F A3:q F#3:q', 'G3:h E3:h', 'clef:G D4:q E4:q F#4:h',
+    dict(br=1), 'G4:q F#4:q E4:q C#4:q', dict(key=0), 'F4:q G4:q A4:q C5:q', 'B4:h F4:h', 'E4:q clef:F C4:q B3:q F3:q',
+    dict(br=1, key=-2), 'Bb3:q A3:q G3:q Eb3:q', 'F3:h clef:G D4:h', 'Eb4:q F4:q Bb4:h', 'Bb4:w',
+]
 # the Recon's tune (25 Dec 2026): a pickup, a triplet, accidentals, ties and a key and time change mid-line in one, its
 # lines broken by MuseScore itself (which puts no tie over a break: tie-over-line is the tune for that)
 FULL = [
@@ -104,6 +112,7 @@ TUNES = {
     'time-change': dict(title='Uneven Stairs', tune=METER, tempo=104),
     'held-syllable': dict(title='Under the Lantern', tune=HELD, words=HELD_WORDS, tempo=80),
     'fingering': dict(title='Five Fingers', tune=FINGERS, tempo=96),
+    'clef-change': dict(title='Two Ladders', tune=CLEFS, tempo=90),
     'full': dict(title='Lantern Test', tune=FULL, words=FULL_WORDS, tempo=96),
     'plain-bravura': dict(like='plain', font='Bravura'),
     'plain-petaluma': dict(like='plain', font='Petaluma'),
@@ -127,6 +136,8 @@ def bars(song):
             opt = dict(opt, **x); continue
         time = opt.get('time', time); evs = []
         for w in x.split():
+            if w.startswith('clef:'):
+                opt = dict(opt, clefs=dict(opt.get('clefs', {}), **{str(len(evs)): {'F': F, 'G': G}[w[5:]]})); continue
             m = re.fullmatch(r'([A-Gr#b0-9+]+):([whqes])(\.?)(t?)(~?)(?:\^(\d))?', w)
             assert m, w
             d = LEN[m[2]][0]; d = d * 3 // 2 if m[3] else d * 2 // 3 if m[4] else d
@@ -182,7 +193,8 @@ def part(pid, o, shift=0, clef=G, chords=False, voice=True):
         if a: x.append('<attributes>%s</attributes>' % a)
         if i == 0 and voice:
             x.append('<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>%d</per-minute></metronome></direction-type><sound tempo="%d"/></direction>' % (o['tempo'], o['tempo']))
-        for names, d, ln, dot, tup, tie, finger in evs:
+        for j, (names, d, ln, dot, tup, tie, finger) in enumerate(evs):
+            if str(j) in at.get('clefs', {}): x.append('<attributes><clef><sign>%s</sign><line>%d</line></clef></attributes>' % at['clefs'][str(j)][:2])
             for c, n in enumerate(stack(names[0]) if chords and names != ['r'] else names):
                 s = '<note>' + ('<chord/>' if c else ''); note = n != 'r'
                 if note:

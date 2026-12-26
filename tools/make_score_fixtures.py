@@ -20,6 +20,10 @@ brackets (`texttup`, `t3s(`), a 7-note run (`t7(`), X noteheads, stacked dots in
 a sharp tied over a barline and a stray digit above a bar with notes.
 
 Q86 added Window Seat: the tempo marks' own notes (`met`) and bare numbers above the staff.
+
+Q89 added Copper Kettle, for the written note first: chords with tab, bracketed heads (over a plain one, and alone), a
+bend (the tab shows the note it starts from), a two-digit fret stacked on a one-digit one, a triplet with no bracket
+(`t3n(`), a tie over a line break, and bars that don't add up (`sum`, `half`).
 """
 import json, os, re, sys
 import pymupdf
@@ -55,6 +59,7 @@ BASE = [8, 4, 2, 1, 0.5, 0.25]
 
 
 def parse_pitch(p):
+    p = p.split('/')[0].strip('()')  # Q89 (C5) is a bracketed head, B4/A4 one whose tab number says otherwise
     m = re.fullmatch(r'([A-G])(#|b|n)?(-?\d)', p)
     name, acc, octv = m.group(1), m.group(2) or '', int(m.group(3))
     alter = {'#': 1, 'b': -1}.get(acc, 0)
@@ -77,11 +82,13 @@ def base_of(d):
 def parse_bar(s):
     """A bar of tokens. Note: PITCH:EIGHTHS with ~ (tie on), =syl (a word; end it with - when the word goes on),
     chords as TOP+LOWER:d, ^ after the length for no tab number, [ ] beam groups, t3( ) a triplet (t7( a 7-note run; t3s( with a slanted bracket), s( s) a
-    slur, xPITCH:d an X notehead (spoken: a rest of its length), g:PITCH a grace note before the next note; r:d a rest;
+    slur, t3n( ) a triplet with no bracket, (PITCH) a bracketed head, PITCH/PITCH a tab number that says the second one,
+    PITCH/s4f12 the string (0 the highest) and fret to print, xPITCH:d an X notehead (spoken: a rest of its length), g:PITCH a grace note before the next note; r:d a rest;
     m:N a multi-bar rest. Bar marks: T3/4 (a time signature here), Q120 (a tempo mark), Qd80 (one for a dotted quarter), E1 (a first ending), :| (a
     repeat sign at its end), C (a coda sign), lab:Verse_1-1 (Q75: a section name over its bar line, or beside the bar's
-    tempo mark), over:Capo_1 (other words above the bar), fing7 (a stray music-font digit above the bar)."""
-    bar = {'ev': [], 'time': None, 'tempo': None, 'dotted': None, 'ending': None, 'repeat': False, 'coda': False, 'stray': None, 'slurs': [], 'lab': None, 'over': None}
+    tempo mark), over:Capo_1 (other words above the bar), fing7 (a stray music-font digit above the bar), sum (it doesn't add up: kept
+    at the time signature's length), half (half a bar: kept as printed)."""
+    bar = {'ev': [], 'time': None, 'tempo': None, 'dotted': None, 'ending': None, 'repeat': False, 'coda': False, 'stray': None, 'slurs': [], 'lab': None, 'over': None, 'odd': None}
     beam, tup, grace, slur = None, None, None, None
     for tok in s.split():
         if tok.startswith('T') and '/' in tok: bar['time'] = tuple(int(v) for v in tok[1:].split('/')); continue
@@ -90,11 +97,12 @@ def parse_bar(s):
         if re.fullmatch(r'E\d', tok): bar['ending'] = int(tok[1:]); continue
         if tok == ':|': bar['repeat'] = True; continue
         if tok == 'C': bar['coda'] = True; continue
+        if tok in ('sum', 'half'): bar['odd'] = tok; continue
         if tok.startswith('lab:'): bar['lab'] = tok[4:].replace('_', ' '); continue
         if tok.startswith('over:'): bar['over'] = tok[5:].replace('_', ' '); continue
-        m_ = re.fullmatch(r't(\d)(s?)\(', tok)
-        if m_: tup = len(bar['ev']); tupn, tups = int(m_.group(1)), bool(m_.group(2)); continue
-        if tok == ')': bar['ev'][-1]['tup_end'] = True; bar['ev'][tup].update({'tup_start': True, 'tupn': tupn, 'slant': tups}); tup = None; continue
+        m_ = re.fullmatch(r't(\d)([sn]?)\(', tok)
+        if m_: tup = len(bar['ev']); tupn, tups = int(m_.group(1)), m_.group(2); continue
+        if tok == ')': bar['ev'][-1]['tup_end'] = True; bar['ev'][tup].update({'tup_start': True, 'tupn': tupn, 'slant': tups == 's', 'bare': tups == 'n'}); tup = None; continue
         if re.fullmatch(r'fing\d', tok): bar['stray'] = int(tok[4:]); continue
         if tok == 's(': slur = len(bar['ev']); continue
         if tok == 's)': bar['slurs'].append((slur, len(bar['ev']) - 1)); slur = None; continue
@@ -153,6 +161,15 @@ class Page:
         sh = self.p.new_shape()
         sh.draw_bezier((xa, y), (xa + (xb - xa) * 0.25, y + k * 0.8 * SP), (xb - (xb - xa) * 0.25, y + k * 0.8 * SP), (xb, y))
         sh.draw_bezier((xb, y), (xb - (xb - xa) * 0.25, y + k * 0.6 * SP), (xa + (xb - xa) * 0.25, y + k * 0.6 * SP), (xa, y))
+        sh.finish(color=None, fill=(0, 0, 0), closePath=True)
+        sh.commit()
+
+    def bracket(self, x, y, left):
+        # a tall thin curve, as UG's PDFs draw a bracketed head's brackets
+        k = -1 if left else 1
+        sh = self.p.new_shape(); a, b = y - 0.78 * SP, y + 0.78 * SP
+        sh.draw_bezier((x, a), (x + k * 0.4 * SP, a + 0.4 * SP), (x + k * 0.4 * SP, b - 0.4 * SP), (x, b))
+        sh.draw_bezier((x, b), (x + k * 0.28 * SP, b - 0.4 * SP), (x + k * 0.28 * SP, a + 0.4 * SP), (x, a))
         sh.finish(color=None, fill=(0, 0, 0), closePath=True)
         sh.commit()
 
@@ -315,7 +332,8 @@ def engrave(spec):
                     x += step
                     continue
                 ys = []
-                for (pi, pa, pm) in ps:
+                marks = [p.split('/')[0].startswith('(') for p in e['p']]
+                for p_, mark, (pi, pa, pm) in zip(e['p'], marks, ps):
                     hy = nl[4] - (pi - 30) * SP / 2
                     ys.append(hy)
                     nmn = NAMES[pi % 7]
@@ -329,22 +347,31 @@ def engrave(spec):
                     for li2 in ledger(pi): pg.line((ex - 0.4 * SP, nl[4] - (li2 - 30) * SP / 2), (ex + hw + 0.4 * SP, nl[4] - (li2 - 30) * SP / 2), 9)
                     if dots: pg.sym(0xE1E7, ex + hw + 0.4 * SP, hy - (SP / 2 if pi % 2 == 0 else 0))
                     if tab and not (ties_open and pm == ties_open['m'] and pi == idx) and not e.get('notab'):
-                        s, fret = fret_of(pm + sung_off)
+                        other = p_.split('/')[1] if '/' in p_ else None
+                        sf = re.fullmatch(r's(\d)f(\d+)', other or '')
+                        s, fret = (int(sf.group(1)), int(sf.group(2))) if sf else fret_of((parse_pitch(other)[2] if other else pm) + sung_off)
                         txt = str(fret)
                         pg.text(txt, ex + hw / 2 - len(txt) * 0.3 * 150, tl[s] + 0.35 * 150, 150, 'sans')
-                hy = ys[0]
+                    if mark: pg.bracket(ex - 0.6 * SP, hy, True); pg.bracket(ex + hw + 0.6 * SP, hy, False)
+                # the tune: the top head, or the top one with no brackets (Q89)
+                lead = marks.index(False) if False in marks else 0
+                hy, idx, alter, midi = ys[lead], *ps[lead]
+                flag = '!unsure' if all(marks) or (tab and '/' in e['p'][lead] and '/s' not in e['p'][lead]) else ''
                 # sung pitch, tie into the previous note
                 sung = midi + sung_off
                 if ties_open and ties_open['m'] == midi:
                     ties_open['row']['notes'][ties_open['i']][1] += tl_
-                    pg.tie(ties_open['x'] + 0.9 * SP, ex + 0.4 * SP, ties_open['y'] + (0.7 * SP if ties_open['up'] else -0.7 * SP), not ties_open['up'])
+                    dy, over = (0.7 * SP if ties_open['up'] else -0.7 * SP), not ties_open['up']
+                    if ties_open['li'] == li: pg.tie(ties_open['x'] + 0.9 * SP, ex + 0.4 * SP, ties_open['y'] + dy, over)
+                    else:  # Q89 over a line break: one half to the end of the line, the other into this note
+                        pg.tie(ties_open['x'] + 0.9 * SP, X1, ties_open['y'] + dy, over); pg.tie(ex - 1.6 * SP, ex + 0.4 * SP, hy + dy, over)
                     nref = None
                 else:
-                    row['notes'].append([nm(sung), tl_])
+                    row['notes'].append([nm(sung), tl_, flag])
                     nref = (row, len(row['notes']) - 1)
                     words.append(e['syl'])
                 ties_open = None
-                if e['tie'] and nref: ties_open = {'m': midi, 'row': nref[0], 'i': nref[1], 'x': ex, 'y': hy, 'up': up}
+                if e['tie'] and nref: ties_open = {'m': midi, 'row': nref[0], 'i': nref[1], 'x': ex, 'y': hy, 'up': up, 'li': li}
                 elif e['tie']: pass
                 e.update({'x': ex, 'y': hy, 'ylo': max(ys), 'yhi': min(ys), 'up': up, 'hw': hw, 'base': base})
                 heads.append(e)
@@ -355,6 +382,11 @@ def engrave(spec):
                     e['sx0'], e['sx1'] = ex + hw / 2 - tw / 2, ex + hw / 2 + tw / 2
                     if s.endswith('-'): e['dash'] = True
                 x += step
+            if B['odd']:  # Q89 a bar that doesn't add up: cut or left open at the bar line, or (half a bar) as printed
+                assert abs(acc - target) > 0.01
+                row['f'].append('sum')
+                if B['odd'] == 'half': row['len'] = acc
+                elif acc > target: row['notes'][-1][1] -= acc - target; assert row['notes'][-1][1] > 0 and evs[-1]['t'] == 'N'
             # stems, flags, beams
             for e in heads:
                 if e['base'] >= 8: continue
@@ -405,6 +437,7 @@ def engrave(spec):
                 cx = (xa + xb) / 2
                 if spec.get('texttup'): pg.text(str(n_), cx, ty + 0.35 * 133, 133, 'sansi', True)
                 else: pg.sym(0xE880 + n_, cx - 0.5 * SP, ty + 0.5 * SP, MUS * 0.75)
+                if e.get('bare'): continue  # Q89 no bracket
                 rise = 0.5 * SP if e.get('slant') else 0
                 ya, yb = ty + rise, ty - rise
                 ym = lambda xx: ya + (yb - ya) * (xx - xa) / (xb - xa)
@@ -468,7 +501,7 @@ def as_text(rows):
     out = []
     for r in rows:
         fmt = lambda v: ('%g' % round(v, 3))
-        s = '%d:%s|%s|%s' % (r['n'], fmt(r['len']), ' '.join('%s/%s' % (a, fmt(b)) for a, b in r['notes']), ' '.join('r' + fmt(v) for v in r['rests']))
+        s = '%d:%s|%s|%s' % (r['n'], fmt(r['len']), ' '.join('%s/%s%s' % (a, fmt(b), c) for a, b, c in r['notes']), ' '.join('r' + fmt(v) for v in r['rests']))
         if r['f']: s += '|' + ','.join(r['f'])
         out.append(s)
     return out
@@ -545,6 +578,13 @@ PRINTS = [
      'lines': [
          ['Q126 E4:2=Trees G4:2=and A4:2=fields G4:2=go', 'over:2 C5:4=by A4:4=now', 'over:3 G4:2=count- A4:2=ing G4:4=bridges'],
          ['Qd80 E4:4=slow F4:4=down', 'over:5 G4:2=near- F4:2=ly E4:4=home'],
+     ]},
+    # Q89 the written note first, with tab: see the top of this file
+    {'file': 'score-copper-kettle.pdf', 'title': 'Copper Kettle', 'artist': 'The Pretend Orchestra', 'key': 1, 'time': [4, 4], 'tempo': 90, 'texttup': True,
+     'lines': [
+         ['Q90 B4+G4:2=Cop- D5+G4:2=per A4:2=ket- (C5)+A4:2=tle', 'B4/A4:2=sing t3n( [G4:1=low A4:1=and B4:1=slow] ) E4:2=by (G4):2=the', 'A4:4=stove C5+A4:4~=now'],
+         ['C5:2 B4:2=we [A4:1=wait G4:1=for] A4:2=tea', 'sum A4:2=oh G4:2=the F#4:2=pot', 'A4/s4f12+E4/s3f2:2=steam E4:2=is D4:4=up', 'sum G4:4=too A4:2=soon B4:4=for', 'B4:4=some G4:4=more'],
+         ['G4:4=sing B4:4=on', 'half D4:2=once', 'half G4:2=more A4:2=to F#4:2=the', 'G4:8=end'],
      ]},
     {'file': 'score-guitar-part.pdf', 'title': 'Strum Along', 'artist': 'The Imaginary Guitars', 'key': 0, 'time': [4, 4], 'tempo': 110,
      'lines': [['Q110 E4+C4:2 G4+E4:2 A4+F4:2 G4+E4:2', 'C5+G4:4 B4+G4:4', 'A4+F4:2 G4+E4:2 F4+D4:2 E4+C4:2']]},

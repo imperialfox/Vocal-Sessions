@@ -9,6 +9,19 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.12 · 26 Dec 2026
+*Sheet music reads more of the right notes (Q89)*
+<!-- area: songs -->
+
+- The app now takes each note from the notation in a Download PDF from Ultimate Guitar, and uses the tab only as a check. In chords it used to pick up the wrong string’s number.
+- A bent note plays as it’s written. The app marks it as one to check, because the tab shows the note the bend starts from.
+- When a chord has a note in brackets, the app takes the note without them as the tune.
+- Triplets with no bracket, key and clef changes in the middle of a line, and notes held over a line break are now read.
+- When a bar’s notes don’t add up, the app keeps the bar at its proper length, so the bars after it stay in time.
+- To get this on a song you already have, open its sheet music, tap ⋯ and choose Read again. Prints from Safari read the same as before.
+
+Screens: VS-066, VS-099, VS-100
+
 ## 4.11 · 26 Dec 2026
 *A way to measure how well sheet music is read (Q88)*
 <!-- area: songs -->

@@ -11,7 +11,7 @@
    'fail' | 'nopdf' | 'cut' | 'cutfail'}. */
 (function (root) {
   'use strict';
-  const READER = 5; // the reader's version (2: Q57, both readers; 3: Q68, score-pdf's real-file fixes; 4: Q75, score-pdf's section names; 5: Q86, score-pdf's printed tempo and no false repeats): a score keeps the version that read it, so a better one can offer Read again
+  const READER = 6; // the reader's version (2: Q57, both readers; 3: Q68, score-pdf's real-file fixes; 4: Q75, score-pdf's section names; 5: Q86, score-pdf's printed tempo and no false repeats; 6: Q89, score-pdf's pitch from the written note): a score keeps the version that read it, so a better one can offer Read again
   const TUNE = [64, 59, 55, 50, 45, 40];
   const SP_TAB = 28.8;
   const SHARP_ORDER = 'FCGDAEB', FLAT_ORDER = 'BEADGCF', NAMES = 'CDEFGAB';
@@ -766,8 +766,10 @@
   // ev, repeat, metre, tempo?}], lns: [{index, num, endings, coda, repeats}], nsh, shift, off, view, stacks, tabCount,
   // dh}. A note may carry syl (a word), a bar tempo (a tempo mark in it); the picture reader has neither, so its
   // results are as they were.
+  // Q89 keepTime (score-pdf): a bar that doesn't add up takes the time signature's length, so the bars after it stay in
+  // time, and what runs past its bar line is cut there.
   function assemble(raw) {
-    const { bars, lns, nsh, shift, off, view, stacks, tabCount, dh, catcher } = raw;
+    const { bars, lns, nsh, shift, off, view, stacks, tabCount, dh, catcher, keepTime } = raw;
     // a head with no tab number is a held (tied) note: if its read pitch jumps away from the note before, use that note's pitch
     let prevNote = null;
     for (const B of bars) for (const e of B.ev) {
@@ -785,6 +787,12 @@
     const time = firstM ? [firstM.n, firstM.d] : Number.isInteger(common / 2) ? [common / 2, 4] : [Math.round(common), 8];
     // each bar: its own length as read (H22), its printed number (H1), its flags; then every note and rest in ticks
     const out = [], notes = [], rests = []; let tick = 0, n = 1, ok = 0;
+    // Q89 the bars that keep the length that was read: the first (a pickup), the last, one just before a new time
+    // signature, and two in a row that make one full bar between them (a bar split by a repeat sign or a double line)
+    const asRead = bi => {
+      const N = bars[bi + 1], m = N && N.metre, half = q => q && !q.ev.some(e => e.kind === 'multi' || e.len === 'bar') && !(q.metre && q !== bars[bi]) && sumOf(q) > 0 && Math.abs(sumOf(q) + sumOf(bars[bi]) - target) < 0.01;
+      return !keepTime || bi === 0 || !N || !!(m && Math.abs((m.n * 8) / m.d - target) > 0.01) || half(N) || half(bars[bi - 1]);
+    };
     bars.forEach((B, bi) => {
       if (B.metre && bi) target = (B.metre.n * 8) / B.metre.d;
       const multi = B.ev.find(e => e.kind === 'multi'), whole = B.ev.some(e => e.len === 'bar'), s = sumOf(B), f = [];
@@ -795,7 +803,7 @@
       if (multi) { len = count * target; if (multi.n == null) f.push('multi'); }
       else if (whole || fits) len = target;
       else if (pickup) len = s;
-      else { len = s > 0 ? s : target; f.push(s > 0 ? 'sum' : 'empty'); }
+      else { len = s > 0 && asRead(bi) ? s : target; f.push(s > 0 ? 'sum' : 'empty'); }
       if (B.ev.some(e => e.t === 'N' && e.len == null)) f.push('part'); // a note whose length couldn't be read is left out
       if (B.repeat) f.push('repeat');
       const silent = B.ev.filter(e => e.kind === 'misread').length; if (silent) f.push('silent');
@@ -811,7 +819,8 @@
         if (e.kind === 'multi') { rests.push({ tick: t0, len: Math.round(len * E) }); acc = len; continue; }
         const L = e.len === 'bar' ? target : e.len;
         if (typeof L !== 'number' || !(L > 0)) continue;
-        const dl = Math.round(tick + (acc + L) * E) - t0; // Q68 from the rounded start and end, so 7- and 9-note groups don't overlap (MN-03)
+        if (keepTime && acc > len - 0.01) break; // Q89 past the bar line
+        const dl = Math.round(tick + (keepTime ? Math.min(acc + L, len) : acc + L) * E) - t0; // Q68 from the rounded start and end, so 7- and 9-note groups don't overlap (MN-03)
         if (e.t === 'N') { const o = { tick: t0, len: dl, midi: e.midi, tie: e.tie || e.extra, bad: e.bad, sure: e.sure, bar: out.length - 1 }; if (e.syl) o.syl = e.syl; notes.push(o); }
         else rests.push({ tick: t0, len: dl });
         acc += L;
@@ -934,6 +943,7 @@
   const S_ACC = { 0xE260: -1, 0xE261: 0, 0xE262: 1, 0xE263: 2, 0xE264: -2 };
   const S_DOT = 0xE1E7;
   const S_CLEF = { 0xE050: 30, 0xE052: 23, 0xE053: 37, 0xE062: 18, 0xE05C: 24 }; // the bottom line's step (C0 = 0): G, G 8vb, G 8va, F, C
+  const S_CLEFAT = Object.assign({ 0xE07A: 30, 0xE07B: 24, 0xE07C: 18 }, S_CLEF); // Q89 and the smaller ones of a clef change
   const S_METNOTE = { 0xE1D2: 4, 0xE1D3: 2, 0xE1D4: 2, 0xE1D5: 1, 0xE1D6: 1, 0xE1D7: 0.5, 0xE1D8: 0.5, 0xE1D9: 0.25, 0xE1DA: 0.25,
     0xECA3: 2, 0xECA4: 2, 0xECA5: 1, 0xECA6: 1, 0xECA7: 0.5, 0xECA8: 0.5 }; // Q86 the metronome marks' own notes, as UG's Download PDF prints them
   const S_METDOT = 0xECB7; // and their own dot
@@ -1132,16 +1142,42 @@
     if (!bars.length || bars[0] > sx0 + sp) bars.unshift(sx0); // a single staff's first bar has no line at its left
     if (bars.length < 2) return { view: tl ? 'both' : 'note' };
     // clef, key, sizes
-    const clef = G.filter(g => S_CLEF[g.c] != null && g.x < sx0 + 4 * sp).sort((p, q) => p.x - q.x)[0];
-    const base = clef ? S_CLEF[clef.c] : 30;
+    // Q89 a clef counts from where it stands, also in the middle of a line, and carries on to the next lines
+    const clefs = G.filter(g => S_CLEFAT[g.c] != null && (g.x < sx0 + 4 * sp || (g.y > nl[0] - sp && g.y < nl[4] + sp))).sort((p, q) => p.x - q.x);
+    const base0 = clefs.length && clefs[0].x < sx0 + 4 * sp ? S_CLEFAT[clefs[0].c] : st.base != null ? st.base : 30;
+    const baseAt = x => clefs.reduce((b, c) => (c.x < x ? S_CLEFAT[c.c] : b), base0);
+    st.base = baseAt(Infinity);
+    const letterAt = g => NAMES[(((baseAt(g.x) + Math.round((nl[4] - g.y) / (sp / 2))) % 7) + 7) % 7];
     const headsAll = G.filter(g => S_HEADS[g.c] != null && g.y > bandTop && g.y < bandBot);
     const hs = median(headsAll.map(h => h.s)) || 4 * sp;
     const heads = headsAll.filter(h => h.s >= 0.8 * hs); // grace notes (small heads) have no length
     const firstHead = heads.reduce((m, h) => Math.min(m, h.x), Infinity);
-    const keyacc = G.filter(g => (g.c === 0xE262 || g.c === 0xE260) && g.x < firstHead - 2.5 * sp && g.x < bars[0] + 12 * sp && g.y > nl[0] - 2 * sp && g.y < nl[4] + 2 * sp);
+    const keyacc = G.filter(g => (g.c === 0xE262 || g.c === 0xE260) && g.x < firstHead - 2.5 * sp && g.x < Math.min(bars[1], bars[0] + 12 * sp) && g.y > nl[0] - 2 * sp && g.y < nl[4] + 2 * sp);
     if (keyacc.length) st.nsh = keyacc.length * (keyacc[0].c === 0xE262 ? 1 : -1);
     else if (st.nsh == null && heads.length) st.nsh = 0;
-    const nsh = st.nsh || 0, keyset = nsh > 0 ? SHARP_ORDER.slice(0, nsh) : nsh < 0 ? FLAT_ORDER.slice(0, -nsh) : '';
+    // Q89 a key signature after a later bar line (or after the line's last one, for the next line): a row of sharps or
+    // flats in their set order just after the bar line, or naturals taking the old key away. Accidentals sit right up
+    // against a head, so those are left out first.
+    const keysetOf = n => (n > 0 ? SHARP_ORDER.slice(0, n) : n < 0 ? FLAT_ORDER.slice(0, -n) : '');
+    const accs = G.filter(g => g.c >= 0xE260 && g.c <= 0xE262 && g.y > nl[0] - 2 * sp && g.y < nl[4] + 2 * sp).sort((p, q) => p.x - q.x);
+    const byHead = g => heads.some(h => h.x > g.x && h.x - (g.x + g.w) < 0.6 * sp);
+    const touching = accs.filter(byHead);
+    const free = accs.filter(g => !touching.includes(g) && !touching.some(t => t.x >= g.x && t.x - g.x < 1.6 * sp && heads.some(h => h.x > g.x && h.x - g.x < 3.2 * sp && Math.abs(h.y - g.y) < 0.3 * sp)));
+    const keys = [{ x: -Infinity, nsh: st.nsh || 0 }], inKey = new Set(keyacc); // inKey: never a note's own accidental
+    for (let k = 1; k < bars.length; k++) {
+      const a = bars[k], b = k + 1 < bars.length ? bars[k + 1] : Infinity, row = [];
+      for (const g of free) if (g.x > a && g.x < b && g.x - (row.length ? row[row.length - 1].x : a) < (row.length ? 1.8 : 3.5) * sp) row.push(g);
+      if (!row.length || heads.some(h => h.x > a && h.x < row[row.length - 1].x)) continue;
+      const signs = row.filter(g => g.c !== 0xE261), was = keysetOf(keys[keys.length - 1].nsh);
+      let n = null;
+      if (signs.length) {
+        const up = signs[0].c === 0xE262 ? 1 : -1;
+        if (signs.length <= 7 && signs.every(g => g.c === signs[0].c) && signs.map(letterAt).join('') === keysetOf(up * signs.length)) n = up * signs.length;
+      } else if (row.length === was.length && row.every(g => was.includes(letterAt(g)))) n = 0;
+      if (n != null) { keys.push({ x: a, nsh: n }); row.forEach(g => inKey.add(g)); }
+    }
+    st.nsh = st.nsh == null ? null : keys[keys.length - 1].nsh;
+    const keyAt = x => keys.reduce((n, q) => (q.x < x ? q.nsh : n), 0);
     // time signatures (each bar keeps its own length, H22): digits on the staff, top number over bottom
     const metres = [], tdig = G.filter(g => isDigit(g.c) && g.y > nl[0] - 0.6 * sp && g.y < nl[4] + 0.6 * sp).sort((p, q) => p.x - q.x);
     for (let i = 0; i < tdig.length;) {
@@ -1170,17 +1206,29 @@
     if (tl) {
       const tsp = (tl[5] - tl[0]) / 5;
       const td = it.text.filter(t => /^[0-9]$/.test(t.ch) && inX(t.x)).map(t => Object.assign({}, t, { cy: t.y - 0.35 * t.s })).filter(t => t.cy > tl[0] - 0.5 * tsp && t.cy < tl[5] + 0.5 * tsp).sort((p, q) => p.x - q.x);
-      let cur = null;
+      const lastOn = []; // Q89 by string: in a stack, another string's number can come between a number's two digits
       for (const t of td) {
-        const s = tl.reduce((b, y, k) => (Math.abs(y - t.cy) < Math.abs(tl[b] - t.cy) ? k : b), 0);
-        if (cur && s === cur.s && t.x - cur.x1 < 0.5 * sp) { cur.txt += t.ch; cur.x1 = t.x + t.w; }
-        else { cur = { s, txt: t.ch, x0: t.x, x1: t.x + t.w }; tabn.push(cur); }
+        const s = tl.reduce((b, y, k) => (Math.abs(y - t.cy) < Math.abs(tl[b] - t.cy) ? k : b), 0), cur = lastOn[s];
+        if (cur && t.x - cur.x1 < 0.5 * sp) { cur.txt += t.ch; cur.x1 = t.x + t.w; }
+        else tabn.push((lastOn[s] = { s, txt: t.ch, x0: t.x, x1: t.x + t.w }));
       }
       for (const n of tabn) { n.x = (n.x0 + n.x1) / 2; n.midi = TUNE[n.s] + +n.txt; }
       // Q68 as the picture reader counts them: each number after the first in a stack (a 2-note stack is 1)
       tabn.forEach((n, i) => { if (tabn.some((m, j) => j < i && Math.abs(m.x - n.x) < 0.4 * sp)) stacks++; });
     }
-    // notes: heads grouped into chords (the top note is the melody), pitch from the staff step, the key and the
+    // Q89 heads in brackets (a guitar's ghost and harmony notes): UG's PDFs draw each bracket as a tall thin curve, other
+    // prints as a symbol. Two of the same height, one after the other, are a pair round the heads between them (and
+    // their dots and slides)
+    const sides = it.curves.filter(c => c.x1 - c.x0 < 0.7 * sp && c.y1 - c.y0 > 0.9 * sp && c.y1 - c.y0 < 8 * sp && inX(c.x0))
+      .concat(G.filter(g => g.c === 0xE0F5 || g.c === 0xE0F6).map(g => ({ x0: g.x, x1: g.x + g.w, y0: g.y - 0.7 * sp, y1: g.y + 0.7 * sp }))).sort((p, q) => p.x0 - q.x0);
+    const pairs = [], open = [];
+    for (const c of sides) {
+      const i = open.findIndex(l => Math.abs(l.y0 - c.y0) < 0.2 * sp && Math.abs(l.y1 - c.y1) < 0.2 * sp);
+      const l = i < 0 ? null : open.splice(i, 1)[0];
+      if (l && c.x0 - l.x1 < 7 * sp) pairs.push({ x0: l.x0, x1: c.x1, y0: c.y0, y1: c.y1 }); else open.push(c);
+    }
+    const bracketed = h => pairs.some(q => q.x0 < h.x && q.x1 > h.x + h.w && q.y0 < h.y && q.y1 > h.y);
+    // notes: heads grouped into chords (the top note is the melody; Q89 the top one with no brackets, if there is one), pitch from the staff step, the key and the
     // accidentals (carried to the end of the bar), length from the head, beams, flags, dots and tuplets
     heads.sort((p, q) => p.x - q.x);
     const evs = [], used = new Set();
@@ -1190,26 +1238,30 @@
       const h = heads[i], chord = [h];
       for (let j = i + 1; j < heads.length && heads[j].x - h.x < 0.4 * sp; j++) { chord.push(heads[j]); used.add(j); }
       if (chord.length > 1) inChords += chord.length - 1; // Q68 the extra heads only, as stacks are counted
-      const hd = chord.reduce((a, b) => (b.y < a.y ? b : a));
+      const plain = chord.filter(c => !bracketed(c)), ghost = !plain.length;
+      const hd = (ghost ? chord : plain).reduce((a, b) => (b.y < a.y ? b : a));
       while (bi < bars.length && hd.x > bars[bi]) { bi++; carry = new Map(); }
-      const idx = base + Math.round((nl[4] - hd.y) / (sp / 2)), name = NAMES[((idx % 7) + 7) % 7], octv = Math.floor(idx / 7);
+      const nsh = keyAt(hd.x), keyset = keysetOf(nsh);
+      const idx = baseAt(hd.x) + Math.round((nl[4] - hd.y) / (sp / 2)), name = NAMES[((idx % 7) + 7) % 7], octv = Math.floor(idx / 7);
       let alter = keyset.includes(name) ? (nsh > 0 ? 1 : -1) : 0;
-      const acc = G.filter(g => S_ACC[g.c] != null && hd.x - (g.x + g.w) > -0.1 * sp && hd.x - (g.x + g.w) < 1.6 * sp && Math.abs(g.y - hd.y) < 0.6 * sp).sort((p, q) => q.x - p.x)[0];
+      const acc = G.filter(g => S_ACC[g.c] != null && !inKey.has(g) && hd.x - (g.x + g.w) > -0.1 * sp && hd.x - (g.x + g.w) < 1.6 * sp && Math.abs(g.y - hd.y) < 0.6 * sp).sort((p, q) => q.x - p.x)[0];
       const k = name + octv;
       if (acc) { alter = S_ACC[acc.c]; carry.set(k, alter); }
       else if (carry.has(k)) alter = carry.get(k);
       const written = 12 * (octv + 1) + STEP[name] + alter;
-      let len = S_HEADS[hd.c], nb = 0;
+      let len = S_HEADS[hd.c], nb = 0, stemX = null, beams = [];
       const hx0 = hd.x, hx1 = hd.x + hd.w, ylo = Math.max(...chord.map(c => c.y)), yhi = Math.min(...chord.map(c => c.y));
       if (S_STEMMED[hd.c]) {
         const sm = stems.filter(s => (Math.abs(s.x - hx1) < 0.35 * sp || Math.abs(s.x - hx0) < 0.35 * sp) && s.y0 - sp <= hd.y && hd.y <= s.y1 + sp)
           .sort((p, q) => Math.min(Math.abs(p.x - hx1), Math.abs(p.x - hx0)) - Math.min(Math.abs(q.x - hx1), Math.abs(q.x - hx0)))[0];
+        if (sm) stemX = sm.x;
         if (sm && S_BLACK[hd.c]) {
           const up = Math.abs(sm.y1 - ylo) < Math.abs(sm.y0 - yhi), end = up ? sm.y0 : sm.y1;
           // beams crossing the stem near its far end; two pieces of one beam meeting at this stem count once
-          const spans = it.fills.map(f => (f.x1 - f.x0 < 0.8 * sp ? null : spanAt(f, sm.x)))
+          const spans = it.fills.map(f => { const yy = f.x1 - f.x0 < 0.8 * sp ? null : spanAt(f, sm.x); if (yy) yy.f = f; return yy; })
             .filter(yy => yy && (up ? yy[1] >= end - 0.2 * sp && yy[0] <= end + 2.6 * sp : yy[0] <= end + 0.2 * sp && yy[1] >= end - 2.6 * sp))
             .sort((p, q) => p[0] - q[0]);
+          beams = spans.map(yy => yy.f);
           let lastY = -Infinity;
           for (const yy of spans) { if (yy[0] > lastY + 0.05 * sp) nb++; lastY = Math.max(lastY, yy[1]); }
           const fl = G.find(g => S_FLAGS[g.c] && Math.abs(g.x - sm.x) < 0.6 * sp && Math.abs(g.y - end) < 1.5 * sp && g.s >= 0.8 * hs);
@@ -1222,8 +1274,8 @@
       let cols = 0, lastX = -Infinity;
       for (const d of dots) if (d.x - lastX > 0.3 * sp) { cols++; lastX = d.x; }
       if (cols) len *= cols === 1 ? 1.5 : 1.75;
-      if (S_XHEAD[hd.c]) { evs.push({ x: hd.x, x1: hx1, cx: hd.x + hd.w / 2, y: hd.y, t: 'R', kind: 'x', len }); continue; } // Q68 spoken: a rest of its length
-      evs.push({ x: hd.x, x1: hx1, cx: hd.x + hd.w / 2, y: hd.y, t: 'N', written, len, chord: chord.length, idx, acc: !!acc });
+      if (S_XHEAD[hd.c]) { evs.push({ x: hd.x, x1: hx1, cx: hd.x + hd.w / 2, y: hd.y, t: 'R', kind: 'x', len, stemX, beams, y0: yhi, y1: ylo }); continue; } // Q68 spoken: a rest of its length
+      evs.push({ x: hd.x, x1: hx1, cx: hd.x + hd.w / 2, y: hd.y, t: 'N', written, len, chord: chord.length, idx, acc: !!acc, ghost, stemX, beams, y0: yhi, y1: ylo });
     }
     // rests (U+E4E3 to U+E4E8), with dots
     for (const g of G) {
@@ -1248,6 +1300,23 @@
         tups.push({ n: +t.ch, cx, cy, t });
       }
     }
+    // Q89 with no bracket: a 3, 5, 6 or 7 centred over or under one beamed group of that many notes. A finger number can
+    // stand in the same place, so the bar has the last word (below)
+    const loose = [], groups = [];
+    for (const e of evs) {
+      if (!e.beams || !e.beams.length) continue;
+      const mine = groups.filter(g => g.beams.some(f => e.beams.includes(f)));
+      const g = { beams: e.beams.slice(), evs: [e] };
+      for (const m of mine) { g.beams.push(...m.beams); g.evs.push(...m.evs); groups.splice(groups.indexOf(m), 1); }
+      groups.push(g);
+    }
+    const groupFor = g => groups.find(q => {
+      if (q.evs.length !== g.n) return false;
+      const xs = q.evs.map(e => e.stemX), a = Math.min(...xs), b = Math.max(...xs);
+      const y0 = Math.min(...q.evs.map(e => e.y0), ...q.beams.map(f => f.y0)), y1 = Math.max(...q.evs.map(e => e.y1), ...q.beams.map(f => f.y1));
+      return Math.abs(g.cx - (a + b) / 2) < Math.min(sp, 0.3 * (b - a)) && g.cy > y0 - 3 * sp && g.cy < y1 + 3 * sp &&
+        !it.hl.some(l => l.b - l.a > 3 * sp && Math.abs(l.y - g.cy) < 2 * sp && (l.y < nl[0] - 0.5 * sp || l.y > nl[4] + 0.5 * sp) && l.a < g.cx + sp && l.b > g.cx - sp); // an ending's bracket
+    });
     for (const g of tups) {
       const n = g.n, k = S_TUPLET[n]; if (!k) continue;
       const cy = g.cy, cx = g.cx;
@@ -1263,7 +1332,11 @@
       const inside = (a, b) => evs.filter(e => (e.x1 != null ? e.x1 : e.x) >= a - 0.5 * sp && e.x <= b + 0.2 * sp);
       if (left && right) under = inside(left.a, right.b);
       else if (hooks) under = inside(hooks[0], hooks[1]);
-      else if (!g.smufl) continue; // text with no bracket: left alone (it could be a bar number)
+      else if (!g.smufl) { // text with no bracket: a beamed group's number, or left alone (it could be a bar number)
+        const q = [3, 5, 6, 7].includes(n) && groupFor(g);
+        if (q) loose.push({ k, n, t: g.t, evs: q.evs });
+        continue;
+      }
       if (g.t) tupText.add(g.t); // a tuplet number isn't an ending's number
       else {
         // no bracket: the n notes or rests whose middle is nearest the number
@@ -1274,6 +1347,23 @@
       }
       for (const e of under || []) if (!e.tup) { e.len *= k; e.tup = n; }
     }
+    // Q89 which of the numbers with no bracket are tuplets: the ones that make the bar add up. In a bar that adds up
+    // without them they're finger numbers. In one too long either way they all count. With no time signature to go by, or
+    // in a bar that's short already (a pickup), one in italics counts: tuplet numbers are, finger numbers aren't
+    for (let k = 0; k + 1 < bars.length; k++) {
+      const a = bars[k], b = bars[k + 1], m = metres.filter(q => q.x < b).pop(), goal = m ? (m.n * 8) / m.d : st.goal;
+      const own = loose.filter(q => q.evs[0].x > a && q.evs[0].x < b && !q.evs.some(e => e.tup)); if (!own.length) continue;
+      const sum = evs.filter(e => e.x > a && e.x < b).reduce((p, e) => p + e.len, 0);
+      const less = set => set.reduce((p, q) => p + q.evs.reduce((c, e) => c + e.len * (1 - q.k), 0), 0), fits = v => Math.abs(v - goal) < 0.01;
+      let take = [];
+      if (goal == null || sum < goal - 0.01) take = own.filter(q => /ital|obli/i.test(q.t.f));
+      else if (!fits(sum)) {
+        take = own;
+        for (let bits = (1 << Math.min(own.length, 8)) - 1; bits > 0; bits--) { const set = own.filter((q, i) => bits & (1 << i)); if (fits(sum - less(set))) { take = set; break; } }
+      }
+      for (const q of take) { tupText.add(q.t); for (const e of q.evs) if (!e.tup) { e.len *= q.k; e.tup = q.n; } }
+    }
+    if (metres.length) { const m = metres[metres.length - 1]; st.goal = (m.n * 8) / m.d; }
     // marks above the staff: multi-bar rest counts, bar numbers, tempo marks, endings, repeats, D.S. and coda
     const aboveTop = top, aboveBot = nl[0] - 0.2 * sp;
     const multis = G.filter(g => isDigit(g.c) && g.y >= aboveTop && g.y < nl[0] - 0.3 * sp);
@@ -1334,13 +1424,26 @@
         if (!b.acc) b.written = a.written;
       }
     }
-    // the tab under each head (a held note has none)
+    // Q89 a tie over a line break is drawn in two halves: one running off the end of the line from its last note, one
+    // coming in to the first note of the next line. Both have to be there, on the same staff step
+    const all = evs.slice().sort((p, q) => p.x - q.x), one = all[0], end = all[all.length - 1];
+    if (st.hang && one && one.t === 'N' && one.idx === st.hang.idx &&
+      it.curves.some(r => r.x1 > one.x - 0.5 * sp && r.x1 < one.x + 1.8 * sp && r.x0 < one.x && r.x0 > one.x - 8 * sp && r.x1 - r.x0 > 0.7 * sp && Math.abs((r.y0 + r.y1) / 2 - one.y) < 3 * sp)) {
+      one.tie = true;
+      const was = one.written;
+      if (!one.acc) for (const n of ns) { if (n !== one && !(n.tie && !n.acc && n.written === was)) break; n.written = st.hang.written; } // and any note it's tied on to
+    }
+    st.hang = end && end.t === 'N' && it.curves.some(r => r.x0 > end.x - sp && r.x0 < end.x + 1.8 * sp && r.x1 > bars[bars.length - 1] - 1.5 * sp && Math.abs((r.y0 + r.y1) / 2 - end.y) < 3 * sp) ? { idx: end.idx, written: end.written } : null;
+    // the tab under each head (a held note has none). Q89 a chord's top note goes with the highest number in the stack,
+    // and any number there that's the note as written will do as its check
     for (const n of ns) {
       const t = tabn.reduce((b, q) => (!b || Math.abs(q.x - n.cx) < Math.abs(b.x - n.cx) ? q : b), null);
-      if (t && Math.abs(t.x - n.cx) < 1.2 * sp) n.tab = t.midi;
+      if (!t || Math.abs(t.x - n.cx) >= 1.2 * sp) continue;
+      n.tabs = n.chord > 1 ? tabn.filter(q => Math.abs(q.x - t.x) < 0.6 * sp).map(q => q.midi) : [t.midi];
+      n.tab = Math.max(...n.tabs);
     }
     // words: the first row of text under the staff, split into syllables, each on its nearest head
-    const lyr = it.text.filter(t => !t.space && inX(t.x) && t.y > nl[4] + sp && t.y < (tl ? tl[0] - 0.3 * sp : below ? below.ys[0] - 0.5 * sp : nl[4] + 7 * sp));
+    const lyr = it.text.filter(t => !t.space && !tupText.has(t) && inX(t.x) && t.y > nl[4] + sp && t.y < (tl ? tl[0] - 0.3 * sp : below ? below.ys[0] - 0.5 * sp : nl[4] + 7 * sp));
     let syls = 0;
     if (lyr.length) {
       const firstRow = Math.min(...lyr.map(t => t.y)), row = lyr.filter(t => t.y - firstRow < 0.5 * sp).sort((p, q) => p.x - q.x);
@@ -1405,8 +1508,9 @@
       if (onProgress) onProgress(p, N);
       await new Promise(r => setTimeout(r, 0));
     }
-    // the sung pitch: the tab's (the octave gap between notation and tab is the notation's own convention), plus any
-    // capo-like gap; with no tab, the notation as written
+    // the sung pitch: the written note's (Q89; before that the tab's, which in a chord could be the wrong string's), less
+    // the gap between notation and tab most notes have (guitar notation is an octave up), plus any capo-like gap. A tab
+    // number that disagrees marks the note unsure, as brackets round it do. With no tab, the notation as written
     const gaps = new Map();
     for (const L of lines) for (const B of L.bars) for (const e of B.ev) if (e.t === 'N' && e.tab != null) gaps.set(e.written - e.tab, (gaps.get(e.written - e.tab) || 0) + 1);
     let off = 0, bc = -1; for (const [k, c] of gaps) if (c > bc) { bc = c; off = k; }
@@ -1418,17 +1522,17 @@
       for (const B of L.bars) {
         const ev = B.ev.map(e => {
           if (e.t !== 'N') return e;
-          const sung = hasTab ? (e.tab != null ? e.tab : e.written - off) : e.written;
+          const sung = hasTab ? e.written - off : e.written;
           const m = sung + shift;
           if (m < LO || m > HI) return { x: e.x, t: 'R', len: e.len, kind: 'misread' };
-          return { x: e.x, t: 'N', midi: m, len: e.len, tie: !!e.tie, extra: false /* Q68 ties only from drawn curves (MN-01) */, bad: false, sure: e.tab == null || e.written - e.tab === off, syl: e.syl };
+          return { x: e.x, t: 'N', midi: m, len: e.len, tie: !!e.tie, extra: false /* Q68 ties only from drawn curves (MN-01) */, bad: false, sure: !e.ghost && (e.tab == null || e.tabs.includes(e.written - off)), syl: e.syl };
         });
         if (ev.length === 1 && ev[0].t === 'R' && ev[0].kind === 'whole') ev[0].len = 'bar';
         bars.push({ line: lns.length, x0: B.x0, x1: B.x1, ev, repeat: B.repeat, metre: B.metre, tempo: B.tempo, labels: B.labels });
       }
       lns.push({ index: li, num: L.num, endings: L.endings, coda: L.coda, repeats: L.repeats });
     });
-    const r = assemble({ bars, lns, nsh: st.nsh, shift, off, view, stacks, tabCount, dh: 0, catcher: { rangeJump: false } }); // Q68 (Ivan): no 'range' or 'jump' mutes here
+    const r = assemble({ bars, lns, nsh: st.nsh, shift, off, view, stacks, tabCount, dh: 0, keepTime: true /* Q89 */, catcher: { rangeJump: false } }); // Q68 (Ivan): no 'range' or 'jump' mutes here
     r.lineBoxes = lines.map(L => ({ p: L.p, x0: Math.round(L.box.x0), y0: Math.round(L.box.y0), x1: Math.round(L.box.x1), y1: Math.round(L.box.y1) }));
     r.chordShare = heads ? inChords / heads : 0;
     r.parts = parts;

@@ -412,5 +412,71 @@
    "ly",
    "home"
   ]
+ },
+ "score-copper-kettle.pdf": {
+  "title": "Copper Kettle",
+  "artist": "The Pretend Orchestra",
+  "key": 1,
+  "time": [
+   4,
+   4
+  ],
+  "tempo": 90,
+  "tempos": [
+   [
+    1,
+    90
+   ]
+  ],
+  "bars": [
+   "1:8|B3/2 D4/2 A3/2 A3/2|",
+   "2:8|B3/2!unsure G3/0.667 A3/0.667 B3/0.667 E3/2 G3/2!unsure|",
+   "3:8|A3/4 C4/6|",
+   "4:8|B3/2 A3/1 G3/1 A3/2|",
+   "5:8|A3/2 G3/2 F#3/2||sum",
+   "6:8|A3/2 E3/2 D3/4|",
+   "7:8|G3/4 A3/2 B3/2||sum",
+   "8:8|B3/4 G3/4|",
+   "9:8|G3/4 B3/4|",
+   "10:2|D3/2||sum",
+   "11:6|G3/2 A3/2 F#3/2||sum",
+   "12:8|G3/8|"
+  ],
+  "words": [
+   "Cop-",
+   "per",
+   "ket-",
+   "tle",
+   "sing",
+   "low",
+   "and",
+   "slow",
+   "by",
+   "the",
+   "stove",
+   "now",
+   "we",
+   "wait",
+   "for",
+   "tea",
+   "oh",
+   "the",
+   "pot",
+   "steam",
+   "is",
+   "up",
+   "too",
+   "soon",
+   "for",
+   "some",
+   "more",
+   "sing",
+   "on",
+   "once",
+   "more",
+   "to",
+   "the",
+   "end"
+  ]
  }
 }

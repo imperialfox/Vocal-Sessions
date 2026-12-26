@@ -113,7 +113,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q86 | Songs: Sheet Music Fixes | Shipped 4.4 | Medium | The bug hunt of 4.0 (25 Dec 2026), finding 4 and the three smaller sheet music ones |
 | Q87 | Songs: Lyrics, Marks and Timing Fixes | Shipped 4.5 | Medium | The bug hunt of 4.0 (25 Dec 2026), findings 6, 9, 10 and 11 |
 | Q88 | Tests: Reader Answer Keys | Shipped 4.11 | Light to medium | Piece 1 of the Universal sheet music reading Recon and part A of its stage 1 Blueprint, 25 Dec 2026 |
-| Q89 | Songs: Notation-First Reading | Approved — awaiting Build | Medium | Piece 2 of the Universal sheet music reading Recon and part B of its stage 1 Blueprint, 25 Dec 2026; the reader accuracy Recon, 21 Dec 2026 |
+| Q89 | Songs: Notation-First Reading | Shipped 4.12 | Medium | Piece 2 of the Universal sheet music reading Recon and part B of its stage 1 Blueprint, 25 Dec 2026; the reader accuracy Recon, 21 Dec 2026 |
 | Q90 | Interface: Pill Opens in Place | Shipped 4.7 | Light | The Progress range pill Recon (“Investigate Progress jumping to week view”), 25 Dec 2026 |
 | Q91 | Interface: Titles on the Bar's Line | Shipped 4.10 | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
 | Q92 | Interface: Nav Bar Icons | Shipped 4.8 | Light | “Redraw the nav bar icons”, 25 Dec 2026 |
@@ -137,14 +137,15 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q89 — notation-first reading for Download PDFs; Q88, which it needed, is live in 4.11 (Ivan, 25 Dec 2026)
-2. Q94 — the 114 agreed wording changes, last because Q89 changes some of the same sheet music messages; needs Q89 (Ivan, 26 Dec 2026)
+1. Q94 — the 114 agreed wording changes; Q89, which it needed, is live in 4.12 (Ivan, 26 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q89** shipped in 4.12 (Render 25 Dec 2026, 21:33, “render the blueprint”; Build 26 Dec 2026, 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”): Download PDFs take the pitch from the written note, with the tab as a check, and read bracketed notes, triplets with no bracket, ties over a line break, and key and clef changes mid-line; a bar that doesn't add up keeps its proper length (`READER` 6). Both *Default if unanswered* were taken, with one addition to the second: two short bars that make one full bar between them keep their read length (MAINTAINING › Sheet music › The written note first).
 
 **Q88** shipped in 4.11 (Render 25 Dec 2026, 21:33, “render the blueprint”; Build 26 Dec 2026, 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”): 17 made-up tunes with answer keys, a scorer, and a check that the reader never gets worse (MAINTAINING › Sheet music › How accurate is it). Its *Default if unanswered* was taken: MuseScore 4 runs without a screen, so two of the tunes come from it.
 
@@ -404,29 +405,6 @@ Nothing is waiting here right now.
 
 ---
 
-## Q89 · Songs: Notation-First Reading
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 21:33 (“render the blueprint”), for part B of the Reader Answer Keys and Notation-First Reading Blueprint (`universal_reader_stage1_blueprint.md` in Ivan's project notes, draft 1, 25 Dec 2026, checked against 4.5), both *Default if unanswered* taken. The build handoff is in Ivan's project notes as `q89_songs_notation_first_reading_handoff.md`.
-
-- **Goal:** Download PDFs (`score-pdf`) read the right pitch and timing in the cases the Recon measured as wrong today.
-- **Scope** (the Blueprint's part B, items 1 to 9, all in `js/melodyread.js`):
-  1. The sung pitch comes from the written note; the tab number becomes a check and still sets the octave (`readScoreDoc()`).
-  2. Bends sing the written note (Ivan, 25 Dec 2026): a single note whose tab number disagrees keeps the written pitch with the existing 'unsure' flag.
-  3. A tie over a line break is one held note.
-  4. A bracketed head loses to an unbracketed head in the same chord.
-  5. Triplets (and 5, 6, 7) with no bracket are read when the number sits over or under one beamed group of that many notes.
-  6. A bar that doesn't add up takes the time signature's length and keeps its 'sum' flag (`assemble()`); the first bar, the last bar and a bar before a time signature change keep their read length.
-  7. A key signature or clef after a barline takes effect from there and carries on.
-  8. `READER` goes to 6, so Read again is offered on VS-066.
-  9. Each item is proven on Q88's answer keys, with made-up tab cases added to `tools/make_score_fixtures.py`.
-  - *Defaults taken:* a bracketed note on its own is kept, marked 'unsure'; item 6 ships as written and comes out if the real files show more bars sounding wrong.
-- **Out of scope:** other music fonts, LilyPond, several staves and MusicXML import; the Safari print reader (`ug-print`); new saved fields; repeats, voices and playback; Classic.
-- **Needs:** Q88 (shipped 4.11).
-- **Done when:** on Q88's answer keys the full test tune reaches at least 95% on all three numbers and no other file drops; on Ivan's real files, checked locally and never committed, All Of Me and Talking To The Moon agree with their prints at least as well as the Recon's trial (87.4% and 64.0%), the other three don't drop and note counts stay within 1%; Safari prints read exactly as before.
-- **Checks:** `melody`, `melpage`, `hub` while building; the full suite once before pushing. Screens: none new. One receipt.
-
----
-
 ## Q94 · Interface: Agreed Wording
 
 **Status:** Approved — awaiting Build. **Render:** 26 Dec 2026, 09:20 (“Render and Build”, chosen on a card), for the scope below. The build handoff is in Ivan's project notes as `q94_interface_agreed_wording_handoff.md`, with the agreed lines, `agreed-wording.md`.
@@ -437,7 +415,7 @@ Nothing is waiting here right now.
   2. A short “Wording” section in MAINTAINING.md with the rules for new wording, and a one-line pointer to it from AGENTS.md and PROTOTYPE_DEFAULTS.md.
   3. The tests, Atlas text and docs that quote the old lines, `reference/wording.md` rebuilt, and one app version (the next 4.x), changelog headline ending "(Q94)".
 - **Out of scope:** Classic, the Changelog's past entries, the quick words in `js/content.js` (saved notes use them), the parts kit, layout, and any line not on the list.
-- **Needs:** Q89, because both change the sheet music reader's messages.
+- **Needs:** Q89 (shipped 4.12), because both change the sheet music reader's messages.
 - **Done when:** every agreed line is in the app or explained in the Debrief, none of the old lines is left in `js/`, singular and plural forms read properly, nothing is cut short at 375 px, Classic's checksum is unchanged, the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** on Ivan's iPhone: Your voice, an exercise page, and a song's ⋯ menu. One receipt.
 
