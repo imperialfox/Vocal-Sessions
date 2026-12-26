@@ -291,6 +291,14 @@ body {
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
 }
+/* Q93 WebKit 301108 (iOS 26 and 27): in a Home Screen app, a page shorter than the screen gets a viewport one status bar too
+   short, and everything placed from the bottom (the dock, Search's field) sits that much too high. A page as tall as the
+   screen gets all of it. With no status bar over the page (the inset is 0) this is 100% and changes nothing */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+  }
+}
 body {
   background: var(--bg);
   color: var(--fg);
@@ -3386,6 +3394,7 @@ html.motion-reduced *::after {
   width: auto;
   bottom: calc(100% + 10px);
   height: 52px;
+  --pk-kb-gap: 0px; /* Q93 nothing of the app's own over the keyboard: iOS keeps about 10 pt above its bar there */
 }
 .findrow:not(.pk-searching) {
   pointer-events: none;
@@ -3417,8 +3426,10 @@ html.motion-reduced *::after {
   color: var(--fg2);
 }
 /* Q81 typing with the keyboard up: the tab bar goes and the field takes its place (search.js, typing()) */
+/* Q93 its place is the very bottom of the page, under the dock's margin: with the page fully shifted there's no lift
+   left to take away, so a margin kept here showed as a gap over the keyboard */
 body.fqtyping .findrow.pk-dock.pk-inline {
-  bottom: 0;
+  bottom: calc(-1 * var(--dockb));
 }
 body.fqtyping .dockrow > .pk-tabbar {
   opacity: 0;

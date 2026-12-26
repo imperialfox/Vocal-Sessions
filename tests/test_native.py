@@ -617,12 +617,21 @@ def rests(b, t):
     ok(g2 and g2['t'] >= 1100, f'a redraw doesn\'t start it again: it carries on ({g2})')
     d = pg.evaluate("document.querySelector('#app .exglow').getAnimations()[0].effect.getComputedTiming().activeDuration")
     ok(abs(d - 3 * 2800) < 1, f'and ends after 8.4 s ({d})')
+    # its place in ms. The page's clock runs on through a slow frame at the start and the glow's own doesn't, so a redraw
+    # moves it on by that much (about 10 ms here, over 100 on a busy GitHub): that lag is measured, not guessed
+    PLACE = "(()=>{const a=document.querySelector('#app .exglow').getAnimations()[0];return a.currentTime-a.effect.getTiming().delay})()"
+    pg.evaluate("rerender()")
+    lag = pg.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(performance.now()-EXGLOW.at-" + PLACE + "))))")
     pg.evaluate("exGlowStop()") if not pg.locator('#pPlay').count() else pg.click('#pPlay')
     ok(until(pg, "getComputedStyle(document.querySelector('#app .exglow')).animationPlayState==='paused'", 3000), 'the pattern player starting stops it where it is')
-    at = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#app .exglow')).opacity)")
-    pg.evaluate("rerender()")
+    until(pg, "!document.querySelector('#app .exglow').getAnimations()[0].pending", 3000)
+    at = pg.evaluate(PLACE)
+    pg.wait_for_timeout(300)
+    pg.evaluate("rerender()"); one = pg.evaluate(PLACE)
+    pg.wait_for_timeout(300)
+    pg.evaluate("rerender()"); two = pg.evaluate(PLACE)
     ok(pg.evaluate("getComputedStyle(document.querySelector('#app .exglow')).animationPlayState") == 'paused' and
-       abs(pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#app .exglow')).opacity)") - at) < 0.02, 'and it stays stopped, in the same place, across a redraw')
+       abs(one - at - lag) < 60 and abs(two - one) < 1, f'and it stays stopped, in the same place, across redraws ({at:.0f}, {one:.0f}, {two:.0f} ms, lag {lag:.0f})')
     if pg.locator('#pPlay').count(): pg.click('#pPlay')
     # leaving and coming back pulses again
     pg.click('#barL [aria-label^="Back"]')

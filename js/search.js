@@ -446,6 +446,11 @@ const FIND = (() => {
      reach. It needs the focus too, so the tabs always come back with it. The kit measures the lift from where the field
      rests, so it reads again at once and the field doesn't jump */
   const KB_MIN = 120;
+  let settle = 0,
+    tries = 0,
+    finger = false;
+  document.addEventListener('touchstart', () => (finger = true), { passive: true, capture: true });
+  ['touchend', 'touchcancel'].forEach((n) => document.addEventListener(n, (e) => (finger = e.touches.length > 0), { passive: true, capture: true }));
   function typing() {
     const i = $('fq'),
       vv = window.visualViewport,
@@ -460,7 +465,12 @@ const FIND = (() => {
     if (document.body.classList.contains('fqtyping') !== on) {
       document.body.classList.toggle('fqtyping', on);
       Parts.keyboard();
+      if (on) settle = performance.now() + 900;
     }
+    // Q93 iOS can shift the page as the keyboard opens whatever preventScroll says, which pushes the results off the top. The
+    // field needs none of it, so the page is put back while the keyboard opens; after that a shift is a finger's
+    if (on && !finger && vv.offsetTop > 1 && performance.now() < settle && tries++ < 5) window.scrollTo(0, vv.pageTop - vv.offsetTop);
+    if (!on) tries = 0;
     const bar = document.querySelector('#dock .dockrow > .pk-tabbar');
     if (bar && bar.inert !== on) bar.inert = on;
   }

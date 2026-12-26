@@ -9,6 +9,16 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.9 · 26 Dec 2026
+*The nav bar and search bar where they belong on iPhone (Q93)*
+<!-- area: fixes -->
+
+- In the Home Screen app, the nav bar sits at the bottom of the screen on every page. On a short page, like Search with a few pinned songs, an iPhone bug left it floating higher.
+- While you type in Search, the search bar sits right above the keyboard. There was a gap under it.
+- Your pinned songs and results stay in view when the keyboard opens. The iPhone used to push them off the top.
+
+Screens: VS-017
+
 ## 4.8 · 25 Dec 2026
 *Nav bar icons to match the exercises (Q92)*
 <!-- area: look -->

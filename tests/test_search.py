@@ -100,7 +100,7 @@ def tab(b, t):
     # a page opened from the results keeps Search marked
     pg.evaluate("go(()=>{U.tab='find';U.view='ex';U.exId='rung';U.exTab='history'})"); pg.wait_for_timeout(200)
     ok(pg.locator(FTAB + '.on').count() == 1 and pg.evaluate(DOCK)['inert'], 'a page opened from Search keeps Search marked, without the field')
-    # the keyboard (parts kit 1.2): the field rides 8 pt above it, and the results get room at their bottom
+    # the keyboard (parts kit 1.2): the field rides right above it (Q93), and the results get room at their bottom
     pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); pg.wait_for_timeout(150)
     pg.click(FTAB); until(pg, "document.activeElement&&document.activeElement.id==='fq'")
     typed(pg, 'e')
@@ -108,8 +108,8 @@ def tab(b, t):
     pg.evaluate(KB_FAKE); pg.evaluate("__kb(innerHeight-336)"); pg.wait_for_timeout(150)
     k = pg.evaluate("""(()=>{const d=document.querySelector('#dock .findrow').getBoundingClientRect(),m=getComputedStyle(document.getElementById('app'));
       return {bot:d.bottom,kb:getComputedStyle(document.documentElement).getPropertyValue('--pk-kb').trim(),pad:parseFloat(m.paddingBottom),top:innerHeight-336}})()""")
-    ok(abs(k['bot'] - (k['top'] - 8)) < 1 and k['kb'] not in ('', '0px') and k['pad'] > 118 + float(k['kb'][:-2]) - 1,
-       f'with the keyboard up, the field sits 8 pt above it and the results get that much more room ({k})')
+    ok(abs(k['bot'] - k['top']) < 1 and k['kb'] not in ('', '0px') and k['pad'] > 118 + float(k['kb'][:-2]) - 1,
+       f'with the keyboard up, the field sits right above it and the results get that much more room ({k})')
     pg.evaluate("scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(200)
     ok(pg.evaluate("(()=>{const r=[...document.querySelectorAll('#flist .frow,#flist .row')].pop();if(!r)return true;return r.getBoundingClientRect().bottom<=document.querySelector('#dock .pk-search-field').getBoundingClientRect().top+1})()"),
        'scrolled to the bottom, the last result clears the lifted field')
@@ -467,11 +467,11 @@ def songs_field(b, t):
     pg.context.close()
 
 
-PARTS = ['tab', 'kinds', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_field', 'held', 'shifted']
+PARTS = ['tab', 'kinds', 'groups', 'recents', 'opening', 'wide', 'window_clear', 'sizes', 'songs_field', 'held', 'shifted', 'putback', 'whole']
 
 # a stand-in for the visible area that can also be shifted: __vv(height, shift), as Safari shifts the page to show a field
 VV_FAKE = """(()=>{const e=new EventTarget();let s=null;const g=k=>()=>s?s[k]:k==='height'?innerHeight:0;
-for(const k of ['height','offsetTop'])Object.defineProperty(e,k,{get:g(k)});e.scale=1;e.offsetLeft=0;Object.defineProperty(e,'width',{get:()=>innerWidth});
+for(const k of ['height','offsetTop'])Object.defineProperty(e,k,{get:g(k)});Object.defineProperty(e,'pageTop',{get:()=>scrollY+e.offsetTop});e.scale=1;e.offsetLeft=0;Object.defineProperty(e,'width',{get:()=>innerWidth});
 Object.defineProperty(window,'visualViewport',{configurable:true,value:e});
 window.__vv=(h,p)=>{const r=h!==e.height;s={height:h,offsetTop:p};e.dispatchEvent(new Event(r?'resize':'scroll'))}})()"""
 FOCUSES = """(()=>{const f=HTMLElement.prototype.focus;window.__f=[];HTMLElement.prototype.focus=function(o){if(this.id==='fq')__f.push(!!(o&&o.preventScroll));return f.call(this,o)}})()"""
@@ -484,7 +484,8 @@ def shifted(b, t):
     """Q81: with the iPhone keyboard up only the kit's lift places the field, however far Safari has shifted the page, and
     the tab bar is out of the way until the keyboard goes."""
     ok = t.ok
-    for w, h, kb, most in ((390, 844, 336, 21), (375, 667, 260, 21), (844, 390, 200, 21)):
+    # 402 × 812 is Ivan's iPhone as a Home Screen app on a short page (iOS's bug, below), 402 × 874 the whole screen
+    for w, h, kb in ((402, 812, 307), (402, 874, 369), (375, 667, 260), (844, 390, 200)):
         n = f'{w}×{h}'
         pg = t.page(b, w=w, h=h, touch=True, data=data(), init=VV_FAKE)
         seed(pg); pg.evaluate(FOCUSES)
@@ -501,20 +502,20 @@ def shifted(b, t):
         for shift in (0, kb // 3, kb * 2 // 3, kb):
             pg.evaluate("([a,b])=>__vv(a,b)", [h - kb, shift]); pg.wait_for_timeout(60)
             st = pg.evaluate(OVER)
-            ok((abs(st['gap'] - 8) < 1 if shift < kb else 7 <= st['gap'] <= most) and st['op'] == 0 and st['inert'] and not st['tap'],
-               f'{n}: the page shifted {shift} pt, the field sits just above the keyboard, with no tab bar ({st})')
+            ok(abs(st['gap']) < 1 and st['op'] == 0 and st['inert'] and not st['tap'],
+               f'{n}: the page shifted {shift} pt, the field sits right above the keyboard (Q93), with no tab bar ({st})')
         # typing and clearing with it up
         typed(pg, 'river')
         ok('River Song' in pg.inner_text('#flist'), f'{n}: typing searches')
         pg.evaluate("__vv(innerHeight-%d,0);__f=[]" % kb)
         pg.tap('#dock .pk-search-field .sclear'); pg.wait_for_timeout(100)
         st = pg.evaluate(OVER)
-        ok(pg.input_value('#fq') == '' and pg.evaluate("document.activeElement.id") == 'fq' and pg.evaluate("__f.every(Boolean)") and abs(st['gap'] - 8) < 1,
+        ok(pg.input_value('#fq') == '' and pg.evaluate("document.activeElement.id") == 'fq' and pg.evaluate("__f.every(Boolean)") and abs(st['gap']) < 1,
            f'{n}: the clear button clears it and the field stays put ({st})')
         # the keyboard goes: the field loses the focus first, then the visible area grows back
         pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(100)
         st = pg.evaluate(OVER)
-        ok(abs(st['gap'] - 8) < 1 and st['op'] == 1, f'{n}: as the keyboard starts to go the field is still 8 pt above it ({st})')
+        ok(abs(st['gap']) < 1 and st['op'] == 1, f'{n}: as the keyboard starts to go the field is still right above it ({st})')
         pg.evaluate("__vv(innerHeight,0)"); pg.wait_for_timeout(100)
         st = pg.evaluate(OVER)
         ok(st['bot'] == rest['bot'] and st['op'] == 1 and not st['inert'] and st['tap'], f'{n}: with it gone, the tab bar and the field are back ({st})')
@@ -525,6 +526,59 @@ def shifted(b, t):
         pg.evaluate("__vv(innerHeight,0)"); pg.tap(FTAB)
         ok(until(pg, "U.tab==='find'&&document.activeElement.id==='fq'") and pg.evaluate(OVER)['bot'] == rest['bot'], f'{n}: and Search opens again as before')
         pg.context.close()
+
+
+def putback(b, t):
+    """Q93: a shift iOS makes as the keyboard opens is put back, so the results stay in view; a finger's is left alone."""
+    ok = t.ok
+    pg = t.page(b, w=402, h=812, touch=True, data=data(), init=VV_FAKE)
+    seed(pg)
+    # iOS puts the page back when asked to scroll to where it already is
+    pg.evaluate("window.__st=[];window.__obey=true;(()=>{const o=window.scrollTo;window.scrollTo=function(...a){__st.push(a);if(__obey&&visualViewport.offsetTop)setTimeout(()=>__vv(505,0),0);return o.apply(window,a)}})();0")
+    pg.tap(FTAB); until(pg, "document.activeElement&&document.activeElement.id==='fq'")
+    pg.evaluate("__st=[];__vv(505,307)")
+    ok(until(pg, "visualViewport.offsetTop===0", 2000) and pg.evaluate("__st") == [[0, 0]], f'a shift as the keyboard opens is put back, once ({pg.evaluate("__st")})')
+    st = pg.evaluate(OVER)
+    ok(abs(st['gap']) < 1 and st['op'] == 0, f'and the field is still right above the keyboard ({st})')
+    pg.wait_for_timeout(950)
+    pg.evaluate("__st=[];__vv(505,200)"); pg.wait_for_timeout(80)
+    ok(pg.evaluate("__st") == [] and abs(pg.evaluate(OVER)['gap']) < 1, 'later on a shift is left alone (a finger scrolled there), and the field follows')
+    # iOS not listening: a few tries, never a fight
+    pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(50); pg.evaluate("__vv(innerHeight,0);__obey=false")
+    pg.tap('#dock #fq'); pg.evaluate("__st=[];for(let i=1;i<20;i++)__vv(505,i*10);0"); pg.wait_for_timeout(100)
+    n = pg.evaluate("__st.length")
+    ok(1 <= n <= 5 and abs(pg.evaluate(OVER)['gap']) < 1, f'if iOS keeps shifting it, it stops after 5 tries ({n}) and the field is still in place')
+    pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(50); pg.evaluate("__vv(innerHeight,0)")
+    pg.tap('#dock #fq'); pg.evaluate("document.body.dispatchEvent(new TouchEvent('touchstart',{bubbles:true}));__st=[];__vv(505,150)"); pg.wait_for_timeout(80)
+    ok(pg.evaluate("__st") == [], 'never with a finger down')
+    pg.context.close()
+
+
+def whole(b, t):
+    """Q93: WebKit 301108 gives a Home Screen page shorter than the screen a viewport one status bar too short. Chromium
+    hasn't the bug, so this checks the rule: only in the installed app, the page is as tall as the screen, and no page
+    gains a scroll. Chromium can't pretend to be installed either, so the rule's own media query is opened by hand."""
+    ok = t.ok
+    pg = t.page(b, w=402, h=812, touch=True, data=data())
+    H = "(()=>{const e=document.documentElement;return {html:Math.round(e.getBoundingClientRect().height),scroll:e.scrollHeight-e.clientHeight,min:getComputedStyle(e).minHeight,view:innerHeight,inset:getComputedStyle(document.body).paddingTop}})()"
+    TABS = ('today', 'history', 'songs', 'exercises', 'find')
+    def each():
+        out = {}
+        for v in TABS:
+            pg.evaluate("v=>go(()=>{U.tab=v;U.view=null})", v); pg.wait_for_timeout(120); out[v] = pg.evaluate(H)
+        return out
+    a = each()
+    ok(all(x['min'] in ('0px', 'auto') for x in a.values()) and a['find']['html'] < 812, f'in a browser tab nothing changes: Search is a short page ({a["find"]})')
+    n = pg.evaluate("""(()=>{let n=0;for(const s of document.styleSheets)for(const r of s.cssRules)if(r.media&&/display-mode: standalone/.test(r.media.mediaText)&&[...r.cssRules].some(x=>x.selectorText==='html'&&x.style.minHeight)){r.media.mediaText='all';n++}return n})()""")
+    ok(n == 1, 'one rule, for the installed app only')
+    for inset in (0, 62):
+        if inset:
+            try: pg.context.new_cdp_session(pg).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'top': inset, 'bottom': 34}})
+            except Exception: break  # an older Chromium has no such setting
+        c = each()
+        ok(c['find']['html'] >= c['find']['view'], f'installed, inset {c["find"]["inset"]}: Search is as tall as the screen ({c["find"]})')
+        ok(c['find']['scroll'] == 0 and (inset or all(c[v]['scroll'] == a[v]['scroll'] for v in TABS)), f'and it gains no scroll ({ {v: c[v]["scroll"] for v in TABS} })')
+    pg.context.close()
 
 
 def held(b, t):
