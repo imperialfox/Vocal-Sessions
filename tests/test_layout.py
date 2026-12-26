@@ -44,9 +44,11 @@ def titles(t, pg, name):
     for tab, label in [('history', 'Progress'), ('songs', 'Songs'), ('exercises', 'Exercises')]:
         pg.evaluate(f"U.tab='{tab}';U.view=null;U.songId=null;render()"); pg.wait_for_timeout(150)
         o = pg.evaluate(HEAD)
-        # Q77: on the iPhone Today's title sits up beside the gear; under iPad's top tabs and beside Mac's sidebar, level with the others
-        up = 30 if pg.evaluate("!document.body.classList.contains('reg')") else 0
-        ok(td['top'] <= o['top'] - up, f'{name}: Today’s title sits {"up beside the gear, above" if up else "level with"} {label}’s ({td["top"]:.1f} vs {o["top"]:.1f})')
+        # every tab's title is level with Today's: on the bar's line on iPhone, below the tabs on iPad and Mac
+        reg = pg.evaluate("document.body.classList.contains('reg')")
+        ok(td['top'] <= o['top'] if reg else abs(td['top'] - o['top']) < 1, f'{name}: {label}’s title is level with Today’s ({td["top"]:.1f} vs {o["top"]:.1f})')
+        ok(pg.evaluate("(()=>{const h=document.querySelector('#app h1'),g=document.createRange();g.selectNodeContents(h);const a=g.getBoundingClientRect();return [...document.querySelectorAll('#barL>*,#barR>*')].every(e=>{const r=e.getBoundingClientRect();return r.left>=a.right||r.right<=a.left||r.top>=a.bottom||r.bottom<=a.top})})()"),
+           f'{name}: {label}’s title is clear of the top bar’s buttons')
     ok(td['size'] == '34px' and td['weight'] == '800' and abs(td['lh'] - 1.2) < 0.01, f'{name}: “Today” is the kit’s large title, 34 pt, heavy on the red stage, line height 1.2 ({td})')
     ok(td['dTop'] >= td['top'] + 34 and td['dSize'] == '16px' and td['dWeight'] == '400' and abs(td['dLeft'] - td['hLeft']) < 1,
        f'{name}: the date is on its own line below the title, 16 pt regular, lined up with it ({td})')

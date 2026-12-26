@@ -261,11 +261,13 @@ def run(b, t):
     # select
     pg.click('#barR [data-a=sgListEdit]'); pg.wait_for_timeout(250)
     ok(pg.locator('.selc').count() == len(pg.evaluate("D.songs")) and pg.locator('.etool').count() == 1, 'Edit shows select circles and a Pin / Delete toolbar')
+    ok(pg.locator('#app h1').is_hidden() and pg.inner_text('#barT') == 'Select songs', '(Q91) while choosing, the title is in the bar only')
     pg.click('#barL [data-a=sgSelAll]'); pg.wait_for_timeout(200)
     ok('selected' in pg.inner_text('#barT'), 'Select all selects every song')
     pg.click('#barL [data-a=sgSelAll]'); pg.click('#barR [data-a=sgListDone]'); pg.wait_for_timeout(200)
 
-    # search
+    # search (once the last message has gone: with no status bar here it lies over the field)
+    pg.wait_for_function("[...document.querySelectorAll('.pk-toast')].every(e=>!e.getClientRects().length)")
     pg.click('#sgqi'); pg.wait_for_timeout(250)
     ok(pg.evaluate("document.activeElement.id") == 'sgqi' and pg.evaluate("U.sFocus") and pg.locator('#dock .pk-tabbar').is_visible()
        and pg.locator('#app .sgqrow .scancel').is_visible() and U_TAB(pg) == 'songs', '(Q77) search types in the list\'s own field, with Cancel beside it and the tab bar in reach, still on Songs')

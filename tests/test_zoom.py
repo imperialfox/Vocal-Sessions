@@ -562,7 +562,7 @@ def handoff(b, t):
             if new == '.zm-page':
                 ok(near(under, back), f'{tag}, Back: last frame, the page underneath is where the real one is ({under} and {back})')
             ok(near(back, was), f'{tag}, Back: the list\'s title is back where it was')
-        # every page's title sits level, the exercise page's too (its row had a 4 pt top margin before Q44)
+        # the tabs' titles sit level on the bar's line; the exercise page's is just under the bar (no top margin of its own, Q44)
         tops = []
         # Q45: not Today, whose large title (parts kit part 3) sits 17 pt lower by design, under its date
         for to in ("go(()=>{U.tab='exercises';U.view=null})", "go(()=>{U.tab='songs';U.view=null})", "go(()=>{U.tab='history';U.view=null})"):
@@ -574,7 +574,7 @@ def handoff(b, t):
         pg.locator('#app [data-push][data-zk^="ex:"]').first.click()
         quiet(pg)
         ex = pg.evaluate(TOP, '#app .exti')  # the title row (the title is centred beside its tile)
-        ok(all(near(x, tops[0]) for x in tops) and near(ex, tops[0]), f'{sat} pt top area: VS-014\'s title row sits level with the tabs\' titles ({ex} and {tops})')
+        ok(all(near(x, tops[0]) for x in tops) and near(ex, tops[0] + 50), f'{sat} pt top area: the tabs\' titles are level, and VS-014\'s title row is 50 pt lower, under its Back button ({ex} and {tops})')
         # swipe back uses the same copy: lifted by a finger moving sideways, the pushed page's copy starts where it is
         here = pg.evaluate(TOP, '#app h1')
         fy = pg.evaluate("(()=>{const r=document.querySelector('#app h1').getBoundingClientRect();return r.top+r.height/2})()")

@@ -244,10 +244,14 @@ window.addEventListener(
   'scroll',
   () => {
     closeSwipes();
-    const sc = window.scrollY > 36;
+    // Q91 a title on the bar's line starts right under the clock: the soft edge comes with the first few points of scroll, and
+    // the small title once the large one has gone
+    const up = !!document.querySelector('body:not(.reg) #app.toptitle'),
+      sc = window.scrollY > (up ? 50 : 36);
     $('bar').classList.toggle('scrolled', sc);
     $('bar').classList.toggle('pk-scrolled', sc);
     document.body.classList.toggle('scrolled', sc);
+    $('bar').classList.toggle('pk-edge-on', up && window.scrollY > 4);
     document.body.classList.add('scrolling');
     clearTimeout(scrollRest);
     scrollRest = setTimeout(scrolled, SCROLL_REST);

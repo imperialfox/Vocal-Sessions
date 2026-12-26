@@ -441,7 +441,8 @@ body.sheet-open .wrap {
 /* Q45 the top bar is the parts kit's (parts 2 and 51): #bar is a .pk-topbar holding its soft edge (.pk-edge: the page
    colour fading out, no blur), its button slots (#barL, #barR, .pk-bar-slot) and its small title (#barT). The edge is
    the bar's first child, behind the slots, so the buttons always draw over it, sheet open or not, in any browser. The
-   app scrolls the page, not a .pk-scroll box, so gestures.js sets the kit's .pk-scrolled after 36 pt.
+   app scrolls the page, not a .pk-scroll box, so gestures.js sets the kit's .pk-scrolled after 36 pt (50 on iPhone's
+   tabs, whose title shares the bar's line: Q91).
    The bar stays sticky in .wrap, so it shrinks with the page under a sheet. It starts at the top of the screen and is
    the top area + 46 pt tall (the kit's 100 on its 54 pt frame); it takes the same room in the page as the 56 pt bar did,
    so every page's content stays where it was. pointer-events: only the slots and what's in the title take taps */
@@ -2687,6 +2688,14 @@ main.ptr-snap {
   height: 28px;
   fill: none;
   stroke: currentColor;
+}
+/* Q91 iPhone: Progress, Songs, Exercises and Search have nothing on the bar's left, so their large title takes the bar's line,
+   beside its buttons, at the height of Today's. iPad and Mac keep it below their tabs */
+body:not(.reg) main.toptitle {
+  margin-top: -50px;
+}
+body:not(.reg) main.bartitle h1 {
+  display: none;
 }
 /* over the stage (body.on-stage, gestures.js) the top bar has no edge or small title (iPad's tabs stay), and the Settings button is a soft
    white circle; once the stage has scrolled away the bar is as on every page */

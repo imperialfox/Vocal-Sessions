@@ -9,6 +9,17 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.10 · 26 Dec 2026
+*Page titles that use the full header on iPhone (Q91)*
+<!-- area: look -->
+
+- On iPhone, the titles of Progress, Songs, Exercises and Search sit at the top of the page, level with Today’s. There was an empty strip above them, so you now see more of each page.
+- On Songs, the title shares its line with Edit and +.
+- As you scroll, the top of these pages fades sooner, so the title doesn’t run into the clock.
+- While you’re choosing songs, “Select songs” shows once, in the bar at the top.
+
+Screens: VS-006, VS-008, VS-013, VS-017
+
 ## 4.9 · 26 Dec 2026
 *The nav bar and search bar where they belong on iPhone (Q93)*
 <!-- area: fixes -->

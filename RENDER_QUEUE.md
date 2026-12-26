@@ -115,7 +115,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q88 | Tests: Reader Answer Keys | Approved — awaiting Build | Light to medium | Piece 1 of the Universal sheet music reading Recon and part A of its stage 1 Blueprint, 25 Dec 2026 |
 | Q89 | Songs: Notation-First Reading | Approved — awaiting Build | Medium | Piece 2 of the Universal sheet music reading Recon and part B of its stage 1 Blueprint, 25 Dec 2026; the reader accuracy Recon, 21 Dec 2026 |
 | Q90 | Interface: Pill Opens in Place | Shipped 4.7 | Light | The Progress range pill Recon (“Investigate Progress jumping to week view”), 25 Dec 2026 |
-| Q91 | Interface: Titles on the Bar's Line | Approved — awaiting Build | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
+| Q91 | Interface: Titles on the Bar's Line | Shipped 4.10 | Light | “Fix page headers on iPhone”, the header room fix, 25 Dec 2026 |
 | Q92 | Interface: Nav Bar Icons | Shipped 4.8 | Light | “Redraw the nav bar icons”, 25 Dec 2026 |
 | Q93 | Interface: Search Bar and Nav Bar Position | Shipped 4.9 | Light | The search bar fix after Q81; “Search bar too high on the iPhone” Recon, 25 Dec 2026 |
 | Q94 | Interface: Agreed Wording | Approved — awaiting Build | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
@@ -139,8 +139,7 @@ Build top to bottom; each still needs its own **Build**. One line per item: `N. 
 
 1. Q88 — the reader's answer keys come first, so the next item is measured against known right notes; needs nothing unshipped (Ivan, 25 Dec 2026)
 2. Q89 — notation-first reading for Download PDFs; needs Q88 (Ivan, 25 Dec 2026)
-3. Q91 — the tabs' titles use the top bar's line on iPhone, as Today's does; needs nothing unshipped (Ivan, 25 Dec 2026)
-4. Q94 — the 114 agreed wording changes, last because Q89 changes some of the same sheet music messages; needs Q89 (Ivan, 26 Dec 2026)
+3. Q94 — the 114 agreed wording changes, last because Q89 changes some of the same sheet music messages; needs Q89 (Ivan, 26 Dec 2026)
 
 ### Any time
 
@@ -148,12 +147,12 @@ Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
 
+**Q91** shipped in 4.10 (Render 25 Dec 2026, 22:58, “render”; Build 26 Dec 2026, 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”), ahead of Q88 and Q89, which it doesn’t overlap: on iPhone the large titles of Progress, Songs, Exercises and Search share the top bar's line, level with Today's (`main.toptitle`). Pages with a Back button keep their layout, its *Default if unanswered* (MAINTAINING › Native bars).
+
 **Q93** shipped in 4.9 (Render 26 Dec 2026, 08:51, “Render search bar fix”; Build 09:00, “Build all in the order that makes sense, one by one. Don’t wait for me”): in the Home Screen app a short page is as tall as the screen, so iOS doesn't cut it one status bar short, and while Search is typed in its field sits right above the keyboard with the page put back if iOS shifts it.
 **Q94** (Render 26 Dec 2026, 09:20, chosen on a card, “Render and Build”): the wording Ivan agreed line by line on 26 Dec. It changes words in most of `js/`, so it isn’t built at the same time as anything else, and it follows Q89.
 
 **Q92** shipped in 4.8 (Render 25 Dec 2026, 23:26, chosen on a card; Build 23:26, “after the render, build it if theres not conflict”), ahead of Q88, Q89 and Q91, which it doesn’t overlap: the five tabs have their own icons, `TABI`, in the exercise icons' style (MAINTAINING › The tabs' icons).
-
-**Q91** (Render 25 Dec 2026, 22:58, “render”): on iPhone the titles of Progress, Songs, Exercises and Search move up onto the top bar's line, level with Today's. It overlaps with nothing in Q88 or Q89, so it can be built before them.
 
 **Q90** shipped in 4.7 (Render and Build 25 Dec 2026, 21:37, “okay lets render it and build if no conflicts with other threads or others in the queue”), ahead of Q88 and Q89, which it doesn’t overlap: with Parts kit 1.5.1 a pill just drawn has its knob on the pick from the first frame, and one drawn again just after a tap carries on its slide; Progress’s range is `range` in `vocalLook`, on this device. Today’s week card still opens this week and leaves the remembered view alone (its *Default if unanswered*) (MAINTAINING › Parts kit).
 
@@ -445,23 +444,6 @@ Nothing is waiting here right now.
 - **Needs:** Q88.
 - **Done when:** on Q88's answer keys the full test tune reaches at least 95% on all three numbers and no other file drops; on Ivan's real files, checked locally and never committed, All Of Me and Talking To The Moon agree with their prints at least as well as the Recon's trial (87.4% and 64.0%), the other three don't drop and note counts stay within 1%; Safari prints read exactly as before.
 - **Checks:** `melody`, `melpage`, `hub` while building; the full suite once before pushing. Screens: none new. One receipt.
-
----
-
-## Q91 · Interface: Titles on the Bar's Line
-
-**Status:** Approved — awaiting Build. **Render:** 25 Dec 2026, 22:58 (“render”). The build handoff, the tested patch and a before and after picture are in Ivan's project notes as `q91_interface_titles_on_the_bars_line_handoff.md`.
-
-- **Goal:** on iPhone, Progress (VS-006), Songs (VS-008), Exercises (VS-013) and Search (VS-017) use the full header, as Today does. Since Q77 only Today's title shares the top bar's line; the others sit 50 pt lower, under an empty strip.
-- **Scope:**
-  1. iPhone, upright and on its side: those four large titles move up 50 pt, level with Today's.
-  2. On those pages the soft edge comes after 4 pt of scroll and the small title after 50 pt, so the large title doesn't run into the clock.
-  3. While choosing songs, the page's own “Select songs” title is hidden on iPhone; the bar already says it.
-  - *Default taken:* pages with a Back button keep their layout, because that line holds the button.
-- **Out of scope:** iPad and Mac; the gap under the tab bar and the search field's height; Classic.
-- **Needs:** nothing unshipped. No overlap with Q88 or Q89 (the sheet music reader).
-- **Done when:** the four titles are level with Today's and clear of the bar's buttons at every iPhone size, iPad and Mac are unchanged, and Ivan confirms it on their iPhone.
-- **Checks:** `layout`, `native`, `songs`, `zoom` while building; the full suite once before pushing. Screens: VS-006, VS-008, VS-013, VS-017. One receipt.
 
 ---
 

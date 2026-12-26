@@ -142,6 +142,11 @@ def edge(b, t):
             pg.evaluate("scrollTo(0,0)")
             # wait for the fade to finish rather than a fixed time (failed on GitHub with 3.54 while it was still fading)
             ok(until(pg, "+getComputedStyle(document.querySelector('#bar > .pk-edge')).opacity===0", 3000), f'{sc} {tab}: back at the top, the edge goes')
+            # Q91 the title is right under the clock, so the edge comes at once and the small title waits for the large one to go
+            pg.evaluate("scrollTo(0,20)")
+            ok(until(pg, "+getComputedStyle(document.querySelector('#bar > .pk-edge')).opacity===1", 3000) and pg.evaluate("getComputedStyle(document.getElementById('barT')).opacity") == '0',
+               f'{sc} {tab}: (Q91) a small scroll brings the edge, not the small title')
+            pg.evaluate("scrollTo(0,0)"); until(pg, "+getComputedStyle(document.querySelector('#bar > .pk-edge')).opacity===0", 3000)
         # Q45 the gear on Today, scrolled, with a sheet open: the page shrinks behind the sheet, and the edge with it,
         # so the gear still draws over the edge (it used to be blurred under it)
         for scrolled in (False, True):
@@ -438,7 +443,8 @@ def push(b, t):
     pg = t.page(b, 390, 844, data=data())
     pg.evaluate("window._zm=0;new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains('zm'))window._zm++}))).observe(document.body,{childList:true})")
     pg.evaluate("go(()=>{U.tab='songs';U.view=null})")
-    pg.locator('#app .rowc[data-zk="sg:g_x9"]').scroll_into_view_if_needed(); y0 = pg.evaluate("scrollY")
+    # to the middle, clear of the tab bar, so the click below doesn't scroll the list any further
+    y0 = pg.evaluate("(()=>{document.querySelector('#app .rowc[data-zk=\"sg:g_x9\"]').scrollIntoView({block:'center',behavior:'instant'});return scrollY})()")
     pg.click('#app .rowc[data-zk="sg:g_x9"]')
     ok(pg.evaluate(WHERE) == 'songs|lyr' and pg.evaluate("ZOOM.stack().slice(-1)[0].kind") == 'push', 'motion off: the song opens straight away')
     pg.click(BACK)

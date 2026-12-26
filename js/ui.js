@@ -1313,7 +1313,11 @@ function render(keepScroll) {
                   settings: scrSettings,
                   find: FIND.page,
                 }[U.tab]();
+  // Q91 a tab's main page has no button on the bar's left, so on iPhone its title shares the bar's line, as Today's does.
+  // Choosing songs has buttons on both sides and its title in the bar, so the page's own title goes instead
+  const root = !v && ['history', 'songs', 'exercises', 'find'].includes(U.tab);
   $('app').className =
+    (root ? (U.tab === 'songs' && U.sList ? 'bartitle ' : 'toptitle ') : '') +
     (!v && U.tab === 'songs' ? 'sglist ' : '') +
     (isFlow(v) ? 'flow' : 'tabv') +
     (isFlow(v) ||
