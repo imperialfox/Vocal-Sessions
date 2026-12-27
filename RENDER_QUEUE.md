@@ -121,7 +121,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q94 | Interface: Agreed Wording | Shipped 4.13 | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
 | Q95 | Interface: Today Without the Graph | Shipped 4.14 | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
 | Q96 | Songs: Song Page Layout | Shipped 4.15 | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
-| Q97 | Interface: Settings Icons | Approved — awaiting Build | Light | “Redraw the Settings menu icons”, “Settings icons, redrawn” prototype, 25 to 27 Dec 2026 |
+| Q97 | Interface: Settings Icons | Shipped 4.16 | Light | “Redraw the Settings menu icons”, “Settings icons, redrawn” prototype, 25 to 27 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -140,7 +140,7 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q97 — Settings' 11 icons redrawn in the exercise icons' style; needs nothing unshipped (Ivan, 27 Dec 2026)
+Nothing is waiting here right now.
 
 ### Any time
 
@@ -148,7 +148,7 @@ Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
 
-**Q97** (Render 27 Dec 2026, 13:18, “okay give that a render”): the 11 icons in Settings, in the mix Ivan picked. It needs neither Q95 nor Q96, and sits last because it was Rendered last. It is small and changes only looks, so it can move earlier if Ivan wants, but not alongside another build that changes `js/settings.js`, `css/app.css` or the reference sheets.
+**Q97** shipped in 4.16 (Build 27 Dec 2026, 18:50, “Build all three”): Settings' 11 icons in the mix Ivan picked, on the same tile colours, with a fainter soft fill than the exercises' (MAINTAINING › Settings). The Marks guide's open book elsewhere stays as it was.
 
 **Q96** shipped in 4.15 (Build 27 Dec 2026, 18:50, “Build all three”): the Song page's layout G on an iPhone held upright. iPad, Mac and an iPhone on its side keep the older page, because on its side only about three lines of words would be left (MAINTAINING › The Song page on iPhone).
 
@@ -414,23 +414,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q97 · Interface: Settings Icons
-
-**Status:** Approved — awaiting Build. **Render:** 27 Dec 2026, 13:18 (“okay give that a render”; 13:19, “im happy with the settings icons, render that”), for the scope below. The build handoff is in Ivan's project notes as `q97_interface_settings_icons_handoff.md`.
-
-- **Goal:** each row in Settings has an icon that shows what it opens, in the same two-tone style as the exercise icons (Q83) and the nav bar's (Q92).
-- **Scope:**
-  1. The 11 drawings in Settings (`G` in `js/settings.js`), in Ivan's mix: Backup, into the box; Storage, drum; Recall, hidden line; Coach video, whistle; Marks guide, breath mark; Your voice, low to high; Pattern player, piano keys; Appearance, paint palette; Accessibility, person; Changelog, what's new list; View on GitHub, branches.
-  2. The large icon at the top of any Settings page that has one follows its row.
-  3. The tests, reference sheets and docs that name them; one app version, changelog headline ending "(Q97)".
-- **Default if unanswered:** the tiles keep today's colours (Ivan was told this before the Render and didn't ask for the exercise colours).
-- **Out of scope:** tile colours, sizes and layout; the rows and their wording; the two reset rows, which have no icon; icons outside Settings, including the Marks guide's own book elsewhere; Classic.
-- **Needs:** nothing unshipped (4.13 is on `main`).
-- **Done when:** Settings and its pages match the prototype at 375 px, 402 px, iPad and Mac in light and dark; no old drawing is left in Settings; Classic's checksum is unchanged; the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: the Settings list in light and dark, Backup's and Storage's pages. One receipt.
 
 ---
 

@@ -2,6 +2,7 @@
 Accessibility page with Reduce motion and Slow motion, and the app's icon, name and version at the bottom."""
 import datetime as dt
 from harness import iso, now, sample
+from test_sessionlook import ICON
 
 MAIN = "go(()=>{U.tab='settings';U.view=null})"
 PAGE = "k=>go(()=>{U.tab='settings';U.view='set';U.setPg=k})"
@@ -52,6 +53,32 @@ def main_list(b, t):
     pg.evaluate("D.lastBackup=null;rerender()")
     ok(pg.evaluate(VALUE, 'backup') == 'Never' and pg.locator('#app [data-zk="set:backup"] .setwarn').count() == 1, 'never backed up: “Never”, in red')
     pg.context.close()
+
+
+# Settings' icons have the exercise icons' parts, with their own fainter soft fill
+SETICON = ICON.replace('/ 0.5)', '/ 0.36)')
+
+
+def icons(b, t):
+    """Q97: the 11 redrawn icons in the list, light and dark, iPhone, iPad and Mac, and the large one on Backup and Storage."""
+    ok = t.ok
+    assert SETICON != ICON
+    for sc, w, h in [('light', 375, 812), ('dark', 402, 874), ('light', 820, 1180), ('dark', 1440, 900)]:
+        pg = t.page(b, w=w, h=h, sc=sc); at = f'{sc} {w}'
+        pg.evaluate(MAIN); pg.wait_for_timeout(150)
+        r = pg.evaluate(SETICON, '#app .grp.tiled .settile svg')
+        ok(len(r) == 11 and all(x['n'] and x['ok'] and x['w'] == 1.9 and x['cap'] == 'round' for x in r),
+           f'{at}: all 11 icons have their solid and soft parts and a round 1.9 line ({len(r)}; {[x for x in r if not x["ok"]][:2]})')
+        t.shot(pg, f'icons-{sc}-{w}')
+        small = "k=>document.querySelector('#app [data-zk=\"set:'+k+'\"] .settile').innerHTML"
+        for k in ('backup', 'storage'):
+            pg.evaluate(MAIN); row = pg.evaluate(small, k)
+            pg.evaluate(PAGE, k); pg.wait_for_timeout(150)
+            r = pg.evaluate(SETICON, '#app .sethero .settile.big svg')
+            ok(len(r) == 1 and r[0]['ok'] and r[0]['w'] == 1.7 and pg.evaluate("document.querySelector('#app .sethero .settile').innerHTML") == row,
+               f'{at}: {k}: the large icon is the row’s')
+            t.shot(pg, f'icons-{k}-{sc}-{w}')
+        pg.context.close()
 
 
 def pages(b, t):
@@ -205,6 +232,7 @@ def reset_alert(b, t):
 
 def run(b, t):
     main_list(b, t)
+    icons(b, t)
     reset_alert(b, t)
     pages(b, t)
     accessibility(b, t)

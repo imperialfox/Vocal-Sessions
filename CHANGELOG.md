@@ -9,6 +9,16 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.16 · 27 Dec 2026
+*Settings icons to match the exercises (Q97)*
+<!-- area: look -->
+
+- The 11 icons in Settings are redrawn in the same two-tone style as the exercise icons. The tiles keep their colours.
+- Each one shows what its row opens. Backup drops into a box, Recall has a hidden line, Coach video is a whistle and Appearance is a paint palette.
+- The large icons at the top of Backup and Storage match their rows.
+
+Screens: VS-018, VS-019, VS-020
+
 ## 4.15 · 27 Dec 2026
 *A new layout for the Song page on iPhone (Q96)*
 <!-- area: songs -->

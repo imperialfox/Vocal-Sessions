@@ -253,7 +253,7 @@ const MKG = (() => {
   const PAGES = () => ['home', 'how'].concat(Object.keys(MK_DEF));
   const valid = (pg) => PAGES().includes(pg);
   const keyOf = (pg) => (pg === 'home' ? 'mk:guide' : 'mk:' + pg);
-  // the guide's own icon (Settings' tile, the grid's row): an open book
+  // the guide's own icon (the grid's row and the Marks key, clock.js): an open book. Settings' row has its own (Q97)
   const BOOK =
     '<svg viewBox="0 0 24 24"><path d="M12 6.6c-2.1-1.6-4.9-2.2-8.2-1.8v12.9c3.3-.4 6.1.2 8.2 1.8 2.1-1.6 4.9-2.2 8.2-1.8V4.8c-3.3-.4-6.1.2-8.2 1.8z"/><path d="M12 6.6v12.9"/></svg>';
   // How to mark a song: steps, one per pass

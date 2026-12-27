@@ -13,31 +13,42 @@
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 const SET = (() => {
-  // the icon tiles: iOS-style colours, a white glyph of our own on each
+  // the icon tiles: iOS-style colours, a white glyph of our own on each. Q97: Ivan's picks, drawn as the exercise icons are
+  // (GLYPH, config.js): .gldot solid, .glsoft a soft fill, first, under its outline
   const G = {
+    // into the box
     backup:
-      '<svg viewBox="0 0 24 24"><path d="M19.6 13.4A7.8 7.8 0 1 1 17.3 6.3"/><path d="M19.4 3.6v4.3h-4.3"/><path d="M9.4 10.6v2.8M12 9.2v5.6M14.6 10.6v2.8"/></svg>',
+      '<svg viewBox="0 0 24 24"><path class="glsoft" d="M3 13h4.6l1.5 2.6h5.8L16.4 13H21v5a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 18z"/><path d="M3 13h4.6l1.5 2.6h5.8L16.4 13H21v5a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 18z"/><path d="M12 2.8v8.4M8.5 8 12 11.5 15.5 8"/></svg>',
+    // drum
     storage:
-      '<svg viewBox="0 0 24 24"><path d="M12 3.8l8.2 4.1L12 12 3.8 7.9z"/><path d="M3.8 12.1L12 16.2l8.2-4.1"/><path d="M3.8 16.2L12 20.3l8.2-4.1"/></svg>',
+      '<svg viewBox="0 0 24 24"><path class="glsoft" d="M4 12.2c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2v6c0 1.8-3.6 3.2-8 3.2s-8-1.4-8-3.2z"/><ellipse cx="12" cy="5.8" rx="8" ry="3.2"/><path d="M4 5.8v12.4c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V5.8M4 12.2c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2"/></svg>',
+    // hidden line
     recall:
-      '<svg viewBox="0 0 24 24"><path d="M2.6 12s3.5-6.4 9.4-6.4 9.4 6.4 9.4 6.4-3.5 6.4-9.4 6.4S2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+      '<svg viewBox="0 0 24 24"><path d="M3.5 4.5h17M3.5 19.5h11"/><rect class="glsoft" x="2.7" y="8.6" width="18.6" height="6.8" rx="3.4"/><rect x="2.7" y="8.6" width="18.6" height="6.8" rx="3.4"/><circle class="gldot" cx="8" cy="12" r="1.3"/><circle class="gldot" cx="12" cy="12" r="1.3"/><circle class="gldot" cx="16" cy="12" r="1.3"/></svg>',
+    // whistle
     coach:
-      '<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3.2"/><path d="M10.4 9.4v5.2l4.3-2.6z"/></svg>',
-    // 3.23 Appearance: waves with a sparkle
-    appear:
-      '<svg viewBox="0 0 24 24"><path d="M3.6 15.4c2.6-1.9 5.2-1.9 7.8 0s5.2 1.9 7.8 0"/><path d="M3.6 19.6c2.6-1.9 5.2-1.9 7.8 0s5.2 1.9 7.8 0"/><path d="M15.8 3.4l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><path d="M7 6.2v3.2M5.4 7.8h3.2"/></svg>',
-    access:
-      '<svg viewBox="0 0 24 24"><circle cx="14" cy="4.9" r="1.9"/><path d="M9.3 9.4h9.4M14 9.4v4.4l-2.6 5.6M14 13.8l2.6 5.6"/><path d="M3.4 11.2h3.2M2.6 14.8h3"/></svg>',
-    log: '<svg viewBox="0 0 24 24"><path d="M10 7h10M10 12h10M10 17h7"/><path d="M5 4.6l.7 1.5 1.5.7-1.5.7L5 9l-.7-1.5-1.5-.7 1.5-.7z"/><path d="M5 15.6v2.8M3.6 17h2.8"/></svg>',
-    // Q04 the Marks guide: an open book
+      '<svg viewBox="0 0 24 24"><path class="glsoft" d="M14.5 8.7H2.7v4.2H9a5.8 5.8 0 1 0 5.5-4.2z"/><path d="M14.5 8.7H2.7v4.2H9a5.8 5.8 0 1 0 5.5-4.2z"/><circle class="gldot" cx="14.5" cy="14.5" r="2.1"/><path d="M14.5 5.3V2.6M18.3 6l1.5-2.3"/></svg>',
+    // breath mark
     guide:
-      '<svg viewBox="0 0 24 24"><path d="M12 6.6c-2.1-1.6-4.9-2.2-8.2-1.8v12.9c3.3-.4 6.1.2 8.2 1.8 2.1-1.6 4.9-2.2 8.2-1.8V4.8c-3.3-.4-6.1.2-8.2 1.8z"/><path d="M12 6.6v12.9"/></svg>',
-    // Q32 Your voice: a microphone with its range; Pattern player: piano keys
+      '<svg viewBox="0 0 24 24"><path d="M7.8 5.8 11.2 10 16.8 2.8"/><rect class="glsoft" x="2.7" y="14" width="18.6" height="6.8" rx="3.4"/><rect x="2.7" y="14" width="18.6" height="6.8" rx="3.4"/><path d="M7.5 17.4h9"/></svg>',
+    // low to high
     voice:
-      '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 17.8V21M8.6 21h6.8"/></svg>',
+      '<svg viewBox="0 0 24 24"><rect class="glsoft" x="3.5" y="3.5" width="17" height="17"/><path d="M2.5 3.5h19M2.5 20.5h19"/><path d="M5.5 15.5c4.5 0 3.5-7 8-7h1.5"/><circle class="gldot" cx="5.8" cy="15.5" r="2"/><circle class="gldot" cx="17.3" cy="8.5" r="2"/></svg>',
+    // piano keys
     player:
-      '<svg viewBox="0 0 24 24"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.6"/><path d="M8.2 4.6v14.8M12 4.6v14.8M15.8 4.6v14.8"/><path d="M8.2 4.6v8.6M15.8 4.6v8.6" stroke-width="3.2"/></svg>',
-    code: '<svg viewBox="0 0 24 24"><circle cx="7" cy="5.6" r="2"/><circle cx="7" cy="18.4" r="2"/><circle cx="17" cy="8.6" r="2"/><path d="M7 7.6v8.8M17 10.6c0 3.8-10 1.6-10 5.8"/></svg>',
+      '<svg viewBox="0 0 24 24"><rect class="glsoft" x="2.8" y="4" width="6.133" height="16" rx="2.8"/><rect x="2.8" y="4" width="18.4" height="16" rx="3.2"/><path d="M8.93 13v7M15.07 13v7"/><path class="gldot" d="M6.9 4h4.1v8a1.3 1.3 0 0 1-1.3 1.3H8.2A1.3 1.3 0 0 1 6.9 12zM13 4h4.1v8a1.3 1.3 0 0 1-1.3 1.3h-1.5A1.3 1.3 0 0 1 13 12z"/></svg>',
+    // paint palette
+    appear:
+      '<svg viewBox="0 0 24 24"><path class="glsoft" d="M12 3a9.1 9.1 0 0 0 0 18.2c1.7 0 2.3-1.2 1.8-2.5-.6-1.6.3-3 2-3h2.2c2.1 0 3.2-1.5 3.2-3.7C21.2 6.9 17.1 3 12 3z"/><path d="M12 3a9.1 9.1 0 0 0 0 18.2c1.7 0 2.3-1.2 1.8-2.5-.6-1.6.3-3 2-3h2.2c2.1 0 3.2-1.5 3.2-3.7C21.2 6.9 17.1 3 12 3z"/><circle class="gldot" cx="7.3" cy="13" r="1.6"/><circle class="gldot" cx="9.3" cy="8.1" r="1.6"/><circle class="gldot" cx="14.7" cy="7.9" r="1.6"/></svg>',
+    // person
+    access:
+      '<svg viewBox="0 0 24 24"><circle class="glsoft" cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="9.5"/><circle class="gldot" cx="12" cy="7" r="1.8"/><path d="M7.6 10.6h8.8M12 10.6v3l-2.2 4M12 13.6l2.2 4"/></svg>',
+    // what's new list
+    log:
+      '<svg viewBox="0 0 24 24"><path class="gldot" d="M5.8 1.8c.5 2.7 1.4 3.6 4.1 4.1-2.7.5-3.6 1.4-4.1 4.1-.5-2.7-1.4-3.6-4.1-4.1 2.7-.5 3.6-1.4 4.1-4.1z"/><path d="M13.5 6h7.5"/><rect class="glsoft" x="3" y="12.7" width="18" height="8" rx="2.6"/><rect x="3" y="12.7" width="18" height="8" rx="2.6"/><path d="M7 16.7h7"/></svg>',
+    // branches
+    code:
+      '<svg viewBox="0 0 24 24"><path d="M6.5 7.5v9M17.5 10.5c0 4.5-11 1.5-11 6"/><circle class="gldot" cx="6.5" cy="5" r="2.9"/><circle class="gldot" cx="17.5" cy="8" r="2.9"/><circle class="gldot" cx="6.5" cy="19" r="2.9"/></svg>',
   };
   const COL = {
     backup: '#2ea596',
@@ -64,7 +75,7 @@ const SET = (() => {
   };
   const PAGES = Object.keys(TITLE);
   const ico = (k, big) =>
-    '<span class="tile' +
+    '<span class="tile settile' +
     (big ? ' big' : '') +
     '" style="background:' +
     COL[k] +

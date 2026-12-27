@@ -54,6 +54,7 @@
   /* the five song colours, each with the words that go with it (--v), and the navy that sits on them in both modes */
   --ink-soft: color-mix(in srgb, var(--ink) 12%, transparent);
   --glyph-soft: color-mix(in srgb, var(--on-colour) 50%, transparent); /* the soft parts of an exercise's icon, on its colour (Q83) */
+  --tile-soft: color-mix(in srgb, var(--on-colour) 36%, transparent); /* the same on Settings' tiles, fainter so the white lines stand out (Q97) */
   --sky: #7cc8ff;
   --sky-v: #0b63a5; /* separate from --accent on purpose: a new link blue leaves Sky's songs alone (Q82) */
   --marigold: #ffb92e;
@@ -1372,6 +1373,10 @@ html.motion-reduced .tl-item.now .tl-node::after {
 }
 .glline {
   stroke: var(--glyph-soft);
+}
+/* Settings' icons (G, settings.js) have the same parts, with a fainter soft fill (Q97) */
+.settile {
+  --glyph-soft: var(--tile-soft);
 }
 /* a tab's icon (TABI, helpers.js): its soft part is the tab's own colour, as white would be lost on the bar's glass (Q92) */
 .gltint {
