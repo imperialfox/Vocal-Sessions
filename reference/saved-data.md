@@ -2,7 +2,7 @@
 
 Every key, store and setting the app saves, in one list: what it holds in plain words, the version it arrived in, whether a backup carries it, and its status. Everything stays on the device; there is no server. **Hand-kept:** update it in the same push as any change to a key, a store or a setting (MAINTAINING › [Rules that keep old data working](../MAINTAINING.md#rules-that-keep-old-data-working)). A renamed or retired key keeps its row, folded under Retired, pointing to what replaced it. The tests check every storage key in the code is here (`tests/test_screens.py` › `saved_data`). How the app checks and keeps this data: [MAINTAINING › Where data lives](../MAINTAINING.md#where-data-lives).
 
-**Last checked:** 27 Dec 2026, against Q95.
+**Last checked:** 27 Dec 2026, against Q96.
 
 ## Storage
 
@@ -53,7 +53,7 @@ This device, not backed up; read by `sgp()` in songs.js, which keeps each field 
 |---|---|---|---|
 | `sort` | The Songs list's sort order: `recent`, `added`, `az` or (3.89, Q78, the new look only) `artist`. Classic shows a value it doesn't know as Recently practised | 3.8 | In use |
 | `recent` | The Songs list's recent searches (up to 5) | 3.8 | In use |
-| `marksPlaying`, `blurAhead`, `snapping`, `stayAwake`, `pins` | Song Clock: Marks while playing, Blur ahead, Snapping, Stay awake and the pinned icons (clock.js) | 3.18 | In use |
+| `marksPlaying`, `blurAhead`, `snapping`, `stayAwake`, `pins` | Song Clock: Marks while playing, Blur ahead, Snapping, Stay awake and the pinned icons (clock.js). `pins` shows on iPad, Mac and an iPhone on its side; the Song page on an iPhone held upright has no pinned icons since 4.15 (Q96) | 3.18 | In use |
 | `trkLevel` | The song player's Waveform zoom level (0–3) | 3.19 | In use |
 | `trkSpeed` | The track player's speed (1, 0.75 or 0.5). Read once into `hubSpeed` in 3.77 (Q64), then left exactly as stored for an older version | 3.19 | In use |
 | `findRecent` | Search's recent searches | 3.22 | In use |

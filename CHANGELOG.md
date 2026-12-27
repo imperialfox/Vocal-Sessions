@@ -9,6 +9,20 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.15 · 27 Dec 2026
+*A new layout for the Song page on iPhone (Q96)*
+<!-- area: songs -->
+
+- On an iPhone held upright, the words start much nearer the top. The big coloured head shrinks to a small bar with the song’s name when you scroll a little.
+- Two menus stay under it. One switches between Practise, Recall and Perform, and the other picks which marks you see.
+- Takes, Track, Key, Timing and Record are at the bottom, by your thumb. In Recall, the control for how much is hidden sits there too.
+- Tap a section and Record names it, such as “Record Chorus 1”. While you record, the section sits just under the menus.
+- The … button opens Song controls as a list, and Edit is in there now. While Timing plays, the button says Done.
+- The pinned buttons and the “Practise it” list are gone from this page on iPhone. iPad, Mac and an iPhone on its side keep the page they had.
+- The top bar no longer slips down over the song’s name while Timing plays.
+
+Screens: VS-009, VS-050
+
 ## 4.14 · 27 Dec 2026
 *Today without the weekly graph (Q95)*
 <!-- area: look -->

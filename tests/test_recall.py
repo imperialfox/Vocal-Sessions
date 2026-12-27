@@ -1,6 +1,6 @@
 """Recall: the five hint levels hide letters in place without moving the layout, tapping a line peeks at it, the hint
 capsule and its menu, From the start / From the end / Start anywhere, and Recall always starting at Full lyrics."""
-from harness import with_song_practice
+from harness import with_song_practice, song_mode, settle
 
 LYR = ("[Verse]\nPaper boats along the gutter\nRacing rain down Elmwood Lane\n\n[Chorus]\nCarry me over\nLet the river know\n\n"
        "[Verse]\nEvery window holds a candle\n\n[Chorus]\nCarry me over\nLet the river know\n\n[Outro]\nLet the river know my name")
@@ -19,16 +19,18 @@ def run(b, t):
     pg = t.page(b, touch=True, data=with_song_practice())
     pg.evaluate("U.tab='songs';render()")
     order = pg.evaluate(ADD, LYR); pg.wait_for_timeout(300)
-    ok(pg.locator('[data-a=sgMode]').count() == 3 and pg.locator('[data-a=sgMode][data-v=recall]').inner_text().strip() == 'Recall',
+    pg.click('#spmode'); settle(pg)
+    ok([x.strip() for x in pg.locator('[data-a=sgMode]').all_inner_texts()] == ['Practise', 'Recall', 'Perform'],
        'Recall sits between Practise and Perform')
-    pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(400)
+    pg.keyboard.press('Escape'); settle(pg)
+    song_mode(pg, 'recall'); pg.wait_for_timeout(400)
     # Q03: Recall draws only Phrasing's brackets, chains and breaths, and Notes, so the labels go when Recall starts;
     # from then on, nothing moves between levels
     sizes = pg.evaluate(BOXES)
     ok(pg.locator('.sgl .w .v').count() == 0, 'Recall shows no labels above words (Q03)')
     ok(pg.evaluate("U.sMode") == 'recall' and pg.evaluate("U.sHint") == 0 and pg.locator('.hx').count() == 0, 'Recall starts at Full lyrics')
-    ok(pg.locator('#dock .hcap').count() == 1 and pg.locator('#dock .pk-tabbar').count() == 0 and 'Full lyrics' in pg.inner_text('.hcap'),
-       'the hint capsule takes the place of the tab bar')
+    ok(pg.locator('#dock .hcap').count() == 1 and pg.locator('#dock [data-a=tkOpenAll]').count() == 0 and 'Full lyrics' in pg.inner_text('.hcap'),
+       'the hint capsule takes the place of Takes, Track and Key in the dock (Q96)')
     ok(pg.locator('.hcap [data-v="-1"]').is_disabled() and not pg.locator('.hcap [data-v="1"]').is_disabled(), 'Show more is off at Full lyrics')
     ok(pg.locator('[data-a=sgKey]').count() == 0 and pg.locator('#sgrbtn').count() == 1, 'Recall has its options button instead of Key')
 
@@ -57,7 +59,7 @@ def run(b, t):
     pg.wait_for_timeout(2400)
     ok(pg.locator('.sgl.peeking').count() == 0, 'and hides them again after a moment')
     pg.click('.sgsec >> nth=1 >> .sglab'); pg.wait_for_timeout(200)
-    ok(pg.evaluate("U.sSec") == order[1] and pg.locator('.sgsec.sel [data-a=sgRec]').count() == 1, 'tapping a heading still selects the section to record')
+    ok(pg.evaluate("U.sSec") == order[1] and pg.locator(f'[data-a=sgRec][data-k="{order[1]}"]').count() == 1, 'tapping a heading still selects the section to record')
     pg.click('.sgsec >> nth=1 >> .sglab'); pg.wait_for_timeout(200)
     pg.focus('.sgsec >> nth=2 >> .sgl >> nth=0'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
     ok(pg.locator('.sgsec >> nth=2 >> .sgl.peeking').count() == 1, 'Enter peeks at a focused line')
@@ -77,18 +79,18 @@ def run(b, t):
     pg.click('#sgrbtn'); pg.wait_for_timeout(300)
     ok(pg.locator('#rmenu button').count() == 3 and pg.locator('#rmenu [aria-checked=true]').inner_text().strip() == 'From the start', 'the options menu')
     pg.click('#rmenu [data-v=end]'); pg.wait_for_timeout(500)
-    ok(pg.evaluate("[...document.querySelectorAll('.sgsec')].map(s=>s.dataset.o)") == order[::-1] and 'Working from the end' in pg.inner_text('main'),
-       'From the end lists the sections last first')
+    ok(pg.evaluate("[...document.querySelectorAll('.sgsec')].map(s=>s.dataset.o)") == order[::-1] and pg.inner_text('#sgrbtn').strip() == 'From the end',
+       'From the end lists the sections last first, and its menu says so')
     pg.click('#sgrbtn'); pg.wait_for_timeout(200); pg.click('#rmenu [data-a=sgAnywhere]'); pg.wait_for_timeout(400)
     ok('Start from' in pg.inner_text('.pk-toast') and pg.locator('.sgsec.flash').count() == 1, 'Start anywhere picks a section and points to it')
     pg.click('#sgrbtn'); pg.wait_for_timeout(200); pg.click('#rmenu [data-v=start]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("[...document.querySelectorAll('.sgsec')].map(s=>s.dataset.o)") == order, 'From the start puts them back')
 
     # leaving and coming back: always Full lyrics
-    pg.click('[data-a=sgMode][data-v=practise]'); pg.wait_for_timeout(400)
-    ok(pg.locator('.hx').count() == 0 and pg.locator('#dock .hcap').count() == 0 and pg.locator('#dock .pk-tabbar').count() == 1,
-       'Practise shows everything and the tab bar again')
-    pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(400)
+    song_mode(pg, 'practise'); pg.wait_for_timeout(400)
+    ok(pg.locator('.hx').count() == 0 and pg.locator('#dock .hcap').count() == 0 and pg.locator('#dock [data-a=tkOpenAll]').count() == 1,
+       'Practise shows everything, and Takes, Track and Key again')
+    song_mode(pg, 'recall'); pg.wait_for_timeout(400)
     ok(pg.evaluate("U.sHint") == 0 and pg.locator('.hx').count() == 0, 'coming back to Recall starts at Full lyrics again')
     pg.click('.hcap [data-v="1"]'); pg.wait_for_timeout(200)
     pg.evaluate("SG_ACT.sgEdit()"); pg.wait_for_timeout(250)
@@ -99,7 +101,7 @@ def run(b, t):
     for w, h in [(820, 1180), (1440, 900)]:
         pg2 = t.page(b, w, h, ua=None if w > 1000 else None, data=with_song_practice())
         pg2.evaluate("U.tab='songs';render()"); pg2.evaluate(ADD, LYR); pg2.wait_for_timeout(300)
-        pg2.click('[data-a=sgMode][data-v=recall]'); pg2.wait_for_timeout(400)
+        song_mode(pg2, 'recall'); pg2.wait_for_timeout(400)
         pg2.click('.hcap [data-v="1"]'); pg2.wait_for_timeout(200)
         ok(pg2.locator('.hcap').count() == 1 and pg2.locator('.hx').count() > 0 and pg2.evaluate("document.documentElement.scrollWidth<=innerWidth"),
            f'{w}x{h}: Recall works in the song pane')

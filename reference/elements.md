@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 408 names by action, 262 parts named on their screens. 247 of 690 in use read from the app.**
+**35 shared parts, 424 names by action, 266 parts named on their screens. 266 of 710 in use read from the app.**
 
 ## Shared
 
@@ -330,7 +330,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `hint-item` | `[data-a="sgSetHint"]` |  | — | — | — |  | In use |
 | `recall-options-button` | `[data-a="sgRMenu"]` |  | — | — | — |  | In use |
 | `start-anywhere-item` | `[data-a="sgAnywhere"]` |  | — | — | — |  | In use |
-| `section-row` | `[data-a="sgSec"]` |  | — | — | — |  | In use |
+| `section-row` | `[data-a="sgSec"]` |  | none | `--r-card` | `gentle` | A lyric section: a tap focuses it on the song page, so it isn't a list row | In use |
 | `label-button` | `[data-a="sgLabel"]` |  | — | — | — |  | In use |
 | `cue-button` | `[data-a="sgCue"]` |  | — | — | — |  | In use |
 | `save-cue-button` | `[data-a="sgSaveCue"]` |  | — | — | — |  | In use |
@@ -351,6 +351,27 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `clear-selection-button` | `[data-a="mkClear"]` |  | — | — | — |  | In use |
 | `keep-mark-button` | `[data-a="mkKeep"]` |  | — | — | — |  | In use |
 | `layer-chip` | `[data-a="mkLayer"]` |  | — | — | — |  | In use |
+
+### Q96 the Song page on iPhone: its two menus, Timing and Done, and Song controls as a list
+
+| Name | Found by | Kit part | Press | Corner | Motion | Reason | Status |
+|---|---|---|---|---|---|---|---|
+| `mode-menu-button` | `[data-a="spMenu"][data-v="mode"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |
+| `layer-menu-button` | `[data-a="spMenu"][data-v="layer"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |
+| `timing-button` | `[data-a="spTime"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |
+| `done-button` | `[data-a="spOff"]` |  | — | — | — |  | In use |
+| `takes-row` | `[data-a="spDo"][data-v="takes"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `track-row` | `[data-a="spDo"][data-v="track"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `key-row` | `[data-a="spDo"][data-v="key"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `edit-row` | `[data-a="spDo"][data-v="edit"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `lyrics-row` | `[data-a="spDo"][data-v="lyrics"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `marks-row` | `[data-a="spDo"][data-v="marks"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `check-timing-row` | `[data-a="spDo"][data-v="check"]` |  | — | — | — |  | In use |
+| `marks-while-playing-row` | `[data-a="spMenu"][data-v="playing"]` | 35 List row | Row, highlights | none | none |  | In use |
+| `marks-while-playing-item` | `[data-a="spPlaying"]` |  | — | — | — |  | In use |
+| `blur-ahead-switch` | `[data-a="spSwitch"][data-v="blurAhead"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |
+| `snapping-switch` | `[data-a="spSwitch"][data-v="snapping"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |
+| `stay-awake-switch` | `[data-a="spSwitch"][data-v="stayAwake"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |
 | `mark-option` | `[data-a="mkOpt"]` |  | — | — | — |  | In use |
 | `mark-type-option` | `[data-a="mkPick"]` |  | — | — | — |  | In use |
 | `remove-mark-button` | `[data-a="mkRm"]` |  | — | — | — |  | In use |
@@ -551,9 +572,9 @@ How each kind of button presses (Q53, 3.67). `KITPRESS` in `js/gestures.js` give
 
 | Kind | Kit part | Buttons | Press | Animation | Status |
 |---|---|---|---|---|---|
-| Glass button | 12 · `.pk-press` | `.glass:is(.circ, .shbtn, .txtbtn, .cta, .trkpad, .trkpill, .ppill, .prep, .mktp), #timer[data-a="clock"]` | Grows 17 pt on its longest side, lights up | Reused (the kit's) | In use |
+| Glass button | 12 · `.pk-press` | `.glass:is(.circ, .shbtn, .txtbtn, .cta, .trkpad, .trkpill, .ppill, .prep, .mktp, .sptime), #timer[data-a="clock"]` | Grows 17 pt on its longest side, lights up | Reused (the kit's) | In use |
 | Button on a glass bar | 15 · `.pk-press-bar` | `.toptabs button, .trkb, .trkpp, .fwbtn, .pstep button, .pvstep .pk-stepper > button` | Lights up, same size | Reused (the kit's) | In use |
-| Solid button | 14 · `.pk-press-solid` | `.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .chip.add, .calbtn, .cal button, .tddot, .tdsongs, .tdgo, .tdmore, .tdrot, .tdbkb, .fbtns button, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt` | Shrinks to `--press` (0.93), back on `release` | Reused (the kit's) | In use |
+| Solid button | 14 · `.pk-press-solid` | `.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .spchip, .chip.add, .calbtn, .cal button, .tddot, .tdsongs, .tdgo, .tdmore, .tdrot, .tdbkb, .fbtns button, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt` | Shrinks to `--press` (0.93), back on `release` | Reused (the kit's) | In use |
 | Picking chip | 18 · `.pk-chip` in `.pk-chips.pk-static` | `.chip.pk-chip` | No press; the colour fades as it's picked | Reused (the kit's) | In use |
 | Note stepper | 24 · `.pk-stepper.pk-glass` | `.pvstep .pk-stepper` | Its halves are buttons on a glass bar (15) | Reused (the kit's) | In use |
 | Tab bar bubble | 4 · `.pk-tabbar` (Parts kit 1.4) | `#dock .pk-tabbar > .pk-tab` | Touched, a separate Liquid Glass bubble rises out of the tab and follows the finger; the icons under it turn the accent colour, the bar swells (Q58, 3.72) | Reused (the kit's) | In use |
@@ -714,12 +735,15 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
-| `controls-button` | `[data-a="ckGrid"]` |  | — | — | — |  | In use |  |
-| `takes-button` | `[data-a="tkOpenAll"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
+| `controls-button` | `[data-a="ckGrid"]` | 12 Glass button | Glass, grows | circle | none |  | In use |  |
+| `takes-button` | `[data-a="tkOpenAll"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
 | `add-lyrics-button` | `[data-a="sgAddLyrics"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
-| `song-practice-row` | `[data-a="sgPractise"]` | 35 List row | Row, highlights | none | none |  | In use |  |
-| `track-row` | `[data-a="trkOpen"]` | 35 List row | Row, highlights | none | none |  | In use | add-track-row, sheet-music-row |
+| `song-practice-row` | `.grp [data-a="sgPractise"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `track-row` | `.grp [data-a="trkOpen"]` | 35 List row | Row, highlights | none | none |  | In use | add-track-row, sheet-music-row |
 | `key-row` | `.grp [data-a="keyChange"]` | 35 List row | Row, highlights | none | none |  | In use |  |
+| `track-button` | `#dock [data-a="trkOpen"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
+| `key-button` | `#dock [data-a="keyChange"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
+| `record-button` | `#dock [data-a="sgPractise"]` | 14 Solid press | Solid, shrinks | capsule | none |  | In use |  |
 
 ### VS-010 · Song player
 
@@ -953,6 +977,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 |---|---|---|---|---|---|---|---|---|
 | `edit-button` | `[data-a="ckGridEdit"]` | 12 Glass button | Glass, grows | capsule | none |  | In use |  |
 | `control-tile` | `[data-a="ckTile"]` | 14 Solid press | Solid, shrinks | none | none |  | In use |  |
+| `check-timing-row` | `[data-a="spDo"][data-v="check"]` | 35 List row | Row, highlights | none | none |  | In use |  |
 
 ### VS-051 · New song
 
@@ -1250,7 +1275,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (443)</summary>
+<details><summary>Not reached (444)</summary>
 
 - `undo-button`
 - `song-search-field`
@@ -1460,7 +1485,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `hint-item` (by action: `[data-a="sgSetHint"]`)
 - `recall-options-button` (by action: `[data-a="sgRMenu"]`)
 - `start-anywhere-item` (by action: `[data-a="sgAnywhere"]`)
-- `section-row` (by action: `[data-a="sgSec"]`)
 - `label-button` (by action: `[data-a="sgLabel"]`)
 - `cue-button` (by action: `[data-a="sgCue"]`)
 - `save-cue-button` (by action: `[data-a="sgSaveCue"]`)
@@ -1480,6 +1504,9 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `clear-selection-button` (by action: `[data-a="mkClear"]`)
 - `keep-mark-button` (by action: `[data-a="mkKeep"]`)
 - `layer-chip` (by action: `[data-a="mkLayer"]`)
+- `done-button` (by action: `[data-a="spOff"]`)
+- `check-timing-row` (by action: `[data-a="spDo"][data-v="check"]`)
+- `marks-while-playing-item` (by action: `[data-a="spPlaying"]`)
 - `mark-option` (by action: `[data-a="mkOpt"]`)
 - `mark-type-option` (by action: `[data-a="mkPick"]`)
 - `remove-mark-button` (by action: `[data-a="mkRm"]`)
@@ -1620,7 +1647,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `VS-004 › practise-play-button`
 - `VS-004 › practise-pattern-row`
 - `VS-008 › close-search-button`
-- `VS-009 › controls-button`
 - `VS-010 › add-sheet-music-button`
 - `VS-010 › view-picker`
 - `VS-010 › bars-stepper`

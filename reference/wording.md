@@ -2,7 +2,7 @@
 
 Every piece of text the app shows, read from the code: toasts, alerts and action sheets, empty states, button labels, screen reader labels and the fixed word lists. Written by `tools/reference/wording.py` from `js/` (no browser); **built, don't edit**: change the words in the code, then run the script. A value inside the text shows as a slot named after it (`Deleted {name}`); a choice in the code (`a ? 'On' : 'Off'`) gives a row for each. Screen is the VS ID where the code says (a sheet's branch, or a screen's own drawing function); blank when it's shown from more than one place. Not read: the parts kit's own words (`js/parts-kit.js`) and the libraries. See [MAINTAINING › Screen IDs › The wording sheet](../MAINTAINING.md#the-wording-sheet).
 
-**859 rows: 197 toasts, 88 alerts and action sheets, 10 empty states, 286 button labels, 249 screen reader labels, 29 fixed word lists. 15 couldn't be read.**
+**869 rows: 197 toasts, 88 alerts and action sheets, 10 empty states, 291 button labels, 254 screen reader labels, 29 fixed word lists. 15 couldn't be read.**
 
 ## Toasts
 
@@ -330,7 +330,7 @@ The words on a button (<button>…</button>), icons left out.
 | {line} · Edit | Button | `application.js` |  | In use |
 | – · {line} · Edit | Button | `application.js` |  | In use |
 | Again | Button | `application.js` |  | In use |
-| Done | Button | `application.js`, `backup.js`, `clock.js`, `lineup.js`, `patterns.js`, `saved.js`, `sclock.js`, `screens.js`, `songs.js`, `takes.js`, `ui.js` | VS-011, VS-033, VS-038, VS-048, VS-077, VS-085 | In use |
+| Done | Button | `application.js`, `backup.js`, `clock.js`, `lineup.js`, `patterns.js`, `saved.js`, `sclock.js`, `screens.js`, `songpage.js`, `songs.js`, `takes.js`, `ui.js` | VS-011, VS-033, VS-038, VS-048, VS-077, VS-085 | In use |
 | ♪ Sing over the track | Button | `application.js` |  | In use |
 | Change section | Button | `application.js` |  | In use |
 | Keep {secName} | Button | `application.js` |  | In use |
@@ -510,6 +510,11 @@ The words on a button (<button>…</button>), icons left out.
 | Show screen IDs | Button | `settings.js` |  | In use |
 | Reduce transparency | Button | `settings.js` |  | In use |
 | Slow motion | Button | `settings.js` |  | In use |
+| Timing | Button | `songpage.js` |  | In use |
+| {mic} · Record | Button | `songpage.js` |  | In use |
+| {mic} · Record {sec} | Button | `songpage.js` |  | In use |
+| Marks guide · {chev} | Button | `songpage.js` |  | In use |
+| Marks while playing · {CK_MPNAME}{updown} | Button | `songpage.js` |  | In use |
 | New song | Button | `songs.js` | VS-008 | In use |
 | {pin}Pin | Button | `songs.js` |  | In use |
 | {pin}Unpin | Button | `songs.js` |  | In use |
@@ -637,7 +642,7 @@ What VoiceOver reads for a part (aria-label).
 | Artist | Label | `clock.js` |  | In use |
 | Edit | Label | `clock.js`, `songs.js` |  | In use |
 | Song length | Label | `clock.js` |  | In use |
-| Song controls | Label | `clock.js` |  | In use |
+| Song controls | Label | `clock.js`, `songpage.js` |  | In use |
 | Relink to the track | Label | `clock.js`, `songs.js` |  | In use |
 | Song length {ckFmt} | Label | `clock.js` |  | In use |
 | Song length {ckFmt}, linked to the track | Label | `clock.js` |  | In use |
@@ -777,6 +782,11 @@ What VoiceOver reads for a part (aria-label).
 | {n} second | Label | `settings.js` |  | In use |
 | {n} seconds | Label | `settings.js` |  | In use |
 | Reduce motion | Label | `settings.js` |  | In use |
+| Stop Timing | Label | `songpage.js` |  | In use |
+| Song controls, {n} mark to check | Label | `songpage.js` |  | In use |
+| Song controls, {n} marks to check | Label | `songpage.js` |  | In use |
+| Timing: {state} | Label | `songpage.js` |  | In use |
+| Song | Label | `songpage.js` |  | In use |
 | Search songs | Label | `songs.js` |  | In use |
 | Sort: {SG_SORTS} | Label | `songs.js` |  | In use |
 | {songTitle}, pinned | Label | `songs.js` |  | In use |

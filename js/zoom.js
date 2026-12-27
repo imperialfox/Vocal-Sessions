@@ -180,6 +180,13 @@ const ZOOM = (() => {
       cb.style.position = 'relative';
       cb.style.top = Math.max(0, m.barTop - (T + m.barOff)) + 'px';
     }
+    // Q96 the Song page's menus stay under the small head: in the copy they're put where they are now
+    const pin = window.scrollY > 0 && wrap.querySelector('.spmenus'),
+      cp = pin && c.querySelector('.spmenus');
+    if (cp) {
+      cp.style.position = 'relative';
+      cp.style.top = Math.max(0, pin.getBoundingClientRect().top - pin.previousElementSibling.getBoundingClientRect().bottom) + 'px';
+    }
     const b = document.createElement('div');
     b.className = 'zm-shot';
     b.appendChild(c);

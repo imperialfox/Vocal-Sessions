@@ -1,7 +1,7 @@
 """3.10.1 fixes: sheets keep their scroll to themselves, song practice is timed from its first take, the weekly goal
 opens Progress, and Recall's pills, hold to peek and Peek length setting."""
 import os, json
-from harness import with_song_practice, ready, OUT, fix, SEED, UA_IPHONE, SP
+from harness import with_song_practice, ready, OUT, fix, SEED, UA_IPHONE, SP, song_mode
 from test_recall import LYR, ADD
 
 LAUNCH_ARGS = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
@@ -175,7 +175,7 @@ def recall(b, t):
         pg = t.page(b, w=w, h=h, sc=sc, touch=w < 500, ua=UA_IPHONE if w < 500 else None, data=with_song_practice())
         pg.evaluate("U.tab='songs';render()")
         pg.evaluate(ADD, LYR); pg.wait_for_timeout(300)
-        pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(450)
+        song_mode(pg, 'recall'); pg.wait_for_timeout(450)
         full = pg.evaluate(LINES)
         for lv, name in enumerate(['Word shapes', 'First words', 'Cues only', 'Blank'], 1):
             pg.evaluate(f"SG_ACT.sgSetHint(null,{lv})"); pg.wait_for_timeout(500)
@@ -192,7 +192,7 @@ def recall(b, t):
     pg.evaluate("U.tab='songs';render()")
     pg.evaluate(ADD, LYR); pg.wait_for_timeout(300)
     sid = pg.evaluate("U.songId")
-    pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(400)
+    song_mode(pg, 'recall'); pg.wait_for_timeout(400)
     pg.evaluate("SG_ACT.sgSetHint(null,4)"); pg.wait_for_timeout(400)
     ok(pg.evaluate("peekSecs()") == 2, 'Peek length starts at 2 seconds')
     L1, L2 = '.sgsec >> nth=1 >> .sgl >> nth=0', '.sgsec >> nth=1 >> .sgl >> nth=1'
@@ -229,7 +229,7 @@ def recall(b, t):
     ok(pg.evaluate("peekSecs()") == 1 and pg.locator('[aria-label="Peek length"] button.on').inner_text().strip() == '1 s', 'it’s kept after a reload')
     pg.evaluate("U.tab='songs';render()"); pg.wait_for_timeout(200)
     pg.evaluate("id=>openSong(id)", sid); pg.wait_for_timeout(300)
-    pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(400); pg.evaluate("SG_ACT.sgSetHint(null,4)"); pg.wait_for_timeout(300)
+    song_mode(pg, 'recall'); pg.wait_for_timeout(400); pg.evaluate("SG_ACT.sgSetHint(null,4)"); pg.wait_for_timeout(300)
     pg.click(L1); pg.wait_for_timeout(600)
     ok(pg.locator('.sgl.peeking').count() == 1, 'a peek shows the line')
     pg.wait_for_timeout(700)

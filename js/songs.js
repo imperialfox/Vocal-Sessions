@@ -1367,14 +1367,12 @@ function sgSection(sg, idx) {
       });
   });
   h += '</div>';
-  // the focused section's controls sit on its soft patch (3.11): Record, its takes, and Marks
+  // the focused section's controls sit on its soft patch (3.11): Record (on iPhone it's the one in the dock, Q96,
+  // unless Timing has the dock), its takes, and Marks
   if (sel && !rec)
     h +=
-      '<div class="sgrecp"><button class="sgpill main" data-a="sgRec" data-k="' +
-      o +
-      '">' +
-      SGI.mic +
-      'Record</button>' +
+      '<div class="sgrecp">' +
+      (SPAGE.here() && !ckHere() ? '' : '<button class="sgpill main" data-a="sgRec" data-k="' + o + '">' + SGI.mic + 'Record</button>') +
       (n
         ? '<button class="sgpill" data-zk="tk:' + o + '" data-push data-a="sgTakes" data-k="' + o + '">' + nTakes(n) + '</button>'
         : '') + // Q70 pushes the Takes page on that section (zooms on iPad and Mac)
@@ -1439,6 +1437,7 @@ function songControls(sg) {
     const i = occIdx(sg, rec.o);
     return { l: '', t: '', r: '', rec: 'Recording' + (i < 0 ? '' : ' ' + occLabel(sg, i)) };
   }
+  if (SPAGE.here()) return { l: '', t: '', r: SPAGE.barRight(sg) }; // Q96
   const cc = checkCount(sg);
   return {
     l: '',
@@ -1517,6 +1516,7 @@ function scrSongView() {
 // Editing the lyrics or marks has a plain top, and play-along drops the ribbon, so the words keep the screen
 function songHead(sg) {
   if (U.sEdit) return '<h1>' + esc(songTitle(sg)) + '</h1>' + sgEditSwitch();
+  if (SPAGE.here()) return SPAGE.headHTML(sg); // Q96
   const lyr = hasLyrics(sg),
     editing = lyr && CLOCK.editingHead(),
     recording = recHere(sg),
@@ -1542,7 +1542,8 @@ function songHead(sg) {
   );
 }
 function songBody(sg) {
-  const ed = U.sEdit;
+  const ed = U.sEdit,
+    phone = !!SPAGE.here(); // Q96 its menus and dock hold the mode, the layer, and what Practise it lists
   let h = songHead(sg);
   if (!hasLyrics(sg))
     return (
@@ -1552,9 +1553,10 @@ function songBody(sg) {
       '<b>No lyrics yet</b>Paste the lyrics to label the sections and add marks.<div style="margin-top:18px"><button class="cta ink" data-a="sgAddLyrics" data-k="' +
       sg.id +
       '" style="max-width:260px;margin:0 auto">Add lyrics</button></div></div>' +
-      practiceRow(sg)
+      (phone ? '' : practiceRow(sg))
     );
-  if (!ed)
+  if (phone) h += SPAGE.menusHTML(sg);
+  else if (!ed)
     h +=
       '<div class="sgmodes' +
       (recHere(sg) ? ' locked" aria-disabled="true' : '') +
@@ -1624,26 +1626,24 @@ function songBody(sg) {
     );
   const perf = U.sMode === 'perform' && !ed;
   h += '<div class="sgsong' + (perf ? ' perform' : '') + (ed ? ' editing' : '') + '">';
-  if (perf) {
-    // Q03: Perform shows what Marks while playing allows
-    const mp = ckPrefs().marksPlaying;
-    h +=
-      '<p class="sgbanner">' +
-      (mp === 'off'
-        ? 'Marks hidden. Cues only.'
-        : mp === 'breaths'
-          ? 'Breaths and cues only.'
-          : mkLayerName(MARKS.layer()) + ' marks, breaths and cues.') +
-      '</p>';
-  }
+  if (perf && !phone) h += '<p class="sgbanner">' + sgPerfNote() + '</p>';
   const idx = sg.order.map((_, i) => i);
   if (recallOn() && U.sOrder === 'end') idx.reverse();
   idx.forEach((i) => (h += sgSection(sg, i)));
   h += '</div>';
   if (!ed && !rec && !hintLv() && !sg.order.some((x) => x.o === U.sSec))
     h += '<p class="sghint">Tap a section to record it</p>';
-  if (!ed) h += practiceRow(sg);
+  if (!ed && !phone) h += practiceRow(sg);
   return h;
+}
+// Q03: Perform shows what Marks while playing allows
+function sgPerfNote() {
+  const mp = ckPrefs().marksPlaying;
+  return mp === 'off'
+    ? 'Marks hidden. Cues only.'
+    : mp === 'breaths'
+      ? 'Breaths and cues only.'
+      : mkLayerName(MARKS.layer()) + ' marks, breaths and cues.';
 }
 function practiceRow(sg) {
   const n = takesOf(sg.id);
@@ -2698,8 +2698,10 @@ const SG_ACT = {
   },
   sgMode(el, v) {
     if (rec) return;
-    if (U.sMode === v) return;
-    segPick(el);
+    const menu = !!SPAGE.here(); // Q96 picked from a menu, so there's no knob to wait for
+    SPAGE.closeMenu();
+    if (U.sMode === v) return void (menu && rerender());
+    if (!menu) segPick(el);
     U.sMode = v;
     U.sSec = null;
     SG.rMenu = SG.hMenu = false;
@@ -2708,7 +2710,8 @@ const SG_ACT = {
       U.sHint = 0;
       U.sOrder = 'start';
     }
-    setTimeout(rerender, 180);
+    if (menu) rerender();
+    else setTimeout(rerender, 180);
   },
   sgHint(el, v) {
     const n = Math.max(0, Math.min(SG_HINTS.length - 1, (U.sHint || 0) + +v));
@@ -2807,10 +2810,13 @@ const SG_ACT = {
   },
   // Q03 the layer chips: switch layer in place, keeping the line you're looking at where it is
   mkLayer(el, v) {
-    if (!MK_BY[v] || v === MARKS.layer()) return;
-    const anchor =
-      document.querySelector('.w.on') ||
-      [...document.querySelectorAll('#app .sgl')].find((l) => l.getBoundingClientRect().top >= 90);
+    const menu = !!SPAGE.here(); // Q96
+    SPAGE.closeMenu();
+    if (!MK_BY[v] || v === MARKS.layer()) return void (menu && rerender());
+    const under = Math.max(90, SPAGE.floor()),
+      anchor =
+        document.querySelector('.w.on') ||
+        [...document.querySelectorAll('#app .sgl')].find((l) => l.getBoundingClientRect().top >= under);
     const line = anchor && (anchor.closest('.sgl') || anchor),
       key = line && line.dataset.o + '|' + line.dataset.li,
       y0 = line ? line.getBoundingClientRect().top : 0;
@@ -3182,6 +3188,7 @@ function slayerHTML() {
         ).join(''),
       });
   }
+  M.push(...SPAGE.openMenus()); // Q96
   const list = U.tab === 'songs' && !U.view && !U.sheet;
   if (list && SG.sortMenu)
     M.push({
@@ -3316,6 +3323,7 @@ function sgRefocus() {
     hint = nx && nx.classList.contains('sghint') ? nx : null;
   if (want && !hint) box.insertAdjacentHTML('afterend', '<p class="sghint">Tap a section to record it</p>');
   if (!want && hint) hint.remove();
+  SPAGE.refocus(); // Q96 the dock's Record names it
   sgFocusPaint(true);
 }
 function sgFocusPaint(animate) {

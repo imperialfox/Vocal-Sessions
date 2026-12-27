@@ -81,7 +81,7 @@ def run(b, t):
             pg.evaluate(SONG); pg.wait_for_timeout(300); check('song')
             # a selected section, recording it (without a microphone: the screen as it looks), and its takes
             pg.evaluate(TAKES); pg.wait_for_timeout(300); check('song-selected')
-            if pg.locator('.sgsec.sel [data-a=sgRec]').count() != 1: bad.append('selected section has no Record pill')
+            if pg.locator('[data-a=sgRec]').count() != 1: bad.append('selected section has no Record')
             pg.evaluate("(()=>{const s=songById(U.songId);rec={o:s.order[1].o,songId:s.id,t:16,stopping:true};render()})()"); pg.wait_for_timeout(300)
             if not pg.evaluate(INSIDE, '.recbar'): bad.append('recording bar off screen')
             if not pg.evaluate("(()=>{const r=document.querySelector('.rechead');return !!r&&r.getBoundingClientRect().width>20&&r.scrollWidth<=r.clientWidth+1})()"): bad.append('recording label missing or cut off')

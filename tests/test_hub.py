@@ -51,11 +51,11 @@ def doors(b, t):
     pg = fresh(t, b)
     pg.evaluate(SCORE)  # g_1 has sheet music, no track: its row opens Notes
     pg.evaluate(SONG, 'g_1'); pg.wait_for_timeout(200)
-    pg.click('#app [data-a=trkOpen]')
+    pg.click('[data-a=trkOpen]')
     ok(on(pg, 'g_1', 'notes'), 'a song with only sheet music: the Track row opens the song player on Notes')
     pg.click('#app [data-a=hubView][data-v=wave]')
     ok(on(pg, 'g_1', 'wave') and pg.locator('#app [data-a=trkAdd]').count() == 1, 'Waveform there says Add the track')
-    pg.evaluate(SONG, 'g_1'); pg.wait_for_timeout(150); pg.click('#app [data-a=trkOpen]')
+    pg.evaluate(SONG, 'g_1'); pg.wait_for_timeout(150); pg.click('[data-a=trkOpen]')
     ok(on(pg, 'g_1', 'wave'), 'the view is kept per song: the row opens it on Waveform now')
     ok(pg.evaluate("JSON.parse(localStorage.getItem('vocalSongPrefs')).hubView.g_1") == 'wave', 'kept on this device (hubView)')
     pg.evaluate("go(()=>{U.tab='songs';U.view='mel';U.songId='g_1';U.sheet=null})")

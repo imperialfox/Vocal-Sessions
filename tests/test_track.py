@@ -6,7 +6,8 @@ plays, speed with the pitch kept, the jog wheel, the floating window and one sou
 restored song without its track, deleting, and every size in light and dark.
 The fixtures are synthetic: tones with gaps, written by the test as WAV files. Nothing copyrighted is ever used."""
 import os, wave, struct, math, json
-from harness import OUT, ready, fix, until
+from harness import OUT, ready, fix, until, settle
+
 
 LAUNCH_ARGS = ['--autoplay-policy=no-user-gesture-required']
 # counts every decodeAudioData, so a reopen can prove it didn't decode again
@@ -27,6 +28,10 @@ WAV_TAKE = """async(id)=>{const n=8000*4,b=new ArrayBuffer(44+n*2),v=new DataVie
  const bl=new Blob([b],{type:'audio/wav'});await putTake({id,songId:'g_1',created:Date.now()-864e5,len:4,size:bl.size,type:'audio/wav',blob:bl,star:false});
  await refreshTakes();rerender();}"""
 LYRICS = "[Verse]\nPaper boats along the gutter\nFloat away\n\n[Chorus]\nCarry me over\nLet the river know"
+
+
+# iPad's Track row for a song: what it says about its track (Q96: iPhone's dock only says Track)
+ROW = "id=>{const d=document.createElement('div');d.innerHTML=TRACK.row(songById(id));return d.textContent}"
 
 
 def tones(path, secs, rate=8000):
@@ -61,7 +66,7 @@ def loaded(pg, sid='g_1'):
 def to_add(pg):
     """Q64: the song page's one Track row opens the song player; its empty Waveform view has Add track."""
     if pg.locator('#app [data-a=trkAdd]').count() == 0:
-        pg.click('#app [data-a=trkOpen]')
+        pg.click('[data-a=trkOpen]')
         pg.wait_for_function("U.view==='trk'&&!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
 
 
@@ -96,8 +101,7 @@ def importing(b, t):
     acc = pg.evaluate("document.getElementById('trackIn').accept")
     ok('audio/*' not in acc and all(x in acc.split(',') for x in ('.mp3', '.m4a', '.wav', 'audio/mpeg', 'audio/mp4')),
        f'3.19.1: the picker names MP3, M4A and WAV one by one (iOS greys out audio files for audio/*): {acc}')
-    row = pg.locator('#app [data-a=trkOpen]')
-    ok(row.count() == 1 and 'Add the track or sheet music' in row.inner_text(), 'the song page’s one Track row says what adding gives before there’s a track (Q64)')
+    ok(pg.locator('[data-a=trkOpen]').count() == 1 and 'Add the track or sheet music' in pg.evaluate(ROW, 'g_1'), 'the song page has one door to the track (Q64, Q96), and iPad’s row says what adding gives')
     add_row(pg)
     ok(pg.evaluate("U.view") == 'trk' and pg.evaluate("U.songId") == 'g_1', 'adding a track opens the player for that song')
     ok(pg.evaluate("__dec") == 1, f'the track was decoded once, at import ({pg.evaluate("__dec")})')
@@ -121,8 +125,8 @@ def importing(b, t):
     pg.reload(); ready(pg)
     ok(pg.evaluate("TRACK.has('g_1')"), 'after a reload, the track is still on the device')
     pg.evaluate(SONG); pg.wait_for_timeout(200)
-    r = pg.locator('#app [data-a=trkOpen]')
-    ok(r.count() == 1 and 'Track' in r.inner_text() and '1:00' in r.inner_text(), 'the Practice row now opens the player: ' + r.inner_text().replace('\n', ' '))
+    r = pg.locator('[data-a=trkOpen]'); txt = pg.evaluate(ROW, 'g_1')
+    ok(r.count() == 1 and 'Track' in r.inner_text() and '1:00' in txt, 'Track now opens the player, and iPad’s row has its length: ' + txt)
     r.click(); loaded(pg)
     ok(pg.evaluate("__dec") == 0 and pg.evaluate(INK) > 1000, 'reopening draws the saved waveform without decoding again')
     ok(pg.evaluate(NIDB) == [1, 1], 'the audio and its peaks are separate entries in vocalTracks')
@@ -358,6 +362,7 @@ def windows(b, t):
     pg.evaluate("id=>TRACK.forget([id])", rid); pg.wait_for_timeout(300)  # back to a song without its track
     sid = pg.evaluate("D.songs.find(x=>x.name==='River Song').id")
     pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", sid); pg.wait_for_timeout(250)
+    pg.set_viewport_size({'width': 820, 'height': 1180}); settle(pg)  # iPad: the tiles (Q96 iPhone has a list)
     pg.click('[data-a=ckGrid]'); pg.wait_for_timeout(250)
     ok(pg.inner_text('.sheet [data-v=track]').strip() == 'Add track', 'the Song controls grid has an Add track tile for a song without one')
     pg.click('.sheet [data-a=close]'); pg.wait_for_timeout(250)
@@ -411,9 +416,8 @@ def data(b, t):
     pg.click('[data-a=importYes]'); pg.wait_for_function("U.sheet===null", timeout=10000); pg.wait_for_timeout(400)
     ok(not pg.evaluate("id=>TRACK.has(id)", sid), 'on another device, the restored song has no track')
     pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", sid); pg.wait_for_timeout(250)
-    r = pg.locator('#app [data-a=trkOpen]')
-    ok(r.count() == 1 and 'Track not on this iPhone' in r.inner_text(),
-       'its song page shows “Track not on this iPhone” on the Track row: ' + r.inner_text().replace('\n', ' '))
+    txt = pg.evaluate(ROW, sid)
+    ok('Track not on this iPhone' in txt, 'iPad’s song page says “Track not on this iPhone” on the Track row, as the player does: ' + txt)
     ok(pg.evaluate("id=>JSON.stringify(songById(id).timing)", sid) == timing and pg.evaluate("id=>songById(id).loop.end", sid) == 7.5,
        'its loop and timings are intact')
     pg.evaluate("id=>TRACK.open(id)", sid); pg.wait_for_timeout(300)

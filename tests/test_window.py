@@ -209,7 +209,7 @@ def takes(b, t):
     S = pg.evaluate(ADD, LYR); pg.wait_for_timeout(300)
     o1 = S['o'][0]; sec = f'.sgsec[data-o="{o1}"]'
     pg.click(sec + ' .sgl >> nth=0'); pg.wait_for_timeout(200)
-    pg.click(sec + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(300)
+    pg.click('[data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(300)
     ok(not pg.evaluate(SHOWN), 'no window while a section is recording')
     pg.wait_for_timeout(3200)
     n = pg.evaluate("TAKES.length")
@@ -222,6 +222,7 @@ def takes(b, t):
     pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("!!player&&!player.paused"), 'Back from the Takes page lets the take carry on')
     ok(pg.evaluate("FW.shown") == 'take' and pg.evaluate(TEXT).startswith('Verse'), 'with its window on the song, naming the section')
+    pg.click('#barL [data-a=sgBack]'); pg.wait_for_timeout(300)  # Q96 no tab bar on the song page
     pg.click('[data-a=tab][data-v=today]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("FW.shown") == 'take', 'switching tab, the take’s window shows')
     pg.click('#fw .fwopen'); pg.wait_for_timeout(400)

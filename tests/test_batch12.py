@@ -124,7 +124,7 @@ def add_sheet(b, t):
     ok(sg['name'] == 'Paper Boats' and sg['track']['name'] == 'Paper Boats.wav', f'a blank title uses the file name, and the track is attached: {sg["name"]}')
     ok(sg['timing']['len'] == 60 and sg['timing'].get('lenLink') is True, 'the song’s length is the track’s, linked')
     ok(pg.evaluate("TRACK.has(U.songId)") and pg.evaluate(NIDB) == [1, 1], 'the audio and peaks are stored on Save')
-    ok('No lyrics yet' in pg.inner_text('#app') and pg.locator('#app [data-a=trkOpen]').count() == 1, 'Save lands on the song page (lyrics can be pasted later)')
+    ok('No lyrics yet' in pg.inner_text('#app') and pg.locator('#dock [data-a=trkOpen]').count() == 1, 'Save lands on the song page (lyrics can be pasted later)')
     ok(pg.locator('#app .sgart .lnk.on').count() == 1, 'and its length shows the link icon')
     # a custom length in the sheet: unlink first, then the picker
     pg.evaluate(LIST); settle(pg)
@@ -254,7 +254,7 @@ def one_sound(b, t):
     pg.evaluate(SONG, sid); settle(pg)
     o = pg.evaluate("id=>songById(id).order[0].o", sid)
     SEL = "o=>{U.sSec=o;U.sheet=null;U.sd={};rerender()}"
-    REC = f'.sgsec[data-o="{o}"] [data-a=sgRec]'
+    REC = f'[data-a=sgRec][data-k="{o}"]'
     pg.evaluate(SEL, o); settle(pg)
     pg.click(REC); pg.wait_for_function("U.sheet==='recOver'", timeout=5000); settle(pg)
     txt = pg.inner_text('.sheet')
@@ -460,7 +460,7 @@ def one_list(b, t):
     ok(pg.evaluate("U.sheet") == 'songSession', 'All sessions › Song practice still opens each one')
     pg.evaluate("closeSheet()"); settle(pg)
     pg.evaluate("go(()=>{U.tab='songs';U.view='lyr';U.songId='g_1'})"); settle(pg)
-    ok(pg.locator('#app [data-a=sgPractise]').count() == 1, 'a song’s Song practice row is still there')
+    ok(pg.locator('#dock [data-a=sgPractise]').count() == 1, 'a song’s Record opens Song practice (Q96)')
     # recording on a song page starts song practice for that song
     sid = lyric_song(pg)
     pg.evaluate("go(()=>{U.tab='songs';U.view=null})"); settle(pg)
@@ -468,7 +468,7 @@ def one_list(b, t):
     o = pg.evaluate("id=>songById(id).order[0].o", sid)
     pg.evaluate("o=>{U.sSec=o;rerender()}", o); settle(pg)
     ok(pg.evaluate("X") is None, 'no song practice before a take')
-    pg.click(f'.sgsec[data-o="{o}"] [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
+    pg.click(f'[data-a=sgRec][data-k="{o}"]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
     st = pg.evaluate("[X&&X.kind,X&&X.song,X&&X.start,rec.started]")
     ok(st[0] == 'song' and st[1] == sid and st[2] == st[3], 'a take on a song page from the Songs tab starts song practice, timed from it')
     stop_take(pg); settle(pg)
@@ -491,11 +491,15 @@ def takes(b, t):
     for i, (oo, m) in enumerate([(o[0], 50), (o[1], 40), (o[1], 30), (None, 20), (o[0], 10)]):
         pg.evaluate(wav_take(6), ['k%d' % i, sid, oo, m])
     pg.evaluate(SONG, sid); settle(pg)
+    hb = pg.locator('#dock [data-a=tkOpenAll]')
+    ok(hb.count() == 1 and hb.inner_text().strip() == 'Takes · 5', 'the song page’s dock has a Takes button, with the count (Q96)')
+    pg.set_viewport_size({'width': 820, 'height': 1180}); settle(pg)
     hb = pg.locator('#app .sgtkb')
-    ok(hb.count() == 1 and hb.inner_text().strip() == 'Takes · 5', 'the song’s head has a Takes button, with the count')
+    ok(hb.count() == 1 and hb.inner_text().strip() == 'Takes · 5', 'iPad’s is in the song’s head')
     ok(pg.evaluate("(()=>{const h=document.querySelector('#app .flood h1').getBoundingClientRect(),b=document.querySelector('#app .sgtkb').getBoundingClientRect(),m=document.querySelector('#app .ckrow [data-a=ckGrid]').getBoundingClientRect();return b.top>=h.bottom&&Math.abs((b.top+b.bottom)/2-(m.top+m.bottom)/2)<14})()"),
        'Q78: under the title, in one row with the controls and ⋯')
-    hb.click(); pg.wait_for_function("U.view==='sgtakes'", timeout=5000); settle(pg)
+    pg.set_viewport_size({'width': 390, 'height': 844}); settle(pg)
+    pg.click('#dock [data-a=tkOpenAll]'); pg.wait_for_function("U.view==='sgtakes'", timeout=5000); settle(pg)
     heads = pg.evaluate("[...document.querySelectorAll('#app .tkgh')].map(h=>h.textContent)")
     ok(pg.evaluate("U.sheet") is None and pg.locator('#app .tkseg').count() == 0 and pg.locator('#app .tkr').count() == 5
        and heads == ['Verse 1 · 2 takes', 'Chorus 1 · 2 takes', 'Other takes · 1 take'],
@@ -674,7 +678,7 @@ def keep_all(b, t):
     pg.evaluate(SONG, sid); settle(pg)
     for i in range(20):
         pg.evaluate("o=>{U.sSec=o;U.sheet=null;rerender()}", o); settle(pg)
-        pg.click(f'.sgsec[data-o="{o}"] [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1050)
+        pg.click(f'[data-a=sgRec][data-k="{o}"]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1050)
         pg.click('[data-a=sgStop]'); pg.wait_for_function(f"!rec&&TAKES.length==={i + 1}", timeout=5000)
     ok(pg.evaluate("TAKES.length") == 20, 'record 20 takes of one song: all 20 are kept')
     ids = pg.evaluate("TAKES.map(t=>t.id)")
@@ -920,9 +924,9 @@ def layout(b, t):
             t.shot(pg, f'{name}-{sc}-add')
             pg.evaluate("closeSheet()"); settle(pg)
             pg.evaluate("id=>{go(()=>{U.tab='songs';U.view='lyr';U.songId=id})}", sid); settle(pg)
-            if pg.locator('#app .sgtkb').count() != 1: bad.append('no Takes button')
+            if pg.locator('[data-a=tkOpenAll]').count() != 1: bad.append('no Takes button')
             if not pg.evaluate(FITS): bad.append('song page scrolls sideways')
-            pg.click('#app .sgtkb'); settle(pg)
+            pg.click('[data-a=tkOpenAll]'); settle(pg)
             pg.click('#app .tkr .tktx'); pg.wait_for_timeout(400)
             pg.evaluate("stopPlayback()")
             if pg.locator('#app #tkWave').count() != 1 or not pg.evaluate(FITS): bad.append('Takes page')

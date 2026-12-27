@@ -147,6 +147,24 @@ def settle(pg):
     until(pg, SETTLED, 3000)
 
 
+def song_mode(pg, v):
+    """Practise, Recall or Perform on the Song page: the menu on an iPhone held upright (Q96), the switch elsewhere."""
+    if pg.locator('#spmode').count():
+        pg.click('#spmode'); settle(pg); pg.click(f'#spmodemenu [data-v={v}]')
+    else: pg.click(f'[data-a=sgMode][data-v={v}]')
+    settle(pg)
+
+
+def controls(pg, v):
+    """Song controls, then one of its rows (iPhone held upright, Q96) or tiles: 'lyrics', 'marks',
+    'check', 'track', and on iPhone 'edit'."""
+    pg.click('#barR [data-a=ckGrid], .ckrow [data-a=ckGrid]'); settle(pg)
+    pg.click(f'.sheet [data-a=spDo][data-v={v}], .sheet [data-a=ckTile][data-v={v}]'); settle(pg)
+
+
+# Q96 the Song page's Timing: in the dock on an iPhone held upright, pinned under the name elsewhere
+TIMING = '#dock [data-a=spTime], .ckrow [data-a=ckTile][data-v=timing]'
+
 SETTLED = "!document.querySelector('.pk-leaving')&&!(typeof FW!=='undefined'&&FW.swap)"
 
 HIDE = """v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});document.dispatchEvent(new Event('visibilitychange'))}"""  # Q85: leave the app (True), come back (False)

@@ -102,7 +102,7 @@ def load(pg, setup, ctx):
         pg.evaluate("id=>go(()=>{U.sheet=null;U.tab='songs';U.view='lyr';U.songId=id})", ctx['song'])
     if 'track' in setup:  # through the song page's real Add track button, with the file picker
         if pg.locator('#app [data-a=trkAdd]').count() == 0:  # Q64: the Track row opens the song player first
-            pg.click('#app [data-a=trkOpen]'); pg.wait_for_function("!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
+            pg.click('[data-a=trkOpen]'); pg.wait_for_function("!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
         with pg.expect_file_chooser(timeout=5000) as fc: pg.click('#app [data-a=trkAdd]')
         fc.value.set_files(ctx['track'])
         pg.wait_for_function('id=>TRACK.has(id)&&!TRACK.busy()', arg=ctx['song'], timeout=20000)
@@ -256,7 +256,7 @@ CAPTIONS = {
     'VS-039': 'One session: levels, notes and time split', 'VS-040': 'Change a session’s date, minutes and levels', 'VS-041': 'Delete this session?',
     'VS-042': 'One song practice: time, song and takes', 'VS-043': 'Delete this song practice?', 'VS-044': 'Over Today: time, song and takes, saved',
     'VS-045': 'Pick a song for song practice', 'VS-046': 'Delete this song and its takes?', 'VS-047': 'Recording with the track playing: headphones?',
-    'VS-048': 'Notes on one take', 'VS-049': 'Delete this take?', 'VS-050': 'Timing, Check timing, Key and the song’s switches',
+    'VS-048': 'Notes on one take', 'VS-049': 'Delete this take?', 'VS-050': 'Edit, lyrics, marks, timing and the song’s switches',
     'VS-051': 'Add a song: from media, or type it in', 'VS-052': 'Name a section (Verse, Chorus…)', 'VS-053': 'This song’s marks, and the guide',
     'VS-054': 'Became the Takes page, VS-115 (3.83)', 'VS-055': 'A take’s menu: Star, Rename, Delete', 'VS-056': 'Delete this take?',
     'VS-057': 'Old takes to keep or clear', 'VS-058': 'A comment on a take: edit or delete', 'VS-059': 'Stop the song’s length following its track?',

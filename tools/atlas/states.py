@@ -68,26 +68,26 @@ SONG = '[data-k="{song}"]'
 RIVER = '.rowc[aria-label="River Song"]'   # the sample song's row, for HOLD and SWIPE (selectors only; {song} is for taps)
 SONG_PAGE = [T('› songs-tab'), T('VS-008 › song-row' + SONG)]
 SONG_CONTROLS = SONG_PAGE + [T('VS-009 › controls-button')]
-TRACK = SONG_PAGE + [T('VS-009 › control-tile[data-v="timing"]')]
+TRACK = SONG_PAGE + [T('VS-009 › timing-button')]
 MARKERS = TRACK + [T('VS-010 › level-picker[data-v="3"]'), HOLD('#trkGrid .trktlb[data-k="m0"]')]
-LYRICS = SONG_CONTROLS + [T('VS-050 › control-tile[data-v="lyrics"]')]
+LYRICS = SONG_CONTROLS + [T('VS-050 › lyrics-row')]
 ANNOTATE = LYRICS + [T('› edit-mode-tab[data-v="annotate"]'), UNTIL("U.sEdit==='annotate'&&!!document.querySelector('[data-a=sgCue]')", 'the Marks side didn’t open')]
 TAKES = SONG_PAGE + [T('VS-009 › takes-button' + SONG)]
-SONG_PRACTICE = SONG_PAGE + [T('VS-009 › song-practice-row' + SONG)]
-HOW = SONG_PAGE + [T('VS-009 › song-practice-row'), T('VS-012 › save-button')]
+SONG_PRACTICE = SONG_PAGE + [T('VS-009 › record-button' + SONG)]
+HOW = SONG_PAGE + [T('VS-009 › record-button'), T('VS-012 › save-button')]
 SETTINGS = [T('› settings-button')]
 SET_ROW = lambda v: SETTINGS + [T('VS-018 › settings-row[data-v="' + v + '"]')]
 STORAGE = SET_ROW('storage')
 BACKUP = SET_ROW('backup')
 SESSION = [T('› progress-tab'), T('VS-006 › session-row[data-v="session"][data-k="s2"]')]
 EXERCISES = [T('› exercises-tab')]
-CHECK_TIMING = SONG_CONTROLS + [T('VS-050 › control-tile[data-v="check"]')]
+CHECK_TIMING = SONG_CONTROLS + [T('VS-050 › check-timing-row')]
 APPL_REC = UNTIL("!!rec&&!!document.querySelector('#apcard.rec')", 'the recording didn’t start')
 APPL_SING = [T('VS-001 › resume-session-button'), T('VS-004 › song-row' + SONG), T('VS-004 › sing-button'), APPL_REC]
 APPL_STOP = lambda n: [('wait', 1200), T('VS-004 › stop-button'),
                        UNTIL("!rec&&TAKES.length===" + str(n) + "&&!!TAKE.peaks(TAKES[TAKES.length-1].id)", 'take ' + str(n) + ' wasn’t saved')]
-# Q64: the song page's one Track row opens the song player; Notes has Add sheet music
-NOTES = [T('VS-009 › track-row'), T('VS-010 › player-view-option[data-v="notes"]')]
+# Q64: the song page's Track opens the song player; Notes has Add sheet music
+NOTES = [T('VS-009 › track-button'), T('VS-010 › player-view-option[data-v="notes"]')]
 READ_PRINT = NOTES + [T('VS-010 › add-sheet-music-button'), UNTIL("U.sheet==='melTitle'", 'the print wasn’t read', 20000)]
 
 
@@ -122,7 +122,7 @@ ROOTS = [
     dict(id='song-how', screen='VS-031', title='How did it go?', area='Songs', kind='Sheet', key='Sheet:how', steps=HOW, setup=['takes', 'song-draft']),
     # VS-095 · Peek card: on the Marks side, tap a word, then hold the Peak mark button
     dict(id='peek-card', screen='VS-095', title='Peek card', area='Songs', kind='Overlay', key='Screen:lyr',
-         steps=SONG_PAGE + [T('VS-009 › edit-timing-button'), T('VS-009 › marks-tab'), ('tap', '#app .w >> nth=1'),
+         steps=SONG_CONTROLS + [T('VS-050 › marks-row'), ('tap', '#app .w >> nth=1'),
                             HOLD('#mksheet .mkb[data-v="peak"]'), UNTIL("!!document.getElementById('mkpeek')", 'the peek card didn’t show')],
          setup=['track', 'takes'], docs=[('MAINTAINING.md', 'Marks guide')]),
     # VS-011 · Check timing, and its Overlaps state: every line placed by hand, then a timed section moved
@@ -131,7 +131,7 @@ ROOTS = [
          steps=CHECK_TIMING, setup=['track', 'takes', 'timed', 'moved'], state_of='check-timing', state='overlaps'),
     # VS-072 · The new track is shorter: the track replaced through the track menu with a 20 s file, with lines and a marker past it
     dict(id='track-past-end', screen='VS-072', title='The new track is shorter', area='Songs', kind='Sheet', key='Sheet:trkPast',
-         steps=SONG_PAGE + [T('VS-009 › track-row'), T('VS-010 › track-settings-button'), T('VS-066 › replace-track-button'),
+         steps=SONG_PAGE + [T('VS-009 › track-button'), T('VS-010 › track-settings-button'), T('VS-066 › replace-track-button'),
                             UNTIL("U.sheet==='trkPast'", 'the shorter track didn’t ask about what’s past its end', 20000)],
          setup=['track', 'timed', 'late-marker', 'short-track']),
     # VS-019 · Settings › Backup, with a rescued copy of saved data that couldn't be read; and VS-080 · Delete the rescued
@@ -154,7 +154,7 @@ ROOTS = [
          steps=SONG_PAGE + NOTES + [T('VS-010 › track-settings-button')], setup=['sheet'], state_of='vs-066', state='sheet music'),
     # Q64 the song player's empty views, and the speed alert from the ⋯'s switch
     dict(id='hub-empty-wave', screen='VS-010', title='Song player · Add the track', area='Songs', kind='State', key='Screen:trk',
-         steps=SONG_PAGE + [T('VS-009 › track-row')], setup=[], state_of='vs-010', state='no track'),
+         steps=SONG_PAGE + [T('VS-009 › track-button')], setup=[], state_of='vs-010', state='no track'),
     dict(id='hub-empty-notes', screen='VS-010', title='Song player · Add sheet music', area='Songs', kind='State', key='Screen:trk',
          steps=SONG_PAGE + NOTES, setup=[], state_of='vs-010', state='no sheet music'),
     dict(id='vs-112', screen='VS-112', steps=TRACK + [T('VS-010 › track-settings-button'), T('VS-066 › keyboard-shortcuts-row')], setup=['track', 'takes']),
@@ -198,14 +198,14 @@ ROOTS = [
     dict(id='vs-065', screen='VS-065', steps=[T('› songs-tab'), SWIPE(RIVER), T('VS-008 › swipe-delete-button' + SONG)], setup=[]),
     # the song page and its sheets
     dict(id='vs-050', screen='VS-050', steps=SONG_CONTROLS, setup=['track', 'takes']),
-    dict(id='vs-053', screen='VS-053', steps=SONG_PAGE + [T('VS-009 › control-tile[data-v="key"]')], setup=['track', 'takes']),
-    dict(id='vs-098', screen='VS-098', steps=SONG_PAGE + [T('VS-009 › key-row' + SONG)], setup=['track', 'takes']),
+    dict(id='vs-053', screen='VS-053', steps=SONG_CONTROLS + [T('VS-050 › marks-row'), ('tap', '#app .w >> nth=1'), ('tap', '#mksheet [data-a="gdKey"]')], setup=['track', 'takes']),
+    dict(id='vs-098', screen='VS-098', steps=SONG_PAGE + [T('VS-009 › key-button' + SONG)], setup=['track', 'takes']),
     dict(id='vs-059', screen='VS-059', steps=SONG_PAGE + [T('VS-009 › song-length-row')], setup=['track', 'takes']),
     dict(id='vs-060', screen='VS-060', steps=SONG_PAGE + [T('VS-009 › relink-button')], setup=['track', 'unlinked']),
     dict(id='vs-052', screen='VS-052', steps=LYRICS + [T('VS-009 › label-button')], setup=['track', 'takes']),
     dict(id='vs-061', screen='VS-061', steps=ANNOTATE + [T('VS-009 › cue-button')], setup=['track', 'takes']),
     dict(id='vs-062', screen='VS-062', steps=ANNOTATE + [T('VS-009 › unlink-button')], setup=['track', 'takes']),
-    dict(id='vs-030', screen='VS-030', steps=SONG_PAGE + [T('VS-009 › edit-timing-button'), T('VS-009 › marks-tab'), ('tap', '#app .w >> nth=1'),
+    dict(id='vs-030', screen='VS-030', steps=SONG_CONTROLS + [T('VS-050 › marks-row'), ('tap', '#app .w >> nth=1'),
                                               HOLD('#mksheet .mkb[data-v="peak"]'), UNTIL("!!document.getElementById('mkpeek')", 'the peek card didn’t show'),
                                               T('VS-095 › learn-more-button[data-v="peak"]')], setup=['track', 'takes']),
     # takes
@@ -223,19 +223,19 @@ ROOTS = [
     dict(id='vs-068', screen='VS-068', steps=MARKERS, setup=['track', 'late-marker']),
     dict(id='vs-071', screen='VS-071', steps=TRACK + [T('VS-010 › track-settings-button'), ('tap', IN('VS-066', '[data-a="sheet"][data-v="trkMkClear"]'))],
          setup=['track', 'late-marker']),
-    dict(id='vs-073', screen='VS-073', steps=SONG_PAGE + [T('VS-009 › track-row'), T('VS-010 › add-track-button')], setup=['big-track']),
+    dict(id='vs-073', screen='VS-073', steps=SONG_PAGE + [T('VS-009 › track-button'), T('VS-010 › add-track-button')], setup=['big-track']),
     # song practice
     dict(id='vs-012', screen='VS-012', steps=SONG_PRACTICE, setup=['track', 'takes']),
     dict(id='vs-045', screen='VS-045', steps=SONG_PRACTICE + [T('VS-012 › add-song-button')], setup=['track', 'takes']),
     dict(id='vs-048', screen='VS-048', steps=SONG_PRACTICE + [T('VS-012 › take-note-button[data-k="lt3"]')], setup=['track', 'takes']),
     dict(id='vs-049', screen='VS-049', steps=SONG_PRACTICE + [T('VS-012 › take-note-button[data-k="lt3"]'), T('VS-048 › delete-button')], setup=['track', 'takes']),
-    dict(id='vs-047', screen='VS-047', steps=TRACK + [T('› play-button'), ('wait', 500), T('› back-button'), T('VS-009 › song-practice-row'),
+    dict(id='vs-047', screen='VS-047', steps=TRACK + [T('› play-button'), ('wait', 500), T('› back-button'), T('VS-009 › record-button'),
                                               T('VS-012 › record-button')], setup=['track', 'takes', 'mic']),
     dict(id='vs-044', screen='VS-044', steps=HOW + [T('VS-031 › skip-button')], setup=['takes', 'song-draft']),
     dict(id='vs-034', screen='VS-034', steps=HOW + [T('VS-031 › add-word-button[data-k="how"]')], setup=['takes', 'song-draft']),
     # sheet music
     dict(id='vs-102', screen='VS-102', steps=SONG_PAGE + READ_PRINT, setup=['pdf-next']),
-    dict(id='vs-101', screen='VS-101', steps=[T('› songs-tab'), T('VS-008 › song-row[data-k="g_1"]'), T('VS-009 › track-row'), T('VS-010 › player-view-option[data-v="notes"]'), T('VS-010 › add-sheet-music-button'),
+    dict(id='vs-101', screen='VS-101', steps=[T('› songs-tab'), T('VS-008 › song-row[data-k="g_1"]'), T('VS-009 › track-button'), T('VS-010 › player-view-option[data-v="notes"]'), T('VS-010 › add-sheet-music-button'),
                                               UNTIL("U.sheet==='melSame'", 'the print wasn’t found on the other song', 20000)], setup=['sheet', 'pdf-next']),
     dict(id='vs-104', screen='VS-104', steps=SONG_PAGE + NOTES + [T('VS-010 › add-sheet-music-button')], setup=['big-pdf']),
     dict(id='vs-107', screen='VS-107', steps=STORAGE + [('tap', '#app [data-a="sheet"][data-v="melOrphanDel"]')], setup=['sheet', 'orphan-sheet']),

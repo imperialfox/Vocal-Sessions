@@ -8,7 +8,7 @@ size in light and dark.
 Play-along's audio is stubbed here (TRACK.along), so the test clock drives the lyrics; test_waveform plays the real
 synthetic track. The audio files are tones with gaps, written by the test. Nothing copyrighted is ever used."""
 import json, copy
-from harness import sample, ready, OUT, now, iso, until, settle
+from harness import sample, ready, OUT, now, iso, until, settle, controls, TIMING
 from test_track import F, loaded
 
 LYR = """[Verse 1]
@@ -51,8 +51,8 @@ def model(pg):
     return pg.evaluate("CLOCK.model()")
 
 
-def give_track(pg, sid, secs=60, name='Harbour.wav', door='.ckrow [data-a=ckTile][data-v=timing]'):
-    """Add the song's track through a real door (by default the pinned Timing icon, which asks for it)."""
+def give_track(pg, sid, secs=60, name='Harbour.wav', door=TIMING):
+    """Add the song's track through a real door (by default Timing, which asks for it)."""
     with pg.expect_file_chooser() as fc: pg.click(door)
     fc.value.set_files(F(name, secs))
     pg.wait_for_function("id=>TRACK.has(id)&&!TRACK.busy()", arg=sid, timeout=15000); settle(pg)
@@ -81,7 +81,7 @@ def undo_per_song(b, t):
     for s in (a, b2): pg.evaluate(SPREAD, [s, [0, 12, 24, 36]])
     T = "id=>JSON.stringify(songById(id).timing)"
     a0, b0 = pg.evaluate(T, a), pg.evaluate(T, b2)
-    pg.evaluate(OPEN, a); until(pg, "id=>U.songId===id&&!!document.querySelector('.ckrow')", arg=a)
+    pg.evaluate(OPEN, a); until(pg, "id=>U.songId===id&&!!document.querySelector('.sphead')", arg=a)
     # a change to the song on screen, with its toast; then a quiet change to another song while the toast is up
     pg.evaluate("id=>ckSetLines(songById(id),{1:[3,5]})", a)
     ok(until(pg, "!!document.querySelector('.pk-toast .pk-toast-undo')"), 'a change to the song shows a toast with Undo')
@@ -103,81 +103,23 @@ def undo_per_song(b, t):
     pg.close()
 
 
-def run(b, t):
-    undo_per_song(b, t)
+def pencil_and_grid(b, t):
+    """iPad and Mac: the pinned icons, the pencil and Song controls as a grid of tiles. An iPhone held upright has the dock and
+    a list instead (Q96, test_songpage)."""
     ok = t.ok
-    pg = t.page(b, w=390, h=844, touch=True)
-    pg.evaluate(WAKE)
-    pg.evaluate("CLOCK.fake(50000)")
+    pg = t.page(b, w=820, h=1180, touch=True)
     pg.evaluate(QUIET)
-    sid = song(pg)
-    t.shot(pg, 'song')
-
-    # ---------- the header: "Artist · 3:58", pinned icons, ⋯ ----------
+    song(pg)
     ok(pg.inner_text('.ckart').strip() == 'Harbour Lights', 'the header shows the artist with no length while it isn\'t set')
     pins = pg.evaluate("[...document.querySelectorAll('.ckrow .ckpi')].map(b=>b.dataset.v||b.dataset.a)")
     ok(pins == ['timing', 'key', 'ckGrid'], f'Timing and Key are pinned beside the artist by default, and ⋯ is last ({pins})')
     ok(pg.locator('.sgmodes [data-a=sgKey]').count() == 0, 'Key has moved from the modes row to the header')
-    ok(pg.evaluate("CLOCK.synced(songById(U.songId))") is False and tl(pg) is None, 'a new song has no timing (not synced)')
-
-    # Check timing with no track and no timing: it asks for the track (Sync by sections is retired)
-    pg.click('[data-a=ckGrid]'); settle(pg); pg.click('.sheet [data-a=ckTile][data-v=check]'); settle(pg)
-    ok(pg.evaluate("U.view") == 'ckCheck' and pg.locator('#app [data-a=ckAddTrack]').count() == 1 and
-       'Add a track to time this song' in pg.inner_text('#app'), 'Check timing on an untimed song without a track offers Add a track to time this song')
-    ok(pg.locator('[data-a=ckSyncAgain], #ckpad').count() == 0, 'nothing offers Sync by sections any more')
-    pg.click('#barL [data-a=ckCheckBack]'); settle(pg)
-    ok(pg.evaluate("U.view") == 'lyr', 'Back goes to the song')
-
-    # the length picker: wheels, a live readout, Cancel and Set, just below what was tapped
     pg.click('#barR [data-a=ckPencil]'); settle(pg)
-    lb = pg.locator('.ckedrow [data-a=ckLen]')
-    ok(lb.inner_text() == 'Add length', 'the pencil offers Add length')
-    lb.click(); settle(pg)
-    ok(pg.locator('#ckpk .ckwcol').count() == 2, 'the length picker has a minutes and a seconds wheel')
-    r1, r2 = lb.bounding_box(), pg.locator('#ckpk .ckpop').bounding_box()
-    ok(abs(r2['y'] - (r1['y'] + r1['height'] + 8)) < 2, 'it pops over just below what was tapped')
-    ok(pg.inner_text('#ckpOut') == '3:30', 'it starts at 3:30 when no length is set')
-    nm = pg.evaluate("document.querySelectorAll('#ckpk .ckwcol')[0].querySelectorAll('[data-v]').length")
-    ns = pg.evaluate("document.querySelectorAll('#ckpk .ckwcol')[1].querySelectorAll('[data-v]').length")
-    ok(nm == 21 and ns == 60, f'minutes 0–20 and seconds 00–59 ({nm}, {ns})')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#ckpk .ckwcol')).scrollSnapType").startswith('y'), 'the wheels snap to each value')
-    pg.evaluate("(()=>{const c=document.querySelectorAll('#ckpk .ckwcol');c[0].scrollTop=3*36;c[1].scrollTop=58*36})()"); settle(pg)
-    ok(pg.inner_text('#ckpOut') == '3:58', 'the readout follows the wheels: ' + pg.inner_text('#ckpOut'))
-    pg.locator('#ckpk .ckwcol').nth(1).press('ArrowUp'); settle(pg)
-    ok(pg.inner_text('#ckpOut') == '3:57', 'arrow keys move a wheel')
-    pg.locator('#ckpk .ckwcol').nth(1).press('ArrowDown'); settle(pg)
-    pg.click('#ckpk button[data-a=ckPickCancel]'); settle(pg)
-    ok(pg.locator('#ckpk').count() == 0 and tl(pg) is None, 'Cancel changes nothing')
-    lb.click(); settle(pg)
-    pg.evaluate("(()=>{const c=document.querySelectorAll('#ckpk .ckwcol');c[0].scrollTop=3*36;c[1].scrollTop=58*36})()"); settle(pg)
-    pg.click('#ckpk [data-a=ckPickSet]'); settle(pg)
-    ok(tl(pg)['len'] == 238 and 'Song length 3:58' in pg.inner_text('.pk-toast'), 'Set saves the length')
-
-    # the pencil: title and artist in place, Edit lyrics, Marks, Done
     ok(pg.locator('.ckerow [data-a=ckHeadLyrics]').count() == 1 and pg.locator('.ckerow [data-a=ckHeadMarks]').count() == 1 and
        pg.locator('.ckerow [data-a=ckHeadDone]').count() == 1, 'the pencil row has Edit lyrics, Marks and Done')
-    pg.fill('#ckTitle', 'harbour song'); pg.fill('#ckArtist', 'the lights')
-    pg.click('[data-a=ckHeadDone]'); settle(pg)
-    s = pg.evaluate("songById(U.songId)")
-    ok(s['name'] == 'Harbour Song' and s['artist'] == 'The Lights', 'Done saves the title and artist (capitalised like the rest of the app)')
-    ok(pg.inner_text('.ckart').replace(' ', ' ').strip() == 'The Lights · 3:58', 'the header reads "Artist · 3:58": ' + pg.inner_text('.ckart'))
-    pg.click('.ckart [data-a=ckLen]'); settle(pg)
-    ok(pg.locator('#ckpk').count() == 1 and pg.inner_text('#ckpOut') == '3:58', 'tapping the length opens the picker on it')
-    pg.keyboard.press('Escape'); settle(pg)
-    ok(pg.locator('#ckpk').count() == 0, 'Escape closes the picker')
-    # Q59: a turn of the phone (a new width) closes it, as menus do; a new height alone (the keyboard) doesn't
-    pg.click('.ckart [data-a=ckLen]'); until(pg, "!!document.getElementById('ckpk')")
-    vs = pg.viewport_size
-    pg.set_viewport_size({'width': vs['width'], 'height': vs['height'] - 120}); settle(pg)
-    ok(pg.locator('#ckpk').count() == 1, 'a new height alone keeps the picker open')
-    pg.set_viewport_size({'width': 852, 'height': 393})
-    ok(until(pg, "!document.getElementById('ckpk')") and pg.evaluate("CK.pk") is None, 'a new width closes the picker')
-    ok(tl(pg)['len'] == 238, 'closing it on a turn changes nothing')
-    pg.set_viewport_size(vs); settle(pg)
-    pg.click('#barR [data-a=ckPencil]'); settle(pg); pg.click('[data-a=ckHeadLyrics]'); pg.wait_for_timeout(400)
+    pg.click('[data-a=ckHeadLyrics]'); pg.wait_for_timeout(400)
     ok(pg.evaluate("U.sEdit") == 'lyrics', 'Edit lyrics opens the lyrics editor')
     pg.click('[data-a=sgDone]'); settle(pg)
-
     # ---------- the ⋯ controls grid ----------
     pg.click('[data-a=ckGrid]'); settle(pg)
     labels = pg.evaluate("[...document.querySelectorAll('.sheet .cktile .cktl2')].map(e=>e.childNodes[0].textContent)")
@@ -206,13 +148,96 @@ def run(b, t):
     ok(pg.locator('.sheet [data-v=snap].on').count() == 0 and pg.locator('.sheet [data-v=snap] .ckab').count() == 0, 'Snapping turns off')
     pg.click('.sheet [data-a=ckTile][data-v=snap]'); settle(pg)
     pg.click('.sheet [data-a=close]'); settle(pg)
+    # a pinned tile, and Marks while playing going round
+    pg.click('.ckrow [data-a=ckTile][data-v=check]'); settle(pg)
+    ok(pg.evaluate("U.view") == 'ckCheck', 'the pinned Check timing opens it')
+    pg.click('#barL [data-a=ckCheckBack]'); settle(pg)
+    pg.click('[data-a=ckGrid]'); settle(pg); pg.click('.sheet [data-a=ckTile][data-v=marks]'); settle(pg)
+    ok(pg.inner_text('.sheet [data-v=marks] small') == 'Active layer', 'Marks while playing cycles to Active layer (Q03)')
+    pg.click('.sheet [data-a=ckTile][data-v=marks]'); settle(pg)
+    ok(pg.inner_text('.sheet [data-v=marks] small') == 'Off' and pg.locator('.sheet [data-v=marks].on').count() == 0, 'Marks while playing cycles to Off')
+    pg.context.close()
+
+
+def run(b, t):
+    undo_per_song(b, t)
+    pencil_and_grid(b, t)
+    ok = t.ok
+    pg = t.page(b, w=390, h=844, touch=True)
+    pg.evaluate(WAKE)
+    pg.evaluate("CLOCK.fake(50000)")
+    pg.evaluate(QUIET)
+    sid = song(pg)
+    t.shot(pg, 'song')
+
+    # ---------- the header: "Artist · 3:58", pinned icons, ⋯ ----------
+    ok(pg.inner_text('.ckart').strip() == 'Harbour Lights · Key not set', 'the header shows the artist and the key, with no length while it isn\'t set (Q96)')
+    ok('Needs the song’s track' in pg.inner_text('#dock [data-a=spTime]') and pg.locator('.ckpi').count() == 0, 'Timing is in the dock, and nothing is pinned (Q96)')
+    ok(pg.evaluate("CLOCK.synced(songById(U.songId))") is False and tl(pg) is None, 'a new song has no timing (not synced)')
+
+    # Check timing with no track and no timing: it asks for the track (Sync by sections is retired)
+    controls(pg, 'check')
+    ok(pg.evaluate("U.view") == 'ckCheck' and pg.locator('#app [data-a=ckAddTrack]').count() == 1 and
+       'Add a track to time this song' in pg.inner_text('#app'), 'Check timing on an untimed song without a track offers Add a track to time this song')
+    ok(pg.locator('[data-a=ckSyncAgain], #ckpad').count() == 0, 'nothing offers Sync by sections any more')
+    pg.click('#barL [data-a=ckCheckBack]'); settle(pg)
+    ok(pg.evaluate("U.view") == 'lyr', 'Back goes to the song')
+
+    # the length picker: wheels, a live readout, Cancel and Set, just below what was tapped
+    controls(pg, 'edit')
+    lb = pg.locator('.ckedrow [data-a=ckLen]')
+    ok(lb.inner_text() == 'Add length', 'Edit offers Add length')
+    lb.click(); settle(pg)
+    ok(pg.locator('#ckpk .ckwcol').count() == 2, 'the length picker has a minutes and a seconds wheel')
+    r1, r2 = lb.bounding_box(), pg.locator('#ckpk .ckpop').bounding_box()
+    ok(abs(r2['y'] - (r1['y'] + r1['height'] + 8)) < 2, 'it pops over just below what was tapped')
+    ok(pg.inner_text('#ckpOut') == '3:30', 'it starts at 3:30 when no length is set')
+    nm = pg.evaluate("document.querySelectorAll('#ckpk .ckwcol')[0].querySelectorAll('[data-v]').length")
+    ns = pg.evaluate("document.querySelectorAll('#ckpk .ckwcol')[1].querySelectorAll('[data-v]').length")
+    ok(nm == 21 and ns == 60, f'minutes 0–20 and seconds 00–59 ({nm}, {ns})')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('#ckpk .ckwcol')).scrollSnapType").startswith('y'), 'the wheels snap to each value')
+    pg.evaluate("(()=>{const c=document.querySelectorAll('#ckpk .ckwcol');c[0].scrollTop=3*36;c[1].scrollTop=58*36})()"); settle(pg)
+    ok(pg.inner_text('#ckpOut') == '3:58', 'the readout follows the wheels: ' + pg.inner_text('#ckpOut'))
+    pg.locator('#ckpk .ckwcol').nth(1).press('ArrowUp'); settle(pg)
+    ok(pg.inner_text('#ckpOut') == '3:57', 'arrow keys move a wheel')
+    pg.locator('#ckpk .ckwcol').nth(1).press('ArrowDown'); settle(pg)
+    pg.click('#ckpk button[data-a=ckPickCancel]'); settle(pg)
+    ok(pg.locator('#ckpk').count() == 0 and tl(pg) is None, 'Cancel changes nothing')
+    lb.click(); settle(pg)
+    pg.evaluate("(()=>{const c=document.querySelectorAll('#ckpk .ckwcol');c[0].scrollTop=3*36;c[1].scrollTop=58*36})()"); settle(pg)
+    pg.click('#ckpk [data-a=ckPickSet]'); settle(pg)
+    ok(tl(pg)['len'] == 238 and 'Song length 3:58' in pg.inner_text('.pk-toast'), 'Set saves the length')
+
+    # the pencil: title and artist in place, Edit lyrics, Marks, Done
+    ok(pg.locator('.ckerow button').count() == 1 and pg.locator('.ckerow [data-a=ckHeadDone]').count() == 1, 'its row has only Done (Q96: Lyrics and Marks have rows of their own)')
+    pg.fill('#ckTitle', 'harbour song'); pg.fill('#ckArtist', 'the lights')
+    pg.click('[data-a=ckHeadDone]'); settle(pg)
+    s = pg.evaluate("songById(U.songId)")
+    ok(s['name'] == 'Harbour Song' and s['artist'] == 'The Lights', 'Done saves the title and artist (capitalised like the rest of the app)')
+    ok(pg.inner_text('.ckart').replace(' ', ' ').strip() == 'The Lights · 3:58 · Key not set', 'the header reads "Artist · 3:58 · Key": ' + pg.inner_text('.ckart'))
+    pg.click('.ckart [data-a=ckLen]'); settle(pg)
+    ok(pg.locator('#ckpk').count() == 1 and pg.inner_text('#ckpOut') == '3:58', 'tapping the length opens the picker on it')
+    pg.keyboard.press('Escape'); settle(pg)
+    ok(pg.locator('#ckpk').count() == 0, 'Escape closes the picker')
+    # Q59: a turn of the phone (a new width) closes it, as menus do; a new height alone (the keyboard) doesn't
+    pg.click('.ckart [data-a=ckLen]'); until(pg, "!!document.getElementById('ckpk')")
+    vs = pg.viewport_size
+    pg.set_viewport_size({'width': vs['width'], 'height': vs['height'] - 120}); settle(pg)
+    ok(pg.locator('#ckpk').count() == 1, 'a new height alone keeps the picker open')
+    pg.set_viewport_size({'width': 852, 'height': 393})
+    ok(until(pg, "!document.getElementById('ckpk')") and pg.evaluate("CK.pk") is None, 'a new width closes the picker')
+    ok(tl(pg)['len'] == 238, 'closing it on a turn changes nothing')
+    pg.set_viewport_size(vs); settle(pg)
+    controls(pg, 'lyrics'); pg.wait_for_timeout(400)
+    ok(pg.evaluate("U.sEdit") == 'lyrics', 'Lyrics opens the lyrics editor')
+    pg.click('[data-a=sgDone]'); settle(pg)
 
     # ---------- Q05: timing needs the song's track ----------
     # an older song's saved timing, with no track on this device: kept, shown on Check timing, no play-along
     pg.evaluate(SPREAD, [sid, [0, 12, 24, 36]])
     keep0 = tl(pg)
-    ok(pg.get_attribute('.ckrow [data-v=timing]', 'aria-label') == 'Add a track to time this song', 'with timing but no track, Timing still asks for the track')
-    pg.click('.ckrow [data-a=ckTile][data-v=check]'); settle(pg)
+    ok('Needs the song’s track' in pg.inner_text('#dock [data-a=spTime]'), 'with timing but no track, Timing still asks for the track')
+    controls(pg, 'check')
     txt = pg.inner_text('#app')
     ok(pg.locator('.ckr').count() == 8 and 'Add the song’s track to play along' in txt and pg.locator('#app [data-a=ckAddTrack]').count() == 1,
        'Check timing shows the saved timing, and asks for the track to play along')
@@ -221,14 +246,14 @@ def run(b, t):
     ok(not pg.evaluate("CLOCK.state().on") and pg.locator('#ckpa:not([hidden])').count() == 0, 'no play-along on the app\'s own clock without the track')
     ok(tl(pg) == keep0, 'and the saved timing is untouched')
     pg.evaluate("(()=>{const s=songById(U.songId);delete s.timing.slots;s.timing.est=false;save();rerender()})()")
-    # the pinned Timing icon opens the track picker (the same door as the song's Track row)
+    # Timing opens the track picker (the same door as the song's Track row)
     give_track(pg, sid)
-    ok(pg.evaluate("U.view") == 'trk' and pg.evaluate(f"TRACK.has('{sid}')"), 'the pinned Timing icon opens the file picker; the track is added and its player opens, as Add track does')
+    ok(pg.evaluate("U.view") == 'trk' and pg.evaluate(f"TRACK.has('{sid}')"), 'Timing opens the file picker; the track is added and its player opens, as Add track does')
     loaded(pg, sid)
     pg.click('#barL [data-a=trkBack]'); pg.wait_for_timeout(350)
-    ok(pg.get_attribute('.ckrow [data-v=timing]', 'aria-label') == 'Timing', 'with the track, the icon is Timing again')
+    ok('Not set up yet' in pg.inner_text('#dock [data-a=spTime]'), 'with the track, Timing says it isn’t set up yet')
     # Timing on an untimed song with its track: straight to the track player, to place lines on the waveform
-    pg.click('.ckrow [data-a=ckTile][data-v=timing]'); pg.wait_for_timeout(400)
+    pg.click(TIMING); pg.wait_for_timeout(400)
     loaded(pg, sid)
     ok(pg.evaluate("U.view") == 'trk' and pg.evaluate("TRACK.level()") == 1 and pg.locator('#trkLane').count() == 1,
        'Timing on an untimed song opens the track player in Line view, with the line lane under the waveform')
@@ -239,7 +264,7 @@ def run(b, t):
 
     # ---------- Check timing ----------
     pg.evaluate(SPREAD, [sid, [0, 12, 24, 36]])
-    pg.click('.ckrow [data-a=ckTile][data-v=check]'); settle(pg)
+    controls(pg, 'check')
     T = tl(pg)
     M = model(pg)
     starts = [M['T'][i][0] for i in range(len(M['L'])) if i == 0 or M['L'][i]['k'] != M['L'][i - 1]['k']]
@@ -361,14 +386,14 @@ def run(b, t):
     pg.evaluate("""(()=>{const s=songById(U.songId),a=s.sections[s.order[0].sid].ann;a['0:2']={br:1};a['1:0']={v:'kow',run:1,up:1,nt:'Soft'};MARKS.fromAnn(s.sections[s.order[0].sid]);
       // long gaps after line 0 (which has a breath mark) and line 2 (which has none)
       const v=s.timing.slots[s.order[0].o].lines,c=s.timing.slots[s.order[1].o].lines;v[0][1]=v[0][0]+2;c[0][1]=c[0][0]+1.5;save();rerender()})()""")
-    pg.click('.ckrow [data-a=ckTile][data-v=timing]'); settle(pg)
+    pg.click(TIMING); settle(pg)
     st = pg.evaluate("CLOCK.state()")
     ok(st['on'] and not st['run'] and pg.locator('#ckpa:not([hidden])').count() == 1, 'Timing on a timed song with its track turns play-along on, waiting for the first line')
     ok('Tap the first line as it’s sung' in pg.inner_text('#ckpa .ckcap'), 'it says to tap the first line as it\'s sung')
     ok(pg.locator('#dock .cktr').count() == 1 and pg.locator('.cktr [data-a=ckNudge]').count() == 2 and pg.locator('.cktr #ckMute').count() == 1,
        'the transport capsule has −0.2, play and the time, +0.2 and the track\'s mute')
     ok(pg.locator('.cktr [data-a=ckRetimeNow]').count() == 1, 'paused, the last slot is Retime')
-    ok(pg.locator('.ckrow [data-v=timing].on').count() == 1, 'the Timing icon is blue while play-along is on')
+    ok(pg.inner_text('#barR').strip() == 'Done', '… is Done while play-along is on (Q96)')
     wl0 = pg.evaluate("window.__wl.req")
     pg.click('#ckpa .ckl[data-i="0"]'); settle(pg)
     st = pg.evaluate("CLOCK.state()")
@@ -478,20 +503,16 @@ def run(b, t):
     ok(pg.evaluate("CLOCK.state().run") and pg.locator('#ckpa:not([hidden])').count() == 1, 'play carries on in the big view')
 
     # Marks while playing: Off hides breath marks and dots too; kept on this device, never in backups
-    pg.click('[data-a=ckGrid]'); settle(pg); pg.click('.sheet [data-a=ckTile][data-v=marks]'); settle(pg)
-    ok(pg.inner_text('.sheet [data-v=marks] small') == 'Active layer', 'Marks while playing cycles to Active layer (Q03)')
-    pg.click('.sheet [data-a=ckTile][data-v=marks]'); settle(pg)
-    ok(pg.inner_text('.sheet [data-v=marks] small') == 'Off' and pg.locator('.sheet [data-v=marks].on').count() == 0, 'Marks while playing cycles to Off')
-    pg.click('.sheet [data-a=close]'); settle(pg)
+    marks = lambda v: (pg.evaluate("v=>{ckPref('marksPlaying',v);CK.sig='';rerender()}", v), settle(pg))  # its menu is in test_songpage
+    marks('off')
     ok(pg.locator('#ckpa .ckbr, #ckpa .ckdot').count() == 0, 'Off hides breath marks and automatic dots')
     prefs = json.loads(pg.evaluate("localStorage.getItem('vocalSongPrefs')"))
-    ok(prefs.get('marksPlaying') == 'off' and prefs.get('pins') == ['timing', 'check'], f'the settings are kept in vocalSongPrefs ({prefs})')
+    ok(prefs.get('marksPlaying') == 'off' and prefs.get('pins') in (None, ['timing', 'key']), f'the settings are kept in vocalSongPrefs ({prefs})')
     pg.evaluate("prepareExport(false,false)"); pg.wait_for_function("U.sheet==='exportReady'", timeout=10000)
     bk = pg.evaluate("pendingExport.file.text()")
     ok('marksPlaying' not in bk and 'blurAhead' not in bk and '"timing"' in bk, 'backups carry the timing but not the device settings')
     pg.click('.sheet [data-a=close]'); settle(pg)
-    pg.click('[data-a=ckGrid]'); settle(pg); pg.click('.sheet [data-a=ckTile][data-v=marks]'); settle(pg)
-    pg.click('.sheet [data-a=close]'); settle(pg)
+    marks('breaths')
 
     # the floating window: "Playing along · 1:24 · Verse 2", hidden on its own screen
     pg.evaluate("CLOCK.advance(1)")
@@ -660,7 +681,7 @@ def run(b, t):
       return cleanSong(s).timing.slots.o1.sb||null})()""")
     ok(sb2 is None, 'a suggested breath goes once its line has a breath mark')
     p3.evaluate("(()=>{U.tab='songs';U.view='lyr';U.songId='g_1';render()})()"); settle(p3)
-    ok(p3.evaluate("CLOCK.synced(songById('g_1'))") and p3.locator('.ckrow').count() == 1, 'the song still opens with what was kept')
+    ok(p3.evaluate("CLOCK.synced(songById('g_1'))") and p3.locator('.sphead').count() == 1, 'the song still opens with what was kept')
     p3.close(); p2.close()
     # a backup round trip keeps the timing, with its placed lines and suggested breaths
     pg.evaluate(SPREAD, [sid, [0, 12, 24, 36]])
@@ -690,9 +711,9 @@ def run(b, t):
         def side(where):
             if p.evaluate("document.documentElement.scrollWidth") > w + 1: probs.append('sideways scroll on ' + where)
         side('the song')
-        if p.locator('.ckrow').count() != 1: probs.append('no header row')
+        if p.locator('.ckrow, .sphead').count() != 1: probs.append('no header row')
         p.click('[data-a=ckGrid]'); settle(p); side('the grid')
-        gr = p.locator('.sheet .ckgrid').bounding_box()
+        gr = p.locator('.sheet .ckgrid, .sheet .spgrp >> nth=0').bounding_box()
         if not gr or gr['width'] > w: probs.append('grid too wide')
         p.click('.sheet [data-a=close]'); settle(p)
         p.evaluate("id=>TRACK.expect(id)", sid2); p.set_input_files('#trackIn', F('Harbour.wav', 60))
@@ -708,7 +729,7 @@ def run(b, t):
         if w == 375 or w == 390: t.shot(p, f'check-{sc}-{w}', full_page=True)
         p.click('[data-a=ckCheckDone]'); settle(p)
         p.evaluate("id=>{U.songId=id}", sid2); p.evaluate(home); settle(p)
-        p.click('.ckrow [data-a=ckTile][data-v=timing]'); settle(p)
+        p.click(TIMING); settle(p)
         p.click('#ckpa .ckl[data-i="0"]'); p.evaluate("CLOCK.advance(3)"); settle(p); side('play-along')
         tr = p.locator('#dock .cktr').bounding_box(); pa = p.locator('#ckpa').bounding_box()
         if not tr or tr['y'] + tr['height'] > h: probs.append('transport off screen')

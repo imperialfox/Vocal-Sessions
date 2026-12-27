@@ -1631,10 +1631,14 @@ function ckHeadHTML(sg, takes) {
       esc(sg.artist || '') +
       '"><span class="mut" aria-hidden="true">·</span><button class="cklen ed" data-a="ckLen" aria-label="Song length">' +
       (len ? ckFmt(len) : 'Add length') +
-      '</button></div><div class="ckerow"><div class="cksw" role="group" aria-label="Edit"><button data-a="ckHeadMarks">' +
-      'Marks' +
-      (checkCount(sg) ? '<span class="sgbadge">' + checkCount(sg) + '</span>' : '') +
-      '</button><button data-a="ckHeadLyrics">Lyrics</button></div><span class="sp"></span><button class="sgpill blue" data-a="ckHeadDone">Done</button></div>'
+      '</button></div><div class="ckerow">' +
+      // Q96: on iPhone, Marks and Lyrics have their own rows in Song controls
+      (SPAGE.here()
+        ? ''
+        : '<div class="cksw" role="group" aria-label="Edit"><button data-a="ckHeadMarks">Marks' +
+          (checkCount(sg) ? '<span class="sgbadge">' + checkCount(sg) + '</span>' : '') +
+          '</button><button data-a="ckHeadLyrics">Lyrics</button></div>') +
+      '<span class="sp"></span><button class="sgpill blue" data-a="ckHeadDone">Done</button></div>'
     );
   const art = esc(sg.artist || ''),
     lenB = ckLenHTML(sg);
@@ -1791,6 +1795,7 @@ function ckTile(id, sg) {
   );
 }
 function ckGridSheet() {
+  if (SPAGE.here()) return SPAGE.sheetHTML(SPAGE.here()); // Q96 a list on iPhone
   const sg = songById(U.songId),
     p = ckPrefs(),
     ed = CK.gridEdit;

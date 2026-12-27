@@ -9,6 +9,7 @@ look exactly as before:
   getComputedStyle, a marker added while playing shows at once, the colours follow the theme
 - the Song card redraws only the row the playhead is in (and the one it left), and every row after a resize
 The audio files are tones with gaps, written by the test. Nothing copyrighted is ever used."""
+from harness import TIMING
 from test_track import F, loaded
 
 LAUNCH_ARGS = ['--autoplay-policy=no-user-gesture-required']
@@ -71,7 +72,7 @@ def clock(b, t):
     ok(pg.evaluate("id=>ckModel(songById(id)).L.length", sid) == 60, 'a 60-line song with its track')
     pg.evaluate(QUIET); pg.evaluate("CLOCK.fake(performance.now())")
     pg.evaluate(OPEN, sid); pg.wait_for_timeout(300)
-    pg.click('.ckrow [data-a=ckTile][data-v=timing]'); pg.wait_for_timeout(300)
+    pg.click(TIMING); pg.wait_for_timeout(300)
     pg.evaluate(INSTR)
     # the first tap starts play-along without redrawing the app
     pg.click('#ckpa .ckl[data-i="0"]'); pg.wait_for_timeout(150)

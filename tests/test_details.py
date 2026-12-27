@@ -4,7 +4,7 @@ breakdown bars grow row by row, Today's arch fills and the week row ripples afte
 session, calendar days ripple, session steps slide in the direction you're heading, Recall masks and unmasks word by word,
 a sheet that changes in place keeps its place, and Reduce Motion gives fades only (motion off: nothing at all)."""
 import datetime as dt
-from harness import sample, with_song_practice, iso
+from harness import sample, with_song_practice, iso, song_mode
 from test_sections import LYR, ADD
 
 SLOW = 4
@@ -211,8 +211,8 @@ def recall(b, t):
     quiet(pg)
     pg.evaluate("U.tab='songs';render()")
     pg.evaluate(ADD, LYR); pg.wait_for_timeout(300); quiet(pg)
-    pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(260)
-    ok(pg.evaluate(ANIM, '#dock > *'), "switching to Recall brings its capsules in with a spring")
+    song_mode(pg, 'recall'); pg.wait_for_timeout(260)
+    ok(pg.evaluate(ANIM, '#dock .sptop'), "switching to Recall brings its capsule in with a spring")
     quiet(pg)
     pg.click('[data-a=sgHint][data-v="1"]'); pg.wait_for_timeout(60)
     ok(not pg.evaluate(ANIM, '#dock > *'), 'stepping the hint level leaves the capsules still')

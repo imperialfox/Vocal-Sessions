@@ -30,9 +30,12 @@ INV=r"""(()=>{const p=[];const L=document.getElementById('layer');
  const txt=(document.getElementById('app').innerText+' '+L.innerText+' '+document.getElementById('bar').innerText);
  if(/\bundefined\b|\bNaN\b|\[object Object\]|\bnull\b/.test(txt))p.push('bad text: '+(txt.match(/.{0,40}(undefined|NaN|\[object Object\]|\bnull\b).{0,30}/)||[''])[0]);
  if(X&&X.paused&&!X.pausedAt)p.push('paused without time');
- if(!rec&&(document.querySelector('.sgmodes.locked,.recbar')))p.push('song locked or recording bar shown without recording');
+ if(!rec&&(document.querySelector('.sgmodes.locked,.spmenus.locked,.recbar')))p.push('song locked or recording bar shown without recording');
  if(!!document.querySelector('#dock .hcap')!==(recallOn()&&!U.sheet&&!rec))p.push('hint capsule shown when it shouldn\'t be, or missing in Recall');
  if(document.querySelector('.hx:not(.zm .hx)')&&!recallOn())p.push('hidden letters outside Recall'); // a zoom's still copy of a Recall page doesn't count
+ // Q96 the small head and the page's own dock are on the Song page on iPhone, and nowhere else
+ if(!!document.getElementById('spcond')!==(!!SPAGE.here()&&!CLOCK.editingHead()))p.push('the small head is on the wrong page, or missing');
+ if(SPAGE.settling()&&!SPAGE.here())p.push('a page still settling after the Song page');
  const fw=document.getElementById('fw'),ae=document.activeElement,typing=KEYS.typing();  // Q63: the app's own check, so the lyrics editor counts
  if(FW.shown){if(U.sheet||Parts.open||L.querySelector('#lyc > *'))p.push('floating window over a sheet');if(rec&&FW.shown!=='rectrack')p.push('floating window while recording');
    if(FW.shown==='session'&&isFlow(U.view))p.push('session window on its own screen');
@@ -130,6 +133,8 @@ HEAVY = ('sgOpen','sgSec','sgTakes','playTake','star','sgMode','sgHint','sgHMenu
          'longOk','pauseToggle','fwOpen','fwToggle','clock','sheet','calDay','calSession','eflv','input','textarea',
          # 3.18 Song Clock
          'ckGrid','ckTile','ckLine','ckPP','ckNudge','ckCheckDone','ckLen','ckPickSet','ckPencil','ckHeadDone',
+         # Q96 the Song page on iPhone: its menus, Timing and Done, and Song controls as a list
+         'spMenu','spMenuClose','spPlaying','spSwitch','spTime','spOff','spDo',
          # Q05 Song Clock: Tap Re-Anchor (Retime, Flag, the hold menu, suggested breaths, the line lane's row)
          'ckRetime','ckRetimeNow','ckFlag','ckLmClose','ckLmRetime','ckLmPlay','ckLmMark','sgSugBr','trkLnStart','trkLnEnd','trkLnX',
          # 3.19 the track player

@@ -52,6 +52,8 @@ NIGHT = ['1:8|C4/2 D4/2 E4/2 D4/2|', '2:24||r24', '5:8|E4/4 D4/4|', '6:8|C4/2 D4
          '8:8|C4/2 D4/2!fret E4/2 D4/2||numbers', '9:8|C4/2 D5/2!jump E4/2 G4/2!unsure|', '10:8|E4/2 A2/2!range C4/4|']
 
 
+from test_track import ROW
+
 def fresh(t, b, **kw):
     pg = t.page(b, **kw)
     pg.evaluate(TOASTS)
@@ -191,7 +193,7 @@ def part_clean(b, t, ok):
     until(pg, "MELODY.loaded()")
     ok(pg.evaluate("SAFE.rescued().some(c=>c.why==='melody')") and not pg.evaluate("MELODY.has('g_1')"), 'an unreadable score goes to Rescued data')
     pg.evaluate(SONG); pg.wait_for_timeout(200)
-    ok('Sheet music not on this iPhone' in pg.inner_text('[data-a="trkOpen"]'), 'a note with no score shows "Sheet music not on this iPhone"; the song works')
+    ok('Sheet music not on this iPhone' in pg.evaluate(ROW, 'g_1'), 'a note with no score shows, on iPad’s Track row, "Sheet music not on this iPhone"; the song works')
     ok(pg.evaluate("MELODY.orphans()") == ['g_x'], 'a score with no song is listed, not deleted at launch')
     # a score with no note gets its note back at launch
     pg.evaluate("songById('g_1').ext={};save()")
@@ -295,7 +297,7 @@ def part_backup(b, t, ok):
     pg.reload(); ready(pg); until(pg, "MELODY.loaded()")
     ok(pg.evaluate("MELODY.get('g_1').tempo") == 112 and pg.evaluate("MELODY.checks(MELODY.get('g_1')).length") == 0, 'and it’s kept after a relaunch')
     pg.evaluate(SONG); pg.wait_for_timeout(200)
-    ok('Sheet music' in pg.inner_text('[data-a="trkOpen"]'), 'the Song page shows it on the Track row (Q64)')
+    ok('Sheet music' in pg.evaluate(ROW, 'g_1'), 'iPad’s Song page shows it on the Track row (Q64)')
     # restore's undo: the device's scores come back
     pg.evaluate("MELODY.edit('g_1',{tempo:77})"); until(pg, "MELODY.get('g_1').tempo===77")
     importing(pg, good); pg.click('[data-a=importYes]'); until(pg, "U.sheet===null", 10000)
@@ -414,8 +416,8 @@ def part_screens(b, t, ok):
         tag = f'{w}-{sc}' + ('-reduced' if red else '')
         pg = fresh(t, b, w=w, h=h, sc=sc, init="try{localStorage.setItem('vocalReduce','on')}catch(e){}" if red else None)
         pg.evaluate(NAME, 'Paper Lanterns'); pg.evaluate(SONG); pg.wait_for_timeout(300)
-        row = pg.locator('#app [data-a="trkOpen"]')
-        ok(row.count() == 1 and 'sheet music' in row.inner_text(), f'{tag}: the Song page’s one Track row offers sheet music (VS-009 › track-row, Q64)')
+        row = pg.locator('[data-a="trkOpen"]')
+        ok(row.count() == 1 and 'sheet music' in pg.evaluate(ROW, 'g_1'), f'{tag}: the Song page’s one Track row offers sheet music (VS-009 › track-row, Q64)')
         if w == 375 and sc == 'light':
             row.click(); until(pg, "U.view==='trk'")
             pg.click('#app [data-a="hubView"][data-v="notes"]'); until(pg, "TRACK.view()==='notes'&&!!document.querySelector('#app [data-a=\"melAdd\"]')")
@@ -437,7 +439,7 @@ def part_screens(b, t, ok):
            f'{tag}: the key is offered through the key sheet (VS-098), on D, never set without asking')
         ok(not pg.evaluate("SONGKEY.of(songById('g_1'))"), f'{tag}: (nothing set until Use)')
         pg.evaluate("go(()=>{U.view='lyr';U.songId='g_1';U.sheet=null;U.sd={}})"); until(pg, "U.view==='lyr'"); pg.wait_for_timeout(200)
-        txt = pg.inner_text('#app [data-a="trkOpen"]')
+        txt = pg.evaluate(ROW, 'g_1')
         ok('Sheet music' in txt and '18 bars' in txt and '–' in txt, f'{tag}: the row shows the key, bars and range (Q64: one Track row) ({txt})')
         t.shot(pg, 'row-' + tag)
         row.click(); until(pg, "U.view==='trk'&&TRACK.view()==='notes'")  # Q64: the row opens the song player on Notes; its one ⋯ holds VS-099's rows
@@ -453,7 +455,7 @@ def part_screens(b, t, ok):
             # the row with no print on this device, and with a note but no score
             pg.evaluate("songById('g_1').ext.melody={ug:'1',at:1};save()")
             pg.evaluate("async()=>{await MELODY.forget(['g_1']);rerender()}"); pg.wait_for_timeout(200)
-            ok('Sheet music not on ' + pg.evaluate("thisDev()") in row.inner_text(), f'{tag}: "Sheet music not on" the device, by its name, when the score isn’t here')
+            ok('Sheet music not on ' + pg.evaluate("thisDev()") in pg.evaluate(ROW, 'g_1'), f'{tag}: "Sheet music not on" the device, by its name, when the score isn’t here')
             # New song (VS-051): Add media takes a PDF too
             pg.evaluate("U.tab='songs';U.view=null;render()")
             pg.evaluate("U.sDraft={step:1,title:'',artist:'',text:'',mode:'media'};U.sheet='sgNew';U.sd={};rerender()"); pg.wait_for_timeout(300)

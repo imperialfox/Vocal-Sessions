@@ -120,7 +120,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q93 | Interface: Search Bar and Nav Bar Position | Shipped 4.9 | Light | The search bar fix after Q81; “Search bar too high on the iPhone” Recon, 25 Dec 2026 |
 | Q94 | Interface: Agreed Wording | Shipped 4.13 | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
 | Q95 | Interface: Today Without the Graph | Shipped 4.14 | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
-| Q96 | Songs: Song Page Layout | Approved — awaiting Build | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
+| Q96 | Songs: Song Page Layout | Shipped 4.15 | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
 | Q97 | Interface: Settings Icons | Approved — awaiting Build | Light | “Redraw the Settings menu icons”, “Settings icons, redrawn” prototype, 25 to 27 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
@@ -140,8 +140,7 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q96 — the Song page's new layout on iPhone, with Recall's control in the dock; needs nothing unshipped (Ivan, 27 Dec 2026)
-2. Q97 — Settings' 11 icons redrawn in the exercise icons' style; needs nothing unshipped (Ivan, 27 Dec 2026)
+1. Q97 — Settings' 11 icons redrawn in the exercise icons' style; needs nothing unshipped (Ivan, 27 Dec 2026)
 
 ### Any time
 
@@ -150,6 +149,8 @@ Nothing is waiting here right now.
 ## Order (3 Nov 2026)
 
 **Q97** (Render 27 Dec 2026, 13:18, “okay give that a render”): the 11 icons in Settings, in the mix Ivan picked. It needs neither Q95 nor Q96, and sits last because it was Rendered last. It is small and changes only looks, so it can move earlier if Ivan wants, but not alongside another build that changes `js/settings.js`, `css/app.css` or the reference sheets.
+
+**Q96** shipped in 4.15 (Build 27 Dec 2026, 18:50, “Build all three”): the Song page's layout G on an iPhone held upright. iPad, Mac and an iPhone on its side keep the older page, because on its side only about three lines of words would be left (MAINTAINING › The Song page on iPhone).
 
 **Q95** shipped in 4.14 (Build 27 Dec 2026, 18:50, “Build all three”, chosen on a card: Q95, then Q96, then Q97, one at a time): Today has no weekly ribbon, its days sit 10 px under the date, and Settings › Appearance has no Moving wave. `vocalLook.grad` stays saved for Classic, and the pinned `js/ribbon.js` keeps its unused `week` place (MAINTAINING › Today, Settings).
 
@@ -413,27 +414,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q96 · Songs: Song Page Layout
-
-**Status:** Approved — awaiting Build. **Render:** 27 Dec 2026, 10:12 (“lets render that along side the recall page and the other bits that we were looking to redesign too”), for the scope below, every *Default if unanswered* taken. The build handoff is in Ivan's project notes as `q96_songs_song_page_layout_handoff.md`.
-
-- **Goal:** the words start near the top of the Song page (VS-009), and everything you practise with is under your thumb.
-- **Scope** (iPhone):
-  1. A big head in the song's colour that condenses, after a small scroll, to a bar with the name, artist, length and a thin ribbon. The length's link stays in the big head.
-  2. Two menus that stay under it: Practise, Recall and Perform, and the marks layer (Recall order in Recall, a plain line in Perform).
-  3. A dock in place of the tab bar on this page: Takes, Track and Key over Timing and Record. In Recall its level control takes the top row, and Takes, Track and Key are in Song controls.
-  4. A tapped section: the one Record names it, and Timing shrinks to its play circle. With nothing tapped, Record opens Song practice.
-  5. Song controls as a list, with Edit in it. While Timing plays, … becomes Done. A take brings its section to just under the menus.
-  6. Gone from the iPhone page: the "Practise it" list, the pinned icons and choosing what to pin. Saved pins stay in the data.
-  7. The tests, register, Atlas states, reference sheets and docs; one app version, changelog headline ending "(Q96)".
-- ***Default if unanswered:*** iPad and Mac keep today's page; an iPhone on its side uses the new layout only if it fits; the thin ribbon uses the ribbon reference's `songIcon` place.
-- **Out of scope:** the Takes pages, the song player, Notes, Song practice, the timing rules, editing lyrics and marks, new features, Classic.
-- **Needs:** nothing unshipped. Not built at the same time as Q95.
-- **Done when:** the page matches the prototype at 375 and 402 px in light and dark in every state, with and without lyrics, a track and timing; every action on today's page except pinning can still be reached; iPad, Mac and Classic are unchanged; old backups restore; the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: the head on a small scroll, the menus, Recall's control, recording a tapped section, Song controls. One receipt.
 
 ---
 

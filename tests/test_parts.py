@@ -371,7 +371,7 @@ def tabtap(b, t):
 
     # a page opened from Search: a tab keeps the bar, so the bubble carries on
     pg = t.page(b, 390, 844, 'light', touch=True, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
-    pg.evaluate("go(()=>{U.tab='find';U.view='lyr';U.songId='g_1'})"); pg.wait_for_timeout(200)
+    pg.evaluate("go(()=>{U.tab='find';U.view='guide';U.gPg='home'})"); pg.wait_for_timeout(200)
     ok(pg.evaluate("[...document.querySelectorAll('#dock .pk-tab.on')].map(x=>x.dataset.v).join()") == 'find', 'Q77: a page opened from Search keeps Search picked (D24)')
     h = pg.evaluate_handle(BAR)
     r = pg.locator('#dock .pk-tab[data-v=songs]').bounding_box()

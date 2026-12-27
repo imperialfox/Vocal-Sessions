@@ -85,6 +85,7 @@ Taps that still use a selector, because the part has no name in `js/register.js`
 | Selector | Where | What it is |
 |---|---|---|
 | `#app .w >> nth=1` | VS-009 · Song page (Marks side) | a word of the lyrics |
+| `#mksheet [data-a="gdKey"]` | VS-009 · Song page (Marks side) | the ? on the marks sheet, which opens Key for this song |
 | `[data-a="sgCtxPin"]` | VS-008 · Songs (hold a song) | the parts kit's menu row Pin ("Menu row: Pin") |
 | `[data-a="sgCtxRename"]` | VS-008 · Songs (hold a song) | the parts kit's menu row Rename ("Menu row: Rename") |
 | `#layer [data-screen="VS-066"] [data-a="sheet"][data-v="trkMkClear"]` | VS-066 · Track menu | Clear all markers… |

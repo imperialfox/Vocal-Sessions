@@ -541,7 +541,8 @@ const FIND = (() => {
     const s = document.querySelector('.sgsec[data-o="' + (window.CSS && CSS.escape ? CSS.escape(o) : o) + '"]');
     if (!s) return;
     const bar = $('bar'),
-      top = bar ? bar.getBoundingClientRect().bottom : 70;
+      low = SPAGE.floor(), // Q96
+      top = low ? low - 6 : bar ? bar.getBoundingClientRect().bottom : 70;
     window.scrollTo(0, Math.max(0, s.getBoundingClientRect().top + window.scrollY - top - 12));
   }
   // a take or a comment: its song's Takes page (Q70, VS-115) pushed over the song page, on All takes with the take

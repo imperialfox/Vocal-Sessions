@@ -77,6 +77,7 @@ REASONS = [
     ('.tkplay, .tkpp, .tkhead, .tkas, .tkad, .lbl.tk, .ibtn', 'A take\'s own controls, drawn with its row in the takes list'),
     ('.tkname, .tknote, .tkwave, .tkci, .tkpost, .tkbtns .sgpill', 'One take\'s own page: its name, wave, note and comments, drawn with the page'),
     ('.mkchip', 'The Marks layer chips, the app\'s own, not kit part 18'),
+    ('.spchip', 'The Song page\'s two menu buttons on iPhone (Q96), in the song\'s colour like the Marks layer chips; the kit has no menu button'),
     ('.sgsec', 'A lyric section: a tap focuses it on the song page, so it isn\'t a list row'),
     ('.tdwk, .tdsong', 'Today\'s own text on the week line and the Latest take card (Q62); the kit has no text link'),
     ('.sech > button', 'A section heading that opens the whole list, as Apple Music\'s do (Q77); the kit has no heading button'),
@@ -212,7 +213,7 @@ def with_track(pg):
     pg.evaluate("go(()=>{U.tab='songs';U.view='lyr';U.songId='g_1';U.sheet=null})"); pg.wait_for_timeout(200)
     for t in ('t1', 't2'): pg.evaluate(harness.ADD_TAKE, t)
     if pg.locator('#app [data-a=trkAdd]').count() == 0:  # Q64: the Track row opens the song player first
-        pg.click('#app [data-a=trkOpen]'); pg.wait_for_function("!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
+        pg.click('[data-a=trkOpen]'); pg.wait_for_function("!!document.querySelector('#app [data-a=trkAdd]')", timeout=5000)
     with pg.expect_file_chooser() as fc: pg.click('#app [data-a=trkAdd]')
     fc.value.set_files(track())
     loaded(pg)
@@ -260,6 +261,14 @@ def collect(b):
                     read(s['id'], ["#layer :is(.sheet,.pk-alert,.pk-actions):not(.pk-leaving)"])
                 pg.evaluate(CLEAR_JS)
                 pg.wait_for_timeout(30)
+            # Q96 the river song's page on an iPhone held upright, then its Song controls: a list (the loop above, with no
+            # song on screen, reads the tiles iPad and Mac have). Recall gives it Takes, Track and Key too
+            pg.evaluate(state_js('view:lyr'))
+            pg.evaluate("()=>{U.songId=D.songs.find(s=>s.order&&s.order.length).id;render()}"); pg.wait_for_timeout(60)
+            read('VS-009', ['#app', '#bar', '#dock'])
+            pg.evaluate("()=>{U.sMode='recall';U.sheet='ckGrid';U.sd={};render()}"); pg.wait_for_timeout(60)
+            read('VS-050', ['#layer .sheet'])
+            pg.evaluate("U.sMode='practise'"); pg.evaluate(CLEAR_JS)
         pg.context.close()
         for k, recs in got.items(): seen.setdefault(k, recs)
     return seen

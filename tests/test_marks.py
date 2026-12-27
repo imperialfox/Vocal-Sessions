@@ -4,7 +4,7 @@ and Undo), linked repeats, marks following their words, the layer chips, Recall,
 listening, and every size in light and dark.
 VS_MARKS=data,draw,sheet,views,listen,sizes runs only those parts."""
 import json, os, tempfile, hashlib
-from harness import sample, with_song_practice, ready, url, APP_PATH
+from harness import sample, with_song_practice, ready, url, APP_PATH, song_mode, settle, TIMING
 from test_track import F
 
 PARTS = set((os.environ.get('VS_MARKS') or 'data,draw,sheet,views,listen,sizes').split(','))
@@ -302,24 +302,24 @@ def run(b, t):
         v1 = o[0]
         pg.evaluate(f"""(()=>{{const s={SONG}.sections['{v1['sid']}'];[['phrasing','phrase','',0,0,3],['phrasing','breath','Full',0,4,4],['phrasing','chain','',0,4,4],
           ['words','vowel','Tall',0,1,1],['notes','pitch','Up',1,0,0],['note','note','',1,2,2]].forEach(m=>MARKS.add(s,{{li:m[3],w0:m[4],w1:m[5]}},m[1],m[2],m[1]==='note'?'Soft here':''));save();rerender()}})()""")
-        ok(pg.locator('#app .mkchips').count() == 1 and pg.locator('.mkchip.on').inner_text().strip().endswith('Phrasing'), 'Practise has the layer chips')
+        ok(pg.inner_text('#splayer').strip() == 'Phrasing', 'Practise has the layer menu (Q96), Phrasing first')
         pg.evaluate("window.scrollTo(0,300)"); pg.wait_for_timeout(100)
-        A = "(()=>{const l=[...document.querySelectorAll('#app .sgl')].find(l=>l.getBoundingClientRect().top>=90);return [l.dataset.o,l.dataset.li,l.getBoundingClientRect().top]})()"
+        A = "(()=>{const l=[...document.querySelectorAll('#app .sgl')].find(l=>l.getBoundingClientRect().top>=Math.max(90,SPAGE.floor()));return [l.dataset.o,l.dataset.li,l.getBoundingClientRect().top]})()"
         a0 = pg.evaluate(A)
-        pg.evaluate("document.querySelector('[data-a=mkLayer][data-v=words]').click()"); pg.wait_for_timeout(200)
+        pg.click('#splayer'); settle(pg); pg.click('#splayermenu [data-v=words]'); settle(pg)
         y1 = pg.evaluate(f"document.querySelector('.sgl[data-o=\"{a0[0]}\"][data-li=\"{a0[1]}\"]').getBoundingClientRect().top")
         ok(abs(y1 - a0[2]) < 2, f'switching layer keeps the line you were looking at in place ({a0[2]} → {y1})')
-        ok(pg.evaluate(f"(document.querySelectorAll('.sgsec[data-o=\"{v1['o']}\"] .sgl[data-li=\"0\"] .w')[1].querySelector('.v')||{{}}).textContent") == 'tall' and pg.locator('#app .mph').count() == 0, 'a layer chip shows that layer only')
+        ok(pg.evaluate(f"(document.querySelectorAll('.sgsec[data-o=\"{v1['o']}\"] .sgl[data-li=\"0\"] .w')[1].querySelector('.v')||{{}}).textContent") == 'tall' and pg.locator('#app .mph').count() == 0, 'a layer picked shows that layer only')
         pg.reload(); ready(pg)
         ok(pg.evaluate("MARKS.layer()") == 'words', 'the chosen layer is remembered')
         pg.evaluate(f"openSong('{pg.evaluate('D.songs.find(s=>s.name===\"River Song\").id')}')"); pg.wait_for_timeout(300)
         pg.evaluate("MARKS.setLayer('phrasing');rerender()")
         # Recall: brackets, chains, breaths and Notes only, and nothing moves between levels
-        pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(300)
+        song_mode(pg, 'recall'); pg.wait_for_timeout(300)
         pos = lambda: pg.evaluate("[...document.querySelectorAll('#app .mph,#app .m.br,#app .mchain,#app .m.nt')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width)]})")
         p0 = pos()
-        ok(len(p0) == 4 and pg.locator('#app .w .v').count() == 0 and pg.locator('#app .mkchips').count() == 0,
-           f'Recall shows only the bracket, the chain, the breath and the Note ({len(p0)}), no labels and no chips')
+        ok(len(p0) == 4 and pg.locator('#app .w .v').count() == 0 and pg.locator('#splayer').count() == 0,
+           f'Recall shows only the bracket, the chain, the breath and the Note ({len(p0)}), no labels and no layer menu')
         same = True
         for lv in range(1, 5):
             pg.click('.hcap [data-v="1"]'); pg.wait_for_timeout(150)
@@ -327,19 +327,19 @@ def run(b, t):
         ok(same, 'the marks over the pills never move between hint levels')
         t.shot(pg, 'recall')
         # Perform follows Marks while playing
-        pg.click('[data-a=sgMode][data-v=perform]'); pg.wait_for_timeout(300)
-        ok(pg.locator('#app .m.br').count() == 1 and pg.locator('#app .mph, #app .m.nt').count() == 0 and 'Breaths' in pg.inner_text('.sgbanner'),
+        song_mode(pg, 'perform'); pg.wait_for_timeout(300)
+        ok(pg.locator('#app .m.br').count() == 1 and pg.locator('#app .mph, #app .m.nt').count() == 0 and 'Breaths' in pg.inner_text('.spnote'),
            'Perform with Breaths only: just the breaths')
         pg.evaluate("ckPref('marksPlaying','active');rerender()"); pg.wait_for_timeout(200)
         ok(pg.locator('#app .mph').count() == 1 and pg.locator('#app .m.nt').count() == 0, 'Perform with Active layer: the chosen layer, never Notes')
         pg.evaluate("ckPref('marksPlaying','off');rerender()"); pg.wait_for_timeout(200)
         ok(pg.locator('#app .m.br, #app .mph').count() == 0, 'Perform with Off: no marks')
-        pg.click('[data-a=sgMode][data-v=practise]'); pg.wait_for_timeout(200)
+        song_mode(pg, 'practise'); pg.wait_for_timeout(200)
         # play-along: Active layer on the line being sung and the next one only; breaths everywhere
         pg.evaluate("ckPref('marksPlaying','active');CLOCK.fake(10000)")
         tracked(pg)
         pg.evaluate(f"(()=>{{const s={SONG},L=ckLines(s);ckStore(s,L,ckSpread(s,L,[0,10,20,30]),[true,true,true,true],L.map(()=>false),{{est:true}});rerender()}})()")
-        pg.click('.ckrow [data-a=ckTile][data-v=timing]'); pg.wait_for_timeout(300)
+        pg.click(TIMING); pg.wait_for_timeout(300)
         pg.click('#ckpa .ckl[data-i="0"]'); pg.wait_for_timeout(200)
         vis = lambda i: pg.evaluate(f"(()=>{{const l=document.querySelector('#ckpa .ckl[data-i=\"{i}\"]'),b=l.querySelector('.mph');return b?getComputedStyle(b).backgroundImage!=='none':null}})()")
         ok(vis(0) is True, 'Active layer: the phrase bracket shows on the line being sung')
@@ -355,12 +355,13 @@ def run(b, t):
 
     # ===== marking while listening =====
     if 'listen' in PARTS:
-        pg = t.page(b, 390, 844, touch=True, data=with_song_practice())
+        # on iPad: on an iPhone held upright Done has the pencil's place while the song plays (Q96)
+        pg = t.page(b, 820, 1180, touch=True, data=with_song_practice())
         pg.evaluate("U.tab='songs';render()"); o = pg.evaluate(ADD, LYR); pg.wait_for_timeout(200)
         pg.evaluate("CLOCK.fake(10000)")
         tracked(pg)
         pg.evaluate(f"(()=>{{const s={SONG},L=ckLines(s);ckStore(s,L,ckSpread(s,L,[0,10,20,30]),[true,true,true,true],L.map(()=>false),{{est:true}});rerender()}})()")
-        pg.click('.ckrow [data-a=ckTile][data-v=timing]'); pg.wait_for_timeout(300)
+        pg.click(TIMING); pg.wait_for_timeout(300)
         pg.click('#ckpa .ckl[data-i="0"]'); pg.wait_for_timeout(200)
         ok(pg.evaluate("CLOCK.state().run"), 'play-along is running')
         pg.click('#barR [data-a=ckPencil]'); pg.wait_for_timeout(300)

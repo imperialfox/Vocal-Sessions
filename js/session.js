@@ -583,7 +583,8 @@ function scrollToSec(o) {
   const s = document.querySelector('.sgsec[data-o="' + o + '"]');
   if (!s) return;
   const bar = $('bar'),
-    top = bar ? bar.getBoundingClientRect().bottom : 70;
+    low = SPAGE.floor(), // Q96 on iPhone, just under the menus that stay at the top
+    top = low ? low - 6 : bar ? bar.getBoundingClientRect().bottom : 70;
   window.scrollTo({ top: Math.max(0, s.getBoundingClientRect().top + window.scrollY - top - 12), behavior: 'smooth' });
 }
 // Q66, in order: the recorder is asked to stop, and the microphone and mixers are let go of only once it has handed

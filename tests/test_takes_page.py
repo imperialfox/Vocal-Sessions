@@ -35,8 +35,8 @@ def doors(b, t):
     ok = t.ok
     pg = t.page(b, touch=True, data=with_song_practice(), init=ON)
     sid, o = setup(pg); quiet(pg)
-    door = pg.locator('#app .sgtkb')
-    ok(door.get_attribute('data-zk') == 'tk:' + sid and door.get_attribute('data-push') is not None, 'the Takes button beside the title is a push door')
+    door = pg.locator('#dock [data-a=tkOpenAll]')
+    ok(door.get_attribute('data-zk') == 'tk:' + sid and door.get_attribute('data-push') is not None, 'the Takes button in the dock is a push door (Q96)')
     door.click(); pg.wait_for_timeout(320)
     p = pg.evaluate(PUSH)
     ok(p and not p['ghost'] and p['n'] == 1 and 1 < p['page'] < 389 and p['under'] < -8, f'Takes · n pushes the page in from the right ({p})')
@@ -69,7 +69,7 @@ def doors(b, t):
     ok(pg.evaluate(WHERE) == 'songs|lyr' and pg.evaluate(CLEAN), 'past the threshold it goes back to the song page')
 
     # a take row's own swipe isn't a swipe back
-    pg.click('#app .sgtkb'); quiet(pg)
+    pg.click('[data-a=tkOpenAll]'); quiet(pg)
     r = pg.locator('#app .tkr[data-tk=k3] .pk-swipe-front').bounding_box()
     ok(pg.get_attribute('#app .tkr[data-tk=k3]', 'data-own-gesture') is not None, 'take rows own their gesture')
     drag(pg, r['x'] + r['width'] - 30, r['y'] + 20, r['x'] + r['width'] - 160, r['y'] + 22, steps=8, ms=16); quiet(pg)
@@ -123,7 +123,7 @@ def listen(b, t):
     pg.evaluate(SONG, sid); pg.wait_for_timeout(300)
     sec = f'.sgsec[data-o="{o[0]}"]'
     pg.click(sec + ' .sglab'); pg.wait_for_timeout(150)
-    pg.click(sec + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1500)
+    pg.click('[data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1500)
     pg.click('[data-a=sgStop]')
     pg.wait_for_function("!rec&&TAKES.length===1&&!!document.querySelector('.pk-toast-undo')", timeout=5000); pg.wait_for_timeout(200)
     ok(pg.evaluate(WHERE) == 'songs|lyr' and pg.evaluate("U.sheet") is None, 'after a section take you stay on the lyrics')
@@ -156,7 +156,7 @@ def ipad(b, t):
     ok = t.ok
     pg = t.page(b, 820, 1180, data=with_song_practice(), init=ON)
     sid, o = setup(pg); quiet(pg)
-    pg.click('#app .sgtkb'); pg.wait_for_timeout(60)
+    pg.click('#app [data-a=tkOpenAll]'); pg.wait_for_timeout(60)
     ok(pg.locator('.zm.push').count() == 0, 'iPad: the Takes button zooms, no push')
     quiet(pg)
     ok(pg.evaluate("U.view") == 'sgtakes' and pg.evaluate(CLEAN), 'and lands on the Takes page')

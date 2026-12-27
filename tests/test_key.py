@@ -10,7 +10,7 @@ key; old data and bad keys; 375 and 390 in light and dark. Synthetic melodies (a
 a line that fits F major and D minor) and a fake microphone only.
 `VS_KEY=lib,find,spell,suggest,lines,sheet,player,notes,data,sizes` runs only those parts."""
 import os, json, re
-from harness import until
+from harness import until, settle
 from test_ladder import setup, ladder_on, sung, lines_ready, CARD, WIDE
 from test_pitch import VOICE
 
@@ -221,6 +221,7 @@ def sheet(b, t):
     ok('C♯ minor' in pg.inner_text(f'{CARD} .keyblk'), 'Lines shows it')
     # the song page's Key row
     pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", sid); pg.wait_for_timeout(200)
+    pg.set_viewport_size({'width': 820, 'height': 1180}); settle(pg)  # iPad has the row; iPhone's dock has Key (below)
     row = pg.locator('#app .grp [data-a=keyChange]')
     ok(row.count() == 1 and 'Key' in row.inner_text() and 'C♯ minor' in row.inner_text(), 'the song page has a Key row: ' + row.inner_text().replace('\n', ' | '))
     ok(row.get_attribute('data-name') == 'key-row', 'named VS-009 › key-row')
@@ -234,8 +235,8 @@ def sheet(b, t):
     # a song without takes: Not set
     pg = t.page(b, touch=True)
     pg.evaluate("go(()=>{U.tab='songs';U.view='lyr';U.songId='g_1'})"); pg.wait_for_timeout(200)
-    ok('Not set' in pg.inner_text('#app .grp [data-a=keyChange]'), 'a song with no key: Not set')
-    pg.click('#app .grp [data-a=keyChange]')
+    ok('Key not set' in pg.inner_text('#app .sphead'), 'a song with no key: its head says so (Q96)')
+    pg.click('#dock [data-a=keyChange]')
     ok(until(pg, "U.sheet==='keyPick'") and pg.evaluate("[U.sd.tonic,U.sd.mode]") == ['C', 'major'], 'the sheet starts on C major')
     pg.context.close()
 

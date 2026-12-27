@@ -644,7 +644,7 @@ function fwBounds() {
     inn = $('dock');
   const l = dr.left + parseFloat(cs.paddingLeft),
     r = dr.right - parseFloat(cs.paddingRight);
-  const t = Math.max(0, $('bar').getBoundingClientRect().bottom) + 10;
+  const t = Math.max(0, $('bar').getBoundingClientRect().bottom, SPAGE.floor()) + 10; // Q96 below the Song page's menus
   let b = dr.bottom - parseFloat(cs.paddingBottom);
   if (inn.firstElementChild) {
     const f = inn.querySelector('.findrow.pk-searching'); // Q77 Search's field, above the tab bar

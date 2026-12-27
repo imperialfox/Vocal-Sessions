@@ -369,6 +369,11 @@ function renderDock1() {
       return null;
     }
   }
+  // Q96 the Song page on iPhone has a dock of its own (songpage.js)
+  if (SPAGE.here()) {
+    $('dock').innerHTML = SPAGE.dockHTML(SPAGE.here());
+    return null;
+  }
   // Recall: the hint capsule takes the place of the tab bar
   if (recallOn()) {
     $('dock').innerHTML = hintCapHTML();
@@ -1318,6 +1323,7 @@ function render(keepScroll) {
   $('app').className =
     (root ? (U.tab === 'songs' && U.sList ? 'bartitle ' : 'toptitle ') : '') +
     (!v && U.tab === 'songs' ? 'sglist ' : '') +
+    (SPAGE.here() ? 'spage ' : '') + // Q96 room under the words for its dock
     (isFlow(v) ? 'flow' : 'tabv') +
     (isFlow(v) ||
     (!v && U.tab === 'settings') ||

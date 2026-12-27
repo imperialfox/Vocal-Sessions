@@ -267,6 +267,7 @@ function onStage() {
     red = over && at.classList.contains('stage');
   document.body.classList.toggle('on-stage', red);
   document.body.classList.toggle('on-field', over && !red);
+  SPAGE.sync(); // Q96 the Song page's small head on iPhone
 }
 window.addEventListener('scrollend', scrolled, { passive: true });
 // Q85 iOS can close a hidden app without another word, so what's being typed is saved as it's left: open lyrics edits, a
@@ -361,10 +362,10 @@ document.addEventListener('scroll', hintHide, { passive: true, capture: true });
    It replaces Q33's PRESS (retired in 3.67): tools/parts-kit/REPLACED.md. */
 const KITPRESS = (() => {
   const GLASS =
-    '.glass:is(.circ, .shbtn, .txtbtn, .cta, .trkpad, .trkpill, .ppill, .prep, .mktp), #timer[data-a="clock"]';
+    '.glass:is(.circ, .shbtn, .txtbtn, .cta, .trkpad, .trkpill, .ppill, .prep, .mktp, .sptime), #timer[data-a="clock"]';
   const BAR = '.toptabs button, .trkb, .trkpp, .fwbtn, .pstep button, .pvstep .pk-stepper > button';
   const SOLID =
-    '.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .chip.add, .calbtn, .cal button, ' +
+    '.cta, .circ, .shbtn, .txtbtn, .trkpad, .trkpill, .ppill, .prep, .pplay, .spchip, .chip.add, .calbtn, .cal button, ' +
     '.tddot, .tdsongs, .tdgo, .tdmore, .tdrot, .tdbkb, .fbtns button, .ckpi, .cktile, .sgplay, .sgtkb, .tkb, .tkbig, .cvpp, .cvpill, .ladnote, .ladrpt';
   const ALL = GLASS + ', ' + BAR + ', ' + SOLID;
   const KINDS = ['pk-press', 'pk-press-bar', 'pk-press-solid'];

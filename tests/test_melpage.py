@@ -42,6 +42,8 @@ TONES = """(()=>{window.__tones=[];const o=PAT.tone;PAT.tone=function(m){window.
 ST = 'MELPLAY.state()'
 
 
+from test_track import ROW
+
 def page_with_score(t, b, **kw):
     pg = fresh(t, b, **kw)
     pg.evaluate(SCORE)
@@ -52,8 +54,8 @@ def page_with_score(t, b, **kw):
 def run(b, t):
     if 'page' in PARTS:
         pg = page_with_score(t, b)
-        row = pg.locator('#app [data-a="trkOpen"]')
-        t.ok(row.count() == 1 and row.get_attribute('data-zk') == 'trk:g_1' and 'Sheet music' in row.inner_text(), 'the Song page’s one Track row names the sheet music and zooms from its card (Q64)')
+        row = pg.locator('[data-a="trkOpen"]')
+        t.ok(row.count() == 1 and row.get_attribute('data-zk') == 'trk:g_1' and 'Sheet music' in pg.evaluate(ROW, 'g_1'), 'the Song page has one door to the track and sheet music, which zooms from its button; iPad’s row names the sheet music (Q64, Q96)')
         row.click()
         t.ok(until(pg, MEL + "&&document.querySelector('#app').dataset.screen==='VS-010'"), 'the row opens the song player on Notes when there’s only sheet music (VS-010)')
         t.ok(pg.evaluate("document.querySelector('.mpsub').textContent").startswith('Sheet music'), 'the page says Sheet music under the song\'s title')

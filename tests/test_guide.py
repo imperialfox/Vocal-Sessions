@@ -123,7 +123,7 @@ def run(b, t):
 
     # ===== Key for this song =====
     if 'key' in PARTS:
-        pg = t.page(b)
+        pg = t.page(b, 820, 1180)  # iPad: on iPhone its door is the ? on the Marks side (Q96)
         S = song(pg)
         pg.click('.ckrow [data-a=ckTile][data-v=key]'); pg.wait_for_timeout(250)
         ok(pg.evaluate("U.sheet") == 'sgKey' and pg.locator('.sheet h2').inner_text() == 'Key for this song', 'the Key tile (pinned beside the artist) opens Key for this song')
@@ -238,6 +238,10 @@ def run(b, t):
         pg.click('#barL [data-a=gdBack]'); pg.wait_for_timeout(250)
         ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate("U.sEdit") == 'annotate' and pg.locator('#mkcap').count() == 1, 'and Back returns to the Marks side')
         pg.evaluate("sgEndEdit(false);rerender()"); pg.wait_for_timeout(200)
+        # iPhone's list has the row too (Q96); the rest is iPad's grid
+        pg.click('[data-a=ckGrid]'); pg.wait_for_timeout(250)
+        ok(pg.locator('.sheet .grp [data-a=gdOpen][data-v=home]').count() == 1, 'Song controls on iPhone ends with a Marks guide row')
+        pg.evaluate("U.sheet=null;rerender()"); pg.set_viewport_size({'width': 820, 'height': 1180}); pg.wait_for_timeout(250)
         # the ⋯ grid: a Marks guide row under the tiles, kept in Edit, and the Key tile still pinned and pinnable
         pg.click('[data-a=ckGrid]'); pg.wait_for_timeout(250)
         r = pg.locator('.sheet .ckgguide [data-a=gdOpen][data-v=home]')
@@ -297,7 +301,7 @@ def run(b, t):
            'Back slides the guide away to Settings, leaving nothing behind')
         # from a song's Key sheet (no card): pushed all the same
         S = song(pg)
-        pg.click('.ckrow [data-a=ckTile][data-v=key]'); pg.wait_for_timeout(500)
+        pg.evaluate("U.sheet='sgKey';rerender()"); pg.wait_for_timeout(500)
         pg.click('.sheet [data-a=gdKeyRow][data-v=pitch]'); pg.wait_for_timeout(60)
         ok(pg.locator('.zm.push').count() == 1, 'a row in Key for this song pushes its page too')
         pg.wait_for_function("!ZOOM.busy()", timeout=5000)

@@ -1,7 +1,7 @@
 """Songs: pasting lyrics, labels and links, marks that follow their words, editing, pins, search, the Today card,
 older songs, damaged songs and backups."""
 import json, os
-from harness import sample, with_song_practice, ready, OUT, url, APP_PATH
+from harness import sample, with_song_practice, ready, OUT, url, APP_PATH, song_mode, controls
 
 LYR = """River Song Lyrics
 [Verse 1]
@@ -105,16 +105,14 @@ def run(b, t):
     # Practise shows the chosen layer and Notes; Perform shows what Marks while playing allows (Q03)
     pg.evaluate("const s=songById(U.songId);const sid=s.order[0].sid;s.sections[sid].ann['0:1']={br:1,nt:'Soft'};MARKS.fromAnn(s.sections[sid]);s.sections[sid].cue='Gentle';save();rerender()")
     ok(pg.locator('.m.br').count() == 1 and pg.locator('.sgnote').count() == 1, 'Practise shows marks and notes')
-    pg.click('[data-a=sgMode][data-v=perform]'); pg.wait_for_timeout(400)
+    song_mode(pg, 'perform'); pg.wait_for_timeout(400)
     ok(pg.locator('.m.br').first.is_visible() and pg.locator('.m.nt').count() == 0 and pg.locator('.sgnote').count() == 0 and pg.locator('.perform .sgcue').first.is_visible(),
        'Perform shows breaths (Marks while playing: Breaths only), hides Notes and keeps cues')
-    pg.click('[data-a=sgMode][data-v=practise]'); pg.wait_for_timeout(300)
-    pg.click('.ckrow [data-a=ckTile][data-v=key]'); pg.wait_for_timeout(300); ok('Key for this song' in pg.inner_text('.sheet') and 'phrasing' in pg.inner_text('.sheet').lower(), 'Key (pinned beside the artist since 3.18) lists the song’s marks, by layer (Q04)'); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    song_mode(pg, 'practise'); pg.wait_for_timeout(300)
+    pg.evaluate("U.sheet='sgKey';rerender()"); pg.wait_for_timeout(300); ok('Key for this song' in pg.inner_text('.sheet') and 'phrasing' in pg.inner_text('.sheet').lower(), 'Key for this song lists the song’s marks, by layer (Q04)'); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
 
     # Marks: marks on linked sections, echo and undo
-    pg.click('#barR [data-a=ckPencil]'); pg.wait_for_timeout(250)
-    ok(pg.locator('#ckTitle').count() == 1 and pg.locator('[data-a=ckHeadMarks]').count() == 1, 'the pencil opens the song details in place (3.18)')
-    pg.click('[data-a=ckHeadMarks]'); pg.wait_for_timeout(250)
+    controls(pg, 'marks')
     ok(pg.evaluate("U.sEdit") == 'annotate' and pg.locator('#app .sgedseg').count() == 1 and pg.inner_text('#app .sgedseg button.on') == 'Marks', 'Marks opens Marks | Lyrics under the title (Q78)')
     ch = pg.evaluate("songById(U.songId).order[2].o")
     pg.click(f'.sgsec[data-o="{ch}"] .w >> nth=4'); pg.wait_for_timeout(250)
@@ -162,8 +160,8 @@ def run(b, t):
     held = s1['held']
     ok(len(held) == 2 and all(h['was'] == 'boats' for h in held) and any(h['type'] == 'note' and h['text'] == 'Soft' for h in held)
        and s1['orphans'][0]['was'] == 'boats', 'marks whose word was removed are kept to move or remove (and in the older copy)')
-    ok(pg.locator('.sgbadge').inner_text() == '2', f'the pencil shows how many marks to check ({pg.locator(".sgbadge").inner_text()})')
-    pg.click('#barR [data-a=ckPencil]'); pg.wait_for_timeout(250); pg.click('[data-a=ckHeadMarks]'); pg.wait_for_timeout(250)
+    ok(pg.locator('.sgbadge').inner_text() == '2', f'… shows how many marks to check ({pg.locator(".sgbadge").inner_text()})')
+    controls(pg, 'marks')
     ok('was on “boats”, which was removed' in pg.inner_text('main'), 'the removed word is explained at the top of its section')
     pg.click('[data-a=sgOMove] >> nth=0'); pg.wait_for_timeout(250)
     pg.click(f'.sgsec[data-o="{pg.evaluate("songById(U.songId).order[0].o")}"] .w >> nth=2'); pg.wait_for_timeout(250)

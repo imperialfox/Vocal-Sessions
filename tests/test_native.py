@@ -8,7 +8,7 @@ Q52 The page behind a sheet follows the sheet (D21), the push on kit part 10's n
 Reduce Motion fades (D20).
 VS_NATIVE=layout,edge,gradient,push,collapse,status,landfit,rests,behind runs only those parts."""
 import os
-from harness import with_song_practice, now, iso, fix, until
+from harness import with_song_practice, now, iso, fix, until, song_mode
 from test_fuzz import TONES
 from test_songs import LYR, ADD
 from test_window import drag
@@ -298,9 +298,9 @@ def push(b, t):
     quiet(pg)
     ok(pg.evaluate("U.view") == 'lyr' and pg.evaluate(CLEAN), 'and lands on it with nothing left over')
     # Q50 Song practice on a song page pushes, and Back returns to the song page (it went to Today before)
-    pg.evaluate("id=>openSong(id)", sid); quiet(pg)
-    pg.locator(f'#app [data-zk="sgp:{sid}"]').first.scroll_into_view_if_needed(); pg.wait_for_timeout(80)
-    pg.locator(f'#app [data-zk="sgp:{sid}"]').first.click(); pg.wait_for_timeout(320)
+    pg.evaluate("id=>{U.sSec=null;openSong(id)}", sid); quiet(pg)  # Q96: nothing tapped, so the dock's Record is Song practice
+    pg.locator(f'#dock [data-zk="sgp:{sid}"]').first.scroll_into_view_if_needed(); pg.wait_for_timeout(80)
+    pg.locator(f'#dock [data-zk="sgp:{sid}"]').first.click(); pg.wait_for_timeout(320)
     p = pg.evaluate(PUSH)
     ok(p and not p['ghost'] and 1 < p['page'] < 389, f'Song practice on a song page pushes ({p})')
     quiet(pg)
@@ -315,7 +315,7 @@ def push(b, t):
     pg.set_input_files('#coachIn', fix('coach-chapters.webm'))
     pg.wait_for_function("COACH.has()&&!COACH.busy()", timeout=15000)
     ZOOMS = [
-        ('the track on a song page', "id=>openSong(id)", f'#app [data-zk="trk:{sid}"]'),
+        ('the track on a song page', "id=>openSong(id)", f'#dock [data-zk="trk:{sid}"]'),
         ('the coach video on Exercises', "()=>go(()=>{U.tab='exercises';U.view=null})", '#app [data-zk="coach"]'),
         ('Start session', "()=>go(()=>{U.tab='today';U.view=null})", '#app [data-zk="start"]'),
         ('the weekly goal arch', "()=>go(()=>{U.tab='today';U.view=null})", '#app [data-zk="goal"]'),
@@ -493,7 +493,7 @@ def status(b, t):
         pg.evaluate("go(()=>{U.tab='settings';U.view='set';U.setPg='backup'})"); clear('a Settings page')
         sid = river(pg)
         pg.evaluate("id=>go(()=>{U.tab='songs';U.view='lyr';U.songId=id})", sid); clear('a song')
-        pg.click('[data-a=sgMode][data-v=perform]'); clear('Perform')
+        song_mode(pg, 'perform'); clear('Perform')
         pg.evaluate("go(()=>{U.tab='today';U.view=null})"); pg.wait_for_timeout(150)
         pg.click('[data-zk=start]'); clear('a session step')
         if sc == 'light': t.shot(pg, 'status-session')

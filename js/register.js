@@ -327,6 +327,23 @@ const SCREENS = {
     { name: 'clear-selection-button', sel: '[data-a="mkClear"]' },
     { name: 'keep-mark-button', sel: '[data-a="mkKeep"]' },
     { name: 'layer-chip', sel: '[data-a="mkLayer"]' },
+    // Q96 the Song page on iPhone: its two menus, Timing and Done, and Song controls as a list
+    { name: 'mode-menu-button', sel: '[data-a="spMenu"][data-v="mode"]' },
+    { name: 'layer-menu-button', sel: '[data-a="spMenu"][data-v="layer"]' },
+    { name: 'timing-button', sel: '[data-a="spTime"]' },
+    { name: 'done-button', sel: '[data-a="spOff"]' },
+    { name: 'takes-row', sel: '[data-a="spDo"][data-v="takes"]' },
+    { name: 'track-row', sel: '[data-a="spDo"][data-v="track"]' },
+    { name: 'key-row', sel: '[data-a="spDo"][data-v="key"]' },
+    { name: 'edit-row', sel: '[data-a="spDo"][data-v="edit"]' },
+    { name: 'lyrics-row', sel: '[data-a="spDo"][data-v="lyrics"]' },
+    { name: 'marks-row', sel: '[data-a="spDo"][data-v="marks"]' },
+    { name: 'check-timing-row', sel: '[data-a="spDo"][data-v="check"]' },
+    { name: 'marks-while-playing-row', sel: '[data-a="spMenu"][data-v="playing"]' },
+    { name: 'marks-while-playing-item', sel: '[data-a="spPlaying"]' },
+    { name: 'blur-ahead-switch', sel: '[data-a="spSwitch"][data-v="blurAhead"]' },
+    { name: 'snapping-switch', sel: '[data-a="spSwitch"][data-v="snapping"]' },
+    { name: 'stay-awake-switch', sel: '[data-a="spSwitch"][data-v="stayAwake"]' },
     { name: 'mark-option', sel: '[data-a="mkOpt"]' },
     { name: 'mark-type-option', sel: '[data-a="mkPick"]' },
     { name: 'remove-mark-button', sel: '[data-a="mkRm"]' },
@@ -662,9 +679,13 @@ const SCREENS = {
         { name: 'controls-button', sel: '[data-a="ckGrid"]' },
         { name: 'takes-button', sel: '[data-a="tkOpenAll"]' },
         { name: 'add-lyrics-button', sel: '[data-a="sgAddLyrics"]' },
-        { name: 'song-practice-row', sel: '[data-a="sgPractise"]' },
-        { name: 'track-row', sel: '[data-a="trkOpen"]', was: ['add-track-row', 'sheet-music-row'] }, // Q64 one row into the song hub
+        { name: 'song-practice-row', sel: '.grp [data-a="sgPractise"]' },
+        { name: 'track-row', sel: '.grp [data-a="trkOpen"]', was: ['add-track-row', 'sheet-music-row'] }, // Q64 one row into the song hub
         { name: 'key-row', sel: '.grp [data-a="keyChange"]' },
+        // Q96 iPhone's dock, in place of those three rows. With a section tapped, record-button is record-section-button
+        { name: 'track-button', sel: '#dock [data-a="trkOpen"]' },
+        { name: 'key-button', sel: '#dock [data-a="keyChange"]' },
+        { name: 'record-button', sel: '#dock [data-a="sgPractise"]' },
       ],
     },
     {
@@ -1220,6 +1241,7 @@ const SCREENS = {
       parts: [
         { name: 'edit-button', sel: '[data-a="ckGridEdit"]' },
         { name: 'control-tile', sel: '[data-a="ckTile"]' },
+        { name: 'check-timing-row', sel: '[data-a="spDo"][data-v="check"]' }, // Q96 the list on iPhone
       ],
     },
     {
@@ -2132,7 +2154,7 @@ const SCREENS = {
       status: 'Live',
       steps: [
         { screen: 'VS-009', part: 'controls-button' },
-        { screen: 'VS-050', part: 'control-tile', state: 'Check timing' },
+        { screen: 'VS-050', part: 'check-timing-row' },
         { screen: 'VS-011' },
         { screen: 'VS-010' },
       ],

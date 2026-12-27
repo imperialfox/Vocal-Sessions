@@ -2,7 +2,7 @@
 takes saved to their place in the song, the Takes page (Q70), stars and keeping every take (3.20), unlinking and
 reordering, leaving mid-take, and backups made with Exclude recordings."""
 import json
-from harness import with_song_practice
+from harness import with_song_practice, song_mode
 
 LAUNCH_ARGS = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
 
@@ -34,17 +34,17 @@ def run(b, t):
     ok('Tap a section to record it' in pg.inner_text('main'), 'the song says sections can be recorded')
     pg.click(sec(o4) + ' .sgl >> nth=0'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.sSec") == o4 and pg.locator(sec(o4) + '.sel').count() == 1, 'tapping a section selects it, with a soft patch')
-    ok(pg.locator(sec(o4) + ' [data-a=sgRec]').count() == 1 and pg.locator(sec(o4) + ' [data-a=sgTakes]').count() == 0,
+    ok(pg.locator(f'[data-a=sgRec][data-k=\"{o4}\"]').count() == 1 and pg.locator(sec(o4) + ' [data-a=sgTakes]').count() == 0,
        'a selected section offers Record, and no takes pill before there are takes')
     ok('Tap a section' not in pg.inner_text('main'), 'the hint goes once a section is selected')
     pg.click(sec(o4) + ' .sgl >> nth=0'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.sSec") is None and pg.locator('.sgsec.sel').count() == 0, 'tapping it again deselects it')
     pg.click(sec(o2) + ' .sglab'); pg.wait_for_timeout(150); pg.click(sec(o4) + ' .sglab'); pg.wait_for_timeout(150)
     ok(pg.evaluate("U.sSec") == o4 and pg.locator('.sgsec.sel').count() == 1, 'tapping another section moves the selection')
-    pg.click('[data-a=sgMode][data-v=perform]'); pg.wait_for_timeout(400)
+    song_mode(pg, 'perform'); pg.wait_for_timeout(400)
     pg.click(sec(o4) + ' .sglab'); pg.wait_for_timeout(200)
-    ok(pg.locator(sec(o4) + '.sel [data-a=sgRec]').count() == 1, 'sections can be selected in Perform too')
-    pg.click('[data-a=sgMode][data-v=practise]'); pg.wait_for_timeout(400)
+    ok(pg.locator(f'[data-a=sgRec][data-k=\"{o4}\"]').count() == 1, 'sections can be selected in Perform too')
+    song_mode(pg, 'practise'); pg.wait_for_timeout(400)
     pg.evaluate("SG_ACT.sgEdit()"); pg.wait_for_timeout(200)
     ok(pg.locator('[data-a=sgSec]').count() == 0 and pg.locator('[data-a=sgRec]').count() == 0, 'sections can’t be selected while editing')
     pg.evaluate("sgEndEdit(true);rerender()"); pg.wait_for_timeout(200)
@@ -52,11 +52,11 @@ def run(b, t):
     # record from a section
     pg.evaluate(SPY)
     pg.click(sec(o4) + ' .sglab'); pg.wait_for_timeout(150)
-    pg.click(sec(o4) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1300)
+    pg.click(f'[data-a=sgRec][data-k=\"{o4}\"]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1300)
     ok(pg.evaluate("rec.o") == o4 and pg.evaluate("rec.songId") == S['id'], 'Record starts straight away, for that place in the song')
-    ok(pg.inner_text('#barT').strip() == 'Recording Chorus 2', 'the top bar says what’s recording: ' + pg.inner_text('#barT').strip())
-    ok(pg.locator('.sgmodes.locked').count() == 1 and pg.locator('[data-a=sgSec]').count() == 0, 'the mode switch dims and sections can’t be tapped')
-    ok(pg.locator('#barL [data-a=sgBack]').count() == 0 and pg.locator('[data-a=sgEdit],[data-a=ckPencil]').count() == 0, 'no back or edit while recording')
+    ok(pg.inner_text('#spcond b').strip() == 'Recording Chorus 2', 'the small head says what’s recording: ' + pg.inner_text('#spcond b').strip())
+    ok(pg.locator('.spmenus.locked').count() == 1 and pg.locator('[data-a=sgSec]').count() == 0, 'the menus dim and sections can’t be tapped')
+    ok(pg.locator('#barL [data-a=sgBack]').count() == 0 and pg.locator('[data-a=sgEdit],[data-a=ckGrid]').count() == 0, 'no back or edit while recording')
     ok(pg.locator('#dock .recbar').count() == 1 and pg.locator('#dock .pk-tabbar').count() == 0 and pg.locator('#recMeter i').count() == 14,
        'the recording bar, with the timer and a level meter, takes the place of the tab bar')
     ok(pg.locator(sec(o4) + '.recording').count() == 1 and pg.locator('[data-a=sgRec]').count() == 0, 'the section being recorded is marked, without its pills')
@@ -71,8 +71,8 @@ def run(b, t):
     pg.evaluate("rerender()"); pg.wait_for_timeout(400)
     ok(pg.evaluate("window.__qs") == 1 and pg.evaluate("[...document.querySelectorAll('#recMeter i')].every(i=>!!i.style.height)"),
        'Q16: after a redraw it finds its new bars once, and draws them')
-    ok(pg.evaluate("scrollY") > 100 and pg.evaluate("(()=>{const r=document.querySelector('.sgsec.recording').getBoundingClientRect(),b=document.querySelector('.recbar').getBoundingClientRect();return r.top<260&&r.top>0&&r.bottom<b.top})()"),
-       'the page scrolls to the section, clear of the recording bar')
+    ok(pg.evaluate("scrollY") > 100 and pg.evaluate("(()=>{const r=document.querySelector('.sgsec.recording').getBoundingClientRect(),b=document.querySelector('.recbar').getBoundingClientRect();return (r.top<260||scrollY>=document.documentElement.scrollHeight-innerHeight-1)&&r.top>=SPAGE.floor()&&r.bottom<b.top})()"),
+       'the page scrolls to the section (as far as its end), clear of the recording bar')
     ok(pg.evaluate("/\\d:\\d\\d/.test(document.getElementById('recT').textContent)"), 'the timer runs')
     pg.click(sec(o2) + ' .sglab', force=True); pg.wait_for_timeout(150)
     ok(pg.evaluate("rec&&rec.o") == o4 and pg.evaluate("U.sSec") == o4, 'tapping another section does nothing while recording')
@@ -126,7 +126,7 @@ def run(b, t):
     # 3.20: every take is kept, across sections
     for _ in range(3):
         select(o1)
-        pg.click(sec(o1) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
+        pg.click(f'[data-a=sgRec][data-k=\"{o1}\"]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
         n = pg.evaluate("TAKES.length")
         pg.click('[data-a=sgStop]'); pg.wait_for_function(f"!rec&&TAKES.length==={n + 1}", timeout=5000); pg.wait_for_timeout(150)
     loose = pg.evaluate(f"TAKES.filter(t=>t.songId==='{S['id']}'&&!t.star).map(t=>t.o)")
@@ -148,7 +148,8 @@ def run(b, t):
     pg.wait_for_timeout(300)
     ok(pg.evaluate("TAKES.length") == 6 and pg.evaluate(f"takesAt('{S['id']}','{o1}').length===3&&takesAt('{S['id']}','{o4}').length===2"),
        'a take without a place isn’t counted on any section')
-    pg.click(f'[data-a=sgPractise]'); pg.wait_for_timeout(400)
+    pg.evaluate("U.sSec=null;rerender()"); pg.wait_for_timeout(100)  # Q96 with no section tapped, Record opens Song practice
+    pg.click('[data-a=sgPractise]'); pg.wait_for_timeout(400)
     rows = pg.evaluate("[...document.querySelectorAll('.tk')].map(x=>x.textContent)")
     ok(len(rows) == 6 and sum('· Verse 1' in r for r in rows) == 3 and sum('· Chorus 2' in r for r in rows) == 2,  # Q20: "Take 3 · Verse 1"
        'song practice lists every take, saying which section each came from')
@@ -171,17 +172,17 @@ def run(b, t):
     pg.click('#barL [data-a=tkBack]'); pg.wait_for_timeout(200)
 
     # leaving the app mid-take saves it, and you're still on the lyrics on return
-    select(o3); pg.click(sec(o3) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
+    select(o3); pg.click(f'[data-a=sgRec][data-k=\"{o3}\"]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1200)
     pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1000)
     pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(800)
     ok(pg.evaluate("!rec") and pg.evaluate(f"TAKES.some(t=>t.o==='{o3}')") and pg.evaluate("U.view") == 'lyr'
        and 'saved when you left' in pg.inner_text('.pk-toast'), 'leaving the app stops and saves the take, on the lyrics')
 
     # recording stops at the time limit, and when leaving the song
-    pg.click(sec(o3) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
+    pg.click(f'[data-a=sgRec][data-k=\"{o3}\"]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
     pg.evaluate("rec.started=Date.now()-(MAX_TAKE+1)*1000"); pg.wait_for_function("!rec", timeout=4000); pg.wait_for_timeout(500)
     ok(pg.evaluate("U.view") == 'lyr' and 'saved' in pg.inner_text('.pk-toast'), 'recording stops by itself at the time limit')
-    pg.click(sec(o3) + ' [data-a=sgRec]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
+    pg.click(f'[data-a=sgRec][data-k=\"{o3}\"]'); pg.wait_for_function("!!rec", timeout=5000); pg.wait_for_timeout(1100)
     ids = pg.evaluate("TAKES.map(t=>t.id)")
     pg.evaluate("go(()=>{U.view=null;U.tab='today'})"); pg.wait_for_function("!rec", timeout=4000); pg.wait_for_timeout(400)
     ok(pg.evaluate("ids=>TAKES.some(t=>!ids.includes(t.id))", ids) and pg.evaluate("U.sheet") is None and 'stopped and saved' in pg.inner_text('.pk-toast'),

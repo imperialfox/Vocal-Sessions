@@ -382,7 +382,10 @@ const DET = (() => {
     if (!on() || !mode || !was || was === mode || !prevKids || !prevKids.length) return;
     const d = document.getElementById('dock');
     if (!d) return;
-    [...d.children].forEach((c) =>
+    // Q96 on iPhone's Song page only the dock's top row changes places (Takes, Track and Key, or Recall's level)
+    const top = SPAGE.here() && !/\|./.test(was) && d.querySelector('.sptop'),
+      recall = (m) => /^recall/.test(m);
+    (top ? (recall(was) === recall(mode) ? [] : [top]) : [...d.children]).forEach((c) =>
       MOTION.animate(c, [{ opacity: 0, transform: 'translateY(14px) scale(0.96)' }, { opacity: 1, transform: 'none' }], {
         spring: 'gentle',
         fill: 'backwards',

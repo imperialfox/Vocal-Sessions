@@ -2,7 +2,7 @@
 section gives it a soft patch with Record, Takes and Marks while everything else dims and blurs with distance (at most
 1.5 px, labels never blurred); tapping away or the same section again clears it; Reduce Motion means dim only; Recall
 focuses from the label; the focus fades ease because the page is updated in place, not redrawn."""
-from harness import with_song_practice, ready, HIDE
+from harness import with_song_practice, ready, HIDE, song_mode
 from test_sections import LYR, ADD
 
 # every lyric row's place, focus state and look, in reading order
@@ -59,7 +59,7 @@ def run(b, t):
     ok(pg.evaluate("U.sSec") == o[2] and pg.evaluate(BG, o[2]) != CLEAR, 'tapping a section gives it a soft patch')
     ok(pg.evaluate(f"document.querySelector('{sec(o[2])}').getBoundingClientRect().width") > 300, 'the patch spans the page')
     btns = pg.locator(sec(o[2]) + ' .sgrecp button').all_inner_texts()
-    ok(btns[0].strip() == 'Record' and btns[-1].strip() == 'Marks', 'its controls are Record, then Takes when there are any, then Marks')
+    ok(btns[-1].strip() == 'Marks' and pg.inner_text('#dock [data-a=sgRec]').startswith('Record '), 'its controls are Takes when there are any, then Marks, and the dock’s Record names it (Q96)')
     ok(pg.evaluate("(e)=>e.isConnected", keep), 'focusing updates the page in place, so the lines stay put and can ease')
     rows = pg.evaluate(ROWS)
     own = [r for r in rows if r['sel']]
@@ -108,7 +108,7 @@ def run(b, t):
     pg.click('[data-a=sgDone]'); pg.wait_for_timeout(300)
 
     # Recall: lines peek, labels focus
-    pg.click('[data-a=sgMode][data-v=recall]'); pg.wait_for_timeout(400)
+    song_mode(pg, 'recall'); pg.wait_for_timeout(400)
     pg.click('[data-a=sgHint][data-v="1"]'); pg.wait_for_timeout(200)
     pg.click(sec(o[2]) + ' .sgl >> nth=0'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.sSec") is None and pg.locator(sec(o[2]) + ' .sgl.peeking').count() == 1, 'in Recall, tapping a line peeks')
@@ -145,7 +145,7 @@ def run(b, t):
             pg.click(f'.sgsec[data-o="{S["o"][1]}"] .sglab'); pg.wait_for_timeout(150)
             ov = pg.evaluate("document.documentElement.scrollWidth>innerWidth+1")
             pat = pg.evaluate(f"(()=>{{const s=document.querySelector('.sgsec[data-o=\"{S['o'][1]}\"]').getBoundingClientRect();return s.left>=0&&s.right<=innerWidth}})()")
-            ok(not ov and pat and pg.locator('.sgsec.sel [data-a=sgRec]').count() == 1, f'{name} {sc}: focused page fits, with its controls')
+            ok(not ov and pat and pg.locator('[data-a=sgRec]').count() == 1, f'{name} {sc}: focused page fits, with its controls')
             t.shot(pg, f'{name}-{sc}')
             pg.context.close()
 
