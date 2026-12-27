@@ -9,6 +9,16 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.14 · 27 Dec 2026
+*Today without the weekly graph (Q95)*
+<!-- area: look -->
+
+- Today opens on the days of your week. The big wave above them is gone, so Start session and everything under it are higher up.
+- The days, your minutes and your streak work as before. Tap a day to see its sessions.
+- Settings › Appearance no longer has Moving wave, because that wave was all it changed.
+
+Screens: VS-001, VS-025
+
 ## 4.13 · 26 Dec 2026
 *Clearer wording across the app (Q94)*
 <!-- area: look -->

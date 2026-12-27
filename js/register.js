@@ -159,7 +159,7 @@ const SCREENS = {
     { name: 'main-button', sel: '[data-a="sckMain"]' },
     { name: 'times', sel: '[data-a="sckSwap"]' },
     { name: 'theme-option', sel: '[data-a="setTheme"]' },
-    { name: 'gradient-switch', sel: '[data-a="setGrad"]' },
+    { name: 'gradient-switch', sel: '[data-a="setGrad"]', status: 'Retired in 4.14' }, // Q95 Moving wave went with Today's weekly wave
     { name: 'screen-ids-switch', sel: '[data-a="setIds"]' },
     { name: 'settings-row', sel: '[data-a="setPg"]' },
     { name: 'reduce-motion-picker', sel: '[data-a="setReduce"]' },
@@ -911,7 +911,7 @@ const SCREENS = {
       status: 'Live',
       parts: [
         { name: 'theme-option', sel: '[data-a="setTheme"]' },
-        { name: 'gradient-switch', sel: '[data-a="setGrad"]' },
+        { name: 'gradient-switch', sel: '[data-a="setGrad"]', status: 'Retired in 4.14' }, // Q95 Moving wave went with Today's weekly wave
         { name: 'screen-ids-switch', sel: '[data-a="setIds"]' },
       ],
     },

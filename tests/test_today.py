@@ -1,5 +1,5 @@
-"""Q62 · Today: Practice Room (3.73), in Q77's new look (3.88). Today (VS-001): the red stage with the week's ribbon, its
-days and minutes, Start or Resume with ••• (Discard) and the suggested rotation; then Carry on with, the Latest take
+"""Q62 · Today: Practice Room (3.73), in Q77's new look (3.88). Today (VS-001): the red stage with the week's
+days (no ribbon over them since Q95) and minutes, Start or Resume with ••• (Discard) and the suggested rotation; then Carry on with, the Latest take
 card and All takes (VS-109), the pinned songs' covers, the day sheet (VS-111) and the quiet backup line; nothing left of
 the arch, the month bar, the banner or Song practice's note; and the four states (normal, a session going, the week's goal met, a
 first open) at 390 and 375 in light and dark, plus iPad and iPhone on its side.
@@ -49,8 +49,7 @@ def week(b, t):
     want = pg.evaluate("(()=>{const w=weekInfo();return [...w.days].filter(d=>d>=w.ws.getTime()).length})()")
     ok(len(done) == want, f'practised days this week are filled ({len(done)} of {want})')
     if done: ok(all(c == 'rgba(0, 0, 0, 0.26)' for c in done), f'in the stage\'s deep red ({done[0]})')
-    ok(pg.evaluate("RIBBONS.week().reduce((a,b)=>a+b,0)") == pg.evaluate("weekInfo().mins") and pg.locator('#app .tdweek voice-ribbon[place=week]').count() == 1,
-       'the ribbon above them draws the same minutes as the count')
+    ok(pg.locator('#app .stage voice-ribbon').count() == 0, 'no weekly ribbon above them (Q95)')
     wm = pg.evaluate("Math.round(weekInfo().mins)")
     ok(txt(pg, '#app .tdwk').startswith(f'{wm} of 70 min'), f'the week reads "{wm} of 70 min" ({txt(pg, "#app .tdwk")!r})')
     stk = pg.evaluate("weekInfo().streak")
@@ -198,7 +197,7 @@ def states(b, t):
         pg = t.page(b, w=w, h=h, data=with_song_practice(), **({'ua': None} if tag == 'mac' else {}))
         pg.evaluate(ADD_TAKE)
         order = pg.evaluate("""()=>['.tdweek','.tdcta','.tdrot','.tdsongs','.tdtake','.tdbk'].map(s=>!!document.querySelector('#app '+s))""")
-        ok(all(order), f'{tag}: every part is there')
+        ok(all(order) and pg.locator('#app .stage voice-ribbon').count() == 0, f'{tag}: every part is there, and no weekly ribbon')
         pg.evaluate("D.songs[0].pinned=true;rerender()")
         ok(pg.locator('#app .covgrid .covtile voice-ribbon[place=songIcon]').count() == 1, f'{tag}: a pinned song is a cover with its ribbon')
         wide = pg.evaluate("""()=>{const e=document.querySelector('#app .stedge').getBoundingClientRect(),g=document.querySelector('#app .tdgo').getBoundingClientRect(),c=document.querySelector('#app .tdsongs').getBoundingClientRect();return e.left<=0&&e.right>=innerWidth&&Math.abs(g.left-c.left)<1&&Math.abs(g.right-c.right)<1}""")

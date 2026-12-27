@@ -4,9 +4,9 @@
 
 It's a web app styled like a native iOS app: a single HTML file with no install, no backend and no account, designed to live on your iPhone Home Screen. It runs on its own, with no other apps needed.
 
-![Version 4.13](https://img.shields.io/badge/version-4.13-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
+![Version 4.14](https://img.shields.io/badge/version-4.14-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-blue) [![Tests](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml/badge.svg)](https://github.com/imperialfox/Vocal-Sessions/actions/workflows/tests.yml)
 
-**Current version: 4.13 · 26 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
+**Current version: 4.14 · 27 Dec 2026.** See the [changelog](CHANGELOG.md) for what changed in each release.
 
 ---
 
@@ -54,7 +54,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 - Today's date under the title, and a calendar button beside it. Tap the date, the title or the button to open a practice calendar:
   - Focused sessions are highlighted, and song practice shows as a coral dot.
   - Tap a day to see and open what you did.
-- **This week:** a ribbon on the red at the top, taller on the days you sang longer (this week's rises as Today opens; Settings › Appearance can switch that off), with Monday to Sunday under it and today outlined. Tap a day so far to see that day's sessions. Under it, this week's minutes against the 70-minute goal ("30 of 70 min", or "goal met") and your weekly streak: weeks in a row where you hit 70 minutes (the current week never breaks it while it's still going). Tap them to open Progress on this week's sessions.
+- **This week:** Monday to Sunday on the red at the top, with the days you practised filled and today outlined. Tap a day so far to see that day's sessions. Under it, this week's minutes against the 70-minute goal ("30 of 70 min", or "goal met") and your weekly streak: weeks in a row where you hit 70 minutes (the current week never breaks it while it's still going). Tap them to open Progress on this week's sessions.
 - **Start with:** the song to carry on with, the one you last practised, in its own colour with its ribbon. Tap it to go straight into song practice on that song. With no songs yet, it adds one.
 - **Start session**, with the suggested rotation exercise under it (the one that's gone longest since you last did it; tap it to open it). A session you've left shows **Resume session**, with the step you're on and its time, and a ••• button, where you can discard it.
 - **Latest take**: your newest recording, its song, when, how long, and your words about it. Play it right there. **All takes** under it lists every take, newest first.
@@ -164,7 +164,7 @@ Today is a practice room: what to sing next, and how your last take sounded.
 - **Coach video:** add, replace or remove it (see Coach video below)
 - **Your voice:** your voice type (Bass to Soprano, tenor to start) and its lowest and highest comfortable notes and falsetto top, which the exercise pages check patterns against, **Stop at my top note** and **Stop one past last time** (when both are on, the earlier stop wins), and **Your bridge**, which opens Find your bridge. In backups.
 - **Pattern player:** the sound, the held note underneath, the chord before each round, the ending (home chord, home note or off), the vowel cue, dots or music notes on the drawing, the **Bridge cue** and **Listen while I sing**. In backups.
-- **Appearance:** **Theme** picks between the **New look** (4.0, what opens until you choose) and **Classic**, the app as it was before the redesign; both use the same songs, takes and sessions, and switching reopens the app. **Moving wave** is this week's ribbon growing in as Today opens, on unless you switch it off, and **Show screen IDs** is a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. All three are for this device only, not in backups.
+- **Appearance:** **Theme** picks between the **New look** (4.0, what opens until you choose) and **Classic**, the app as it was before the redesign; both use the same songs, takes and sessions, and switching reopens the app. **Show screen IDs** is a small label in the corner with each screen's permanent ID (such as VS-001 for Today), for pointing at a screen in a note. Both are for this device only, not in backups.
 - **Accessibility:** **Reduce motion** (Match iPhone, On or Off) swaps zooms and slides for short fades; **Reduce transparency** makes the glass more solid, so what's on it is easier to read; **Slow motion** plays every animation four times slower, for checking how it feels. All are for this device only and aren't in backups.
 - **Changelog:** every version on a timeline, with a growth chart of improvements by area. It's built from [CHANGELOG.md](CHANGELOG.md).
 - **View on GitHub:** this repo

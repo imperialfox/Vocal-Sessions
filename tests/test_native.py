@@ -168,18 +168,19 @@ def edge(b, t):
 
 # ---------------------------------------------------------------------------------------------------------------------
 def gradient(b, t):
-    """3 and 4 · Today's red stage and the week's ribbon (Q77, in the gradient wash's place), and Settings › Appearance ›
-    Moving wave."""
+    """3 and 4 · Today's red stage (Q77, in the gradient wash's place), which opens on the week's days with no ribbon over them
+    (Q95), and Settings › Appearance without Moving wave, whose saved value stays for Classic."""
     ok = t.ok
     G = """(()=>{const g=document.querySelector('#app .stage');if(!g)return null;const r=g.getBoundingClientRect(),b=getComputedStyle(g,'::before'),e=g.querySelector('.stedge').getBoundingClientRect(),p=document.createElement('i');
       p.style.color='var(--stage)';document.body.appendChild(p);const want=getComputedStyle(p).color;p.remove();
-      return {top:r.top,col:b.backgroundColor,want,el:e.left,ew:e.width,eb:e.bottom-r.bottom,wave:g.querySelectorAll('voice-ribbon[place=week]').length}})()"""
+      return {top:r.top,col:b.backgroundColor,want,el:e.left,ew:e.width,eb:e.bottom-r.bottom,wave:document.querySelectorAll('voice-ribbon[place=week]').length,
+      gap:g.querySelector('.tddots').getBoundingClientRect().top-g.querySelector('.dateline').getBoundingClientRect().bottom}})()"""
     for sc in ('light', 'dark'):
         pg = t.page(b, 390, 844, sc, data=data(), init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
         g = pg.evaluate(G)
         ok(g['col'] == g['want'], f'{sc}: the top of Today is the red stage ({g["col"]})')
         ok(g['el'] <= 0 and g['el'] + g['ew'] >= 390 and abs(g['eb']) < 2, f'{sc}: edge to edge, ending in the page\'s own wave ({g})')
-        ok(g['wave'] == 1, f'{sc}: with the week\'s ribbon on it')
+        ok(g['wave'] == 0 and abs(g['gap'] - 10) < 0.6, f'{sc}: no weekly ribbon; the days sit 10 px under the date ({g["gap"]})')
         ok(until(pg, "document.querySelector('#app .stage').getAnimations({subtree:true}).filter(a=>a.playState==='running').length===0", 5000), f'{sc}: at rest nothing on it moves')
         t.shot(pg, f'today-{sc}')
         pg.mouse.move(200, 500); pg.mouse.wheel(0, 200); pg.wait_for_timeout(200)
@@ -188,51 +189,25 @@ def gradient(b, t):
             pg.evaluate("v=>go(()=>{U.tab=v;U.view=null})", tab); pg.wait_for_timeout(80)
             ok(pg.evaluate(G) is None and not pg.evaluate("document.body.classList.contains('on-stage')"), f'{sc}: no stage on {tab}')
         pg.context.close()
-    # the switch
-    pg = t.page(b, 390, 844, data=data())
+    # Appearance: Moving wave went with the ribbon; what it saved is Classic's (Today's gradient) and is left alone
+    OFF = 'try{localStorage.getItem("vocalLook")||localStorage.setItem("vocalLook",JSON.stringify({grad:false}))}catch(e){}'
+    pg = t.page(b, 390, 844, data=data(), init=OFF)
     pg.evaluate("go(()=>{U.tab='settings';U.view=null})"); pg.wait_for_timeout(100)
     ok(pg.locator('#app [data-zk="set:appear"] .tile').count() == 1 and 'Appearance' in pg.inner_text('#app [data-zk="set:appear"]'), 'Settings has an Appearance row with its own icon tile')
     pg.click('#app [data-zk="set:appear"]'); pg.wait_for_timeout(150)
     ok(pg.evaluate("U.view+'/'+U.setPg") == 'set/appear' and pg.locator('#app h1').inner_text() == 'Appearance', 'it opens the Appearance page')
-    sw = pg.locator('#app [data-a=setGrad][role=switch]')
-    ok(sw.count() == 1 and sw.get_attribute('aria-checked') == 'true' and 'Moving wave' in sw.inner_text(), 'Moving wave is on by default')
-    ok('The wave on Today rises when you open the app.' in pg.inner_text('#app'), 'with its footer')
+    ok(pg.locator('#app [data-a=setGrad]').count() == 0 and 'wave' not in pg.inner_text('#app').lower() and pg.locator('#app button.row[role=switch]').count() == 1, 'with no Moving wave, only Theme and Show screen IDs')
     t.shot(pg, 'appearance')
-    sw.click(); pg.wait_for_timeout(100)
-    ok(pg.locator('#app [data-a=setGrad]').get_attribute('aria-checked') == 'false' and pg.evaluate("localStorage.getItem('vocalLook')") == '{"grad":false}', 'switching it off is kept on this device')
+    pg.click('#app [data-a=setIds]'); pg.wait_for_timeout(100)
+    ok(pg.evaluate("localStorage.getItem('vocalLook')") == '{"grad":false,"ids":true}', 'another look setting leaves the saved grad as it was')
+    pg.click('#app [data-a=setIds]'); pg.wait_for_timeout(100)
     pg.reload(); pg.wait_for_function("!document.getElementById('splash')&&!LAUNCH.busy()", timeout=10000)
-    ok(not pg.evaluate("SET.gradOn()"), 'and it stays off after a reload')
+    ok(pg.evaluate("localStorage.getItem('vocalLook')") == '{"grad":false}', 'and so does a reload')
     ok('vocalLook' not in pg.evaluate("localStorage.getItem('vocalTracker')") and 'grad' not in pg.evaluate("JSON.stringify(D)"), 'it isn’t in the app’s data')
     pg.evaluate("prepareExport(true)"); pg.wait_for_function("U.sheet==='exportReady'", timeout=10000)
     txt = pg.evaluate("pendingExport.file.text()")
     ok('vocalLook' not in txt and '"grad"' not in txt, 'so it’s never in a backup')
-    pg.evaluate("U.sheet=null;SET.setGrad(true);rerender()"); pg.wait_for_timeout(100)
-    ok(pg.evaluate("localStorage.getItem('vocalLook')") is None, 'switched back on, nothing is left saved for it')
     pg.context.close()
-    # the wave rises when the app opens and when the week's minutes change, only with motion and the switch on
-    HOOK = ("addEventListener('DOMContentLoaded',()=>{window.__g=[];const R=customElements.get('voice-ribbon').prototype,g=R.grow;"
-            "R.grow=function(f){__g.push([this.getAttribute('place'),f&&[...f]]);return g.call(this,f)}});")
-    M1 = "try{localStorage.setItem('vocalMotion','1')}catch(e){}"
-    OFF = 'try{localStorage.setItem("vocalLook",JSON.stringify({grad:false}))}catch(e){}'
-    WK = "__g.filter(x=>x[0]==='week')"
-    for label, init, want in (('on', M1 + HOOK, True), ('switched off', M1 + OFF + HOOK, False)):
-        pg = t.page(b, 390, 844, data=data(), init=init)
-        until(pg, "!LAUNCH.busy()"); pg.evaluate("rerender()"); pg.wait_for_timeout(100)
-        n = pg.evaluate(WK)
-        ok((len(n) >= 1) == want, f'Moving wave {label}: the week\'s ribbon {"rises" if want else "is simply there"} when the app opens ({n})')
-        pg.evaluate("rerender();rerender()")
-        ok(len(pg.evaluate(WK)) == len(n), f'Moving wave {label}: drawing Today again doesn\'t replay it')
-        was = pg.evaluate("RIBBONS.week()")
-        pg.evaluate("D.sessions.push({id:'zz',date:new Date().toISOString(),mins:9,f:{},rot:{},takes:[]});rerender()")
-        g2 = pg.evaluate(WK)
-        ok((len(g2) == len(n) + 1 and g2[-1][1] == was) if want else len(g2) == len(n), f'Moving wave {label}: a longer week {"grows from what it was" if want else "just shows"}')
-        pg.context.close()
-    for label, init, ctx in (('Reduce Motion', M1, {'reduced_motion': 'reduce'}),
-                             ('Reduce motion forced on in Settings', M1 + "try{localStorage.setItem('vocalReduce','on')}catch(e){}", None),
-                             ('motion off', None, None)):
-        pg = t.page(b, 390, 844, data=data(), init=init, ctx_args=ctx)
-        ok(pg.evaluate("(()=>{const r=document.querySelector('#app voice-ribbon[place=week]'),a=r.innerHTML;r.grow([0,0,0,0,0,0,0]);return !!a&&r.innerHTML===a})()"), f'{label}: the ribbon is there and holds still')
-        pg.context.close()
 
 
 # ---------------------------------------------------------------------------------------------------------------------

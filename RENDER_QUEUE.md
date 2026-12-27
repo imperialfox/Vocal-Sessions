@@ -119,7 +119,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q92 | Interface: Nav Bar Icons | Shipped 4.8 | Light | “Redraw the nav bar icons”, 25 Dec 2026 |
 | Q93 | Interface: Search Bar and Nav Bar Position | Shipped 4.9 | Light | The search bar fix after Q81; “Search bar too high on the iPhone” Recon, 25 Dec 2026 |
 | Q94 | Interface: Agreed Wording | Shipped 4.13 | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
-| Q95 | Interface: Today Without the Graph | Approved — awaiting Build | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
+| Q95 | Interface: Today Without the Graph | Shipped 4.14 | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
 | Q96 | Songs: Song Page Layout | Approved — awaiting Build | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
 | Q97 | Interface: Settings Icons | Approved — awaiting Build | Light | “Redraw the Settings menu icons”, “Settings icons, redrawn” prototype, 25 to 27 Dec 2026 |
 
@@ -140,9 +140,8 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q95 — Today without the weekly wave, and the Moving wave setting it leaves with nothing to do; needs nothing unshipped (Ivan, 27 Dec 2026)
-2. Q96 — the Song page's new layout on iPhone, with Recall's control in the dock; needs nothing unshipped, but isn't built at the same time as Q95 (Ivan, 27 Dec 2026)
-3. Q97 — Settings' 11 icons redrawn in the exercise icons' style; needs nothing unshipped, but isn't built at the same time as Q95, which also changes `js/settings.js` (Ivan, 27 Dec 2026)
+1. Q96 — the Song page's new layout on iPhone, with Recall's control in the dock; needs nothing unshipped (Ivan, 27 Dec 2026)
+2. Q97 — Settings' 11 icons redrawn in the exercise icons' style; needs nothing unshipped (Ivan, 27 Dec 2026)
 
 ### Any time
 
@@ -151,6 +150,8 @@ Nothing is waiting here right now.
 ## Order (3 Nov 2026)
 
 **Q97** (Render 27 Dec 2026, 13:18, “okay give that a render”): the 11 icons in Settings, in the mix Ivan picked. It needs neither Q95 nor Q96, and sits last because it was Rendered last. It is small and changes only looks, so it can move earlier if Ivan wants, but not alongside another build that changes `js/settings.js`, `css/app.css` or the reference sheets.
+
+**Q95** shipped in 4.14 (Build 27 Dec 2026, 18:50, “Build all three”, chosen on a card: Q95, then Q96, then Q97, one at a time): Today has no weekly ribbon, its days sit 10 px under the date, and Settings › Appearance has no Moving wave. `vocalLook.grad` stays saved for Classic, and the pinned `js/ribbon.js` keeps its unused `week` place (MAINTAINING › Today, Settings).
 
 **Q95 and Q96** (Render 27 Dec 2026, 10:12, “lets render that along side the recall page and the other bits that we were looking to redesign too”): Today without its weekly wave, and the Song page’s layout G with Recall, Perform, a tapped section and Song controls. Neither needs the other. Q95 goes first because it is small, and they aren’t built at the same time because both change `css/app.css` and the reference sheets.
 
@@ -412,22 +413,6 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
-
----
-
-## Q95 · Interface: Today Without the Graph
-
-**Status:** Approved — awaiting Build. **Render:** 27 Dec 2026, 10:12 (“lets render that along side the recall page and the other bits that we were looking to redesign too”), for the scope below. The build handoff is in Ivan's project notes as `q95_interface_today_without_the_graph_handoff.md`.
-
-- **Goal:** Today opens on the week's days, the minutes and Start session, without the big weekly wave above them.
-- **Scope:**
-  1. The week's ribbon goes from Today on iPhone, iPad and Mac. The Monday to Sunday days, the minutes, the streak and everything below them stay and move up.
-  2. Settings › Appearance › Moving wave goes, because that wave is all it controls. Its saved value (`vocalLook.grad`) stays, because Classic reads it.
-  3. The tests, register, reference sheets and docs that name either; one app version, changelog headline ending "(Q95)".
-- **Out of scope:** taking the days away too, any other ribbon, the launch ripple, Progress, Classic, and the pinned `js/ribbon.js`.
-- **Needs:** nothing unshipped (4.13 is on `main`).
-- **Done when:** Today matches the prototype at 375 px, 402 px, iPad and Mac in light and dark, with some practice, the goal met and an empty week; a day still opens its sessions; Classic's checksum is unchanged; the full suite passes once before the push, and GitHub's run passes.
-- **Checks:** on Ivan's iPhone: Today, a filled day, Settings › Appearance. One receipt.
 
 ---
 

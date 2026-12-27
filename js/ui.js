@@ -1360,7 +1360,7 @@ function render(keepScroll) {
   MELPLAY.after(); // Q47 the guide stops when its page goes; the playhead and the sheet view's pictures put back
   TAKE.after(); // 3.20 (Q70: the Takes page) the expanded take's waveform, the field being typed in, letting go on leaving
   onStage(); // Q77 whether the top bar is over Today's red stage (gestures.js)
-  RIBBONS.after(); // Q77 the week's ribbon grows when its minutes change
+  RIBBONS.after(); // Q77 a take on the page that hasn't been read yet is read
   FIND.after(); // 3.22 Search: the field focused when the page is opened from its circle
   MKG.after(); // Q04 the peek card goes with its marks sheet
   OP.after(); // Q19 the one-page session: the coach video cued, the pull put back

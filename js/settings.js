@@ -5,8 +5,8 @@
    - Pages are U.view = 'set' with U.setPg = 'backup' | 'storage' | 'recall' | 'coach' | 'appear' | 'access'. Backup
      and Storage open with a hero card (big icon, title and a short explanation); the others are plain pages.
    - Every row pushes its page in from the right (data-zk="set:<page>" with data-push, 3.23) and Back slides it away.
-   - Appearance (3.23, Q08) holds this device's look: Moving wave (Q77; the gradient before), whether the week's ribbon on Today rises
-     (on unless switched off; localStorage 'vocalLook', never in a backup), (Q36) Show screen IDs and (Q76) Theme. Later look options join that page.
+   - Appearance (3.23, Q08) holds this device's look (localStorage 'vocalLook', never in a backup): (Q76) Theme and (Q36) Show
+     screen IDs. Later look options join that page.
    - Accessibility holds this device's motion settings: Reduce motion (Match iPhone, On or Off, kept in localStorage
      'vocalReduce') and Slow motion (MOTION speed 4), and (Q33) Reduce transparency ('vocalTransp'). None is ever in a
      backup.
@@ -127,16 +127,7 @@ const SET = (() => {
       return {};
     }
   }
-  const gradOn = () => look().grad !== false; // on unless switched off
-  function setGrad(on) {
-    const o = look();
-    if (on) delete o.grad;
-    else o.grad = false;
-    try {
-      if (Object.keys(o).length) localStorage.setItem(LKEY, JSON.stringify(o));
-      else localStorage.removeItem(LKEY);
-    } catch (e) {}
-  }
+  // {grad: false} is Classic's Today gradient switched off: kept as it is, and not read here (Q95)
   // Q36 Show screen IDs: {ids: true} when on (off unless switched on)
   const idsOn = () => look().ids === true;
   function setIds(on) {
@@ -513,18 +504,10 @@ const SET = (() => {
   }
 
   function appear() {
-    const g = gradOn();
     return (
       '<h1>Appearance</h1>' +
       lead('Light and dark follow your ' + deviceName() + '.') +
       themeRows() +
-      '<div class="grp setgap">' +
-      '<button class="row" data-a="setGrad" role="switch" aria-checked="' +
-      g +
-      '"><span class="lbl">Moving wave</span>' +
-      switchHTML(g) +
-      '</button></div>' +
-      '<p class="foot">The wave on Today rises when you open the app.</p>' +
       '<div class="grp setgap">' +
       '<button class="row" data-a="setIds" role="switch" aria-checked="' +
       idsOn() +
@@ -642,10 +625,6 @@ const SET = (() => {
       setTransp(!transpSet());
       rerender();
     },
-    setGrad: () => {
-      setGrad(!gradOn());
-      rerender();
-    },
     setTheme: (el, v) => setTheme(v),
     setIds: () => {
       setIds(!idsOn());
@@ -664,8 +643,6 @@ const SET = (() => {
     setReduce,
     sizes,
     PAGES,
-    gradOn,
-    setGrad,
     idsOn,
     setIds,
     transpOn,

@@ -244,7 +244,7 @@ def controls(b, t):
     ok(not re.search(r'\.row:active\s*\{[^}]*transform', css) and not re.search(r':active[^{]*\{[^}]*scale\(0\.9[68]\)', css), 'rows highlight while pressed, none shrinks (D06)')
     pg = t.page(b, init="try{localStorage.setItem('vocalMotion','1')}catch(e){}")
     pg.evaluate("go(()=>{U.tab='settings';U.view='set';U.setPg='appear'})"); pg.wait_for_timeout(200)
-    ok(pg.locator('#app .pk-switch').count() >= 2, 'Settings › Appearance has the kit\'s switches')
+    ok(pg.locator('#app .pk-switch').count() == 1, 'Settings › Appearance has the kit\'s switch')
     row = '#app [data-a=setIds]'
     on = pg.evaluate(f"document.querySelector('{row}').getAttribute('aria-checked')") == 'true'
     pg.click(row); pg.wait_for_timeout(60)

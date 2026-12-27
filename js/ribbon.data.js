@@ -5,7 +5,6 @@
      (sg.ext.ribbon) and only worked out again when the sheet music or the first take changes, so a list never reads a
      whole score. It can always be worked out again, so a backup without it still restores.
    - A take: its saved loudness (takes.js). A take that is nearly silent draws flat instead of being blown up.
-   - The week: minutes a day, Monday to Sunday: the same sessions as the days and the count under it.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 const SONG_COLS = ['sky', 'marigold', 'pink', 'lilac', 'teal'];
 // a song's colour (.c-sky …): picked by its id, so it stays the same everywhere and nothing is saved for it
@@ -106,15 +105,6 @@ const RIBBONS = (() => {
       (r.notes ? Array.isArray(r.notes) && r.notes.every((n) => nums(n) && n.length === 3) : nums(r.peaks));
     if (!ok) delete ext.ribbon;
   }
-  function week() {
-    const from = weekStart(new Date()),
-      mins = [0, 0, 0, 0, 0, 0, 0];
-    D.sessions.forEach((s) => {
-      const day = Math.round((startOfDay(s.date) - from) / 864e5);
-      if (day >= 0 && day < 7) mins[day] += s.mins || 0;
-    });
-    return mins;
-  }
   // the wave on New song's Choose audio tile: a picture of a sound, not of a recording
   const ANY = [0.3, 0.55, 0.42, 0.8, 1, 0.62, 0.35, 0.7, 0.92, 0.5, 0.28, 0.6, 0.85, 0.72, 0.4, 0.66, 0.95, 0.58, 0.32, 0.5].flatMap((p, i, a) => [p, (p + a[(i + 1) % a.length]) / 2]);
   RIBBON.connect({
@@ -125,7 +115,6 @@ const RIBBONS = (() => {
       return r.notes ? { notes: r.notes.map(([tick, len, midi]) => ({ tick, len, midi })) } : { peaks: r.peaks, secs: r.secs };
     },
     take: (id) => ({ peaks: id === 'new' ? ANY : heard(id) }),
-    week,
     calm: () => !Parts.motion.on() || Parts.motion.reduced(),
     speed: () => MOTION.speed(),
   });
@@ -134,17 +123,9 @@ const RIBBONS = (() => {
     document.querySelectorAll('voice-ribbon[of="' + CSS.escape(id) + '"]').forEach((r) => r.grow());
     sync();
   }
-  // after a page is drawn: the week grows from flat the first time, then from what it was when its minutes change
-  let shown = null;
+  // after a page is drawn: a take on it that hasn't been read yet (a restored one) is read now
   function after() {
-    // a take on the page that hasn't been read yet (a restored one) is read now
     if (TAKES_READ && [...document.querySelectorAll('#app voice-ribbon[place=take]')].some((r) => TAKE.waiting(r.getAttribute('of')))) TAKE.catchUp();
-    const r = document.querySelector('#app voice-ribbon[place=week]');
-    if (!r || (typeof LAUNCH !== 'undefined' && LAUNCH.busy())) return;
-    const now = week();
-    if (shown && shown.join() === now.join()) return;
-    if (SET.gradOn()) r.grow(shown || [0, 0, 0, 0, 0, 0, 0]); // Settings › Appearance › Moving wave
-    shown = now;
   }
   // Q79 your voice as it's heard, on the recording card and in Song practice: the reference's live wave, drawn from the
   // recording's own microphone. Its element is found again only when the page has been drawn again. With motion off or
@@ -177,5 +158,5 @@ const RIBBONS = (() => {
       stop();
     };
   }
-  return { sync, clean, read, after, week, listen };
+  return { sync, clean, read, after, listen };
 })();

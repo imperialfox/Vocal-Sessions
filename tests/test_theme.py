@@ -132,7 +132,7 @@ def run(b, t):
     was = pg.evaluate(TAKES)
     seen.clear(); switch(pg, 'new')
     ok(seen == ['/'] and pg.evaluate(NEW_LOOK) and pg.evaluate(THEME) == 'new', f'New look opens the new look ({seen})')
-    ok(pg.evaluate("SET.gradOn()") is False, 'the other look settings are shared and kept')
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('vocalLook')).grad") is False, 'the other look settings are shared and kept')
     pg.wait_for_function('TAKES_READ')
     ok(pg.evaluate(TAKES) == was and pg.evaluate("D.songs.some(s=>s.id==='g_c')&&D.sessions.length") == 3, 'a song and a recording made in Classic are there, sound and all')
     # a mark on timed lyrics, a session in progress, a take, a track and its waveform, and a score, all made in the new look

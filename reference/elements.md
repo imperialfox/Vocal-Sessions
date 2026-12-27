@@ -8,7 +8,7 @@ A note points at a part as `VS-009 › song-row`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses (the Presses section below). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out` …), `none` when it doesn't move at rest; a press's own motion is in Presses. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)).
 
-**35 shared parts, 408 names by action, 262 parts named on their screens. 248 of 692 in use read from the app.**
+**35 shared parts, 408 names by action, 262 parts named on their screens. 247 of 690 in use read from the app.**
 
 ## Shared
 
@@ -159,7 +159,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `main-button` | `[data-a="sckMain"]` |  | — | — | — |  | In use |
 | `times` | `[data-a="sckSwap"]` |  | — | — | — |  | In use |
 | `theme-option` | `[data-a="setTheme"]` |  | — | — | — |  | In use |
-| `gradient-switch` | `[data-a="setGrad"]` |  | — | — | — |  | In use |
+| `gradient-switch` | `[data-a="setGrad"]` |  | — | — | — |  | Retired · 4.14 |
 | `screen-ids-switch` | `[data-a="setIds"]` |  | — | — | — |  | In use |
 | `settings-row` | `[data-a="setPg"]` |  | — | — | — |  | In use |
 | `reduce-motion-picker` | `[data-a="setReduce"]` |  | — | — | — |  | In use |
@@ -849,7 +849,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Status | Was |
 |---|---|---|---|---|---|---|---|---|
 | `theme-option` | `[data-a="setTheme"]` | 35 List row | Row, highlights | none | none |  | In use |  |
-| `gradient-switch` | `[data-a="setGrad"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |  |
+| `gradient-switch` | `[data-a="setGrad"]` |  | — | — | — |  | Retired · 4.14 |  |
 | `screen-ids-switch` | `[data-a="setIds"]` | 21 Switch, 35 List row | Row, highlights | none | none |  | In use |  |
 
 ### VS-026 · Settings › Accessibility
@@ -1250,7 +1250,7 @@ Animations that took a named value or a kit spring in Q54 (3.68), so the app kee
 
 Parts in use that the sample data doesn't show (an iPad or Mac layout, a state such as recording, the floating window, the session clock), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (444)</summary>
+<details><summary>Not reached (443)</summary>
 
 - `undo-button`
 - `song-search-field`
@@ -1348,7 +1348,6 @@ Parts in use that the sample data doesn't show (an iPad or Mac layout, a state s
 - `main-button` (by action: `[data-a="sckMain"]`)
 - `times` (by action: `[data-a="sckSwap"]`)
 - `theme-option` (by action: `[data-a="setTheme"]`)
-- `gradient-switch` (by action: `[data-a="setGrad"]`)
 - `screen-ids-switch` (by action: `[data-a="setIds"]`)
 - `settings-row` (by action: `[data-a="setPg"]`)
 - `reduce-motion-picker` (by action: `[data-a="setReduce"]`)

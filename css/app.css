@@ -2571,9 +2571,8 @@ main.ptr-snap {
   min-height: 30px;
   margin-top: -4px;
 }
-.tdweek > voice-ribbon {
-  width: 100vw;
-  margin: 0 calc(50% - 50vw);
+.tdweek {
+  margin-top: 10px;
 }
 .tddots {
   display: flex;

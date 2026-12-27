@@ -42,7 +42,7 @@ function weekSpans(w, now) {
     })
     .join('');
 }
-/* Q77 Today in the new look: a red stage (the title, the week's ribbon over its seven days, the minutes and streak, the
+/* Q77 Today in the new look: a red stage (the title, the week's seven days, the minutes and streak, the
    main button and the suggested rotation), then the song to carry on with, the latest take, the pinned songs and the
    quiet backup line. It does what Q62's Today did. See MAINTAINING › Today */
 // the week's seven dots: a past day or today opens that day's sessions (VS-111); days to come are faded and do nothing
@@ -215,7 +215,7 @@ function scrToday() {
     '</button></h1><button class="dateline" data-rise data-a="openCal">' +
     dl +
     '</button></div>' +
-    '<div class="tdweek" data-rise><voice-ribbon place="week"></voice-ribbon><div class="tddots" role="list" aria-label="This week">' +
+    '<div class="tdweek" data-rise><div class="tddots" role="list" aria-label="This week">' +
     tdDots(w) +
     '</div></div>' +
     '<button class="tdwk" data-rise data-zk="goal" data-a="goalOpen" aria-label="This week, ' +
