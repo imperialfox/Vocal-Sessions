@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q95**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q97**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -119,6 +119,8 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q92 | Interface: Nav Bar Icons | Shipped 4.8 | Light | “Redraw the nav bar icons”, 25 Dec 2026 |
 | Q93 | Interface: Search Bar and Nav Bar Position | Shipped 4.9 | Light | The search bar fix after Q81; “Search bar too high on the iPhone” Recon, 25 Dec 2026 |
 | Q94 | Interface: Agreed Wording | Shipped 4.13 | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
+| Q95 | Interface: Today Without the Graph | Approved — awaiting Build | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
+| Q96 | Songs: Song Page Layout | Approved — awaiting Build | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -137,13 +139,16 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-Nothing is waiting here right now.
+1. Q95 — Today without the weekly wave, and the Moving wave setting it leaves with nothing to do; needs nothing unshipped (Ivan, 27 Dec 2026)
+2. Q96 — the Song page's new layout on iPhone, with Recall's control in the dock; needs nothing unshipped, but isn't built at the same time as Q95 (Ivan, 27 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q95 and Q96** (Render 27 Dec 2026, 10:12, “lets render that along side the recall page and the other bits that we were looking to redesign too”): Today without its weekly wave, and the Song page’s layout G with Recall, Perform, a tapped section and Song controls. Neither needs the other. Q95 goes first because it is small, and they aren’t built at the same time because both change `css/app.css` and the reference sheets.
 
 **Q94** shipped in 4.13 (Render and Build 26 Dec 2026, 09:20, “Render and Build”, chosen on a card): 113 of the 114 agreed lines are in the app word for word. The other, Read again’s small print, keeps the line Q89 wrote, because the agreed one described an older version. The rules for new wording are in MAINTAINING › Wording. With it, every rendered item is built.
 
@@ -403,6 +408,43 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped (Q68 in 3.81 and Q71 in 3.84 are on `main`).
 - **Done when:** home-made fixture labels (including "Verse 1-1", Break, Fade Out, Capo, a label beside a tempo mark) land on the right bars; on Ivan's 5 real Download PDFs, checked locally and never committed, all 54 labels land on the right bars and Capo is ignored; matcher tests on home-made songs (missing chorus, repeated chorus, ad-libs, contractions) place no line in the wrong section and leave weak lines as estimates; your own lines never change; the preview's counts match what's written and one Undo restores it; every Q42, Q57 and Q68 fixture reads as before apart from `sections`; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
+
+---
+
+## Q95 · Interface: Today Without the Graph
+
+**Status:** Approved — awaiting Build. **Render:** 27 Dec 2026, 10:12 (“lets render that along side the recall page and the other bits that we were looking to redesign too”), for the scope below. The build handoff is in Ivan's project notes as `q95_interface_today_without_the_graph_handoff.md`.
+
+- **Goal:** Today opens on the week's days, the minutes and Start session, without the big weekly wave above them.
+- **Scope:**
+  1. The week's ribbon goes from Today on iPhone, iPad and Mac. The Monday to Sunday days, the minutes, the streak and everything below them stay and move up.
+  2. Settings › Appearance › Moving wave goes, because that wave is all it controls. Its saved value (`vocalLook.grad`) stays, because Classic reads it.
+  3. The tests, register, reference sheets and docs that name either; one app version, changelog headline ending "(Q95)".
+- **Out of scope:** taking the days away too, any other ribbon, the launch ripple, Progress, Classic, and the pinned `js/ribbon.js`.
+- **Needs:** nothing unshipped (4.13 is on `main`).
+- **Done when:** Today matches the prototype at 375 px, 402 px, iPad and Mac in light and dark, with some practice, the goal met and an empty week; a day still opens its sessions; Classic's checksum is unchanged; the full suite passes once before the push, and GitHub's run passes.
+- **Checks:** on Ivan's iPhone: Today, a filled day, Settings › Appearance. One receipt.
+
+---
+
+## Q96 · Songs: Song Page Layout
+
+**Status:** Approved — awaiting Build. **Render:** 27 Dec 2026, 10:12 (“lets render that along side the recall page and the other bits that we were looking to redesign too”), for the scope below, every *Default if unanswered* taken. The build handoff is in Ivan's project notes as `q96_songs_song_page_layout_handoff.md`.
+
+- **Goal:** the words start near the top of the Song page (VS-009), and everything you practise with is under your thumb.
+- **Scope** (iPhone):
+  1. A big head in the song's colour that condenses, after a small scroll, to a bar with the name, artist, length and a thin ribbon. The length's link stays in the big head.
+  2. Two menus that stay under it: Practise, Recall and Perform, and the marks layer (Recall order in Recall, a plain line in Perform).
+  3. A dock in place of the tab bar on this page: Takes, Track and Key over Timing and Record. In Recall its level control takes the top row, and Takes, Track and Key are in Song controls.
+  4. A tapped section: the one Record names it, and Timing shrinks to its play circle. With nothing tapped, Record opens Song practice.
+  5. Song controls as a list, with Edit in it. While Timing plays, … becomes Done. A take brings its section to just under the menus.
+  6. Gone from the iPhone page: the "Practise it" list, the pinned icons and choosing what to pin. Saved pins stay in the data.
+  7. The tests, register, Atlas states, reference sheets and docs; one app version, changelog headline ending "(Q96)".
+- ***Default if unanswered:*** iPad and Mac keep today's page; an iPhone on its side uses the new layout only if it fits; the thin ribbon uses the ribbon reference's `songIcon` place.
+- **Out of scope:** the Takes pages, the song player, Notes, Song practice, the timing rules, editing lyrics and marks, new features, Classic.
+- **Needs:** nothing unshipped. Not built at the same time as Q95.
+- **Done when:** the page matches the prototype at 375 and 402 px in light and dark in every state, with and without lyrics, a track and timing; every action on today's page except pinning can still be reached; iPad, Mac and Classic are unchanged; old backups restore; the full suite passes once before the push, and GitHub's run passes.
+- **Checks:** on Ivan's iPhone: the head on a small scroll, the menus, Recall's control, recording a tapped section, Song controls. One receipt.
 
 ---
 
