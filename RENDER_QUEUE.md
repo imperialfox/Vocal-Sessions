@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q97**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q98**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -121,6 +121,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q94 | Interface: Agreed Wording | Shipped 4.13 | Light to medium | “Rewrite the app’s wording”, the unslop wording review and picks, 25 Dec 2026 |
 | Q95 | Interface: Today Without the Graph | Approved — awaiting Build | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
 | Q96 | Songs: Song Page Layout | Approved — awaiting Build | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
+| Q97 | Interface: Settings Icons | Approved — awaiting Build | Light | “Redraw the Settings menu icons”, “Settings icons, redrawn” prototype, 25 to 27 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -141,12 +142,15 @@ Build top to bottom; each still needs its own **Build**. One line per item: `N. 
 
 1. Q95 — Today without the weekly wave, and the Moving wave setting it leaves with nothing to do; needs nothing unshipped (Ivan, 27 Dec 2026)
 2. Q96 — the Song page's new layout on iPhone, with Recall's control in the dock; needs nothing unshipped, but isn't built at the same time as Q95 (Ivan, 27 Dec 2026)
+3. Q97 — Settings' 11 icons redrawn in the exercise icons' style; needs nothing unshipped, but isn't built at the same time as Q95, which also changes `js/settings.js` (Ivan, 27 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q97** (Render 27 Dec 2026, 13:18, “okay give that a render”): the 11 icons in Settings, in the mix Ivan picked. It needs neither Q95 nor Q96, and sits last because it was Rendered last. It is small and changes only looks, so it can move earlier if Ivan wants, but not alongside another build that changes `js/settings.js`, `css/app.css` or the reference sheets.
 
 **Q95 and Q96** (Render 27 Dec 2026, 10:12, “lets render that along side the recall page and the other bits that we were looking to redesign too”): Today without its weekly wave, and the Song page’s layout G with Recall, Perform, a tapped section and Song controls. Neither needs the other. Q95 goes first because it is small, and they aren’t built at the same time because both change `css/app.css` and the reference sheets.
 
@@ -445,6 +449,23 @@ Nothing is waiting here right now.
 - **Needs:** nothing unshipped. Not built at the same time as Q95.
 - **Done when:** the page matches the prototype at 375 and 402 px in light and dark in every state, with and without lyrics, a track and timing; every action on today's page except pinning can still be reached; iPad, Mac and Classic are unchanged; old backups restore; the full suite passes once before the push, and GitHub's run passes.
 - **Checks:** on Ivan's iPhone: the head on a small scroll, the menus, Recall's control, recording a tapped section, Song controls. One receipt.
+
+---
+
+## Q97 · Interface: Settings Icons
+
+**Status:** Approved — awaiting Build. **Render:** 27 Dec 2026, 13:18 (“okay give that a render”; 13:19, “im happy with the settings icons, render that”), for the scope below. The build handoff is in Ivan's project notes as `q97_interface_settings_icons_handoff.md`.
+
+- **Goal:** each row in Settings has an icon that shows what it opens, in the same two-tone style as the exercise icons (Q83) and the nav bar's (Q92).
+- **Scope:**
+  1. The 11 drawings in Settings (`G` in `js/settings.js`), in Ivan's mix: Backup, into the box; Storage, drum; Recall, hidden line; Coach video, whistle; Marks guide, breath mark; Your voice, low to high; Pattern player, piano keys; Appearance, paint palette; Accessibility, person; Changelog, what's new list; View on GitHub, branches.
+  2. The large icon at the top of any Settings page that has one follows its row.
+  3. The tests, reference sheets and docs that name them; one app version, changelog headline ending "(Q97)".
+- **Default if unanswered:** the tiles keep today's colours (Ivan was told this before the Render and didn't ask for the exercise colours).
+- **Out of scope:** tile colours, sizes and layout; the rows and their wording; the two reset rows, which have no icon; icons outside Settings, including the Marks guide's own book elsewhere; Classic.
+- **Needs:** nothing unshipped (4.13 is on `main`).
+- **Done when:** Settings and its pages match the prototype at 375 px, 402 px, iPad and Mac in light and dark; no old drawing is left in Settings; Classic's checksum is unchanged; the full suite passes once before the push, and GitHub's run passes.
+- **Checks:** on Ivan's iPhone: the Settings list in light and dark, Backup's and Storage's pages. One receipt.
 
 ---
 
