@@ -17,7 +17,7 @@ Every queued item has a queue ID and a standard name, used in the queue, in hand
 - **Items:** `Q[##] · [Subsystem]: [Feature Name]`, e.g. `Q02 · Track: Waveform Sections`.
 - **Files** (handoffs, specs, wireframes, prototypes): `q##_[subsystem]_[feature]_[type].[ext]`, lower case with underscores, e.g. `q02_track_waveform_sections_handoff.md`.
 - **Releases:** the shipped version's `CHANGELOG.md` headline ends with the queue ID in brackets, e.g. `*Waveform sections on the track player (Q02)*` under `## 3.23 · 27 Oct 2026` (the `##` line keeps its exact format for the app's Changelog page). That's the bridge from queue ID to version. Q01 shipped as 3.22, headline `*Search, from every tab (Q01)*`; Q08 as 3.23.
-- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q98**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
+- **New items:** an idea gets its ID when Ivan says **Render** for it, taking the next unused number (the next is **Q99**). IDs are never reused or renumbered, even when the queue is reordered or an item ships.
 - **Exception, 30 Oct 2026:** Ivan asked for the six stages of the 30 Oct read-only audit, plus its clean-up list, to get IDs straight away, before Render, most critical first. They are **Q11–Q17**. All seven got Render on 30 Oct 2026 and have shipped (3.29–3.31, 3.34, 3.36, 3.37 and 3.38).
 - **Exception, 31 Oct 2026:** Ivan asked for the status bar fix to be queued with an ID before Render. It is **Q23**; Render and Build followed the same evening (shipped in 3.33).
 
@@ -122,6 +122,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q95 | Interface: Today Without the Graph | Shipped 4.14 | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
 | Q96 | Songs: Song Page Layout | Shipped 4.15 | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
 | Q97 | Interface: Settings Icons | Shipped 4.16 | Light | “Redraw the Settings menu icons”, “Settings icons, redrawn” prototype, 25 to 27 Dec 2026 |
+| Q98 | Songs: Moving Gradient Head | Approved — awaiting Build | Light to medium | “Prototype moving gradient Song head”, “Song page, moving gradient” prototype, 28 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -140,13 +141,15 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-Nothing is waiting here right now.
+1. Q98 — the Song page's big head moves, and Back keeps a page's colour (Ivan, 28 Dec 2026)
 
 ### Any time
 
 Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
+
+**Q98** (Render and Build 28 Dec 2026, 02:58, “Render and Build”, chosen on a card; on the prototype, 02:55: “okay im happy with that”): the moving gradient behind the Song page's big head, at the prototype's Calm pace, and the fix for a page losing its colour as Back takes it away. Needs nothing unshipped.
 
 **Q97** shipped in 4.16 (Build 27 Dec 2026, 18:50, “Build all three”): Settings' 11 icons in the mix Ivan picked, on the same tile colours, with a fainter soft fill than the exercises' (MAINTAINING › Settings). The Marks guide's open book elsewhere stays as it was.
 
@@ -416,6 +419,13 @@ Nothing is waiting here right now.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
 
 ---
+
+## Q98 · Songs: Moving Gradient Head
+
+**State:** Approved — awaiting Build
+**Render:** 28 Dec 2026, 02:58 (Ivan, “Render and Build”, chosen on a card). Scope: the head of the Song page (VS-009) on an iPhone held upright as a slow moving gradient in the song's colour and two near it, at the Calm pace, melting into a still blend the small bar shares; still while recording, under a sheet and with Reduce Motion; and the page that leaves on Back keeping its colour.
+**Needs:** nothing unshipped.
+**Handoff:** `q98_songs_moving_gradient_head_handoff.md` (Ivan's project notes). **Prototype:** “Song page, moving gradient”, v1.
 
 ## Not scheduled
 
