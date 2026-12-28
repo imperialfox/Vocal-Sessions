@@ -45,7 +45,7 @@ const SPAGE = (() => {
     );
   }
   // the small head sits in the top bar behind its buttons. Its state is on itself, not on the page, so a still copy of the
-  // screen (zoom.js) keeps it: .col the colour, .rib the ribbon once the big one has gone, .tit the name once the big one has
+  // screen (zoom.js) keeps it: .col once it has begun, .rib the ribbon once the big one has gone, .tit the name once the big one has
   function sync() {
     const bar = $('bar'),
       sg = here(),
@@ -56,6 +56,7 @@ const SPAGE = (() => {
       if (c) c.remove();
       if (!sg) menu = null;
       halt();
+      GRADIENT.sync();
       return;
     }
     if (!c) {
@@ -83,6 +84,7 @@ const SPAGE = (() => {
     c.classList.toggle('col', past);
     c.classList.toggle('rib', past && gone('voice-ribbon'));
     c.classList.toggle('tit', on || gone('h1'));
+    GRADIENT.sync(); // Q98
   }
   // the lowest point of what stays at the top of the page: the small head, and the menus under it. 0 on any other page
   function floor() {

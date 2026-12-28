@@ -122,7 +122,7 @@ Every ID with its **Status** (`Awaiting Render`, `Approved — awaiting Build`, 
 | Q95 | Interface: Today Without the Graph | Shipped 4.14 | Light | “Today without the weekly graph” prototype, 27 Dec 2026 |
 | Q96 | Songs: Song Page Layout | Shipped 4.15 | Medium to heavy | “Reorganise the song page”, layout G, “Song page, new layout” prototype, 25 to 27 Dec 2026 |
 | Q97 | Interface: Settings Icons | Shipped 4.16 | Light | “Redraw the Settings menu icons”, “Settings icons, redrawn” prototype, 25 to 27 Dec 2026 |
-| Q98 | Songs: Moving Gradient Head | Approved — awaiting Build | Light to medium | “Prototype moving gradient Song head”, “Song page, moving gradient” prototype, 28 Dec 2026 |
+| Q98 | Songs: Moving Gradient Head | Shipped 4.17 | Light to medium | “Prototype moving gradient Song head”, “Song page, moving gradient” prototype, 28 Dec 2026 |
 
 Work shipped before this standard (for example Track 1 and Song Clock A1) keeps its version numbers and has no queue ID.
 
@@ -141,7 +141,7 @@ Every item also follows [MAINTAINING.md](MAINTAINING.md): its [tests](MAINTAININ
 
 Build top to bottom; each still needs its own **Build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above. The paragraph under Order below is the history behind it.
 
-1. Q98 — the Song page's big head moves, and Back keeps a page's colour (Ivan, 28 Dec 2026)
+Nothing is waiting here right now.
 
 ### Any time
 
@@ -149,7 +149,7 @@ Nothing is waiting here right now.
 
 ## Order (3 Nov 2026)
 
-**Q98** (Render and Build 28 Dec 2026, 02:58, “Render and Build”, chosen on a card; on the prototype, 02:55: “okay im happy with that”): the moving gradient behind the Song page's big head, at the prototype's Calm pace, and the fix for a page losing its colour as Back takes it away. Needs nothing unshipped.
+**Q98** shipped in 4.17 (Render and Build 28 Dec 2026, 02:58, “Render and Build”, chosen on a card; on the prototype, 02:55: “okay im happy with that”): a moving gradient behind the Song page's big head on an iPhone held upright, at the prototype's Calm pace, melting into a still blend the small head shares. A page that Back takes away keeps its colour (MAINTAINING › The Song page on iPhone).
 
 **Q97** shipped in 4.16 (Build 27 Dec 2026, 18:50, “Build all three”): Settings' 11 icons in the mix Ivan picked, on the same tile colours, with a fainter soft fill than the exercises' (MAINTAINING › Settings). The Marks guide's open book elsewhere stays as it was.
 
@@ -419,13 +419,6 @@ Nothing is waiting here right now.
 - **Checks:** `melody`, `melpage`, `hub`, `clock`, `lyrics` and new `test_fromsheet.py` while building; the full suite once before pushing. One receipt. On Ivan's iPhone: Read again shows section names; Time from the sheet on an untimed and a hand-timed song; Undo.
 
 ---
-
-## Q98 · Songs: Moving Gradient Head
-
-**State:** Approved — awaiting Build
-**Render:** 28 Dec 2026, 02:58 (Ivan, “Render and Build”, chosen on a card). Scope: the head of the Song page (VS-009) on an iPhone held upright as a slow moving gradient in the song's colour and two near it, at the Calm pace, melting into a still blend the small bar shares; still while recording, under a sheet and with Reduce Motion; and the page that leaves on Back keeping its colour.
-**Needs:** nothing unshipped.
-**Handoff:** `q98_songs_moving_gradient_head_handoff.md` (Ivan's project notes). **Prototype:** “Song page, moving gradient”, v1.
 
 ## Not scheduled
 

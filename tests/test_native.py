@@ -457,7 +457,7 @@ def collapse(b, t):
 
 
 UNDER = """(sat)=>{const bad=[];for(const e of document.querySelectorAll('body *')){
-  if(e.closest('.pk-edge,#splash'))continue;
+  if(e.closest('.pk-edge,#splash,.spgrad'))continue;  // .spgrad: a song's moving colour runs behind the status bar on purpose (Q98)
   const own=[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())||['BUTTON','INPUT','IMG','svg','CANVAS','VIDEO'].includes(e.tagName);
   if(!own)continue;const r=e.getBoundingClientRect();if(!r.width||!r.height||r.bottom<=0||r.top>=sat-0.5)continue;
   let a=e,seen=true;while(a&&a!==document.body){const c=getComputedStyle(a);if(+c.opacity==0||c.visibility=='hidden'){seen=false;break}a=a.parentElement}

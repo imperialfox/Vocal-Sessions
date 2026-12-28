@@ -160,7 +160,9 @@ const ZOOM = (() => {
     if (!wrap) return null;
     m = m || measure();
     if (hide) hide.setAttribute('data-zsrc', '');
-    const c = wrap.cloneNode(true);
+    const c = GRADIENT.copy(wrap, wrap.cloneNode(true));
+    // Q98 the page's colour comes from the body, which has the next page's by the time the copy moves
+    c.classList.add(...[...document.body.classList].filter((x) => /^c-/.test(x)));
     if (hide) hide.removeAttribute('data-zsrc');
     const hid = c.querySelector('[data-zsrc]');
     if (hid) {
@@ -619,7 +621,7 @@ const ZOOM = (() => {
     else {
       if (z) end(z);
       const p = prev.get(here());
-      z = pbuild(p ? { box: p.box.cloneNode(true) } : null, shot());
+      z = pbuild(p ? { box: GRADIENT.copy(p.box, p.box.cloneNode(true)) } : null, shot());
       pset(z, 0);
     }
     z.kind = 'push';
@@ -861,7 +863,7 @@ const ZOOM = (() => {
       if (z) end(z);
       const p = prev.get(here());
       z = build({
-        under: p ? { box: p.box.cloneNode(true) } : null,
+        under: p ? { box: GRADIENT.copy(p.box, p.box.cloneNode(true)) } : null,
         page: shot(),
         title: titleOf(),
         rad: 22,

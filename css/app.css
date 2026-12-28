@@ -65,6 +65,28 @@
   --lilac-v: #5b38c7;
   --teal: #4fd9c0;
   --teal-v: #04705f;
+  /* and what each folds into at the top of a song's page (gradient.js, Q98): deeper, paler, and two colours near it.
+     The same in both modes */
+  --sky-deep: #1f7df0;
+  --sky-pale: #d4f3ff;
+  --sky-by: #9a8bff;
+  --sky-by2: #45e3d6;
+  --marigold-deep: #fb6f12;
+  --marigold-pale: #fff09a;
+  --marigold-by: #ff6a4d;
+  --marigold-by2: #ffd800;
+  --pink-deep: #ea3a86;
+  --pink-pale: #ffe0e4;
+  --pink-by: #ff9d5c;
+  --pink-by2: #c47dff;
+  --lilac-deep: #7048ee;
+  --lilac-pale: #eadfff;
+  --lilac-by: #ff8adb;
+  --lilac-by2: #66a8ff;
+  --teal-deep: #079a9c;
+  --teal-pale: #c8ffdf;
+  --teal-by: #3fb4ff;
+  --teal-by2: #86ea6c;
   --danger: #c8232c;
   --star: var(--sys-orange); /* Q10: Apple's light orange (was the dark-mode #ff9f0a) */
   --rec: var(--sys-red);
@@ -2257,22 +2279,42 @@ main.ptr-snap {
 .c-sky {
   --c: var(--sky);
   --v: var(--sky-v);
+  --c-deep: var(--sky-deep);
+  --c-pale: var(--sky-pale);
+  --c-by: var(--sky-by);
+  --c-by2: var(--sky-by2);
 }
 .c-marigold {
   --c: var(--marigold);
   --v: var(--marigold-v);
+  --c-deep: var(--marigold-deep);
+  --c-pale: var(--marigold-pale);
+  --c-by: var(--marigold-by);
+  --c-by2: var(--marigold-by2);
 }
 .c-pink {
   --c: var(--pink);
   --v: var(--pink-v);
+  --c-deep: var(--pink-deep);
+  --c-pale: var(--pink-pale);
+  --c-by: var(--pink-by);
+  --c-by2: var(--pink-by2);
 }
 .c-lilac {
   --c: var(--lilac);
   --v: var(--lilac-v);
+  --c-deep: var(--lilac-deep);
+  --c-pale: var(--lilac-pale);
+  --c-by: var(--lilac-by);
+  --c-by2: var(--lilac-by2);
 }
 .c-teal {
   --c: var(--teal);
   --v: var(--teal-v);
+  --c-deep: var(--teal-deep);
+  --c-pale: var(--teal-pale);
+  --c-by: var(--teal-by);
+  --c-by2: var(--teal-by2);
 }
 /* a section's title with its door on the right */
 .sech {
@@ -12318,11 +12360,24 @@ body {
   position: absolute;
   inset: 0;
   background: var(--c);
-  opacity: 0;
-  transition: opacity var(--dur-quick) var(--ease-out);
+  opacity: var(--melt, 0); /* it takes over as the big head's folds melt (gradient.js) */
 }
-.spcond.col::before {
-  opacity: 1;
+/* Q98 the still blend: the song's colour with a neighbour at each side. The big head's folds lie over it and melt into it */
+.spcond::before,
+.sphead::before {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c-by) 55%, var(--c)),
+    var(--c) 48%,
+    color-mix(in srgb, var(--c-by2) 50%, var(--c))
+  );
+}
+.spgrad { /* its top and height are set in gradient.js */
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  pointer-events: none;
 }
 .spname {
   position: absolute;

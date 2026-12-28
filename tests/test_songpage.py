@@ -1,7 +1,7 @@
 """Q96 the Song page (VS-009) on an iPhone held upright: the head that condenses, the two menus, the dock in each mode,
 a tapped section, a take, Timing with Done, Song controls as a list, songs with no lyrics, no track or no timing, and
 iPad, Mac and an iPhone on its side keeping the page they had. Set VS_SONGPAGE=head,settle,menus,dock,controls,take,plain,
-others,looks to run only those."""
+others,gradient,looks to run only those."""
 import os
 from harness import until, settle, iso, now
 from test_batch12 import wav_take, lyric_song, add_track, stop_take
@@ -265,7 +265,84 @@ def looks(b, t):
         pg.context.close()
 
 
-PARTS = {'head': head, 'settle': settling, 'menus': menus, 'dock': dock, 'controls': controls, 'take': take, 'plain': plain, 'others': others, 'looks': looks}
+GRAD = "GRADIENT.state()"
+# the head's picture, as a few samples across and down it: [r, g, b, a] each
+PICTURE = """()=>{const c=document.querySelector('#app .spgrad');if(!c)return null;const k=document.createElement('canvas');k.width=c.width;k.height=c.height;
+  const g=k.getContext('2d');g.drawImage(c,0,0);const top=140*c.height/c.offsetHeight;
+  return [.45,.6,.98].flatMap(y=>[.1,.35,.6,.9].map(x=>[...g.getImageData(c.width*x|0,Math.min(c.height-1,(y<.9?top+(c.height-top)*(y-.3):c.height*y))|0,1,1).data]))}"""
+
+
+def ratio(a, b):
+    lum = lambda c: sum(k * (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for k, x in zip((.2126, .7152, .0722), c))
+    x, y = sorted((lum(a), lum(b)), reverse=True)
+    return (x + .05) / (y + .05)
+
+
+def gradient(b, t):
+    """Q98 the big head's moving gradient: when it moves and when it's still, its colours, and the copies that slide."""
+    ok = t.ok
+    # still, with motion off: one picture, and nothing running
+    pg, sid, o = full(b, t)
+    s = pg.evaluate(GRAD); pic = pg.evaluate(PICTURE)
+    ok(pg.locator('#app .sphead .spgrad').count() == 1 and s['frames'] >= 1 and not s['running'], f'with motion off the head has one still picture ({s})')
+    ok(len({tuple(x[:3]) for x in pic[:8]}) > 4 and all(x[3] == 255 for x in pic[:4]), f'which has folds of several colours ({pic[:8]})')
+    ok(all(x[3] == 0 for x in pic[8:]), 'and is clear at the bottom, where the still blend shows')
+    box = pg.evaluate("(()=>{const c=document.querySelector('.spgrad').getBoundingClientRect(),h=document.querySelector('.sphead').getBoundingClientRect();return [c.top+scrollY,c.left,c.right-innerWidth,c.bottom-h.bottom]})()")
+    ok(all(abs(x - y) < 1 for x, y in zip(box, (-140, 0, 0, 0))), f'it reaches the edges, and 140 px past the top for a pull down ({box})')
+    before = pg.evaluate("window.__c=document.querySelector('.spgrad');GRADIENT.state().frames"); pg.evaluate("rerender()"); settle(pg)
+    ok(pg.evaluate("__c===document.querySelector('.spgrad')") and pg.evaluate(GRAD)['frames'] == before, 'a redraw keeps the same picture')
+    # melting: the small head comes in as the folds go
+    pg.evaluate("scrollTo(0,30)"); settle(pg)
+    half = pg.evaluate("[+document.querySelector('.spgrad').style.opacity,+getComputedStyle(document.getElementById('spcond'),'::before').opacity]")
+    pg.evaluate("scrollTo(0,60)"); settle(pg)
+    whole = pg.evaluate("[+document.querySelector('.spgrad').style.opacity,+getComputedStyle(document.getElementById('spcond'),'::before').opacity]")
+    ok(half == [.5, .5] and whole == [0, 1], f'it melts into the small head over 60 px ({half}, {whole})')
+    same = pg.evaluate("getComputedStyle(document.getElementById('spcond'),'::before').backgroundImage===getComputedStyle(document.querySelector('.sphead'),'::before').backgroundImage")
+    ok(same, 'and both have the same blend behind them')
+    # navy words on the blend, and the name where the folds end, in all five colours
+    for c in ('sky', 'marigold', 'pink', 'lilac', 'teal'):
+        v = pg.evaluate("""c=>{const e=document.createElement('i');e.className='c-'+c;document.body.append(e);const out=['--ink','--c','--c-deep','--c-pale','--c-by','--c-by2'].map(n=>{
+          const h=getComputedStyle(e).getPropertyValue(n).trim().slice(1);return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)});e.remove();return out}""", c)
+        ink, own, deep, pale, by, by2 = v
+        mix = lambda a, k: [k * x + (1 - k) * y for x, y in zip(a, own)]
+        low = min(ratio(ink, x) for x in (own, mix(by, .55), mix(by2, .5)))
+        ok(low >= 4.5 and min(ratio(ink, x) for x in (deep, pale, by, by2)) >= 3, f'{c}: words on the blend are at least 4.5:1, and the big name 3:1 on any fold ({low:.2f})')
+    pg.context.close()
+    # moving
+    pg, sid, o = full(b, t, init=MOTION_ON)
+    ok(until(pg, "GRADIENT.state().v>.9", 6000), 'with motion on it gets going')
+    a = pg.evaluate(GRAD); ok(until(pg, f"GRADIENT.state().frames>{a['frames']}&&GRADIENT.state().t>{a['t']}"), 'and keeps moving')
+    rest = "(()=>{const s=GRADIENT.state();return !s.running&&s.v===0})()"
+    pg.evaluate("scrollTo(0,200)"); ok(until(pg, rest, 5000), 'it stops once the head is the small bar')
+    pg.evaluate("scrollTo(0,0)"); ok(until(pg, "GRADIENT.state().v>.5", 5000), 'and starts again back at the top')
+    pg.click('#barR [data-a=ckGrid]'); ok(until(pg, rest, 5000), 'it stops under Song controls')
+    pg.keyboard.press('Escape'); ok(until(pg, "GRADIENT.state().v>.5", 5000), 'and goes on once they close')
+    pg.evaluate("Parts.motion.setReduced(true)"); ok(until(pg, rest, 5000), 'Reduce Motion stops it')
+    pg.evaluate("Parts.motion.setReduced(false);rerender()"); ok(until(pg, "GRADIENT.state().v>.5", 5000), 'and turning that off starts it')
+    pg.evaluate("o=>{U.sSec=o;rerender();SG_ACT.sgRec(null,'',o)}", o[0]); ok(until(pg, "!!rec", 8000), 'a take starts')
+    pg.evaluate("scrollTo(0,0)"); ok(until(pg, rest, 5000) and pg.evaluate("scrollY") < 60, 'and it stays still through it, even with the big head showing')
+    stop_take(pg); settle(pg); pg.evaluate("U.sSec=null;scrollTo(0,0);rerender()"); ok(until(pg, "GRADIENT.state().v>.5", 6000), 'then goes on')
+    pg.click('#barL [data-a=sgBack]'); until(pg, "!document.querySelector('.zm')"); settle(pg)
+    pg.click('.srow [data-a=sgOpen] >> nth=0'); ok(until(pg, "GRADIENT.state().v>.5", 8000), 'opened from its row, it starts once the page has arrived')
+    # the still copy that slides away on Back keeps the colour and the folds
+    own = pg.evaluate("getComputedStyle(document.querySelector('#app .sphead'),'::before').backgroundColor")
+    got = pg.evaluate("""()=>{const seen=[],m=new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>{const h=n.querySelector&&n.querySelector('.zm-shot .sphead');
+      if(h){const c=h.querySelector('.spgrad');seen.push([getComputedStyle(h,'::before').backgroundColor,!!c&&c.getContext('2d').getImageData(c.width/2|0,c.height*.6|0,1,1).data[3]])}})));
+      m.observe(document.body,{childList:true,subtree:true});document.querySelector('#barL [data-a=sgBack]').click();return new Promise(r=>setTimeout(()=>{m.disconnect();r(seen)},60))}""")
+    ok(len(got) >= 1 and all(c == own and a == 255 for c, a in got), f'Back: the page slides away with its colour and its folds ({got}, {own})')
+    ok(until(pg, "!GRADIENT.state().running&&!document.querySelector('#app .spgrad')", 5000), 'and nothing runs once it has gone')
+    pg.context.close()
+    # the older page has none
+    pg, sid, o = full(b, t, w=1180, h=820)
+    ok(pg.locator('.spgrad').count() == 0 and pg.locator('.flood').count() == 1, 'iPad keeps its plain colour')
+    pg.context.close()
+    # no WebGL: the still blend alone
+    pg, sid, o = full(b, t, init="const g0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return /webgl/.test(k)?null:g0.call(this,k,...a)}")
+    ok(pg.evaluate(GRAD)['none'] and pg.locator('.spgrad').count() == 0 and 'gradient' in pg.evaluate("getComputedStyle(document.querySelector('.sphead'),'::before').backgroundImage"), 'with no WebGL the still blend is there on its own')
+    pg.context.close()
+
+
+PARTS = {'head': head, 'settle': settling, 'menus': menus, 'dock': dock, 'controls': controls, 'take': take, 'plain': plain, 'others': others, 'gradient': gradient, 'looks': looks}
 
 
 def run(b, t):

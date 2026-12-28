@@ -9,6 +9,17 @@ Version numbers follow **major.minor.patch**:
 
 ---
 
+## 4.17 · 28 Dec 2026
+*A moving gradient behind the song’s name (Q98)*
+<!-- area: songs -->
+
+- On an iPhone held upright, the big coloured head of the Song page slowly moves. The song’s own colour folds into two colours near it, and each song has its own pattern.
+- When you scroll, the folds melt into a still blend of the same colours, and the small bar keeps that blend.
+- It stays still while you record, while a sheet is open and with Reduce Motion. While Timing plays, only the still blend shows.
+- When you press Back from a song, its page keeps its colour as it slides away. It used to turn white, with part of the ribbon in black. An exercise’s page keeps its colour too.
+
+Screens: VS-009
+
 ## 4.16 · 27 Dec 2026
 *Settings icons to match the exercises (Q97)*
 <!-- area: look -->
