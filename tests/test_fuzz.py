@@ -234,6 +234,14 @@ def run(b, t):
                 for x in errs: note(x, trace)
                 errs.clear()
                 for prob in pg.evaluate(INV):
+                    if prob.endswith('but nothing shown'):
+                        # it comes and goes on a busy machine (4.4, 4.17), so say how long it lasted: a moment, or stuck
+                        pg.screenshot(path=os.path.join(OUT, 'fuzz-nothing-shown.png'))
+                        for ms in range(0, 1000, 100):
+                            if prob not in pg.evaluate(INV): break
+                            pg.wait_for_timeout(100)
+                        else: ms = 1000
+                        prob += f' (gone after about {ms} ms)' if ms < 1000 else ' (still so after 1 s)'
                     if prob not in found:
                         pg.screenshot(path=os.path.join(OUT, f'fuzz-{len(found)}.png'))
                         if prob in WINDOW_CHECKS: state[prob] = pg.evaluate(FW_STATE)

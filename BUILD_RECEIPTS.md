@@ -4,6 +4,7 @@ What each Build cost, logged at its end (the receipt), so the effort guessed at 
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 28 Dec 2026 | Q98 | 4.17 | Light to medium | Medium (judged) | not counted | not readable here | not readable here | 1 (plus GitHub's) | The test runs, then a random-tap check that comes and goes (includes the prototype, made in the same thread) |
 | 27 Dec 2026 | Q97 | 4.16 | Light | Light to medium (judged) | about 20 | not readable here | not readable here | 1 (plus GitHub's) | The full test run and waiting on GitHub, not the change |
 | 27 Dec 2026 | Q96 | 4.15 | Medium to heavy | Heavy (judged) | not counted | not readable here | not readable here | 1 (plus GitHub's) | Bringing 24 older test files up to the new page, then the full test run |
 | 27 Dec 2026 | Q95 | 4.14 | Light | Light to medium (judged) | about 30 | not readable here | not readable here | 1 (plus GitHub's 2) | The full test runs and waiting on GitHub, not the change |
